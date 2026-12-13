@@ -1,0 +1,197 @@
+---
+title: How to plan and write an X thread that holds together
+description: A plain method for planning an X thread. One promise, a hook that stands alone, one step per middle post, one closing action, and a cold read.
+slug: how-to-plan-and-write-an-x-thread
+topic: Writing
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - A thread needs one promise. If the promise has two parts, split the thread.
+  - The first post has to work alone, because many readers only see that one.
+  - Give each post in the middle one job. It is a fact, a step, or a proof.
+  - Read the whole thread once as a stranger before you publish it.
+faq:
+  - q: "How long should a thread be?"
+    a: "Long enough to prove the promise and no longer. If the middle has a post that does not serve the promise, cut it. A thread with one clear method beats a longer one with padding."
+  - q: "Can a thread be made from an old post?"
+    a: "Yes, if the old post contains a promise the thread can prove. Start from the claim, not from the old wording, and rewrite each part for the new thread."
+  - q: "Do threads get more reach than single posts?"
+    a: "I have not found a source that settles this, so I do not claim it. Test it on your own account over a fixed window and compare threads with single posts from the same period."
+  - q: "Should the thread use the same wording as my other posts?"
+    a: "Use your voice, not your old sentences. Repeating the same wording across posts makes the thread look like a copy, and it gives readers no reason to read the new parts."
+---
+
+Threads can lose the reader in the middle. The first post gets attention, the last post sounds finished, and the posts between them drift. The reader feels the drift before they can name it. They stop, and they do not come back to finish.
+
+The fix is not better sentences. It is a plan. A thread that holds together has one promise, a hook that works alone, a middle where each post does one job, and a close with one action. This article describes a method for planning that structure before drafting a word of the thread. It is about the shape of the thread, not about the wording. For drafting with a tool, see the separate article on [X thread generators](/en/blog/x-thread-generators-from-idea-to-thread), which covers the editing step that comes after the plan.
+
+Once the plan is set, [how to create a thread on X](/en/blog/how-to-create-a-thread-on-x) covers drafting each part and checking its length.
+
+Each section gives one step, the test for that step, and the common ways it goes wrong.
+
+<Note>If I cannot state the promise in one sentence, I do not write the thread yet.</Note>
+
+## Decide what the thread promises
+
+**Start with the promise**: the one thing the reader should understand or do by the last post. A promise can be a lesson, a method, or a result from your own work. "How I rebuilt our onboarding in a week" is a promise. "Everything about onboarding" is not, because it cannot be kept in a thread. A promise tells the reader what they will have at the end, and it tells you what to leave out.
+
+Test the promise by asking whether it has one part or two. "I cut our onboarding to three steps and here is why" has two parts: the change and the reason. That can work, because the reason supports the change. "I cut our onboarding, and also here is my pricing" has two unrelated parts. Split it into two threads. A reader who came for the onboarding will skim the pricing, and a reader who came for the pricing will skim the onboarding, and both will remember neither.
+
+Write the promise on its own line before you open a draft. Then add one sentence that says who the thread is for. A thread for a founder who is new to X needs different steps from a thread for a founder who has posted for years. If you cannot say who it is for, the promise is still too general.
+
+<Table caption="The four parts of a thread" head={["Part", "Job", "Test before you publish"]} rows={[["Hook", "State the promise in the first post", "Would a stranger stop reading after this post alone?"], ["Proof", "Show why the promise is true", "Is there a fact, example, or result you can name?"], ["Steps", "Walk through the method, one step per post", "Does each post add one step and nothing else?"], ["Close", "Give one action or one takeaway", "Is there exactly one thing to do or remember?"]]} />
+
+The table is the skeleton for every thread I plan. The four parts are not a formula for reach, and no source I know of shows that this structure beats another one. It is simply a way to see the parts clearly before you write them, so that a missing part is visible before it costs the reader.
+
+<Figure src="/blog/how-to-plan-and-write-an-x-thread/infographic.webp" alt="Flat vector infographic with four stacked blocks, Hook, Proof, Steps and Close, joined by a line, with the banner One point per post" />
+
+## Write the hook as if it were the whole thread
+
+In my view, the first post decides whether the rest is read. **So the hook has to state the promise** in a way that makes sense without anything around it. Do not write "Here is what I learned" or "A thread". Write the fact or the result, in the first sentence.
+
+Then check whether the hook makes the reader want the next post. It should raise a question the thread answers. For example, a made-up case: "We cut onboarding from five steps to three, and support tickets went down" raises the question of how. The reader wants the steps. A hook that only says "thread about onboarding" raises nothing.
+
+A hook can fail in two directions. It can be too vague, like "I have been thinking about onboarding lately", which gives the reader nothing to hold. Or it can be too complete, like a hook that already contains the three steps and the result, which gives the reader no reason to read on. The right hook names the result and leaves the method for the middle.
+
+The hook also has to stand alone. Many readers see only the first post in a feed, in a notification, or in a screenshot that someone else shared. If the hook says "as I mentioned above" or "this is part one", it fails in exactly the places where it travels.
+
+<Callout type="tip">Write the hook last, after the middle is clear. You will find the sharpest sentence by looking at what the thread actually says.</Callout>
+
+## Build the middle one post at a time
+
+The middle carries the method or the story. The rule that keeps it tight is simple: **one post, one job**. A post can state a fact, show one step, or give one example. If it does two of those, split it. If it does none, delete it.
+
+Write the middle as a list of jobs first, before the sentences. Then turn each job into a post. This keeps you from writing a paragraph that wanders between a fact, an opinion, and a joke. It also makes the length of the middle visible. If the list has nine lines, the thread has nine jobs, and you can decide whether nine is the right number before you write any of them.
+
+<Steps>
+
+1. **Write the list.** One fact, step, or example per line, with no sentences yet. Write fast, and do not judge the lines while you write them.
+2. **Cut the lines that do not serve the promise.** Be strict. A line you like is not a reason to keep it.
+3. **Order the lines.** Each line should follow from the one before it. If two lines could swap places without the reader noticing, one of them is probably redundant.
+4. **Turn each line into a post.** Keep one job per post. Write the post in the words you would use aloud, and do not start it with a frame such as "Here is the next point".
+5. **Read the posts in order.** Fix any post that starts with "Also" or that introduces a second idea. If a post begins by restating the previous one, merge the two.
+
+</Steps>
+
+<ProsCons pros={["Each post names one fact, step or example", "Each post follows from the one before", "Each post reads well if you skip the others"]} cons={["A post that says Also, and then a new point", "Two steps squeezed into one post", "A post that only restates the hook"]} />
+
+A worked example of the list helps here. The example is an illustration, made up for this article, with no real results. Suppose the promise is "how we cut onboarding to three steps." The list might look like this: the old flow had five steps; the drop-off happened at the account-connection step; we moved the connection to after the first value; the new flow has three steps; the support questions fell in the first week. That is five jobs. A sixth line, "our founder's personal story", fails the test, because it serves the author's image and not the promise. Cut it.
+
+## Pick the right number of posts
+
+Length is a decision, not a default. A thread should have as many posts as its promise needs, and no more. There is no magic count, and I would be suspicious of any guide that gives you one. What works is to count the jobs on your list, then check whether each job needs its own post or can share one.
+
+<Table caption="Illustration: how job count turns into post count" head={["Jobs on the list", "Posts to write", "What to check"]} rows={[["Two or three", "One short thread or a single post", "Is the promise big enough for a thread at all?"], ["Four to six", "A standard thread", "Does each post have one job, with the hook as post one?"], ["Seven to ten", "A long thread, often worth splitting", "Can the promise be split into two threads that each stand alone?"], ["More than ten", "Probably two or more threads", "Is there a second promise hiding in the list?"]]} />
+
+The counts in that table are my own rule of thumb, not a measurement. A thread of four posts can hold a method. A thread of twelve posts can hold a story that is hard to stop reading. What breaks the thread is not the count but the drift that a long list creates. When you notice that the middle has grown, ask whether the new lines still support the promise or whether they belong in a second thread.
+
+Keep the close in mind when you count. If the close needs more than one action, the thread has two promises, and the close is the place where that becomes obvious. Split the thread before you publish it, not after readers have already been confused by the close.
+
+## Close with one action, not a summary
+
+The last post needs care. The temptation is to summarize: "So to recap, here are the three points." **A summary repeats what the reader just read**, and it lowers the value of the thread at the exact moment it should land.
+
+Close with one action or one thing to remember. An action is something the reader can do today: check their own numbers, rewrite one sentence, or try one step on their account. A thing to remember is one sentence the reader can carry out of the thread. Keep it to one. In my view, two closing ideas give the reader a choice, and the reader may pick neither.
+
+<Note>I would rather end a thread on one useful sentence than on a recap nobody asked for.</Note>
+
+The close also has to match the promise. If the promise was "how we cut onboarding," an action such as "count the steps in your own flow this week" fits. A close that asks readers to follow the account, or to share the thread, is a different promise, and it usually reads as a request for attention rather than a continuation of the method. If you want readers to follow you, earn it with a thread that keeps its promise, and let the profile do the rest.
+
+## Check the length of each part
+
+Every part of the thread is its own post, and X counts each one separately. The [X Premium page](https://help.x.com/en/using-x/x-premium) describes up to 25,000 characters for subscribers; 280 is the standard limit it implies. Links count as a fixed 23 characters, and the developer documentation on counting characters says emojis count as 2 each and CJK characters as 2 each.
+
+<Stats items={[{ value: 280, label: "Characters per post without Premium", href: "https://help.x.com/en/using-x/x-premium" }, { value: 25000, label: "Characters per post with Premium", href: "https://help.x.com/en/using-x/x-premium" }, { value: 23, label: "Characters a link counts as, whatever its length", href: "https://docs.x.com/fundamentals/counting-characters" }]} />
+
+The practical consequence is that a thread is planned as a set of posts, each with its own budget. A plan that puts one fact per post usually fits. A plan that puts a full argument into one post will not, and the cut will fall on the argument, which is the part the reader came for. Check the count of each part while you plan, not after you have written the whole thread.
+
+## Read the whole thread as a stranger
+
+Before you publish, **read the thread once from start to finish**, pretending you have never heard of the topic. Mark every post where you feel confused, bored, or told what to think. Those are the places to fix.
+
+Then check each post alone. Remove any post that depends on the one above it for its meaning, unless the link between them is part of the method. Each post should be able to stand on its own in a screenshot, which in my view is how a thread often travels.
+
+The cold read also catches terms you use without explaining. If a word is specific to your product or your field, define it once in the thread, in the post where you first use it. A reader who meets an unexplained acronym in post four will not go back to post one to find it. They will leave.
+
+A useful variant is to read the thread out of order. Start with the close, then the middle, then the hook. If each post still makes sense when it is read first, it stands alone. If a post only works after the one before it, decide whether the link is part of the method or a crutch that you can remove.
+
+## Check the claims before they go out
+
+A thread often contains claims that sound confident and that you have not checked. Every number, every rule about the platform and every statement about what works needs one of three things: a source you opened, a measurement you made, or a sentence that says it is your opinion. Anything else comes out.
+
+<Callout type="warning">A number in a thread is a guess until you have a source you opened or a measurement you made. Replace it, source it, or remove it.</Callout>
+
+Be especially careful with claims about reach. I have not found a source that settles whether threads get more reach than single posts, so I do not claim that threads do or do not. If you want to know for your own account, test it: post a thread and a single post on the same topic over a fixed window, compare the results, and repeat over several weeks. One pair tells you almost nothing.
+
+Claims about the platform's rules need the same care. X's Help Center explains its automation rules, and the page is the place to check the current wording. If a thread says what a rule allows, link the page in the thread or in the first reply, and make sure the wording matches the page you read on the day you publish.
+
+## A worked example of the whole plan
+
+This is an illustration, not a real thread. It shows how the steps above turn one idea into a plan you can write from.
+
+<Table caption="Illustration: a plan for a six-post thread" head={["Post", "Job", "One line of content"]} rows={[["1. Hook", "Promise", "We cut onboarding from five steps to three, and support questions fell in week one"], ["2. Setup", "Proof, part one", "The old flow asked for account connection on the first screen, before any value"], ["3. Drop-off", "Proof, part two", "Drop-off happened at the connection step, not at the end of the flow"], ["4. Change", "Steps", "We moved connection to after the first useful action, and cut two screens"], ["5. Result", "Proof, part three", "Use your own measured numbers here, with the source or the date beside them"], ["6. Close", "Action", "Count the steps in your own onboarding this week and cut the one that asks for the most"]]} />
+
+Read the table as a checklist. Each post has one job, the hook states the promise, the close gives one action, and the proof is in the middle where it belongs. The one line marked for your own numbers is deliberate. If you do not have a measured number, remove the row's claim and keep the job. A thread with fewer claims and no invented figures is better than a thread with a precise number nobody can check.
+
+## Common mistakes that break the thread
+
+These are common mistakes, and each one is visible in the plan before it is visible in the published thread.
+
+- **A promise with two parts.** The thread tries to teach two things and teaches neither well. Split it.
+- **A hook that says "thread".** The first post names the format instead of the fact. Rewrite it around the result.
+- **A middle with bridges.** Posts that announce the next point or summarize the last one. Cut them, or merge them into the post they support.
+- **A close that recaps.** The last post repeats the thread. Replace it with one action.
+- **A part that needs the photo.** The text does not stand alone without the image. Rewrite the text so the point survives if the image does not load.
+- **A number nobody can check.** A figure with no source, placed where the reader will trust it most. Remove it or source it.
+
+## Edge cases to plan for
+
+Some threads need a different plan. A thread that answers a question from a reply should keep the question in the hook, so a reader who lands on it knows what is being answered. A thread that continues an earlier thread should repeat the one fact it needs from the first, rather than sending the reader back to read it. A thread that includes a screenshot should say, in the text, what the screenshot shows, so the claim survives if the image is cropped or fails to appear.
+
+A thread about a product needs one more check. If the thread describes a feature, the feature has to exist when the thread is read, and the description has to match what the product does. A thread about a feature that is still in testing should say that it is in testing. Readers who try the feature and find something else will not trust the next thread.
+
+If the promise changes halfway through the drafting, stop. Go back to the promise line and rewrite it before you continue. A thread that changes its promise in the middle is almost always two threads welded together, and the seam shows.
+
+## Schedule the thread without rushing
+
+A thread is often best published at a time you choose, not the moment it is finished. PostMine's Queue lets you schedule to your next free slot or a time you pick, and Make my schedule more natural adds up to 5 minutes of random variation to each time slot. The X web composer has a Schedule post button, observed on 2026-11-09, so you can schedule a post without a third-party tool. X's scheduled-posts help page embeds a video on scheduling both organic and Promoted-only posts. The point of scheduling is to **keep a steady rhythm**, not to pack posts together.
+
+<ProductCta>Plan the thread in the composer, check each part, and schedule it when you are ready. Nothing publishes without your explicit action or a schedule you set.</ProductCta>
+
+One practical limit to keep in mind: X counts characters per post, and links count as a fixed 23 characters. Check each part before you schedule it, so a post does not fail at its slot. Scheduling also hides the moment of publication from you, so the cold read has to happen before you set the time, not after.
+
+For the mechanics of building the thread in the app, the Help Center's guide to [creating a thread on X](https://help.x.com/en/using-x/create-a-thread) covers the steps. This article is about the plan that comes before those steps.
+
+## Check a scheduled thread on X
+
+
+For X, the check is the same one the plan above uses. Post a thread at the planned time, then read the result in the [tweet activity dashboard guide](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard). Compare the impressions and engagement per post with the posts you published by hand in the same week. Change one variable at a time, such as the hour or the first post, so that the difference you see can be traced to something you chose.
+
+Keep the plan in one place. A scheduled thread that is edited after it goes out, or a thread posted from two accounts, makes the numbers hard to read. The plan is the record that lets you compare cleanly, so write down each change on the day you make it.
+
+Count each post before you schedule it. The [counting rules](https://docs.x.com/fundamentals/counting-characters) explain how links and emoji count, and a thread planned for a longer account may need a different split, as the [X Premium page](https://help.x.com/en/using-x/x-premium) describes. Record which account each post is planned for. Check who can reply to the opening post before you publish, since the [conversations guide](https://help.x.com/en/using-x/x-conversations) says the author can change who replies. Write the opening post in your own notes until you publish it, and bookmark it afterwards, as the [bookmarks guide](https://help.x.com/en/using-x/bookmarks) describes, if you want to find it again. Views count under the [view counts rule](https://help.x.com/en/using-x/view-counts), so judge the plan by replies from others.
+
+## Where PostMine fits
+
+PostMine's composer handles threads as parts, and each part shows its own X character count. That makes the per-part check visible while you plan, which is the point where a fix is cheapest. Improve writing with AI rewrites a part or a selection as a diff, and you accept or reject each change. Publish opens a review, and you confirm with Slide to publish.
+
+The product does not plan the thread for you. It does not choose the promise, and it does not decide which post is a bridge. Those are the decisions that make a thread hold together, and they stay with you. The composer is the place where the plan becomes text, and the review is the last cold read before it goes out.
+
+The counting rules for a single post are in [the character limit guide](/en/blog/x-character-limit-explained). The idea side, where the thread's claim usually comes from, is in [the idea system for founders](/en/blog/what-to-post-on-x-idea-system-for-founders).
+
+## Keep a record of what worked
+
+Plans get better when you keep a short record of each thread: the promise, the number of posts, the close, and what happened to the replies and the saves over a fixed window. Do not record only the threads that did well. The record is useful because it includes the ones that did not, and it shows whether a pattern holds across several threads or only in one lucky case.
+
+For the next thread, read the record before you write the promise. Ask which promises you kept, which hooks stood alone, and which closes were the ones readers answered. The record is also where you will notice a repeated mistake, such as a middle that always grows to nine posts, and you can fix it at the planning step.
+
+<Sources checked="2026-11-09">
+
+- [X Help Center: About X Premium (post length up to 25,000 characters)](https://help.x.com/en/using-x/x-premium)
+- [X developer docs: counting characters (links count as 23, emojis as 2)](https://docs.x.com/fundamentals/counting-characters)
+- [X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation)
+- [PostMine docs: composer threads, Queue scheduling and Make my schedule more natural](https://postmine.tech/en/docs)
+
+</Sources>

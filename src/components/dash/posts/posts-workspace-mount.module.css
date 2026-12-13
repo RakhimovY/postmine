@@ -1,0 +1,7 @@
+/* The Mentions section flows in the page: the page scroller (.dash-page) scrolls its header, controls and cards. */
+.repliesScopeRoot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}

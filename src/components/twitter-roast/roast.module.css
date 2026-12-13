@@ -1,0 +1,938 @@
+.demoNote {
+  display: block;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.feedSkeleton[data-halted] {
+  animation: none;
+}
+
+
+
+
+.roastHand {
+  position: absolute;
+  z-index: 4;
+  right: 30px;
+  top: 55%;
+  width: 36px;
+  color: var(--text);
+  filter: drop-shadow(0 3px 6px var(--bg));
+  pointer-events: none;
+  opacity: 0;
+  animation: roastSwipe 0.85s ease-in-out;
+}
+
+.roastHand svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- score card ---------- */
+
+
+
+
+.score {
+  position: relative;
+   
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 12px;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.score[data-tone='good'] {
+  --score-color: var(--success);
+}
+
+.score[data-tone='mixed'] {
+  --score-color: var(--warning);
+}
+
+.score[data-tone='poor'] {
+  --score-color: var(--error);
+}
+
+.inkReading {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 9px;
+}
+
+.inkReading[data-ready='false'] {
+  visibility: hidden;
+}
+
+.inkNumber {
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -6px;
+  color: var(--score-color, var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+.inkUnit {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--score-color, var(--text));
+}
+
+.inkLabel {
+  color: var(--muted);
+  font: 14px var(--font-mono);
+  text-transform: lowercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.inkLabel[data-ready='true'] {
+  color: var(--score-color, var(--muted));
+}
+
+/* The entrance itself is the shared .pm-appear class (set with data-ready); the mockup plays
+   it over 500ms. */
+
+.score[data-ready='true'] {
+  animation-duration: 500ms;
+}
+
+.scoreSkeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  animation: roastLoading 1.2s ease-in-out infinite alternate;
+}
+
+.scoreSkeleton i {
+  display: block;
+  background: var(--surface-3);
+  border-radius: 6px;
+  width: 54px;
+  height: 92px;
+}
+
+.scoreSkeleton i:last-child {
+  width: 28px;
+  height: 40px;
+  align-self: center;
+}
+
+.scoreNote {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.score button {
+  align-self: center;
+  margin-top: 14px;
+}
+
+/* ---------- phone ---------- */
+
+
+
+
+.phone {
+  position: sticky;
+  top: 110px;
+  width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 440 / 926;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  cursor: grab;
+}
+
+/* The swipe hand is mounted only while a run is being inspected. */
+
+.phone:has(.roastHand) {
+  cursor: progress;
+}
+
+.iphoneFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.phoneScreen {
+  position: absolute;
+  inset: 2.3% 4.4% 2.2%;
+  padding-top: 8px;
+  border-radius: 39px;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone.dragging,
+.phone.dragging * {
+  cursor: grabbing;
+}
+
+.tweets.dragging {
+  cursor: grabbing;
+}
+
+.phoneTop {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding: 7px 20px 0;
+  height: 46px;
+  color: var(--text);
+}
+
+/* The frame artwork already draws the Dynamic Island; this slot only keeps the spacing. */
+
+.island {
+  height: 20px;
+  width: 92px;
+  visibility: hidden;
+}
+
+.feedHead {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  text-align: left;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 14px;
+  min-height: 58px;
+}
+
+.feedHeadName {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Idle: the name slot is a grey placeholder bar of the loaded name's geometry. */
+
+.feedHeadName[data-hidden='true'] {
+  min-width: 170px;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
+
+.feedHeadName[data-hidden='true'] > * {
+  visibility: hidden;
+}
+
+.feedHeadName strong {
+  font-size: 15px;
+  display: block;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.feedHeadName small {
+  display: block;
+  color: var(--muted-2);
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.backIcon {
+  font-size: 22px;
+  color: var(--text);
+}
+
+.searchIcon {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.xTabs {
+  display: flex;
+  justify-content: space-around;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 12px;
+  color: var(--muted-2);
+  height: 45px;
+  align-items: center;
+}
+
+.xTabs b {
+  position: relative;
+  color: var(--text);
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.xTabs b::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  background: var(--info);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 5px;
+}
+
+.tweets {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  outline: none;
+}
+
+.tweets:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.feedSkeleton {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px;
+  animation: roastLoading 1.2s ease-in-out infinite alternate;
+}
+
+.skPost {
+  display: flex;
+  gap: 10px;
+  padding: 14px 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.skAvatar {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+
+.skLines {
+  flex: 1;
+  display: block;
+}
+
+.skLines i {
+  display: block;
+  height: 11px;
+  margin: 7px 0;
+  width: 88%;
+  background: var(--surface-3);
+  border-radius: 6px;
+}
+
+.skLines i:nth-child(2n) {
+  width: 64%;
+}
+
+.feedEmpty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.feedEmpty p {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.feedEmpty small {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.phoneBottom {
+  flex-shrink: 0;
+  height: 21px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+  background: var(--bg);
+}
+
+.homeIndicator {
+  width: 100px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+
+/* ---------- tweet card ---------- */
+
+/* Wraps so a "Pinned" row spans the full card width above the avatar and the content. */
+
+.tweet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  position: relative;
+}
+
+.tweetAvatar {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tweetContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.tweetUser {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  line-height: 20px;
+  min-width: 0;
+}
+
+.tweetUser b {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.tweetHandle {
+  flex: 1 1 30px;
+  min-width: 0;
+  color: var(--muted-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tweetUser time {
+  flex: none;
+  color: var(--muted-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tweetOriginal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.tweetOriginal:hover {
+  color: var(--text);
+}
+
+.tweetOriginal:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+.tweetContent p {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.showMore {
+  color: var(--info);
+}
+
+
+
+
+.quotedPost {
+  margin: 6px 0 2px;
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-input);
+  background: var(--surface-2);
+}
+
+.quotedHead {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.quotedHead b {
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.quotedHead span,
+.quotedHead a {
+  color: var(--muted-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.quotedHead a:hover {
+  color: var(--text);
+}
+
+.quotedHead a:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+/* The card's own body rule (.tweetContent p) matches this `p` too, so the quote scales
+   down through a HIGHER-specificity selector instead of fighting it. */
+
+.quotedPost .quotedText {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.tweetMedia {
+  position: relative;
+  margin: 12px 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  aspect-ratio: 16 / 9;
+}
+
+.tweetMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mediaPlaceholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+}
+
+/* X video chrome: a ringed play button in the centre, the duration bottom-left. */
+
+.videoPlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--text);
+  border-radius: var(--r-pill);
+  background: rgb(0 0 0 / 60%);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+
+.videoPlay svg {
+  width: 25px;
+  height: 25px;
+}
+
+.videoDuration {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: rgb(0 0 0 / 73%);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.engagement {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 0 2px;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.engagement span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.engagement svg {
+  width: 15px;
+  height: 15px;
+}
+
+
+
+
+.reviewed .tweetAvatar,
+.reviewed .tweetContent > p,
+.reviewed .quotedPost,
+.reviewed .tweetMedia {
+  opacity: 0.28;
+  transition: opacity 250ms var(--ease-out);
+}
+
+/* X's "Pinned" line: a full-width row above the post, aligned with the content column. */
+
+.pinned {
+  width: 100%;
+  padding-left: 46px;
+  margin-bottom: -4px;
+  color: var(--muted-2);
+  font-size: 11px;
+}
+
+ 
+
+.demoTag {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  z-index: 2;
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  padding: 0 6px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.verdictStamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  padding: 3px 13px;
+  font: 700 28px/1.1 var(--font-ui);
+  letter-spacing: 2px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  animation: roastStamp 240ms ease-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.stamp_pass {
+  color: var(--success);
+}
+
+.stamp_mixed {
+  color: var(--warning);
+}
+
+.stamp_slop {
+  color: var(--error);
+}
+
+.stamp_context {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+ 
+
+.floatingActions {
+  position: fixed;
+  z-index: 50;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.floatingRoast,
+.floatingGrowth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.floatingRoast {
+  position: relative;
+  min-width: 112px;
+  padding: 0 16px;
+  box-shadow: 0 10px 28px -12px var(--bg);
+}
+
+.floatingRoast.floatingRoast:disabled {
+  opacity: 1;
+}
+
+.floatingGrowth {
+  position: relative;
+  padding: 0 14px;
+  border: 1px solid var(--text);
+  background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+  color: var(--text);
+  box-shadow: 0 10px 28px -12px var(--bg);
+}
+
+.floatingGrowth:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* The Growth shimmer runs in the accent, not the primary's white glint. Same chain as the
+ * globals ring rule plus this class, so it wins by specificity (the link never goes busy). */
+
+.floatingGrowth:global(.hero-url-go--shimmer):not(.is-loading):not([aria-busy='true']):not(:has(.link-pending-spin.is-on))::before {
+  background: conic-gradient(
+    from var(--hero-shimmer-angle),
+    transparent 0deg 20deg,
+    var(--accent) 32deg,
+    transparent 44deg 200deg,
+    var(--accent) 212deg,
+    transparent 224deg 360deg
+  );
+}
+
+.floatingRoast:focus-visible,
+.floatingGrowth:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .phone {
+      position: relative;
+      top: auto;
+      max-width: 350px;
+    }
+  .phoneScreen {
+      border-radius: 31px;
+    }
+  .feedHead {
+      gap: 12px;
+    }
+  .feedHeadName strong {
+      font-size: 13px;
+    }
+  .tweet {
+      padding: 12px 10px;
+      gap: 8px;
+    }
+  .tweetAvatar {
+      width: 30px;
+      height: 30px;
+    }
+  .tweetUser b {
+      font-size: 12px;
+      max-width: 145px;
+    }
+  .tweetHandle {
+      font-size: 11px;
+    }
+  .tweetUser time {
+      font-size: 10px;
+    }
+  .tweetContent p {
+      font-size: 13px;
+    }
+  .videoPlay {
+      width: 36px;
+      height: 36px;
+    }
+  .engagement svg {
+      width: 13px;
+      height: 13px;
+    }
+  .score {
+      min-height: 280px;
+    }
+}
+
+@media (max-width: 760px) {
+  .floatingActions {
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+  .floatingGrowth {
+      width: min(236px, calc(100vw - 140px));
+      min-height: 50px;
+      padding: 0 9px;
+      font-size: 13.5px;
+    }
+  .floatingRoast {
+      min-width: 108px;
+      min-height: 50px;
+      padding: 0 10px;
+      font-size: 13.5px;
+    }
+}
+
+@media (max-width: 360px) {
+  .floatingGrowth {
+      gap: 4px;
+      padding-inline: 6px;
+      font-size: 13px;
+      min-height: 48px;
+    }
+  .floatingRoast {
+      font-size: 13px;
+      min-height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roastHand {
+      display: none;
+    }
+  .verdictStamp {
+      animation: none;
+    }
+  .scoreSkeleton,
+    .feedSkeleton {
+      animation: none;
+    }
+  .reviewed .tweetContent > p,
+    .reviewed .tweetAvatar,
+    .reviewed .quotedPost,
+    .reviewed .tweetMedia {
+      transition: none;
+    }
+}
+
+ 
+
+.guideExamples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-gap);
+  margin-top: var(--space-gap);
+}
+
+.guideExample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-field);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  padding: var(--space-card);
+  font-size: var(--rbp-section-lead-size);
+  line-height: var(--rbp-copy-leading);
+}
+
+.guideExample blockquote {
+  margin: 0;
+  color: var(--text);
+}
+
+.guideExample figcaption {
+  color: var(--muted);
+}
+
+.guideExampleLabel {
+  color: var(--muted);
+  font: var(--type-caption);
+  text-transform: uppercase;
+  letter-spacing: var(--rbp-kicker-tracking);
+}
+
+.guideExampleVerdict {
+  display: block;
+}
+
+.guideExampleVerdict strong {
+  color: var(--accent);
+}
+
+@media (max-width: 639px) {
+  .guideExamples {
+      grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@keyframes roastSwipe {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) rotate(-12deg);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.95;
+    transform: translateY(-65px) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+
+@keyframes roastStamp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-18deg) scale(1.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+  }
+}
+
+@keyframes roastLoading {
+  to {
+    opacity: 0.45;
+  }
+}

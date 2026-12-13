@@ -1,0 +1,69 @@
+
+
+.reply { position: relative; display: flex; flex-direction: column; padding: 12px 16px; border-top: 1px solid var(--border); border-radius: 0 0 16px 16px; background: var(--bg); }
+.collapsedPanel[data-closed], .editorPanel[data-closed] { display: none; }
+.collapsedRow { display: flex; align-items: center; gap: 12px; }
+.avatar { position: relative; z-index: 1; flex: none; display: block; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; object-fit: cover; background: var(--surface-3); color: var(--muted); }
+.replyingTo { color: var(--muted); font: 500 13px/19.5px var(--font-ui); }
+.replyingTo > span { color: var(--accent); }
+.replyHead { padding: 0 0 4px; font: 500 13px/19.5px var(--font-ui); }
+.editorRow { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.editor { position: relative; flex: 1; min-width: 0; }
+.textarea { display: block; width: 100%; min-height: 80px; max-height: 200px; padding: 0; resize: none; overflow-x: hidden; overflow-y: auto; border: 0; outline: none; background: transparent; color: var(--text); font: 500 15px/20px var(--font-post); field-sizing: content; }
+.textarea:focus, .textarea:focus-visible { outline: none; box-shadow: none; }
+.textarea::placeholder { color: var(--muted-2); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; margin-left: 52px; padding-top: 8px; border-top: 1px solid var(--border); }
+.tools, .send { display: flex; align-items: center; }
+.tools { gap: var(--reply-tools-gap, 4px); min-width: 0; }
+.send { gap: var(--reply-send-gap, 8px); margin-left: auto; }
+.positioner { z-index: 80; }
+.generate { composes: generate from '../../ui/ai-popover.module.css'; }
+.thoughtsBox { position: relative; }
+.thoughts { display: block; width: 100%; min-height: 52px; padding: var(--space-inline) var(--thoughts-reserve) var(--space-inline) var(--space-field); border: 0; border-radius: 6px; resize: none; background: var(--surface-2); color: var(--text); font: 500 14px/20px var(--font-ui); }
+.thoughts::placeholder { color: var(--muted-2); }
+/* The mic sits in the box's bottom-right corner; the text keeps clear of it through the right padding. */
+.thoughtsTools { position: absolute; right: var(--thoughts-tool-inset); bottom: var(--thoughts-tool-inset); display: flex; }
+.toneHeading { display: block; margin: 12px 0 6px; }
+.tones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+/* Tone chips and Pitch are the same Button tone variant (globals.css .btn-tone): 28px, the same padding and gap. */
+/* The Improve menu's Pitch chip spans both grid columns; its hint is a tooltip. */
+.pitchChip { grid-column: 1 / -1; }
+/* The Generate Pitch toggle sits under its own Goal heading, full width, outside the tone grid. */
+.pitchToggle { width: 100%; }
+.generateButton { width: 100%; margin-top: 12px; }
+.attachment { position: relative; width: fit-content; margin: 12px 0; }
+.attachment img { display: block; max-width: 100%; max-height: 200px; border-radius: 12px; }
+.attachment button { position: absolute; top: 4px; right: 4px; display: flex; padding: 4px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
+.hint { margin: 12px 0 0; color: var(--muted); font: 400 13px/18px var(--font-ui); }
+.hint a { color: var(--accent); }
+.settingsForm { display: flex; flex-direction: column; gap: 16px; }
+.settingsSubtitle { margin: 0; color: var(--muted); font: 400 14px/20px var(--font-ui); }
+.instructionsLabel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--text); font: 500 14px/20px var(--font-ui); }
+.instructionsLabel > span:nth-child(2) { order: 1; flex-basis: 100%; text-align: right; color: var(--muted-2); font: 400 12px/20px var(--font-ui); }
+.instructions { width: 100%; min-height: 120px; padding: 8px 12px; resize: none; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 400 14px/20px var(--font-ui); }
+.instructions::placeholder { color: var(--muted-2); }
+.nameSetting { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text); font: 400 14px/20px var(--font-ui); }
+.nameSetting p { margin: 4px 0 0; color: var(--muted-2); font-size: 12px; }
+.instructionsSkeleton { display: block; width: 100%; min-height: 120px; border-radius: 8px; }
+.counterSkeleton { display: block; width: 40px; height: 20px; margin-left: auto; border-radius: 4px; }
+.toggleSkeleton { flex: none; width: 28px; height: 16px; border-radius: 999px; }
+.saveSkeleton { flex: none; width: 72px; height: 36px; border-radius: 12px; }
+.doneSkeleton { flex: none; width: 72px; height: 32px; border-radius: 12px; }
+.reply button:focus-visible, .generate button:focus-visible, .settingsForm button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* Phone mock (m/home): the toolbar spans the full reply width and the pill is px-3. Tools keep the shared 30px size. */
+@media (max-width: 639px) {
+  .toolbar { margin-left: 0; }
+}
+/* CHANGE 81d: at 320-380px the six tools (Image, GIF, Emoji, Generate, Improve, Settings), the count ring and Reply share
+   a 254-296px toolbar: 28px tool boxes with no gap, a 6px send gap and a 10px pill keep the ring clear of the gear. Wider
+   phones and desktop keep the shared 30px tools. */
+.tools button { width: var(--reply-tool-size, 30px); height: var(--reply-tool-size, 30px); }
+@media (max-width: 639px) {
+  .thoughts { min-height: 60px; font-size: 16px; }
+  .instructions { min-height: 140px; font-size: 16px; }
+  .settingsForm .instructionsSkeleton { min-height: 140px; }
+}
+/* Phones: the Generate and presets panels are as wide as their content, inside the 16px dash page gutter, and scroll past 60vh. */
+@media (max-width: 639px) {
+  .tones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+}

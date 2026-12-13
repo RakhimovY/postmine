@@ -1,0 +1,25 @@
+
+
+
+.aiPopover {
+  border: var(--border-hairline) solid color-mix(in srgb, var(--accent) 28%, var(--border)); border-radius: var(--r-control); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-pop); font-family: var(--font-ui);
+}
+/* Group headings ("Rephrase with", "Make it more") and the reply Tone label: muted grey on every host. The text starts at the content edge. */
+.sectionHeading { display: block; padding: 0; color: var(--muted); font: var(--type-menu-heading); }
+
+/* The Improve / presets menu: a column of --ai-menu-width, 16px inside the viewport edge. */
+.menu {
+  display: flex; flex-direction: column; gap: var(--ai-menu-gap); width: var(--ai-menu-width);
+  max-width: calc(100vw - var(--space-panel-x)); padding: var(--ai-popup-pad);
+}
+
+/* The Generate panel: a card of --ai-generate-width. */
+.generate { width: var(--ai-generate-width); max-width: calc(100vw - var(--space-panel-x)); padding: var(--ai-popup-pad); }
+
+/* Phones (<=639px): the menu and the panel are as wide as their content, inside the 16px page gutter on each side, and scroll past 60vh. */
+@media (max-width: 639px) {
+  .menu { width: max-content; max-width: calc(100vw - 2 * var(--space-panel-x)); max-height: 60vh; overflow-y: auto; }
+  .generate { width: max-content; max-width: calc(100vw - 2 * var(--space-panel-x)); max-height: 60vh; overflow-y: auto; }
+  .sectionHeading { font: var(--type-menu-heading-phone); }
+}

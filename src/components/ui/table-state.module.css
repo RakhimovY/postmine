@@ -1,0 +1,10 @@
+/* One table row = a cell's vertical padding (12px top and bottom in every product table) + one text line. */
+.body {
+  --table-row-h: calc(1lh + 24px);
+}
+
+.empty td {
+  height: calc(2 * var(--table-row-h));
+  vertical-align: middle;
+  color: var(--muted);
+}

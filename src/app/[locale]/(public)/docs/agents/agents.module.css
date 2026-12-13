@@ -1,0 +1,67 @@
+.article {
+  background: var(--public-canvas);
+  overflow-wrap: anywhere;
+}
+
+.article section h2 {
+  font-size: var(--rbp-feature-card-title-size);
+}
+
+.article h3 {
+  margin-top: var(--space-block);
+  font: var(--type-section);
+  font-family: var(--font-subtitle);
+}
+
+.article section p,
+.article li,
+.article .back {
+  font-size: var(--rbp-card-body-size);
+  line-height: var(--rbp-copy-leading);
+  color: var(--text);
+}
+
+.article pre,
+.article ul {
+  margin-top: var(--space-gap);
+}
+
+.article pre {
+  white-space: pre-wrap;
+}
+
+.article pre code,
+.tools li code {
+  display: block;
+  font: var(--type-body);
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.article pre code {
+  padding: var(--space-row);
+  border-radius: var(--r-input);
+  white-space: inherit;
+}
+
+.article ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-field);
+  padding-left: var(--space-block);
+  list-style: disc;
+}
+
+.article .tools {
+  flex-flow: row wrap;
+  padding: 0;
+  list-style: none;
+}
+
+.tools li {
+  min-width: 0;
+}
+
+.back {
+  margin-top: var(--space-block);
+}

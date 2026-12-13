@@ -1,0 +1,5 @@
+services:
+  web:
+    environment:
+      SELFHOST_TWITTERAPI_KEY: ${SELFHOST_TWITTERAPI_KEY:?}
+      X_API_DAILY_CREDIT_CAP: ${X_API_DAILY_CREDIT_CAP:?}

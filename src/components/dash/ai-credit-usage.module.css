@@ -1,0 +1,239 @@
+ 
+
+.rulesBody h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.rulesBody h3 small {
+  margin-left: auto;
+  color: var(--muted);
+  font: var(--type-caption);
+}
+
+.rulesBody p {
+  margin: 8px 0;
+  color: var(--muted);
+  font: var(--type-secondary);
+}
+
+.rulesBody > :first-child { margin-top: 0; }
+.rulesBody > :last-child { margin-bottom: 0; }
+
+.rulesBody table {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.rulesBody td {
+  padding: 5px;
+}
+
+.rulesBody td:first-child svg {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+  color: var(--muted);
+}
+
+.rulesBody td:last-child {
+  text-align: right;
+}
+
+.rulesBody td span {
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.rulesBody tr[data-linked-post] td span {
+  background: var(--accent-solid);
+  color: var(--on-accent-solid);
+}
+
+.rulesNotice {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.rulesNotice a {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+
+.balanceBody {
+  font: var(--type-caption); font-weight: 400;
+  line-height: 1.4;
+}
+
+.balanceIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.balanceAvatar {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.balanceIdentity > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.balanceIdentity strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balanceIdentity small {
+  display: flex;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.balanceIdentity small > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.balanceIdentity small > span:last-child {
+  flex: none;
+}
+
+.balanceRow {
+  margin: 12px 0;
+}
+
+.balanceLine {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.balanceLine strong {
+  margin-left: auto;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.balanceMeter {
+  height: 4px;
+  margin: 5px 0 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface-3);
+}
+
+.balanceMeter span {
+  display: block;
+  height: 100%;
+  background: var(--accent-solid);
+}
+
+.balanceRow small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.balanceWarningTrigger[data-ai-credit-control][data-credit-state] :global(.dash-nav-icon),
+.balanceWarningTrigger[data-ai-credit-control][data-credit-state] :global(.dash-credits-text),
+.balanceRow[data-credit-warning='insufficient'] .balanceLine,
+.balanceWarning {
+  color: var(--error);
+}
+
+.balanceRow[data-credit-warning='insufficient'] .balanceMeter span {
+  background: var(--error);
+}
+
+.balanceWarning {
+  margin: 8px 0 0;
+  font-size: 11px;
+}
+
+.balanceNextSlot {
+  display: flex;
+  margin-top: 8px;
+}
+
+
+.balancePending {
+  margin: 8px 0;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.balanceHelpSlot {
+  padding-top: var(--space-popover-slot);
+  border-top: 1px solid var(--border);
+}
+
+ 
+.balanceBody .balanceHelpSlot {
+  padding-bottom: var(--space-popover-slot);
+}
+
+.balanceHelp {
+  width: 100%;
+}
+
+ 
+.balanceUpgradeSlot {
+  padding: var(--space-popover-slot) 0;
+  border-top: 1px solid var(--border);
+}
+
+ 
+.lowCredit {
+  color: var(--warning);
+}
+
+.lowCredit :global(.dash-nav-icon),
+.lowCredit :global(.dash-credits-text) {
+  color: var(--warning);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lowCredit {
+    animation: lowCreditPulse 3s var(--ease-out) infinite;
+  }
+}
+
+@keyframes lowCreditPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}

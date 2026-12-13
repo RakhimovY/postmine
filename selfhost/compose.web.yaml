@@ -1,0 +1,53 @@
+services:
+  web:
+    image: ${COMPOSE_PROJECT_NAME}-web:0.1.0
+    pull_policy: never
+    build:
+      context: ..
+      dockerfile: selfhost/Dockerfile
+    networks: [default, loopback]
+    ports:
+      - "127.0.0.1:3004:3004"
+      - "127.0.0.1:54364:54364"
+    environment:
+      NEXT_PUBLIC_ORIGIN: ${NEXT_PUBLIC_ORIGIN:?}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?}
+      CRON_SECRET: ${CRON_SECRET:?}
+      # Bare keys remain unset when omitted from the private file.
+      X_CLIENT_ID:
+      X_CLIENT_SECRET:
+      SELFHOST_X_DAILY_USD_CAP:
+      SELFHOST_CHAT_OPENAI_KEY:
+      SELFHOST_CHAT_GOOGLE_KEY:
+      SELFHOST_DICTATION_SONIOX_KEY:
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          (async () => {
+            const site = await fetch('http://127.0.0.1:3004/api/health', { method: 'HEAD', redirect: 'error' });
+            const api = await fetch('http://web:54364/rest/v1/workspaces?select=id&limit=0', {
+              method: 'HEAD', redirect: 'error', headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+            });
+            if (!site.ok || !api.ok) process.exit(1);
+          })().catch(() => process.exit(1));
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 3
+
+  gateway:
+    ports: !reset []
+    network_mode: service:web
+    depends_on:
+      web: {condition: service_started}
+
+networks:
+  loopback:
+  default:
+    internal: true

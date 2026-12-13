@@ -1,0 +1,25 @@
+ 
+.sidebar { z-index: var(--z-sidebar-popup); }
+.workspace { z-index: var(--z-workspace-popup); }
+/* A popover opened inside a modal (`useModalScope`) paints above the modal overlay (--z-modal-popup, the queue pickers' layer). */
+.modal { z-index: var(--z-modal-popup); }
+
+ 
+.surface {
+  box-sizing: border-box;
+  max-width: min(calc(100vw - 2 * var(--space-panel-x)), var(--available-width, 100vw));
+  padding: var(--space-modal-x);
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+.compact { width: 208px; }
+.wide { width: 340px; }
+@media (max-width: 639px) {
+  .compact { width: 240px; }
+}
+
+ 
+.receivesPointer { pointer-events: auto; }

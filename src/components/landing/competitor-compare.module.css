@@ -1,0 +1,12 @@
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-tool-gap);
+  max-inline-size: 100%;
+  color: var(--text);
+  font: var(--type-caption);
+}
+
+.status > :first-child { flex: none; }

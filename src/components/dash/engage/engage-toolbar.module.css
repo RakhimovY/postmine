@@ -1,0 +1,8 @@
+.filterPopup { max-height: none; overflow: visible; }
+.countSkeleton { display: block; width: 64px; height: 14px; border-radius: 6px; }
+.sortSelect { height: 32px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: 500 13px/18px var(--font-ui); }
+@media (max-width: 639px) {
+  .compact > div { flex-wrap: nowrap; gap: 8px; }
+  .compact > div > div:first-child { flex: none; width: auto; }
+  .compact > div > div:last-child { width: auto; margin-left: auto; justify-content: flex-end; gap: 8px; }
+}

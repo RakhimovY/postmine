@@ -1,0 +1,14 @@
+.section { display: flex; flex: none; flex-direction: column; width: 100%; min-width: 0; padding-bottom: 32px; color: var(--text); }
+.filterPopover.filterPopover { width: min(440px, calc(100vw - 24px)); max-height: none; overflow: visible; }
+.filterTitle { margin: 14px 0 8px; font: 600 13px/20px var(--font-ui); }
+.filterTitle:first-child { margin-top: 0; }
+.sorts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.minima { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.minimum { display: flex; flex-direction: column; min-width: 0; gap: 6px; color: var(--muted); font: 500 12px/18px var(--font-ui); }
+.minimum input { width: 100%; min-width: 0; height: 34px; border: 1px solid var(--border); border-radius: var(--r-input); background: var(--surface-2); color: var(--text); padding: 6px 10px; font: 400 13px/20px var(--font-ui); }
+.switches { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.filterFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font: 400 12px/18px var(--font-ui); }
+.filterFooter button { padding-inline: 0; font-size: 12px; }
+.loadMore { align-self: center; margin-top: 8px; }
+/* IntersectionObserver target for the next page: 1px, no visual role. */
+.moreSentinel { height: 1px; }

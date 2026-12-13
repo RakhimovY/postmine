@@ -1,0 +1,182 @@
+---
+title: "X automation tools compared: auto-DMs, auto-plugs, scheduling and the free options, against X's own rules"
+description: "Tweet Hunter, SuperX, ClimbX, Buffer, Typefully, Hypefury and PostMine compared on which automations their pages list, what X's automation rules allow, and which free options exist. Checked 2026-11-09."
+slug: x-automation-tools-compared
+topic: Comparison
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - "X separates three kinds of automation: scheduling your own posts, automated replies and DMs (opt-in only), and actions such as follows and likes (where X's platform manipulation rules apply). Vendors list these in different places, so compare the one you need."
+  - "Tweet Hunter lists 3,000 auto-DMs a month on Discover and 15,000 on Enterprise. SuperX lists 1,000 on Pro and 5,000 on Ultra. ClimbX lists 15 auto-plugs and 120 auto-retweets a month on Pro. SuperX's extension listing names Auto Retweet and Plug without a number."
+  - "X's rules say automated replies based on keyword searches alone are not allowed, automated DMs need the recipient's prior opt-in, and scripting the X website can lead to permanent suspension."
+  - "Buffer and PostMine do not list auto-DMs on the pages I read. Typefully's engagement list names Auto-DMs & Giveaways and Automatic Plug, without a plan tier I could read. PostMine's docs say it never automates direct messages, comments, follows or engagement."
+  - "The free options are a scheduler's free tier (Buffer, Typefully's free plan, PostMine's Free plan) or a free extension (Tweet Hunter X). None of the free plans whose limits I could read includes auto-DMs or auto-retweets."
+faq:
+  - q: "Are auto-DMs allowed on X?"
+    a: "X allows automated DMs only where the recipient has requested or clearly indicated an intent to be contacted, for example by messaging the account first. X's rule also requires a clear way to opt out. Bulk or unsolicited automated DMs are not allowed."
+  - q: "Can I automate replies on X?"
+    a: "X says automated replies based on keyword searches alone are not permitted. An automated reply is allowed only when the user has opted in, for example by replying to your post, and only one automated reply per user interaction. AI reply bots need X's prior written approval."
+  - q: "Is there a free X automation tool?"
+    a: "Buffer's Free plan schedules up to 10 posts per channel on up to three channels. Typefully's free plan lists 10 posts a month and one social set, and PostMine's Free plan lists 60 posts and 60 replies. None of the free plans whose limits I could read lists auto-DMs or auto-retweets."
+  - q: "Does X's own app schedule organic posts?"
+    a: "X's Help Center describes scheduling through its Ads composer and calls those posts Promoted-only in its text. I did not test whether a free account can schedule organic posts this way, so check it in your own account before you rely on it."
+---
+
+I build PostMine, so read this page with that in mind. I wrote it to be checkable. Each automation feature below comes from a pricing or feature page I opened on 2026-11-09, or from X's automation and platform manipulation rules as I read them the same day. Where a page does not list a feature, I say "not listed." Where a page does not show a plan's limit, I say so. Where a competitor is stronger, I say so.
+
+"Automation" on X covers several different things, and the word hides the differences that matter. Scheduling your own posts at a time you pick is ordinary publishing. Automated replies and DMs send messages to other people, and X's rules set strict conditions on them. Auto-plugs and auto-retweets repeat your own posts, and auto-likes and follows act on other accounts, which X's platform manipulation rules cover. This article sorts the tools by those actions, then sets each one against X's text.
+
+## What X's rules allow, in X's words
+
+Start with the rules, because they are the test every feature has to pass. X's automation page is written for developers, but it says plainly that "For X users: You are ultimately responsible for the actions taken with your account, or by applications associated with your account" ([X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation), updated April 2026, read 2026-11-09). That sentence is the one to keep in mind for every tool below.
+
+The page sets these rules for replies and DMs:
+
+- Automated replies: "sending automated replies to posts based on keyword searches alone is not permitted." An automated reply or mention is allowed only if the user "requested or clearly indicated an intent on X to be contacted," for example by replying to a post from your account. The page also says "you only send one automated reply or mention per user interaction."
+- AI reply bots: "the deployment or operation of any AI reply bot requires prior written and explicit approval from X."
+- Automated DMs: "You may not send unsolicited Direct Messages in a bulk or automated manner." Automated DMs are allowed only when the recipient has opted in, and "you provide a clear and easy way for such users to opt-out."
+- Non-API automation: "Use non-API-based forms of automation, such as scripting the X website. The use of these techniques may result in the permanent suspension of your account."
+- Reposts: the page allows automated posts "for entertainment, informational, or novelty purposes," provided you comply with its other rules, and warns that "accounts posting duplicative, spammy, or otherwise prohibited content may be subject to suspension."
+- OAuth is not blanket consent: "A user authorizing your app or service to access their X account through OAuth does not by itself constitute sufficient consent to take automated actions through that user's account" (same page).
+
+X's platform manipulation page covers actions on other accounts. It names "engaging with posts aggressively or through the use of automation to drive traffic or attention to accounts, websites, products, services, or initiatives" and "engaging in indiscriminate following... particularly by automated means" among behaviors it treats as manipulation ([X Help Center: authenticity and platform manipulation](https://help.x.com/en/rules-and-policies/authenticity), read 2026-11-09). It also lists "follow churn" as a behavior it covers.
+
+Those lines do not say any tool breaks them. They do set the conditions a feature has to meet, and they make the account owner responsible for what connected software does. Use them as the checklist for each feature below.
+
+## Three kinds of automation, three risk levels
+
+**Scheduling your own posts** is the lowest risk. You write the post and pick the time. X's Help Center describes scheduling through the Ads composer at ads.x.com, and its text calls the feature "Promoted-only Posts," although a video note on the page mentions organic posts too ([X Help Center: Scheduled Posts](https://help.x.com/en/business-and-advertising/scheduled-tweets), read 2026-11-09). I did not test organic scheduling there, so the third-party schedulers in this article are the route I checked.
+
+**Auto-plugs and auto-retweets** repeat your own posts or repost them on a timer. They are not messages to strangers. X's rules allow automated posts for entertainment, informational or novelty purposes, but they also bar "duplicative or substantially similar posts on one account" and warn about spammy repeats. A repeat schedule is therefore a choice to keep varied and limited.
+
+**Auto-DMs, automated replies and follows** act on other people. They carry the strictest conditions, and they are where most of the risk sits. Each needs an opt-in or a clear reason, and an automated follow or like spree falls under platform manipulation.
+
+The tools below are sorted on that basis.
+
+## Which tools list which automation
+
+The table shows what each vendor's own page lists. "Not listed" means the page I read did not list the feature, not that the tool cannot do it.
+
+<Table caption="Automation features as listed on each vendor's page, checked 2026-11-09" head={["Tool", "Auto-DMs", "Auto-plugs and auto-retweets", "Replies and reply tools", "Scheduling", "Entry price", "Free option"]} rows={[["Tweet Hunter", "3,000 a month on Discover; 7,500 on Grow; 15,000 on Enterprise", "Auto-plug and auto-retweet listed on Discover, no number shown", "Smart AI reply generation listed on Enterprise", "Tweet and thread scheduling", "Discover $29 per month", "Free extension features, no sign-up"], ["SuperX", "1,000 a month on Pro and Advanced; 5,000 on Ultra", "Pricing page does not list them; the extension listing names Auto Retweet and Plug with no number", "SuperX Engage: 750 replies a month on Advanced; 3,000 on Ultra", "500 posts a month on Pro", "Pro $49 per month", "No free plan; a free trial"], ["ClimbX", "Not listed", "15 auto-plugs and 120 auto-retweets a month on Pro; 50 and 200 on Agency", "Engage reply feed listed on Base", "Scheduling on the pricing page", "Base $29 per month", "$1 for seven days, card on file"], ["Buffer", "Not listed", "Not listed", "Community inbox; AI replies, 5 suggestions a week on Free", "10 scheduled posts per channel on Free, unlimited on paid", "Essentials from $6 per channel", "Free plan for up to three channels"], ["Typefully", "Auto-DMs & Giveaways listed in its engagement features; plan tier not captured", "Automatic Plug and Auto-Plug & Auto-RT listed; plan tier not captured", "Reply to tweets listed; plan tier not captured", "Scheduling and a content calendar", "Price cards did not render in my text", "Free plan with 10 posts a month and one social set"], ["Hypefury", "Not for X: its pricing page lists six platforms without X", "Not for X", "Not for X", "Not for X", "Not for X", "Not for X"], ["PostMine", "Not offered; docs say it never automates DMs", "Not offered; no auto-plugs or auto-retweets listed", "Reply drafts you review; no automated replies in its docs", "Queue and schedule; Publish now needs your action", "Starter $29 per month", "Free plan with 60 posts and 60 replies"]]} />
+
+Read the table with X's rules beside it. Every "Not listed" cell is a feature you will not find on that vendor's page. Every number in the auto-DM column is a monthly allowance that the vendor sets, not a count X approves.
+
+## Auto-DMs: the feature with the most conditions
+
+Tweet Hunter and SuperX list auto-DMs with numbers. Tweet Hunter's Discover plan lists 3,000 auto-DMs a month, Grow lists 7,500, and Enterprise lists 15,000 ([Tweet Hunter pricing](https://tweethunter.io/pricing), checked 2026-11-09). SuperX's Pro plan lists 1,000 auto-DMs a month, and its Ultra plan lists 5,000 a month with "100 bulk DMs per day" in its FAQ ([SuperX pricing](https://superx.so/pricing), checked 2026-11-09).
+
+X's rule is that automated DMs need opt-in, and bulk or unsolicited automated DMs are not allowed. So the number on a pricing page is a ceiling, not a permission. Before you use the feature, you need to know who you are messaging, whether each person asked to hear from you, and how they can stop. Neither pricing page I read says how the opt-in works, so ask the vendor in writing before you buy a plan for DMs.
+
+Typefully's pricing page lists "Auto-DMs & Giveaways" in an engagement section ([Typefully pricing](https://typefully.com/pricing), checked 2026-11-09). The text render did not show which plan includes it, so I cannot say whether its free plan has it.
+
+Hypefury's pricing page lists "Instagram auto DMs, unlimited" on every plan ([Hypefury pricing](https://hypefury.com/features-pricing), checked 2026-11-09). Its platform list does not include X, so that line does not apply to X accounts.
+
+PostMine does not offer auto-DMs. Its docs say "PostMine never automates direct messages, comments, follows or engagement" ([PostMine docs](https://postmine.tech/en/docs), checked 2026-11-09). If your plan depends on DM campaigns, PostMine is the wrong tool, and the auto-DM tools above are the right category to check.
+
+## Auto-plugs and auto-retweets: repeats, not messages
+
+ClimbX lists the clearest repeat-post numbers. Its Pro plan lists 15 auto-plugs and 120 auto-retweets a month, and its Agency plan lists 50 auto-plugs and 200 auto-retweets ([ClimbX pricing](https://climbx.so/pricing), checked 2026-11-09). Tweet Hunter's Discover plan lists "Auto-plug & Auto-retweet" without a number ([Tweet Hunter pricing](https://tweethunter.io/pricing), checked 2026-11-09). SuperX's extension listing names "Auto Retweet & Plug" among its features ([SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), checked 2026-11-09). Its pricing page does not give a repeat allowance.
+
+An auto-plug is a repeated mention of your product in your posts. An auto-retweet is a repost of your own post on a timer. Neither sends a message to a stranger. X's rules allow automated posts for entertainment, informational or novelty purposes, but they also bar duplicative posts on one account. A repeat schedule can produce exactly that if it repeats the same text, so keep the repeats varied.
+
+A 2022 r/SaaS thread asked who used only the auto-retweet feature of Hypefury or Typefully. One replier said: "I am using Circleboom now. Its auto-retweet feature helps me refresh my top performing tweets automatically" ([u/Exzaladze, r/SaaS](https://www.reddit.com/r/SaaS/comments/t39rtl/whos_using_only_autoretweeting_feature_from_apps/), February 2022). That thread is old, and its tools have changed since. I cite it only to show that people use auto-retweets to resurface a top post, which is a repeat of your own content.
+
+PostMine does not list auto-plugs or auto-retweets. Its docs say "Make my schedule more natural adds up to 5 minutes of random variation to each time slot" ([PostMine docs](https://postmine.tech/en/docs), checked 2026-11-09). That is timing variation on your scheduled posts, not a repeat engine.
+
+## Replies: the rule with the exact wording
+
+Replies are where X's wording is most specific, so read it closely. Automated replies based on keyword searches alone are not permitted. An automated reply is allowed only after the user has opted in, and only one per user interaction. AI reply bots need written approval from X.
+
+Tweet Hunter lists "Smart AI reply generation" on Enterprise ([Tweet Hunter pricing](https://tweethunter.io/pricing), checked 2026-11-09). SuperX lists "SuperX Engage" with 750 replies a month on Advanced and 3,000 on Ultra ([SuperX pricing](https://superx.so/pricing), checked 2026-11-09). ClimbX lists an "Engage reply feed" on its Base plan ([ClimbX pricing](https://climbx.so/pricing), checked 2026-11-09). The pricing pages do not say whether those replies are sent automatically, drafted for you to send, or sent after an opt-in. That gap matters. Ask the vendor whether a reply goes out without your click, and whether it is sent only to people who opted in.
+
+Buffer's pricing page lists "AI replies | 5 suggestions per week" on its Free plan and "Unlimited" on Essentials ([Buffer pricing](https://buffer.com/pricing.md), checked 2026-11-09). Those are suggestions in a community inbox. The page does not say they are sent without you.
+
+PostMine's replies are drafts you review. Its docs say "Nothing publishes without your explicit Publish now action or a schedule" and that reply drafts follow your Style Guide ([PostMine docs](https://postmine.tech/en/docs), checked 2026-11-09). Under X's wording, a reply that you read and send yourself is the simplest case the rule allows.
+
+A May 2026 r/GrowthHacking thread reviewed six AI reply tools. One commenter in that thread wrote that "the setups that actually hold a voice keep a human approving or rejecting every draft" ([u/Deep_Ad1959, r/GrowthHacking](https://www.reddit.com/r/GrowthHacking/comments/1t88or1/tested_6_ai_reply_tools_for_x_over_3_months_they/), May 2026). The same commenter wrote that automated replies underperforming manual ones shows that "replies are the wrong thing to automate." That is one commenter's view, not a test of the tools.
+
+## Volume is a risk on its own
+
+A high volume of replies from any source can get an account in trouble, whatever the tool. A commenter in an r/SaaS thread from April 7, 2026 described their own account. They wrote that "even if I post like 10-20 replies HAND-WRITTEN, NOT AUTOMATED AT ALL, my account is suspended in like 5-6 days" ([u/Malota13, r/SaaS](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/), April 7, 2026). The original poster of that thread wrote that "Hand-written or not I think x just bans based on popularity and how fast you do it." Neither account establishes a cause, so the practical step is to watch your own volume and pace whichever tool you use.
+
+X's platform manipulation rules cover volume too. They name "follow churn" and "indiscriminate following" as behaviors it treats as manipulation. A follow tool that adds and removes many accounts in a short time is the pattern those lines describe. None of the tools above lists follows on its pricing page, so treat the rule as a checklist for any tool you add.
+
+## Free automation: what is actually free
+
+Free options fall into three groups.
+
+**Free scheduling tiers.** Buffer's Free plan covers up to three channels with 10 scheduled posts per channel. Its feature table lists "Threaded posts: 1" on Free, unlimited on paid plans ([Buffer pricing](https://buffer.com/pricing.md), checked 2026-11-09). PostMine's Free plan lists 60 posts and 60 replies with no card needed to start ([PostMine pricing](https://postmine.tech/en/pricing), checked 2026-11-09). Typefully's pricing page lists a Free plan with 10 posts a month and one social set, and its X page lists a free account and a 14-day trial ([Typefully pricing](https://typefully.com/pricing), checked 2026-11-09; [Typefully for X](https://typefully.com/x-twitter), checked 2026-11-09).
+
+**A free extension with research features.** Tweet Hunter X says "A significant part of the Tweet Hunter X features are free. Without any condition. You don't even have to sign up to use them" ([Tweet Hunter X on its site](https://tweethunter.io/twemex), checked 2026-11-09). Those free features are for finding and reading posts, not for automation.
+
+**Free workflows made of other tools.** A commenter in a December 2025 r/BlueskySocial thread on free schedulers wrote "Combination of IFTTT and Buffer" as their answer ([u/therourke, r/BlueskySocial](https://www.reddit.com/r/BlueskySocial/comments/1pyfz6y/any_free_sites_to_use_to_schedule_posts/), December 29, 2025). I did not check the free tiers of IFTTT or Zapier, or X's API limits for them, so I cannot say what those workflows cost or allow.
+
+None of the free plans whose limits I could read lists auto-DMs or auto-retweets. Typefully's engagement list names Auto-DMs & Giveaways and Automatic Plug, but its text render did not show which plan includes them, so I cannot clear its free plan for those features. Check its plan before you turn them on.
+
+## Where each tool is stronger
+
+**Tweet Hunter is stronger on automation volume.** Its pricing page lists the largest DM allowance on this list at its top tier, and it lists auto-plugs and auto-retweets on its entry plan. It is the option if you want those features on one account for $29 a month, as the pricing page shows.
+
+**SuperX is stronger on breadth.** It lists auto-DMs, replies, X Articles, an API and a Signal Agent that finds leads. The PostMine pages I read do not list those features.
+
+**ClimbX is stronger on repeat-post numbers.** Its auto-plug and auto-retweet allowances are listed per month on each plan, which makes the cost easy to compare. Its FAQ says "Cancel before day 7 and the $1 is all you pay. Otherwise it auto-bills $29 on day 8" ([ClimbX pricing](https://climbx.so/pricing), checked 2026-11-09). The page does not say whether those allowances apply per connected account.
+
+**Buffer is stronger on a free scheduling base.** Its Free plan covers three channels at $0 with no automation feature to police. PostMine's Free plan is at $0 too, but it covers X only.
+
+**Typefully is stronger on connecting to other tools.** Its site links to Zapier and to an MCP server ([Typefully](https://typefully.com/pricing), checked 2026-11-09), so you can build workflows across apps. I did not check which X actions those connections allow.
+
+**PostMine is stronger on the review step.** Nothing publishes without your Publish action or a schedule. It does not automate DMs, comments, follows or engagement, and it connects through X's official API, not browser automation ([PostMine docs](https://postmine.tech/en/docs), checked 2026-11-09). If you want to approve each action, that is the design you want.
+
+<ProsCons pros={["Clear allowances for auto-DMs, auto-plugs and auto-retweets on several tools", "Buffer and PostMine free plans schedule without automation features", "PostMine's docs state its no-automation rules in plain words", "Tweet Hunter and SuperX list large DM allowances for higher plans"]} cons={["No free plan whose limits I could read includes auto-DMs or auto-retweets", "Auto-DM and reply pages do not say whether messages go out without a click", "Hypefury does not list X, so its automation features are not for X accounts", "PostMine does not offer DM, follow or repost automation"]} />
+
+## What to check before you turn a feature on
+
+1. Write down the rule the feature has to meet. For DMs, it is opt-in and an opt-out. For replies, it is an opt-in and one reply per interaction. For reposts, it is no duplicates and no spam.
+2. Ask the vendor how the opt-in works, in writing. If the page does not answer it, say so in your notes and do not assume it.
+3. Start with a low volume and watch the account for a week before you raise it.
+4. Keep a manual review step for anything that goes to another person.
+5. Read the connected-app list on x.com and revoke any tool you stop using.
+
+<Note>X's rules name the account owner as responsible for connected software. The vendor's feature list does not change that.</Note>
+
+<Callout type="warning">A feature that sends a message to a stranger without an opt-in breaks X's rule, whatever the price. Turn off any DM or reply automation you cannot prove has an opt-in.</Callout>
+
+## Verdict
+
+For automated DMs and high-volume repeats, Tweet Hunter, SuperX and ClimbX list the features, and ClimbX is the only one that lists repeat numbers on its pricing page. Each one places the rule on you as the account owner, and none of the pages I read explains its opt-in step in full. For free scheduling, Buffer's Free plan and PostMine's Free plan are the two to test. For a review step on every action, PostMine is built that way and does not automate DMs, comments, follows or engagement.
+
+For what X's rules allow, action by action, see [X automation: what to automate](/en/blog/x-automation-what-to-automate).
+
+If you want automation, choose the tool whose features you can justify under X's rules, and keep a manual step for anything sent to another person. If you want to publish without automation risk, a scheduler with a review step is the simpler choice.
+
+The free plans and their limits are in [free X schedulers](/en/blog/free-x-schedulers), and if Buffer's limits do not fit, see [Buffer alternatives for X](/en/blog/buffer-alternatives-for-x).
+
+To compare schedulers on plan and price, see [best X scheduling tools](/en/blog/best-x-scheduling-tools).
+
+<ProductCta>PostMine's Free plan has 60 posts and 60 replies with a review step on every post. Connect your account and see whether a manual step fits how you work.</ProductCta>
+
+<Sources checked="2026-11-09">
+
+- [X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation), the opt-in, opt-out, keyword-reply, repost and non-API rules, read from a saved copy on 2026-11-09
+- [X Help Center: authenticity and platform manipulation](https://help.x.com/en/rules-and-policies/authenticity), the automation and follow-churn behaviors, read from a saved copy on 2026-11-09
+- [X Help Center: Scheduled Posts](https://help.x.com/en/business-and-advertising/scheduled-tweets), the Promoted-only scheduling statement, read from a saved copy on 2026-11-09
+- [Tweet Hunter pricing](https://tweethunter.io/pricing), auto-DM, auto-plug and reply lines by plan
+- [SuperX pricing](https://superx.so/pricing), auto-DM, Engage and FAQ lines by plan
+- [SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), the Auto Retweet and Plug feature line
+- [ClimbX pricing](https://climbx.so/pricing), auto-plug and auto-retweet allowances, the Engage reply feed and the trial FAQ
+- [Buffer pricing](https://buffer.com/pricing.md), the free and paid plan rows, the threaded-posts row and the AI reply limits
+- [Typefully pricing](https://typefully.com/pricing), the Free plan line and the engagement list
+- [Typefully for X](https://typefully.com/x-twitter), the free account and 14-day trial statement
+- [Typefully](https://typefully.com/pricing), the Zapier and MCP links on the product menu
+- [Hypefury pricing](https://hypefury.com/features-pricing), the six-platform list and the Instagram auto-DM line
+- [PostMine pricing](https://postmine.tech/en/pricing), the Free and paid plan contents
+- [PostMine docs](https://postmine.tech/en/docs), the no-automation, Publish action, schedule variation and official-API statements
+- [Tweet Hunter X on its site](https://tweethunter.io/twemex), the free-features statement
+- [u/Exzaladze, r/SaaS, February 2022](https://www.reddit.com/r/SaaS/comments/t39rtl/whos_using_only_autoretweeting_feature_from_apps/), the auto-retweet comment
+- [u/Deep_Ad1959, r/GrowthHacking, May 2026](https://www.reddit.com/r/GrowthHacking/comments/1t88or1/tested_6_ai_reply_tools_for_x_over_3_months_they/), the reply-review comment
+- [u/Malota13 and the original poster, r/SaaS, April 7, 2026](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/), the volume comments
+- [u/therourke, r/BlueskySocial, December 29, 2025](https://www.reddit.com/r/BlueskySocial/comments/1pyfz6y/any_free_sites_to_use_to_schedule_posts/), the IFTTT and Buffer comment
+
+</Sources>

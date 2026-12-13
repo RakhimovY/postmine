@@ -1,0 +1,8 @@
+# The private upgrade project borrows only the stopped installation's existing DB volumes.
+volumes:
+  db:
+    external: true
+    name: ${POSTMINE_VOLUME_PROJECT:?}_db
+  db-config:
+    external: true
+    name: ${POSTMINE_VOLUME_PROJECT:?}_db-config

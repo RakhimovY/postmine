@@ -1,0 +1,44 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/publish",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/token-health",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/x-circle-shares-purge",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/x-analytics",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/billing-reconcile",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/spend-rollup",
+      "schedule": "30 1 * * *"
+    },
+    {
+      "path": "/api/cron/post-library-refresh",
+      "schedule": "0 4 * * 1"
+    },
+    {
+      "path": "/api/cron/product-updates",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/post-studio-writers",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/post-studio-retention",
+      "schedule": "15 3 * * *"
+    }
+  ]
+}

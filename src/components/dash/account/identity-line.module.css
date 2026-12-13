@@ -1,0 +1,27 @@
+/* CHANGE 82b: the ONE identity head (name, verified badge, @handle, time). The post card head, the sent reply block, the reply
+   editor and the composer part all render IdentityLine, so these are the post card's head values, not a second copy. */
+/* The row is at least one text line tall, so a pending bar and the loaded line are the same height. */
+.head { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 1lh; font: var(--type-identity); }
+/* Size S: the dense posts-workspace card head (today's 13px name at weight 650, 12px handle, 6px gap), from the shared roles. */
+.sizeS { font: var(--type-secondary); gap: var(--space-inline); }
+.sizeS .name { font-weight: 650; }
+.sizeS .handle { font: var(--type-caption); font-weight: 400; }
+.headLink { color: inherit; text-decoration: none; cursor: pointer; border-radius: var(--r-focus); }
+.headLink:hover .name, .headLink:hover .handle { text-decoration: underline; }
+.headLink:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.name { min-width: 0; overflow: hidden; color: var(--text); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; }
+/* The verified badge: the mock's 16px, the phone's 14px (set by the phone block below). */
+.verified { flex: none; width: var(--identity-verified, 16px); height: var(--identity-verified, 16px); color: var(--x-action); }
+/* Badge state unknown (verified null): a badge-sized skeleton in the badge's slot, never an absent badge. */
+.verifiedPending { flex: none; width: var(--identity-verified, 16px); height: var(--identity-verified, 16px); }
+.verifiedBar { width: 100%; height: 100%; border-radius: var(--r-pill); }
+@media (max-width: 639px) { .head { --identity-verified: 14px; } }
+.handle { min-width: 0; overflow: hidden; color: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent)); white-space: nowrap; text-overflow: ellipsis; }
+.time { flex: none; color: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent)); white-space: nowrap; }
+/* Pending: one line-wide bar on the loaded line's box; no part of the identity is drawn beside it. */
+.pendingLine { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 1lh; }
+.pendingBar { width: 100%; height: 0.9em; border-radius: var(--r-focus); }
+/* The resolved line fades in once (the head was pending); reduced motion makes it instant. */
+.reveal { animation: identity-reveal 160ms ease-out; }
+@keyframes identity-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }

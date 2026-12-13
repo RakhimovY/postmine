@@ -1,0 +1,8 @@
+services:
+  auth:
+    networks: [default, loopback]
+    environment:
+      GOTRUE_EXTERNAL_X_ENABLED: "true"
+      GOTRUE_EXTERNAL_X_CLIENT_ID: ${X_CLIENT_ID:?}
+      GOTRUE_EXTERNAL_X_SECRET: ${X_CLIENT_SECRET:?}
+      GOTRUE_EXTERNAL_X_REDIRECT_URI: http://localhost:54364/auth/v1/callback

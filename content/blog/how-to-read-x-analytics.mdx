@@ -1,0 +1,193 @@
+---
+title: "How to read X analytics: the metrics that actually matter"
+description: "Read X analytics in a fixed order: impressions, engagements, engagement rate and profile clicks. What each one means, where the numbers disagree, and when to judge a post."
+slug: how-to-read-x-analytics
+topic: Analytics
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - Read impressions, engagements and engagement rate in that order. Each one answers the next question.
+  - Wait up to 36 hours before you judge a post, because X says its systems can take that long to stabilize.
+  - Compare a post with your own earlier posts of the same format, not with someone else's account.
+  - Profile clicks signal interest, and follows count actual follows from a post. Track both next to the rate.
+faq:
+  - q: "Which number should I read first?"
+    a: "Impressions. They tell you how far the post was served, so the rate and the raw counts have a base to sit on."
+  - q: "Why do the numbers change after I check them?"
+    a: "X says its systems can take up to 36 hours to stabilize, so the same post can move for a day and a half. Judge it after that window."
+  - q: "Do I need an ads account to see analytics?"
+    a: "No. X says you can access the Post Activity Dashboard by signing up for an ads account or by registering at analytics.x.com. Check your own account, because the account page at x.com/i/account_analytics asked for an upgrade in the copy saved on 2026-11-09."
+  - q: "Is a view the same as an impression?"
+    a: "No. X counts a view each time a logged-in user sees the post, on any surface, and repeat views count. X's impressions definition is written in ad terms, so treat the two counts separately."
+---
+
+I open X analytics to decide what to post next. Most of the numbers on the page answer different questions, so I read them in a fixed order. **Read in order and the page stops looking like noise.** The order is impressions first, then engagements, then the engagement rate, then the people who clicked through to your profile and the follows that came from a post. Each step tells you what the next number means.
+
+<Note>PostMine publishes this blog. The "Where PostMine fits" parts describe my product, and the rest is X's own data.</Note>
+
+This article describes a weekly routine you can run on X's own numbers. It covers where the numbers live, what each one measures according to X, where the dashboard and the exports disagree, how long to wait before judging a post, and how to turn the numbers into a decision about the next post. Where X's pages do not answer a question, I say so, and I label my own habits as mine.
+
+<Figure src="/blog/how-to-read-x-analytics/infographic.webp" alt="Four steps to read X analytics: impressions, engagements, engagement rate and profile clicks" />
+
+<Stats items={[{ value: 36, suffix: " hours", label: "Time X says its systems can take to stabilize", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { value: 30, suffix: " days", label: "Maximum range per export, at a time", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { value: 3000, label: "Posts per CSV file, the export cap", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }]} />
+
+## Find the numbers in the right place
+
+X's Post Activity Dashboard is the page for post-level numbers. You reach it at analytics.x.com, and you open the Posts tab to see the list of posts. X says you can get access by signing up for an ads account or by registering at analytics.x.com ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). X's Subscriptions account announced analytics updates in December 2024 ([X Subscriptions](https://x.com/Subscriptions/status/1865001079936524670)), and the update it quoted from @ZachWarunek listed an engagements tile ([@ZachWarunek's update](https://x.com/ZachWarunek/status/1864881579081760844)).
+
+The date range matters more than people expect. A post published three days ago sits inside a window that is still settling, so comparing it with a post from last month is not a fair test. I set the range to cover both posts before I compare them, and I note the publish dates next to the numbers. When I export, the limit is 30 days at a time and 3,000 posts in each CSV file, so a long history needs several exports. I name each file by its date range, so I can rebuild the history later.
+
+Hover over a metric in the post detail view, and X shows its definition on screen. The definitions in this article come from X's Business Help pages and its View counts page. Where I quote a definition, I quote it as X wrote it, and I say when a definition is written for ads.
+
+<Note>Hover first, then read. Most of the confusion comes from guessing what a label means.</Note>
+
+## The order I read in
+
+The order is fixed because each number changes what the next one means. Impressions tell you whether the post was served widely enough to judge. Engagements tell you what people did with it. The engagement rate tells you how the post landed, compared with how far it travelled. Profile clicks and follows tell you whether the people who read it wanted more.
+
+<Table caption="The numbers X defines, and what to use each one for" head={["Metric", "X's definition, shortened", "Use it to"]} rows={[["Impressions", "Times people were served an ad across any of X's display surface areas", "Compare how far posts travelled"], ["Engagements", "Total number of times someone interacted with the post, including clicks anywhere on it", "Count actions, not only likes"], ["Engagement rate", "Engagements divided by impressions", "Compare posts with different reach"], ["Profile clicks", "Clicks on the name, @handle, or profile photo of the post's author", "See who wanted to know more"], ["Follows", "Total number of times someone began following you directly from your post", "Count follows that came from a post"], ["Views", "Times a post was viewed by logged-in users, repeat views included", "Read the load on the post itself"]]} />
+
+Keep this table in your notes and check it when a number looks odd. The dashboard defines profile clicks as clicks on the name, @handle, or profile photo of the post's author. Check the hover text on your own dashboard before you rely on it.
+
+## Read impressions and engagements first
+
+**Impressions show how often a post was served; engagements show what people did with it.** X's Post Activity Dashboard defines engagements as "Total number of times someone interacted with a post. Clicks anywhere on the post, including reposts, replies, follows, likes, links, embedded media, username, profile photo, or post expansion" ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). A like is one kind of engagement, not the whole count.
+
+Impressions need a caveat. X's help page defines them as "times people were served an ad across any of X's various display surface areas." That wording is written for ads, and the same column appears on organic posts. So I use impressions as a count to compare across my own posts, not as a full measure of reach. The [impressions and views article](/en/blog/x-impressions-explained) covers how they differ from the view count, and why I do not add the two together.
+
+Write both numbers in the first line of your note for each post. A rate without its inputs is easy to misremember a week later, and the inputs are the part that tells you whether the rate is worth reading at all.
+
+## Use engagement rate to compare posts
+
+Engagement rate is the one number that lets you compare a small post with a large one. X defines it as engagements divided by impressions ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). A post with 50 impressions and 5 engagements has the same rate as a post with 5,000 impressions and 500 engagements: both are 10 percent. The rate removes the size of the audience from the comparison, so it shows how the content landed.
+
+I still read the raw counts next to the rate. A high rate on 40 impressions can be luck, because one reply from a friend moves the number a lot. A high rate on 4,000 impressions carries more weight. That is my reading, not an X rule, and it is the reason I never judge a post by the rate alone. The [engagement rate article](/en/blog/x-engagement-rate-explained) has the worked arithmetic and a table of how much one engagement moves the rate at different impression counts.
+
+[Five published engagement rate benchmarks](/en/blog/x-engagement-rate-benchmarks) show how wide the reported range is, and the [engagement rate calculator](/en/blog/x-engagement-rate-calculator) does the arithmetic.
+
+One warning belongs here. X's engagements include clicks anywhere on the post, and the engagement rate is engagements divided by impressions, so those clicks move the rate too. Brandwatch says X's engagements also count engagements on reposts of and replies to the original post, which "can dramatically inflate" X's results ([Brandwatch: X content metrics](https://social-media-management-help.brandwatch.com/en/articles/17449937-x-twitter-content-metrics-in-measure)). That is a third-party reading. Use one tool for the whole comparison, and do not mix X's rate with a rate from somewhere else.
+
+## Read profile clicks and follows separately
+
+A like can be a reflex. A profile click means the reader wanted to know who wrote the post. In my view, a profile click is closer to interest than a like is, because it is a step toward a follow. I read profile clicks as an interest signal, and I keep them in the same row as the rate when I plan the next post.
+
+Follows is a different metric. X defines it as the total number of times someone began following you directly from your post ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). That is the closest the dashboard gets to a count of new followers from a single post. It is not the same as your total follower count, and a post with a high follow number can still have a low rate.
+
+Read the two together. A post with many profile clicks and few follows says the readers were curious but did not commit, so the next post should make the profile promise clearer. A post with follows and few profile clicks is unusual, and I check whether the follows came from a repost or a reply thread rather than from the post's text.
+
+## Know what the views count is
+
+The view count is not the impression count. X's view counts page says that anyone who is logged in and views a post counts as a view, wherever they see it, and whether or not they follow the author. Looking at your own post counts too. Views are not unique, so a post seen on the web and then on a phone counts twice ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)).
+
+That makes the view count a load count, not a head count. It is useful for seeing how often a post was opened, and it is weaker for seeing how many people opened it. Some post types do not have view counts at all. X lists Community posts, Circle posts and older posts as types without view counts, so a missing count is not a zero.
+
+## Video needs its own rules
+
+Video posts add two more rules. First, X's Video Activity Dashboard defines the view rate as the rate at which your video is "watched in 50% view for 2 seconds or more, or when someone clicks to expand/unmute your video" ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). That definition is stricter than a simple impression, so a video can show many impressions and a much smaller view total.
+
+Second, Media Studio is a Premium-tier feature ([X Help Center: Premium](https://help.x.com/en/using-x/x-premium)), so a Basic account may not have its video analytics at all. If you compare a video with a text post, the counts are measuring different things. I keep videos in a separate row in my notes, and I compare only videos with videos.
+
+## Use the export for the organic and promoted split
+
+The CSV export is more detailed than the post list. For an organic-only account, the promoted part is empty, but the layout is still worth knowing. If you run an ad on a post, the promoted metrics sit in a separate row, and you need to keep them out of your organic comparison.
+
+The page says the export includes permalinks and is broken down into organic and promoted metrics, but it does not list the export columns, so I check the column names in my own file before I build a formula on them ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). Those columns are what answer the question I ask most often: what did the reader do after they saw the post? The dashboard shows the rate, and the export shows the post-level data behind it.
+
+## Wait before you judge a post
+
+X says post metrics are usually updated within a few seconds. It also says its systems can take up to 36 hours to stabilize, so the numbers on a post can shift for a day and a half ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). A post that looks weak in the first hour may look normal after a day, and a post that looks strong in the first hour may settle lower.
+
+That is why my weekly check only looks at posts older than that window. The routine below is the one I run, in order.
+
+For a repeatable review of one post, see [review a single X post's performance](/en/blog/review-single-x-post-performance).
+
+<Timeline items={[{ date: "Seconds", title: "Post metrics usually begin to update", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { date: "Up to 36 hours", title: "Systems stabilize, and the numbers can still move", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { date: "After 36 hours", title: "Read the post, then compare it with posts of the same format" }]} />
+
+<Loop label="Weekly check" steps={[{ title: "Pick the posts", text: "Choose posts older than 36 hours, grouped by format." }, { title: "Read the rate", text: "Engagements divided by impressions, inputs written down." }, { title: "Check profile clicks", text: "See who wanted to know more, and which posts became follows." }, { title: "Repeat the shape", text: "Write one new post in the same format, then check it in a week." }]} highlight={2} note="Compare with your own posts, not with someone else's." />
+
+## Build a weekly routine
+
+The weekly routine is short on purpose. Too many numbers at once make the decision for you, and the decision is usually the post that went viral last week. I keep the routine to one page, with the same rows and the same columns each time.
+
+A weekly check works best on a fixed day. For example, on Monday export the last seven days of posts that are older than 36 hours. The export is set to UTC/GMT, so read its dates in UTC ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). Paste the rows into a sheet with one row per post, and add the format, the topic and the first line. Then read the rate, the profile clicks and the follows, in that order. Last, write one sentence about the shape that worked and one about the shape that did not. Those two sentences are the input for the next week's plan.
+
+I do not change the routine when a week looks strange. A strange week is the case where the routine matters most, because it stops me from reacting to a single number.
+
+## Worked example, labelled as an illustration
+
+The example below is made up. It is not from any account and not from X. It shows the reading process on three weeks of numbers for a fictional founder who posts single posts and one thread per week. The point is the direction, not the size.
+
+
+<Table caption="Illustration: the weekly note, with the same columns every week" head={["Week", "Impressions (total)", "Profile clicks", "Follows from posts", "What I posted"]} rows={[["Week 1", "18,000", "120", "14", "Five single posts, no thread"], ["Week 2", "19,500", "150", "18", "Five single posts, one thread on pricing"], ["Week 3", "17,800", "190", "27", "Four single posts, one thread on a failed launch"]]} />
+
+Read the table across the rows. Impressions are flat, so the reach did not change much. Profile clicks and follows rise, which says the readers who saw the posts wanted more. The table has no engagement column, so it cannot show the rate. The first thread appeared in week 2, and week 3 also had one fewer single post, so the format is not the only thing that changed. One week is not enough to call that a pattern. Three weeks in one direction is a reason to act, and the next step is to repeat the format once more and check again.
+
+## What a clean week looks like
+
+A clean week is one where I can explain every number in the note without guessing. That does not mean the numbers went up. A flat week with the same formats, the same posting days and a rate that moved less than a point is a clean week, and it is useful because it sets the baseline the next change is measured against.
+
+A messy week is one where the format changed, a post went viral, or the export was incomplete. I still write it down, but I mark it as messy, and I do not use it as a baseline. A video or an unplanned thread changes the format, and those formats load differently, so their counts are not comparable with single posts.
+
+The distinction keeps the comparison honest. Without it, every strong week looks like a success and every weak week looks like a failure, and the routine turns into a mood tracker. With it, the routine tells me which weeks I can learn from.
+
+Two checks make a week clean. First, the same number of posts in each format as the week before, or a written note of the difference. Second, no post in the week is younger than 36 hours at the time of the export. If the second check fails, I wait a day and export again, rather than fixing the numbers in my head.
+
+## Common mistakes
+
+<ProsCons pros={["Read impressions before the rate", "Wait up to 36 hours before you judge a post", "Compare posts of the same format and week", "Keep the export file name with its date range"]} cons={["Judge a post in the first hour", "Compare a video with a text post", "Add impressions and views together", "Read a missing view count as zero"]} />
+
+The most expensive mistake is judging by the dashboard's first screen. The top of the list is the newest post, and the newest post is the one still settling. The second most expensive mistake is to compare a single post with a thread, because the two formats do not load in the same way.
+
+A third mistake is to read the numbers as a verdict on the writer. A low rate tells you about one post, not about you. A week of high impressions and low follows is a strong signal about the profile, and it is a different problem from the posts.
+
+## Questions I ask of the data
+
+The numbers answer specific questions. Asking the same questions every week keeps the reading honest, and it stops the dashboard from setting the agenda for you.
+
+- Did the impressions move, and in which direction? A flat line says the reach stayed the same, and a rise says the posts were served more widely.
+- Did the rate move in the same direction as the impressions? If both rose, the content is holding its shape at a bigger scale.
+- Did profile clicks move with the rate? If clicks rose and the rate did not, the readers are interested but the post did not earn the click on its own.
+- Did follows follow? If follows rose, the profile promise matched the post. If not, the profile may need a clearer line.
+- Did the format change? If it did, the comparison is not fair until you check the format again.
+
+## Where the sources disagree or stay silent
+
+X's pages are clear on the definitions and the timing. They are less clear on a few points that matter for a founder who reads the numbers every week. The impressions definition is written in ad terms, and X's page does not spell out how an organic repeat view is counted as an impression. Compare a number only with the same metric, from the same screen and date range.
+
+Leave out third-party averages for engagement rates, because you cannot tie them back to X's definitions or to an account like yours. When you cannot verify a number from X, leave it out, or mark it as your own estimate.
+
+## Which page defines each number
+
+The reading order works only if each number has a named source. The Post Activity Dashboard holds the definitions for impressions, engagements, the engagement rate and follows, and it is the page this article quotes for the organic numbers ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)).
+
+The view count has its own page, and X defines it as logged-in views on any surface ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)). Media Studio, the video tool, is a Premium-tier feature ([X Help Center: Premium](https://help.x.com/en/using-x/x-premium)). X's marketing page describes the post activity dashboard as the place for every post's activity, and it describes an audience insights view for followers and engagers ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)).
+
+When two pages disagree, this article follows the dashboard, because it is the place the numbers come from. The clearest example is the organic impressions conflict described in the impressions article ([X impressions explained](/en/blog/x-impressions-explained)). I would rather state the conflict than pick the more convenient page.
+
+## How PostMine reads the trend
+
+PostMine's Analytics page shows your account's trends, so the trend is visible without opening each post. It can import an account overview CSV for past days, undo the last import, and export the daily CSV, so the record stays on your side if the dashboard changes ([PostMine quickstart](https://postmine.tech/en/docs)). My Replies, under Engage, lists the replies you sent and how each one performs, which helps when the question is about replies rather than posts.
+
+Keep your own record in the export. A bad week stays visible after the dashboard moves on, and a weekly note lets you check the trend against the daily numbers. That is the practical reason to trust a trend over any single day.
+
+<ProductCta>PostMine's Analytics shows your account's trends and can import an account overview CSV, so you read the trend and not one post.</ProductCta>
+
+## Use the trend, not one post
+
+The useful question is not "did this post do well?" but "did my numbers move in the same direction for three weeks?" One week can be noise. Three weeks in one direction is a pattern worth acting on. A single high day can come from a reply by a large account, and it tells you very little about the next post.
+
+Note one more thing. A trend in your numbers is partly a trend in what you posted. If you changed the format, the topic and the bio in the same month, the trend belongs to the whole change, not to one item. That is why I change one thing at a time when I can, and why I write each change in the same notes as the numbers.
+
+
+<Sources checked="2026-11-09">
+
+- [X Business Help: Post and Video Activity Dashboards (definitions, analytics.x.com access, 36-hour stabilization, export limits)](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)
+- [X Help Center: View counts](https://help.x.com/en/using-x/view-counts)
+- [X Help Center: Premium (Media Studio is a Premium-tier feature)](https://help.x.com/en/using-x/x-premium)
+- [X Subscriptions post on the December 2024 analytics update](https://x.com/Subscriptions/status/1865001079936524670)
+- [Brandwatch: X (Twitter) content metrics (third-party note on clicks in the rate)](https://social-media-management-help.brandwatch.com/en/articles/17449937-x-twitter-content-metrics-in-measure)
+- [PostMine quickstart (Analytics, CSV import and export, My Replies)](https://postmine.tech/en/docs)
+
+</Sources>

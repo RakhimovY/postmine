@@ -1,0 +1,146 @@
+---
+title: How to move X bookmarks into a research workspace
+description: A bookmark list becomes a working research file once you move it into a workspace with fixed fields, a link to every source and a status for every row. Here is the move, the fields that matter, and the data rules that apply to what you keep.
+slug: move-x-bookmarks-research-workspace
+topic: Research
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - Move bookmarks into a workspace with a fixed set of fields, so every row can be sorted, filtered and checked later.
+  - Keep the link to the source post on every row, and check it before you repeat any claim from it.
+  - Keep only what you use, and never redistribute stored posts at scale or use them to train models.
+  - PostMine does not import bookmarks, so the workspace lives in your own tool and the drafts move into PostMine one at a time.
+faq:
+  - q: "Which workspace should I use for bookmarks?"
+    a: "Use one you already open every week. A spreadsheet, a notes database or a project board all work, as long as each row has fixed fields and a source link. X's 2022 developer announcement names Notion and Trello as examples of tools a developer can connect to bookmarks."
+  - q: "Can the workspace stay in sync with my bookmarks?"
+    a: "I could not confirm a sync feature from the X pages I could open. Plan on a manual move or a scheduled export that you run yourself, and treat the workspace as a snapshot."
+  - q: "Can I publish a post straight from the workspace?"
+    a: "Not from the bookmark row. Write a draft in PostMine's composer, keep it in Drafts while you review it, and schedule it only when it passes."
+  - q: "Is it allowed to keep copies of other people's posts?"
+    a: "The developer guidelines list bookmarking as \"Fine for personal/automated use.\" They say nothing about storing copies, and copies pulled through the API carry deletion duties. Do not redistribute stored posts at scale or use them to train models, because the guidelines prohibit both."
+---
+
+A bookmark export is a list of links. A research workspace is a list you can work with. The difference is fields, status and a source on every row, and most of the value comes from those three things. Moving bookmarks into a workspace is simple, but it is easy to do badly, so that the list stops being useful within a month.
+
+This article describes the move in order: what to prepare, which fields to keep, how to import without losing the source, and which data rules apply to what you store. It does not assume that any tool syncs with X automatically, because I could not confirm that from the pages I could open.
+
+## Prepare the list before you move it
+The move is a data handling step, so check the rules before you automate it. X's [Help Center page on bookmarks](https://help.x.com/en/using-x/bookmarks) says bookmarks are private and viewable only to you, and it describes no export. [X's terms](https://x.com/en/tos) say you cannot scrape the Services without express written permission. If you use an app to move the list, [X's automation rules](https://help.x.com/en/rules-and-policies/x-automation) make you responsible for what that app does with your account. The [API pricing update, effective April 20, 2026](https://devcommunity.x.com/t/x-api-pricing-update-owned-reads-now-0-001-other-changes-effective-april-20-2026/263025), lists $0.001 per resource for an owned bookmark read, so check what a tool charges per read. When you check a saved row against the original post, [advanced search](https://help.x.com/en/using-x/x-advanced-search) can filter posts by words and dates.
+
+
+**Clean the list first, because a messy import is hard to fix.** Start from the export or the copy you already have. Remove exact duplicates, delete the rows you already marked as deleted, and check the first and last rows against your notes. A small cleanup at this stage saves an hour later.
+
+Decide the workspace before the move. The workspace should be a tool you open every week, because a list you never open will drift out of date. A spreadsheet is a workable choice. A notes database works if you already use it daily. Choose one, and do not split the list across two tools, because a row in one tool will not know about the status in the other.
+
+<Steps>
+
+1. **Remove duplicates and rows already marked as deleted.** Keep one row per post.
+2. **Prepare the fields.** Create the columns before you import: source link, author, saved date, reason, topic, status and next action.
+3. **Move a small batch first.** Import twenty rows, check every field, then move the rest.
+4. **Check the source link on each row.** A link that no longer opens should be marked as referenced or deleted, not left as kept.
+5. **Set the weekly review to use the workspace.** The sort happens there, not in the raw export.
+
+</Steps>
+
+## The fields that make the workspace useful
+
+**Every row needs a source link, because the link is how you verify a claim.** Keep the fields short and fixed, so that you can sort and filter them. Four fields carry most of the value.
+
+- **Source link.** The address of the original post. Every other field depends on it, because it lets you check a claim before you repeat it.
+- **Author and saved date.** The account that wrote the post and the day you saved it. These two fields tell you how old a row is and who to credit if you quote the idea.
+- **Reason and topic.** The reason the post matters, in one sentence, and a topic from a fixed list. The same list you use for sorting should be the one that filters the workspace.
+- **Status and next action.** Kept, drafted, referenced or deleted, plus the concrete next step.
+
+<Table caption="A workspace row, with illustrative values" head={["Field", "Example value", "Why it is there"]} rows={[["Source link", "The post's address on X", "Lets you check the claim before you use it"], ["Author", "The account that wrote it", "Lets you credit the idea correctly"], ["Saved date", "The day you saved it", "Shows how old the row is"], ["Reason", "Gives a concrete example for a mistakes section", "Explains why you saved it"], ["Topic", "Scheduling", "Lets you filter by theme"], ["Status", "Kept", "Lets you find the rows that need a decision"], ["Next action", "Draft one section this week", "Turns the row into work"]]} />
+
+The example row is an illustration with made-up values. The point is the shape: every row has a source, a reason and a next action, and the status says what to do next.
+
+<Figure src="/blog/move-x-bookmarks-research-workspace/infographic.webp" alt="Every row needs a source: a source link, a reason, a topic, a status and a next action. No source, no claim." />
+
+The rules for what a workspace may hold come from X's [developer guidelines](https://docs.x.com/developer-guidelines), which list bookmarks as fine for personal use, prohibit using X data to train machine learning models, and set 1.5 million Post IDs per 30 days as the redistribution line. The [2022 bookmarks announcement](https://devcommunity.x.com/t/build-with-bookmarks-on-the-twitter-api-v2/168804) names Notion and Trello as examples of connected tools. The [export reference](https://docs.x.com/x-api/users/get-bookmarks) describes the read that a workspace import would depend on.
+
+## Check every claim against its source
+
+**A saved post can quote a number or a study, and the quote may be wrong.** Before you repeat any claim from a workspace row, open the source link and check the claim against the original. If the original is a study, open the study rather than a summary of it. If the original is a post that cites a source, follow the citation to the document.
+
+Record the check in the row. A status of "kept, checked" is different from "kept, not checked", and the difference matters when you come back to the row later. A claim that you could not check is a claim you should not repeat, however well it fits your argument.
+
+<Callout type="warning">Do not treat a saved post as proof. A post can be wrong, out of date or quoted out of context. The source link is the only way to know what the claim actually says.</Callout>
+
+## Move the list without losing the source
+
+**Imports can drop the source link.** Some copy and paste routes drop the link and keep the text. Check that the link field is filled on every row after the import, and count the rows that lack a link. If the number is above zero, fix it before you do anything else.
+
+If a row has no source link, do not guess one. Mark the row as "no source", write the reason you saved it, and decide whether it is worth keeping. A row you cannot trace is a row you should not use for a public claim.
+
+## A worked move, with illustrative numbers
+
+The following move is an illustration, not a real account. A founder has an export of 180 saved posts, and she wants them in a workspace with the seven fields described above. She has one afternoon, and she plans the move in four passes.
+
+In the first pass she removes exact duplicates and the rows she had already marked for deletion. That takes the list from 180 to 152 rows. In the second pass she creates the columns and imports twenty rows as a test. She checks every field on those twenty, and she finds that the source link was dropped on three rows, because the first import used a copy route that kept only the text. She fixes the route, reimports those three, and confirms all twenty have a link.
+
+In the third pass she imports the remaining rows and counts the blanks. Two rows have no source link, and she marks them "no source" and decides to delete them, because she cannot trace either one. In the fourth pass she sets the status for each kept row. Ninety-one rows become "kept", and the rest are "referenced" or "deleted". The workspace now holds 91 active rows, a number she writes at the top as her review limit.
+
+The afternoon's work did three things. It removed duplicates, it checked the source link on every row, and it set a limit she can enforce in each weekly review. The move did not make the list complete or current. It made the list something she can check, which is the difference that matters for research.
+
+## Keep the workspace small and dated
+
+**A workspace that keeps growing stops being a workspace.** Set a rule for how many rows you keep, and enforce it in the weekly review. The rule can be a number, such as one hundred active rows, or a time, such as rows older than six weeks move to an archive. Either works, as long as you apply it.
+
+Date each change in the notes field, so that you can see what the workspace looked like when you made a decision. A dated note is the difference between a list that teaches you something and a list that only repeats what you already knew.
+
+## The data rules for what you keep
+
+**The developer guidelines set the boundary for stored posts.** They list bookmarks as "Fine for personal/automated use." They say nothing about storing copies. They prohibit using X data to train machine learning models, with an exception for Grok. They also cap redistribution, and name sharing more than 1.5 million Post IDs in a 30-day period as excessive. A personal research workspace of a few hundred rows is far from those limits, but it is worth knowing where they are.
+
+Practical rules follow from that. Keep only what you use. Do not publish your workspace as a public dataset. Do not feed stored posts to a model that trains on them. If you share the workspace with a team, share the reasons and the links, and treat the saved posts as material for personal reference, not as a public archive.
+
+## Mistakes that break a research workspace
+
+**Mistake one: importing without fields.** A list of links with no structure cannot be sorted or filtered, so it will sit unused.
+
+**Mistake two: dropping the source link.** A row without a source is a claim without a check. Make the link field required.
+
+**Mistake three: keeping two copies in two tools.** The copies will drift, and the status will disagree. Pick one workspace.
+
+**Mistake four: never archiving.** A list that grows forever is read by nobody. Move old rows out each month.
+
+**Mistake five: treating the workspace as a publishing queue.** A research row becomes a draft, and the draft goes to the queue when it passes review. The row itself should never be published.
+
+## Edge cases in the move
+
+**Deleted or changed posts.** A saved post can disappear or change after you saved it. When you check the source link and find a change, record the change in the notes, and mark the row as referenced rather than kept.
+
+**Threads.** A thread is several posts. Store the thread as one row with its first post as the source link, and note how many parts it has.
+
+**Media.** Images and videos in a saved post may not survive a move. Store the source link, and keep any media you need as a separate file with its own row.
+
+**Language.** A saved post may be in a language you do not read well. Add a language field, and mark rows that need a translation check before you use them.
+
+## How PostMine fits the workspace
+I build PostMine, which this article mentions.
+
+**PostMine does not import your bookmarks.** Its [privacy text](https://postmine.tech/en/privacy) says it no longer reads your X bookmarks, and that imported bookmarks are not displayed on any screen, and Home recommendations do not use them. The workspace stays in your own tool. When a row becomes a draft, write it in PostMine's composer, keep it in Drafts while you review it, and schedule it when it passes.
+
+<ProductCta>Write the draft from your workspace row in PostMine's composer, keep it in Drafts while you review it, and schedule it when it passes. PostMine does not read your X bookmarks.</ProductCta>
+
+The [organize guide](/en/blog/organize-x-bookmarks-research-workflow) explains the sort that feeds the workspace, and the [export guide](/en/blog/export-x-bookmarks-options-limits) explains the routes for getting the list out of X in the first place. The [batch guide](/en/blog/bulk-schedule-x-posts) shows how drafts from the workspace move into a queue.
+
+## Keeping rows honest after the move
+
+The move is a snapshot, and rows change after it. Posts are edited, deleted or moved to new accounts, and the claims you copied can go stale. Set a simple rule for the first month after the move: open the source link for every row you use in a draft, and write the date of the check next to the row. A row with an old check date is a row to recheck before you repeat any of its claims.
+
+The [export guide](/en/blog/export-x-bookmarks-options-limits) explains why an export is a snapshot, and why a later export will not always match the first one. Treat every move the same way. Note the date, the source and the check, and assume that the workspace shows what you knew on the day of the move, not what is true today.
+
+<Sources checked="2026-11-09">
+
+- [X developer guidelines: rules table for bookmarks, data use and redistribution](https://docs.x.com/developer-guidelines)
+- [X Developers: Build with Bookmarks on the Twitter API v2 (March 24, 2022, examples of connected tools)](https://devcommunity.x.com/t/build-with-bookmarks-on-the-twitter-api-v2/168804)
+
+- [X Help Center: About Bookmarks (private, viewable only to you)](https://help.x.com/en/using-x/bookmarks)
+- [X Help Center: Advanced search, filter by words, people, places and dates](https://help.x.com/en/using-x/x-advanced-search)
+- [X Terms of Service: acceptable use, and no scraping without express written permission](https://x.com/en/tos)
+</Sources>

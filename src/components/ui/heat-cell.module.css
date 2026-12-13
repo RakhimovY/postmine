@@ -1,0 +1,94 @@
+/* HeatCell (ui/heat-cell.tsx): one day cell of a heat map. The size comes from the consumer's tokens (--heat-w, --heat-h);
+   the colours from --heat-observed and --heat-empty set on the consumer's panel. The font, colour and alignment resets keep a
+   native button looking like the span it replaces. */
+.heatCell {
+  display: block;
+  width: var(--heat-w);
+  height: var(--heat-h);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  line-height: 0;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-focus);
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}
+
+/* An observed day is the heat colour at its strength; unknown and loading cells are never painted as data. */
+.heatCell:not([data-loading]):not([data-gap='true']):not([data-zero='true']) {
+  background: var(--heat-observed);
+}
+
+.heatCell[data-zero='true'] {
+  background: var(--heat-empty);
+}
+
+.heatCell[data-gap='true'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--heat-empty, var(--surface-3));
+}
+
+.heatCell[data-gap='true'][data-future='true'],
+.heatCell[data-padding] {
+  background: transparent;
+  box-shadow: none;
+  visibility: hidden;
+}
+
+.heatCell[data-future='true'] {
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.heatCell[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Hover and keyboard focus show the same state; the tooltip comes from Hint on the same element. */
+.heatCell:not([data-padding]):not([data-future='true']):hover {
+  outline: 1px solid var(--text);
+  outline-offset: 1px;
+}
+
+.heatCell:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Month shape: a box with the day number at its top-left. */
+.heatCell[data-shape='month'] {
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: var(--space-inline);
+  box-sizing: border-box;
+  font: var(--type-caption);
+  line-height: 1;
+  color: var(--text);
+}
+
+/* A3e, first load and every Period change: the real cell starts in the skeleton tone in its own slot and fades to its colour,
+   staggered by position (capped). No scale and no full-strength frame before its data. */
+@keyframes cellReveal {
+  from { background-color: var(--surface-3); opacity: 1; }
+}
+
+.heatCell[data-reveal] {
+  animation: cellReveal 360ms var(--ease-out, ease-out) backwards;
+  animation-delay: min(calc(var(--i) * 6ms), 480ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heatCell[data-reveal] {
+    animation: none;
+  }
+}

@@ -1,0 +1,139 @@
+/* Queue's workspace overrides; they exist only while the Queue section is mounted. The DashPage header owns the page title. */
+:global([data-workspace-region="main"]):has(.section) { padding: 0; }
+:global([data-workspace-region="sources"]):has(.section) { grid-template-rows: minmax(0, 1fr); border: 0; border-radius: 0; background: var(--bg); }
+:global([data-workspace-region="sources"]):has(.section) > :global([data-workspace-source-header]) { display: none; }
+.section { width: 100%; min-width: 0; padding: 0 0 32px; color: var(--text); }
+.selection { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* The toolbar's right-hand group (Select, then the list/calendar switch): one row, one gap, end-pinned by its DashPageAction. */
+.toolbarGroup { display: flex; align-items: center; gap: 8px; }
+.switch { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.switch button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; color: var(--muted); }
+.switch button + button { border-inline-start: 1px solid var(--border); }
+.switch button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+.count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.body { padding-top: 12px; }
+.cards { --masonry-row-gap: 16px; --masonry-column-gap: 16px; }
+/* Approved Queue mock list: `flex flex-col gap-2 text-sm`; day header `mt-2 min-h-[30px] text-base` with `small.opacity-60.ml-2`; slot `border px-4 py-2 rounded-lg gap-4`, time `pl-6`. */
+.list { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border: 0 none; font: 500 14px/20px var(--font-ui); }
+.body:has(> .list) { padding-top: 0; }
+.day { display: contents; }
+.dayHead { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-top: 8px; font: 500 16px/24px var(--font-ui); }
+.dayHead h2 { display: inline-flex; align-items: center; margin: 0; color: var(--text); font: 500 16px/24px var(--font-ui); cursor: default; }
+.dayHead small { margin-left: 8px; opacity: .6; font-size: 12.8px; cursor: default; }
+.zoneInline { margin-left: 8px; padding: 0; border: 0 solid var(--border); background: none; color: inherit; opacity: .6; font: 500 12px/16px var(--font-ui); cursor: pointer; }
+.zoneInline:hover:not(:disabled) { opacity: 1; }
+.slot { min-width: 0; }
+/* Dark: the mock's slate-100/40 time on a slate-100/5 slot (token RGB + mock alpha), like the Home queue rows. */
+.slotTime { padding-left: 24px; color: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent)); font: 500 14px/20px var(--font-ui); font-variant-numeric: tabular-nums; }
+.emptySlot { position: relative; display: flex; align-items: center; gap: 16px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px; background: light-dark(var(--surface), color-mix(in srgb, var(--text) 5%, transparent)); cursor: pointer; outline: none; transition-duration: 200ms; }
+.emptySlot:hover { border-color: var(--muted); }
+.emptySlot:hover .slotTime { color: var(--text); }
+.emptySlot:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.slotTimeBar { display: block; width: 65px; height: 14px; margin: 3px 0; }
+/* The unknown-geometry busy indicator (UXR-6): centred in the list body, spaced by the shared block token. */
+.loadingSpinner { display: flex; justify-content: center; padding-block: var(--space-block); }
+.calendarSlot { width: 100%; padding: 5px; border: 1px dashed var(--border); border-radius: 6px; color: var(--muted-2); font-size: 11px; }
+.planSelect { display: flex; gap: 4px; min-width: 0; align-items: center; }
+.editBody { display: block; min-width: 0; font: 500 16px/24px var(--font-ui); }
+.timeList { display: flex; flex-direction: column; max-height: min(50vh, 450px); overflow-y: auto; }
+.timeHead, .timeRow { display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr)) 28px; align-items: center; gap: 4px; padding: 8px 0; }
+.timeHead { position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--muted); font: 500 12px/16px var(--font-ui); }
+.timeRow + .timeRow { border-top: 1px solid var(--border); }
+/* The chip wrapper is transparent on every width: its chips sit in the row's own columns (phone: one line per time, see the phone block). */
+.dayChips { display: contents; }
+.dayShort { display: none; }
+.dayLong { display: inline; }
+.addRow { margin-top: 8px; }
+.dayChip { display: flex; align-items: center; justify-content: center; height: 30px; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-pill); color: var(--muted); font: 500 12px/16px var(--font-ui); cursor: pointer; transition: background-color var(--t-fast), color var(--t-fast); }
+.dayChip:has(input:checked) { border-color: var(--accent); background: var(--accent-dim); color: var(--text); }
+.dayChip:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+.dayChip:has(input:disabled) { opacity: .5; cursor: default; }
+.graphWindow { margin-left: 8px; color: var(--muted); font: 400 13px/20px var(--font-ui); }
+.weekHead { text-align: center; color: var(--muted); cursor: pointer; }
+.weekHead:has(input:checked) { color: var(--accent); }
+.weekHead:has(input:disabled) { cursor: default; opacity: .5; }
+.timeTrigger { padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.timeTrigger:hover:not(:disabled) { color: var(--accent); }
+.zoneTrigger { gap: 4px; padding-inline: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.zoneField { justify-content: flex-start; gap: 8px; max-width: 100%; height: auto; min-height: 38px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-input); background: var(--bg-2); color: var(--text); font: 400 14px/20px var(--font-ui); }
+.zoneField:hover:not(:disabled) { background: var(--surface-2); }
+.zoneField > svg { flex: none; opacity: .6; }
+.zoneField > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zoneField > small { color: var(--muted-2); font-size: 12px; }
+.zoneField > svg:last-child { margin-left: 12px; }
+.rowDelete { display: inline-block; padding: 0; border: 0; background: none; color: var(--muted); line-height: 0; vertical-align: middle; cursor: pointer; }
+.rowDelete:hover:not(:disabled) { color: var(--text); }
+.rowDelete:disabled { opacity: .5; cursor: not-allowed; }
+.naturalRow { margin-top: 8px; text-align: center; }
+.naturalize { padding: 0; border: 0; background: none; color: var(--accent); font: 500 14px/20px var(--font-ui); cursor: pointer; transition: color 150ms; }
+.naturalize:disabled { opacity: .5; cursor: default; }
+.editDivider { margin: 16px 0; border: 0; border-top: 1px solid var(--border); }
+.editSection { margin-top: 24px; }
+.popupLayer { z-index: var(--z-workspace-popup); }
+.popupLayer[data-modal-popup="true"] { z-index: var(--z-modal-popup); }
+.popup { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow-pop); padding: 10px; font-family: var(--font-ui); }
+.timezonePopup { width: min(400px, calc(100vw - 24px)); }
+.zoneSearch { width: 100%; }
+.zoneOptions { max-height: 240px; overflow-y: auto; margin-top: 8px; }
+.zoneOption { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.zoneOption small { grid-column: 1; color: var(--muted); }
+.zoneOption span:last-child { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--muted); }
+.zoneOption[aria-selected="true"] { color: var(--accent); }
+.timePopup { width: 126px; padding: 5px; }
+.timeColumns { display: flex; height: 216px; }
+.timeColumns > div { flex: 1; overflow-y: auto; }
+.timeColumns > div + div { border-left: 1px solid var(--border); }
+.timeColumns button { display: block; width: 100%; height: 28px; font-size: 13px; }
+.timeColumns button[aria-pressed="true"] { color: var(--accent); background: var(--surface-3); }
+.timeApply { width: 100%; margin-top: 5px; }
+.graph { display: block; }
+.graphLabel { margin: 0 0 24px; color: var(--text); font: 600 18px/28px var(--font-ui); text-align: center; }
+.bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; height: 320px; padding: 0 8px; }
+.bar { position: relative; flex: 1; height: 100%; padding: 0; border: 0; background: none; cursor: default; }
+.bar > span:not(.barPending) { position: absolute; bottom: 0; left: 0; width: 100%; border-radius: 4px 4px 0 0; background: var(--accent); transition: all 200ms; }
+.bar .barPending { position: absolute; bottom: 0; left: 0; width: 100%; height: 35%; border-radius: 4px 4px 0 0; }
+.axis { display: flex; align-items: flex-start; justify-content: space-between; margin-top: 8px; padding: 0 8px; color: var(--text); font: 500 12px/16px var(--font-ui); opacity: .6; }
+.axis > span { flex: 1; text-align: center; }
+.axisCaption { margin-top: 4px; color: var(--text); font: 500 12px/16px var(--font-ui); text-align: center; opacity: .4; }
+.generate { display: flex; align-items: center; justify-content: center; min-height: 38px; margin-top: 24px; text-align: center; }
+.generateRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font: 500 14px/20px var(--font-ui); }
+.generateButton { padding: 6px 12px; border: 0; border-radius: 8px; background: var(--text); color: var(--bg); font: inherit; cursor: pointer; transition: all 150ms; }
+.generateButton:active:not(:disabled) { transform: scale(.97); }
+.generateButton:disabled { opacity: .5; cursor: default; }
+.generateHint { color: var(--muted); }
+.zoneRow { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.zoneRow h3 { margin: 0; color: var(--text); font: 600 18px/28px var(--font-ui); }
+.candidateActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+@media (max-width: 639px) {
+  .section { padding: 0 0 16px; }
+  .heading h1 { font-size: 30px; line-height: 36px; }
+  .heading { gap: 8px; align-items: start; }
+  .calendar { display: none; }
+  .tabs { gap: 12px; margin-top: 12px; min-height: 42px; }
+  .tab { gap: 4px; font-size: 14px; }
+  .cards { --masonry-row-gap: 12px; }
+  .editBody { font-size: 12px; line-height: 16px; }
+  .bars { height: 192px; gap: 2px; padding: 0 4px; }
+  .graphLabel { margin-bottom: 16px; font-size: 16px; line-height: 24px; }
+  .editDivider { margin: 12px 0; }
+  .zoneRow { flex-direction: column; gap: 8px; }
+  
+
+  .timeList { max-height: none; overflow: visible; }
+  .timeHead { display: none; }
+  .timeRow { grid-template-columns: 64px repeat(7, minmax(0, 1fr)) 28px; row-gap: 0; padding: 8px 0; }
+  .timeRow > .timeTrigger { grid-column: 1; grid-row: 1; display: inline-flex; align-items: center; }
+  .timeRow > .rowDelete { grid-column: 9; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; }
+  .dayChips { display: contents; }
+  .dayChip { height: 28px; min-width: 0; }
+  .dayShort { display: inline; }
+  .dayLong { display: none; }
+  .naturalize { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+  .generateButton { min-height: var(--touch-target); }
+  .zoneField { min-height: var(--touch-target); }
+}
+
+
+@media (min-width: 640px) {
+  .phoneLoading { display: none; }
+}

@@ -1,0 +1,127 @@
+---
+title: "The X metrics that matter at each stage of a funnel"
+description: "How to map X's native metrics onto an awareness, interest, action and retention funnel, with the metric to read at each stage, the ones to ignore, and where the funnel breaks."
+slug: x-metrics-by-funnel-stage
+topic: Analytics
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - Map each stage of the funnel to one native metric, and read the metric only at its own stage.
+  - Impressions answer awareness, profile clicks and follows answer interest, and replies and conversations answer action.
+  - The funnel breaks where one stage converts poorly, so read the stage pairs, not the totals.
+  - X's native numbers stop before a sale. Measure the sale in your own system, and keep the X numbers as leading signals.
+faq:
+  - q: "Which stage should I optimize first?"
+    a: "Start with the stage that has the largest drop between two numbers you can read. For most accounts that is the step from profile click to follow, not the step from impression to view."
+  - q: "Can X analytics show a sale?"
+    a: "No. X's native numbers do not track purchases. Use a link, a call or a message in your own tools, and read the X numbers as leading signals."
+  - q: "How many funnel stages should I track?"
+    a: "Three or four is enough. More stages than that make the sheet hard to read, and each stage needs a metric you can read without guessing."
+  - q: "What about retention?"
+    a: "Retention on X shows as repeat engagement from the same readers. The native numbers do not identify repeat readers, so track retention by the replies and conversations that come back."
+---
+
+A funnel is a way to ask where readers drop out between seeing a post and doing what you want. On X the funnel is loose, because a single post can be seen by thousands and acted on by a few. That looseness is why one number alone can make an account look healthy or broken. The funnel gives each number a job.
+
+This article maps X's native metrics onto four stages: awareness, interest, action and retention. For each stage it names the metric to read, the metric to ignore, and the way the stage can break. It uses X's own definitions and states where the native numbers stop.
+
+<Figure src="/blog/x-metrics-by-funnel-stage/infographic.webp" alt="Four funnel stages on X: awareness with impressions, interest with profile clicks and follows, action with replies, and retention with repeat conversations" />
+
+## The four stages and their native metrics
+
+<Table caption="Funnel stages, the native metric for each, and the metric to ignore at that stage" head={["Stage", "Native metric to read", "Metric to ignore here", "Question it answers"]} rows={[["Awareness", "Impressions, as X defines them for the post", "Engagement rate on a tiny base", "Was the post served widely enough to judge?"], ["Interest", "Profile clicks and follows from the post", "Likes on their own", "Did readers want to know who wrote it?"], ["Action", "Replies and conversations that moved forward", "Total engagements", "Did the interest turn into a conversation?"], ["Retention", "Repeat replies and conversations from the same people", "One-off spikes", "Do people come back?"]]} />
+
+Awareness is the impressions column. X defines impressions as "times people were served an ad across any of X's various display surface areas" ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). That definition is written for ads, so I compare impressions across my own posts, not as a count of people. The [impressions article](/en/blog/x-impressions-explained) explains the caveat in more depth.
+
+Interest is the profile-click and follow column. X's dashboard reports follows that began from a post, and it reports profile clicks as part of the post's actions. These two numbers are the closest native signal to "this reader wants more." A post with many profile clicks and few follows says the interest is real but the profile does not yet convince.
+
+Action is the conversation. The native numbers include replies, but a reply count is not the same as a conversation that moved forward. I read replies by who wrote them and what happened next, because the conversation is where a reader becomes a contact. The native numbers do not show that step, so I record it by hand.
+
+Retention is the repeat. The native numbers do not identify the same reader across posts, so retention is a judgment you make from your notes. If the same people reply to you across weeks, the audience is staying. If the replies change every week, the audience is passing through.
+
+## Read the stage pairs, not the totals
+
+A funnel is only useful when you read two stages together. The drop between them is the diagnosis. The totals say how much happened, and the pairs say where it stopped.
+
+There are three pairs worth reading each week.
+
+- **Awareness to interest.** Impressions against profile clicks. A high impression count with few profile clicks says the post reached people who did not care about the author.
+- **Interest to action.** Profile clicks against replies. Many profile clicks and few replies says readers looked at you and had nothing to say, which often means the next post needs a question.
+- **Action to retention.** Replies against repeat conversations. Many first-time replies and few repeats says the posts start conversations that do not continue.
+
+Each pair maps to one fix. The first pair is about reach and topic, the second is about the post's invitation, and the third is about follow-up. Changing all three at once makes the next week unreadable, so change one pair at a time.
+
+<Timeline items={[{ date: "Week 1", title: "Write the four stage numbers in one row per post" }, { date: "Week 2", title: "Read the awareness to interest pair across formats" }, { date: "Week 3", title: "Change one thing that touches the weakest pair" }, { date: "Week 4", title: "Read the same pair again and write what moved" }]} />
+
+## Where the funnel breaks on X
+
+The funnel breaks in predictable places. Knowing the common break points helps you decide which pair to read first.
+
+The first break is between impressions and profile clicks. It happens when the post is served to people who have no reason to know you. The usual cause is a topic that is too broad, or a first line that could have been written by anyone. The fix is in the post, not the profile.
+
+The second break is between profile clicks and follows. It happens when the profile does not answer the question the reader arrived with. The fix is the bio and the pinned post, which the [profile audit checklist](/en/blog/x-profile-audit-checklist) covers in order.
+
+The third break is between replies and repeats. It happens when the posts start conversations but never give a second reason to return. The fix is a recurring format or a question that continues across posts.
+
+## What the native numbers stop before
+
+X's native numbers end at the action on X. They do not show a link click that became a sale, a direct message that became a call, or a sign-up that became a paying account. Those steps are real, and they are the reason a funnel exists, but they happen in your own tools.
+
+I keep those steps in a separate sheet and link them to the X numbers by date and post. The X numbers are leading signals. They tell you which posts are moving the first three stages, and the sales sheet tells you whether the moving posts are worth more. That split is my practice, not an X rule, and it keeps the X numbers from pretending to measure revenue.
+
+## Common mistakes
+
+- **Reading one metric for the whole funnel.** Impressions cannot tell you whether readers wanted to know you.
+- **Treating likes as the action stage.** A like is a reflex, and the action stage needs a conversation.
+- **Comparing stages across formats.** A thread and a single post reach different readers, so the pairs are only fair within one format.
+- **Reading the first hour.** The numbers settle over up to 36 hours, and a funnel built on early numbers breaks for no reason ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)).
+- **Adding more stages.** Four stages are enough. More stages add columns without adding decisions.
+
+<ProsCons pros={["One native metric per stage", "Stage pairs read each week", "One pair changed at a time", "Sales tracked in your own tools"]} cons={["Impressions read as a sale", "Likes read as a conversation", "Totals read without the pairs", "Five stages with no way to fill them"]} />
+
+## A worked example, labelled as an illustration
+
+The example below is made up and does not come from any account. A founder posts three formats for four weeks and tracks the pair from impressions to profile clicks. The single posts have high impressions and few profile clicks, which says they reach readers who do not know the author. The threads have fewer impressions and a much higher share of profile clicks, which says the threads reach a smaller group who want to know who wrote them. The founder keeps the threads, and changes the first line of the single posts to name the reader. That is a fix to one pair, read in the same format, and it is the reason the funnel is worth reading by pair.
+
+## The interest stage, and the click definition behind it
+
+The interest stage is the one most often misread, because the native numbers mix two kinds of click. The dashboard's engagement definition includes clicks on the name, @handle or profile photo of the author, along with clicks on links and on the post itself, all in one engagement total ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). A reader who taps the name is counted in the same total as one who opens a link, so the total cannot tell interest apart from curiosity.
+
+For an organic post, the Post Activity Dashboard lists profile clicks as a metric of their own, and profile clicks also sit inside the engagement total ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). So the interest stage can be read from profile clicks, but a high total does not tell you which kind of click led the way. The December 2024 update that [X Subscriptions](https://x.com/Subscriptions/status/1865001079936524670) pointed to added an engagements tile ([@ZachWarunek's update](https://x.com/ZachWarunek/status/1864881579081760844)). I keep profile clicks and follows in the same row as the stage pair, and I read them as parts of the total, not as an addition to it.
+
+X's marketing page adds one more layer for accounts that run ads. It describes a campaign dashboard for promoted posts, which "provides detailed performance metrics" for campaigns ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)). That dashboard is for promoted posts, so it does not measure the organic interest stage. Use it only when you compare a promoted post with its organic version, and keep the two in separate sheets.
+
+The practical rule for the interest stage is short. Read profile clicks per post, read follows per post, and write both beside the format. If the profile clicks rise and the follows do not, the profile is the next place to look, and the [profile analytics article](/en/blog/x-profile-analytics-visits-follows) explains how to read that gap.
+
+## Definitions that change the awareness stage
+
+The awareness stage is the one where X's definitions are most likely to be misread, because the dashboard describes impressions in ad terms. It reports impressions for organic posts, and it defines an impression as "Times people were served an ad across any of X's various display surface areas" ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). X's marketing page says the dashboard shows how many times users have "seen, reposted, liked, and replied to each post" ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)). Treat the awareness column as a served count on your screen, not as a precise reach number.
+
+X's view counts page gives a different awareness signal. It says a view counts logged-in users, on any surface, including Home, Search and Profiles, and that repeat views count and views are not unique ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)). A post can therefore have many views from a few readers, which is why I read views beside impressions and never add them together.
+
+The marketing page describes the post activity dashboard as showing "how many times X users have seen, reposted, liked, and replied to each post" ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)). That wording is the closest X comes to a plain awareness definition, and it still does not say how a repeat view is counted. For the awareness stage, I write the source beside each number, and I compare posts of the same format only, as the rest of this article advises.
+
+## Which stages the native numbers cannot reach
+
+Three of the four stages can be read from X's native numbers with some care, but the retention stage cannot be read directly, and the sale sits outside X altogether. The Post Activity Dashboard covers the post-level actions, and X's marketing page describes an audience insights view for followers and people who engaged with posts, with demographics and interests ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard), [X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)).
+
+Retention needs a repeat-reader count, and the pages I checked do not give one for organic posts. X's replies and mentions page says you can join conversations by replying to others and by mentioning them ([X Help Center: About replies and mentions](https://help.x.com/en/using-x/mentions-and-replies)). X's account page says it helps you "understand your audience", and the copy saved on 2026-11-09 asked for an upgrade ([x.com/i/account_analytics](https://x.com/i/account_analytics)). So the retention stage stays in your notes, with the names of readers who came back in your own conversation log.
+
+The sale is also outside the native pages. X's native numbers stop at the action on X, so a sale is measured in your own tools, and the X numbers are the leading signals that feed them.
+
+## Where PostMine fits
+
+PostMine's Analytics page shows your account's trends, and it can export the daily CSV, so the stage pairs can be read as a trend rather than a single post ([PostMine quickstart](https://postmine.tech/en/docs)). My Replies, under Engage, lists the replies you sent and how each one performs, which helps with the action stage. The sales steps stay in your own tools, and the PostMine docs I read do not describe them.
+
+<ProductCta>PostMine's Analytics and My Replies show the X numbers for the first three funnel stages, by trend and by reply.</ProductCta>
+
+For the full routine, read [how to read X analytics](/en/blog/how-to-read-x-analytics), and for the engagement arithmetic, read [X engagement rate explained](/en/blog/x-engagement-rate-explained).
+
+<Sources checked="2026-11-09">
+
+- [X Business Help: Post and Video Activity Dashboards (impressions, engagements, follows, 36-hour stabilization)](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)
+- [PostMine quickstart (Analytics, My Replies)](https://postmine.tech/en/docs)
+
+</Sources>

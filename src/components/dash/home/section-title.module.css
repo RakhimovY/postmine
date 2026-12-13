@@ -1,0 +1,8 @@
+/* The Home section heading: one class for every Home section title, so the first-steps title and "Today's signals" share
+   one size, weight, line height and colour. */
+.title { margin: 0; color: var(--text); font: 700 20px/28px var(--font-ui); }
+/* The heading row: the text, then a 20px icon after it (missions award, analytics airdrop). Every heading that has an icon
+   lays out through these three classes; the caller only sets the icon's colour. */
+.titleRow { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 1lh; }
+.titleText { min-width: 0; white-space: nowrap; }
+.titleIcon { flex: none; width: 20px; height: 20px; }

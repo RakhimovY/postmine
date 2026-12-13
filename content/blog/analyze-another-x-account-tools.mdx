@@ -1,0 +1,186 @@
+---
+title: "How to analyze another X account: the tools, what they can see and their limits"
+description: "What you can and cannot learn about another X account, which tools claim to show it (SuperX, ClimbX, Tweet Hunter and PostMine's public account audit), what X's terms say about gathering data, and a manual method that needs no tool. Checked 2026-11-10."
+slug: analyze-another-x-account-tools
+topic: Guide
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-10"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - "Another account's private analytics are not available to any tool. What is public is the profile, the posts, the replies and, on many posts, the view count, which X says anyone can see."
+  - "X's terms say you cannot scrape the Services without X's express written permission. X's automation rules prohibit non-API forms of automation, such as scripting the X website. Ask any tool how it gets its numbers before you connect or use it."
+  - "SuperX's free X Profile Analytics page shows likes, retweets, replies and bookmarks from the last 30 days for any public handle. ClimbX's X Bio Grader reads a handle's public profile and about 20 recent public posts. Tweet Hunter's worth tool is free and gives an estimate built from views and engagement."
+  - "PostMine's privacy page describes a public account audit. You enter a handle, it stores the public posts it reads, an AI model scores each post, and repeat audits within 24 hours reuse the stored result."
+  - "A manual method works without any tool: open 20 recent posts, write down views, replies and the post type, and compare. It costs an hour and it shows you what the tools estimate."
+faq:
+  - q: "Can I see another X account's analytics?"
+    a: "Not its private analytics. You can see its public profile and its posts. On many posts X shows a view count, and X says anyone on X can see view counts on posts. Private dashboards belong to the account owner."
+  - q: "Is it allowed to scrape X accounts with a tool?"
+    a: "X's terms say you cannot scrape the Services without X's express written permission, and its automation rules say non-API forms of automation, such as scripting the X website, may lead to suspension. Ask a tool which method it uses, and check its terms and X's current terms before you rely on it."
+  - q: "Are free X profile analyzers accurate?"
+    a: "They show public numbers, and their scores are estimates built on those numbers. SuperX's stats page, ClimbX's bio grader and PostMine's audit each say what they read or score. Check a score against the posts themselves before you act on it."
+  - q: "Can I analyze a competitor without a tool?"
+    a: "Yes. Open their last 20 posts, write down the views shown, replies, reposts and the type of each post, and look for the pattern across 20 posts, not one viral post. It is slow, and it needs no account access beyond your own."
+---
+
+I build PostMine, so read this page with that in mind. I wrote it to be checkable. Every tool claim below comes from a page I opened and checked on 2026-11-09 or 2026-11-10, or from X's terms and help pages checked on 2026-11-10. Where a tool's page does not say what it measures, I say so. Where a competitor is stronger, I say so.
+
+People ask this question for three reasons. They want to learn from a creator who is doing well. They want to size up a competitor. Or they want a benchmark for their own numbers. Each reason has a different right answer, and most of the tools below answer a narrower question than the one people ask. This guide separates what another account shows publicly from what only its owner can see, then sets the tools against that line.
+
+## What is public and what is private
+
+Start with the boundary, because every tool stops at it.
+
+**Public, visible to anyone:** the profile name, bio and follower count shown on the profile; the posts and replies on the account's timeline; and, on many posts, the view count. X's view-count help page says "Yes, whether you're the author or reader, anyone on X can see view counts on posts," and it lists exceptions: Community posts, Circle posts and older posts have no view count ([X Help Center: view counts](https://help.x.com/en/using-x/view-counts), checked 2026-11-10). For protected accounts, the page says followers can see view counts on the account's posts.
+
+**Private, visible only to the account owner:** the Post Activity Dashboard, which shows impressions and engagements for the owner's own posts with a 28-day default window, and the account-level analytics that X gates behind a paid subscription. X's Ads Help Center describes the dashboard for "your performance on X" ([X Ads Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard), read 2026-11-09). A third-party tool can show that dashboard only if the owner connects their account to it.
+
+So any claim about another account's impressions, saves, profile visits or audience breakdown is a claim no tool can verify from outside. When a tool shows that number for someone else, ask where it came from. In most cases it is an estimate.
+
+## What X's rules say about collecting data
+
+X's terms of service set the rule on gathering data from the site. The version effective October 9, 2026 says you "may not access the Services in any way other than through the currently available, published interfaces that we provide," and that "except as required by applicable law, you cannot scrape the Services without X's express written permission" ([X Terms of Service](https://x.com/en/tos), checked 2026-11-10). The same document says "crawling or scraping the Services in any form, for any purpose without our prior written consent is expressly prohibited" (same page).
+
+X's automation rules add the developer side. They say "Use non-API-based forms of automation, such as scripting the X website. The use of these techniques may result in the permanent suspension of your account" ([X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation), checked 2026-11-10).
+
+These lines matter here because a profile analyzer collects another account's public posts. X's rules point toward its API as the route for that kind of collection. Scripting the website is the method these lines name as a risk. Reading a page in your own browser is also a form of collection, and X's terms do not carve it out, so treat it with the same caution. The safest tools name their method in plain words. A tool that will not say how it collects data is the one to avoid.
+
+The rule does not say that analyzing a public account is forbidden. It says how you may collect the data. Ask the tool before you use it, and check X's current terms before you build a process around it.
+
+## The tools, one by one
+
+### SuperX: a free public-stats page
+
+SuperX's page at [superx.so/creators](https://superx.so/creators) is titled "X Profile Analytics | Free Twitter/X Stats for Any Account" ([SuperX](https://superx.so/creators), checked 2026-11-10). It says it shows "likes, retweets, replies, and bookmarks from the last 30 days," an AI "personality archetype," and a revenue estimate "based on engagement and posting volume." Its FAQ says "we pull their recent public tweets and engagement data," and "Everything is based on public data. No login or permissions needed." The FAQ calls the revenue figures "rough estimates based on engagement metrics and X's known monetization benchmarks."
+
+SuperX's tools menu, shown on its pricing page, also links to other free pages, including "Twitter Follower Counter" ([page](https://superx.so/twitter-counter)), "X Profile Audit" ([page](https://superx.so/x-profile-audit)) and "Shadowban Checker" ([page](https://superx.so/shadowban-checker)) ([SuperX pricing](https://superx.so/pricing), checked 2026-11-09). I did not open those pages, so I cannot say what they show.
+
+SuperX's Account Value page, [How Much Is My Twitter Account Worth?](https://superx.so/how-much-is-my-twitter-worth), is free and works on any public handle. It measures average views per post and engagement rate from up to 100 recent original posts. It sets a sponsored post price at $20 per 1,000 views, adjusted from 0.5x to 2x by engagement rate against a 2% baseline, and it projects 4 sponsored posts a month over 24 months. The page says X accounts "can't officially be bought or sold," so treat the figure as an estimate for sponsorship talks ([SuperX Account Value](https://superx.so/how-much-is-my-twitter-worth), checked 2026-11-10).
+
+SuperX's Chrome extension is a separate product. Its store listing says the extension "only reads data you already see on twitter.com," and the listing shows "Offers in-app purchases" with no free tier stated ([SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), checked 2026-11-09). "Only reads what you see" is the narrowest source among these tools: what your browser shows you, while you are signed in, on the pages you open. Its privacy tab also declares data categories that can leave your browser, so read the privacy terms too.
+
+### ClimbX's X Bio Grader
+
+ClimbX's free tools live at [climbx.so/tools](https://climbx.so/tools), which describes them as "Free X (Twitter) tools" with "No signups, no paywalls," according to the page as I read it on 2026-11-09. The X Bio Grader is the tool that reads another account. Its page says "Type your handle. Get a score out of 10, the 3 things to fix, and rewrites in your own voice." It also says "We read your public bio, follower count, pinned post and about 20 recent posts. If the lookup fails, paste your bio instead" ([ClimbX X Bio Grader](https://climbx.so/tools/x-bio-grader), checked 2026-11-09).
+
+So the bio grader analyzes another handle's public profile and recent public posts, and it scores them. The score is ClimbX's model output, not a measurement X publishes. The fallback, pasting a bio, works without a lookup.
+
+ClimbX's X Payout Calculator is a different tool. Its page says "Estimate what X will pay you through its creator payouts. Enter your verified impressions," so it works from your own figures ([ClimbX payout calculator](https://climbx.so/tools/how-much-does-x-pay), checked 2026-11-09).
+
+### Tweet Hunter X and Tweet Hunter's tools
+
+Tweet Hunter X is a free browser extension for research. Its site says it "is a browser extension for Twitter that automatically surfaces the most interesting ideas" and that "You don't even have to sign up to use" its free features ([Tweet Hunter X on its site](https://tweethunter.io/twemex), checked 2026-11-09). Its FAQ says it "sends searches to the Twitter search backend from your browser, as if you were typing into the official search box yourself" (same page). It is built to find top posts, not to score an account. Its store listing has 94 ratings at 2.7 out of 5 and about 30,000 users ([Tweet Hunter X on the Chrome Web Store](https://chromewebstore.google.com/detail/tweet-hunter-x-sidebar-fo/amoldiondpmjdnllknhklocndiibkcoe), checked 2026-11-09).
+
+Tweet Hunter's pricing page lists "How Much Is My X Worth?" in its tools menu ([Tweet Hunter pricing](https://tweethunter.io/pricing), checked 2026-11-10). The tool page, checked 2026-11-10, says "Is this tool free? Yes." It frames the calculation around your own account. It estimates a CPM from your industry, follower count, views and engagement on recent posts, then combines that CPM with your average reach per tweet to estimate a sponsored post value. The page calls it "just a fun tool" and says "Our method is not perfect" ([How much is your Twitter account worth?](https://tweethunter.io/how-much-your-twitter-is-worth), checked 2026-11-10). Treat the figure as an estimate.
+
+### PostMine's public account audit
+
+PostMine's privacy page describes a public account audit. It says "When you run a public account audit, we store a snapshot of that run: the public profile of the handle you entered, and for each collected public post its text, link, media references, any quoted post, publication time and public counts, together with the audit outcome for that post, the probabilities the AI model assigned to its answer options, and the provider-call accounting for the evaluation" ([PostMine privacy](https://postmine.tech/en/privacy), checked 2026-11-09). So the audit takes a handle you enter, reads its public posts, and scores each one with an AI model. The privacy page names the model as "TypeSafe (an AI evaluation model)" and says it sends the text of each post to that model.
+
+The same page adds two details. The overall score is computed in the browser from the per-post outcomes and is not stored with the snapshot. And a repeat is cheaper: "if anyone audits the same handle within 24 hours of a completed audit, we show them a copy of that stored result... instead of reading X and running the AI evaluation again. The copy never includes who ran the original audit, and after 24 hours a new audit reads X again" (same page).
+
+Two cautions. The audit's score is an AI evaluation, not a measurement X publishes. And the page says the stored snapshots are kept "until we remove them; there is no automatic deletion period yet" (same page). Read that before you audit an account you do not own. PostMine's pricing page, checked 2026-11-10, does not list the audit in its plan cards, though it links "Jev Post Audit" with a "Free" badge. I describe the audit from its privacy page only.
+
+PostMine's own analytics are for your connected account, not for others. The privacy page says that for X analytics of your connected X account, "we store your own posts, replies and quote posts: their text, publication time, media and link counts" (same page).
+
+### Typefully and Buffer
+
+Neither Typefully nor Buffer lists a feature for analyzing another account on the pages I read. Buffer's Insights and Typefully's analytics cover your own channels, as the analytics roundup shows. I did not find a feature in either product for another handle.
+
+## What the numbers can and cannot tell you
+
+Every tool in this guide is working from public data or from an estimate. That leads to four limits.
+
+**A view count is not a person.** X's [view-count help page](https://help.x.com/en/using-x/view-counts), checked 2026-11-10, says "Multiple views may be counted if you view a post more than once, but not all views are unique." A view on a phone and a view on a laptop count as two. A high view count on another account's post is a total, not an audience.
+
+**A score is a model's guess.** An AI bio grade or an audit score rates a text or a set of posts against a model's view of what works. It is useful for finding patterns. It is not a verdict on the account.
+
+**Missing data looks like a low number.** Community posts, Circle posts and older posts have no view counts on X. A tool that averages views across a mixed set of posts may understate the reach of the posts it cannot see.
+
+**Public is not the same as complete.** A tool sees the posts the account made public, at the moment it read them. Deleted posts, protected accounts and posts removed from search are not part of the analysis.
+
+A commenter in an r/SaaS thread from April 7, 2026 described their own experience with account status. They wrote that after hand-written replies "my account is suspended in like 5-6 days" ([u/Malota13, r/SaaS](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/), April 7, 2026). That is one report about one account, with no cause given. It reminds you that a profile's numbers are a snapshot, and that status can change without a visible content change.
+
+The original poster of an r/SocialMediaMarketing thread from November 8, 2026 described the gap between reach and growth: "I had 3-5 posts with 100k impressions, but only 10-15 followers were added from those takes" ([u/ThatFaithlessness819, r/SocialMediaMarketing](https://www.reddit.com/r/SocialMediaMarketing/comments/1xqr2ub/how_did_you_actually_grow_your_x_account_from_100/), November 8, 2026). When you analyze another account, look at what its followers did, not only what its posts reached.
+
+## The manual method that needs no tool
+
+You can learn most of what matters from another account by hand. It takes about an hour, it needs no tool, and it keeps you inside X's rules because you are only reading.
+
+1. Open the account and list its last 20 original posts. Skip replies at first.
+2. For each post, write down the date, the post type (text, image, video, thread, quote), the view count if X shows one, the reply count and the repost count.
+3. Mark the posts that began a thread, asked a question or linked to something. Note which ones drew replies from the account's own audience.
+4. Look for a pattern across the 20 posts. One viral post is an outlier. Three or four posts of the same type that do well are a signal.
+5. Compare the account's replies over the same period. Note the accounts it replies to and the topics it returns to.
+6. Write down what you would test on your own account, not what the other account should do.
+
+This method gives you a sample of 20 posts, and it shows you the same things the tools estimate. It also shows you what a tool missed. If a tool says a post performed well and your list says it did not, the tool's estimate is the thing to question.
+
+For a fuller version of the manual method, see [how to analyze competitor X accounts without copying](/en/blog/how-to-analyze-competitor-x-accounts-without-copying).
+
+<Steps>
+1. Open the account and list its last 20 original posts.
+2. For each post, record the date, type, view count if shown, replies and reposts.
+3. Mark the posts that drew replies from the account's own audience.
+4. Look for a pattern across the 20 posts, not one viral post.
+5. Write down the one thing you would test on your own account.
+</Steps>
+
+## Where each tool fits
+
+The table compares what each tool's page says it does. "Not stated" means the page I read did not say.
+
+<Table caption="Tools for looking at another X account, as stated on each vendor's page, checked 2026-11-10" head={["Tool", "What it looks at", "Data source the page names", "Free option", "What it cannot show", "Notes"]} rows={[["SuperX public stats page", "Likes, retweets, replies and bookmarks from the last 30 days, plus an archetype and a revenue estimate", "Recent public tweets and engagement data, per its FAQ", "Free, per its page; no login", "Private dashboard data", "Revenue figures are rough estimates, per its FAQ"], ["SuperX Account Value", "Estimated sponsored post price and account value from up to 100 recent original posts", "Views and engagement on those posts, per its page", "Free, per its page", "Private dashboard data; a real sale price", "An estimate; X accounts cannot officially be bought or sold"], ["SuperX extension", "The posts and data you see while browsing", "Reads what you already see, per the store listing", "No free tier stated; offers in-app purchases", "Anything not shown on your screen", "Privacy categories listed on its privacy tab"], ["Tweet Hunter X", "Top posts and research on X, from your browser", "Browser extension that sends searches from your browser, per its FAQ", "Free features, no sign-up", "Account scores or private data", "Research tool, not an account scorer"], ["Tweet Hunter worth tool", "An estimated worth for your own account", "Your recent metrics and public data, per its FAQ", "Free, per its FAQ", "A verified value", "An estimate; the page calls it a fun tool"], ["ClimbX X Bio Grader", "A handle's public bio, follower count, pinned post and about 20 recent public posts", "Public profile and posts it reads, per its page", "Free tool", "Private analytics", "Score is ClimbX's model output"], ["PostMine public account audit", "The public posts of a handle you enter, scored by AI", "The public posts it reads, per its privacy page", "Not listed in the plan cards; the page labels Jev Post Audit Free", "Private analytics", "Stores the run until removed; repeats within 24 hours reuse the stored copy"], ["Typefully and Buffer", "Your own channels", "Your connected accounts", "Free tiers exist", "Another account's numbers", "Not a competitor analyzer"]]} />
+
+Read the table as a set of questions. Does the tool analyze your account or another one? Does it say where its numbers come from? Can you check a score against the posts yourself? A tool that cannot answer all three on its own page should answer them in a trial before you rely on it.
+
+<ProsCons pros={["Public stats pages and bio graders are free to try", "PostMine's privacy page documents what its audit stores and how repeats work", "SuperX's extension states that it reads only what you see", "The manual method needs no tool and no account access"]} cons={["No tool shows another account's private analytics", "AI audit scores and bio grades are model estimates, not measurements", "Tools that do not state their data source leave you guessing about how they collect data", "Public counts miss deleted posts, protected accounts and posts without view counts"]} />
+
+## What the rules mean for your choice
+
+Choose by two tests. First, does the tool say how it collects the data? X's terms prohibit scraping without written permission, and its automation rules name scripting the website as a risk. A tool that names its source, such as X's API, is easier to justify than one that does not. Second, can you check its numbers? A score you cannot verify against the posts is a guess, however precise it looks.
+
+If a tool meets both tests and gives you a useful pattern, use it as a starting point. If it does not, the manual method gives you the same pattern in an hour.
+
+<Note>X's rules and its terms change. The pages I cite were checked on 2026-11-09 and 2026-11-10. Before you build a process around a tool that collects public data, read X's current terms and check the tool's own terms.</Note>
+
+<Callout type="warning">Do not connect your X account to a tool to analyze someone else. Connecting grants that tool access to your account, and X says you are responsible for what connected apps do with it.</Callout>
+
+## What I would do first
+
+If you want to learn from another creator, do the manual method on 20 posts before you open any tool. Write down three patterns. Then, if a free public stats page or a bio grader adds something you cannot see by hand, check its number against the posts you already listed. If the tool's number and your list disagree, trust the list and find out why the tool differs.
+
+If you want a benchmark for your own account, use X's own view counts and your Post Activity Dashboard export. Those are the numbers X stands behind, and no competitor's estimate changes them.
+
+## Verdict
+
+No tool shows another account's private analytics, and none should. SuperX's public stats page and Account Value calculator state their metrics and data sources, and ClimbX's bio grader states what it reads. Tweet Hunter's worth tool is free and labelled an estimate. PostMine's public account audit is the only audit tool on this list whose privacy page describes how it stores the run, scores each post and reuses a copy within 24 hours. Read those details before you audit an account you do not own, and read X's terms before you collect public data by any method.
+
+For most people, the most useful analysis is the one they do by hand on 20 posts, followed by a check of their own numbers in X's dashboard.
+
+<ProductCta>PostMine's free plan covers your own account: 60 posts, 60 replies and Analytics for your connected X account. Connect your account and compare your own numbers against the manual method above.</ProductCta>
+
+<Sources checked="2026-11-10">
+
+- [X Help Center: view counts](https://help.x.com/en/using-x/view-counts), who can see view counts, protected accounts, the posts with none, and that not all views are unique, checked 2026-11-10
+- [X Ads Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard), the private dashboard for your own posts, read from a saved copy on 2026-11-09
+- [X Terms of Service](https://x.com/en/tos), the interface and scraping statements, effective October 9, 2026, checked 2026-11-10
+- [X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation), the non-API automation statement, checked 2026-11-10
+- [SuperX X Profile Analytics](https://superx.so/creators), the metrics, data source and FAQ, checked 2026-11-10
+- [SuperX pricing](https://superx.so/pricing), the tools menu links
+- [SuperX Account Value](https://superx.so/how-much-is-my-twitter-worth), the method, checked 2026-11-10
+- [SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), the description that the extension reads what you see, and the in-app purchases line
+- [ClimbX tools](https://climbx.so/tools), the free tools index
+- [ClimbX X Bio Grader](https://climbx.so/tools/x-bio-grader), the handle lookup, the data it reads and the paste fallback
+- [ClimbX payout calculator](https://climbx.so/tools/how-much-does-x-pay), the calculator description
+- [Tweet Hunter X on its site](https://tweethunter.io/twemex), the research-extension statement, the free-features statement and the search FAQ
+- [Tweet Hunter X on the Chrome Web Store](https://chromewebstore.google.com/detail/tweet-hunter-x-sidebar-fo/amoldiondpmjdnllknhklocndiibkcoe), ratings and users
+- [Tweet Hunter pricing](https://tweethunter.io/pricing), the tools menu link to the worth tool
+- [Tweet Hunter worth tool](https://tweethunter.io/how-much-your-twitter-is-worth), the free statement, the FAQ and the method, checked 2026-11-10
+- [PostMine privacy](https://postmine.tech/en/privacy), the public account audit, the stored-snapshot rule, the 24-hour repeat rule, the AI model and the analytics statement
+- [PostMine pricing](https://postmine.tech/en/pricing), the plan cards and the Jev Post Audit link, checked 2026-11-10
+- [u/Malota13, r/SaaS, April 7, 2026](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/), the account-status comment
+- [u/ThatFaithlessness819, r/SocialMediaMarketing, November 8, 2026](https://www.reddit.com/r/SocialMediaMarketing/comments/1xqr2ub/how_did_you_actually_grow_your_x_account_from_100/), the reach and follower post
+
+</Sources>

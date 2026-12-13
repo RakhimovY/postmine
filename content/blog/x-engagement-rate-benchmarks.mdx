@@ -1,0 +1,178 @@
+---
+title: "What is a good engagement rate on X? Five benchmarks and why they disagree"
+description: "Five published benchmarks put X engagement anywhere from 0.03% to about 2.8%. Here is what each one measures, how big its sample is, when it was published, and how to read your own rate against them."
+slug: x-engagement-rate-benchmarks
+topic: Analytics
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - "There is no single good engagement rate on X. The benchmarks I checked on 2026-11-09 put X from 0.03% to about 2.8%, and most of the gap comes from how each study defines its denominator and its counted actions."
+  - "Socialinsider and Quid divide by followers, Buffer divides by reach, and Hootsuite publishes both a follower basis and a reach basis. Metricool's figure matches impressions as the denominator, by my arithmetic. A benchmark is only comparable to a rate that uses the same denominator."
+  - "The counted actions differ too. Socialinsider counts only likes and reposts on X, Buffer counts likes, reposts and comments, and Quid and Hootsuite count more action types. X's own Post Activity Dashboard counts a click anywhere on a post."
+  - "Compare a post with your own recent posts of the same type first. Use an outside benchmark only as a rough range, and write down which denominator it used."
+faq:
+  - q: "What is a good engagement rate on X?"
+    a: "No benchmark gives one answer. Hootsuite calls 1% to 5% a generally good range across platforms, and lists X at an average of 1.8% and a good range of 2.5% to 4%. Socialinsider reports 0.12% for X in 2025 using followers as the denominator. Both can be correct for their own method, which is why the number alone tells you little."
+  - q: "Why is my X engagement rate different from the benchmark?"
+    a: "Usually the denominator or the list of actions differs. X's dashboard divides engagements by impressions and counts clicks on any part of the post. A follower-based benchmark divides likes and reposts by followers. Recompute the study's formula on your own data before you compare."
+  - q: "Is a 1% engagement rate on X bad?"
+    a: "Not on its own. Against followers, Socialinsider and Quid put typical brand accounts far below 1%. Against reach, Buffer reports a 2025 median near 2.5%. Check which denominator you are using, then compare with your own posts from the last few weeks."
+  - q: "How many posts do I need before I trust my rate?"
+    a: "A single post swings a lot, and a rate on a small number of impressions can change with one reply. Read the raw counts next to the rate, and compare medians over a run of posts rather than one post against a benchmark."
+---
+
+There is no single good engagement rate on X. I checked five published X benchmarks on 2026-11-09, and they put X between 0.03% and about 2.8%. A rate of 0.12% in one study and 2.5% in another can both be correct under their own definitions. The studies differ in what they divide by, which actions they count and which accounts they sample.
+
+This article lists what each benchmark says, what it measures, how many posts it used and when it was published. It then shows how to read your own X rate against them. It also names what each study does not tell you, because a benchmark that hides its method is worse than none.
+
+## The short answer
+
+Use outside benchmarks as a rough range, and only after you match the denominator. For a solo founder, the more useful comparison is your own last 20 to 30 posts of the same type. If you need a number to quote, pick one benchmark, state its denominator and its date, and do not mix it with a rate calculated another way.
+
+<Stats items={[{ value: 0.03, suffix: "%", label: "X all-industry median, 2025, divided by followers (Quid)", href: "https://www.quid.com/knowledge-hub/resource-library/blog/2026-social-media-industry-benchmark-report" }, { value: 0.12, suffix: "%", label: "X average, 2025, divided by followers (Socialinsider)", href: "https://www.socialinsider.io/social-media-benchmarks" }, { value: 1.8, suffix: "%", label: "X average, best content type, divided by followers (Hootsuite)", href: "https://blog.hootsuite.com/average-engagement-rate/" }]} />
+
+<Stats items={[{ value: 1.58, suffix: "%", label: "X engagement, 2025, matches impressions as denominator (Metricool, my arithmetic)", href: "https://metricool.com/x-twitter-statistics/" }, { value: 2.5, suffix: "%", label: "X median, 2025, divided by reach (Buffer, rounded)", href: "https://buffer.com/resources/state-of-social-media-engagement-2026/" }]} />
+
+The five numbers above share a label, X, and a rough year, but they are not the same measurement. Read the table below before you compare any two of them.
+
+<Figure src="/blog/x-engagement-rate-benchmarks/infographic.webp" alt="Flat infographic on white: One post, three rates. Followers 3.0%, Impressions 4.5%, Reach 7.5%. Banner: Compare the same denominator only" caption="Illustrative numbers" />
+
+## The benchmarks, side by side
+
+Each row comes from the publisher's own page, read on 2026-11-09. Where a page did not give a number, the cell says so.
+
+<Table caption="X engagement benchmarks as stated on each publisher's own page, read 2026-11-09" head={["Publisher and date", "Sample", "Denominator", "What counts", "X figure"]} rows={[["[Quid, 2026 report, March 5, 2026](https://www.quid.com/knowledge-hub/resource-library/blog/2026-social-media-industry-benchmark-report)", "150 companies per industry at random, 18 industries, from a database of over 200,000 companies; organic and paid posts", "Follower count", "Likes, comments, favorites, reposts, shares, reactions and video interactions", "All-industry median 0.03% in 2025, up from 0.015% in 2024"], ["[Socialinsider, 2026 benchmarks, published January 16, 2026, modified November 4, 2026](https://www.socialinsider.io/social-media-benchmarks)", "198 million posts from 1.16 million brand accounts across four platforms; its X methodology lists about 10.3 million X posts; organic posts only; accounts between 1,000 and 100,000 followers by its stated exclusions", "Follower count", "Likes and reposts on X", "Average 0.12% in 2025, down from 0.15% in 2024; 0.10% in Q3 2026"], ["[Buffer, The State of Social Media Engagement in 2026, March 5, 2026](https://buffer.com/resources/state-of-social-media-engagement-2026/)", "52 million posts across 10 platforms, Buffer users only; data through December 3, 2025", "Reach (unique accounts that saw the post)", "Likes, reposts and comments on X", "Median about 2.5% in its 2025 tier list; its year-over-year text gives about 2.0% to 2.8%"], ["[Hootsuite, average engagement rates, October 13, 2026](https://blog.hootsuite.com/average-engagement-rate/)", "Not stated in the sections I read", "Follower count, per post, best-performing content type", "Likes, comments, shares, saves, clicks and other interactions", "Average 1.8%; good range 2.5% to 4%"], ["[Metricool, X stats, February 26, 2026](https://metricool.com/x-twitter-statistics/)", "1,123,528 posts from 15,116 accounts on X, 2025 data", "Not stated; its 1.58 matches 42.71 divided by 2,711.39 impressions (my arithmetic)", "Not defined on the page; its table lists reposts, replies, likes and profile clicks separately", "Engagement 1.58 in 2025, up from 1.32 in 2024"]]} />
+
+Four benchmarks state a denominator in the headline number. Quid, Socialinsider and Hootsuite's benchmark divide by followers, and Buffer divides by reach. Metricool's page states no formula, but its figure matches interactions divided by impressions when I divide its own table values. A reach figure and a follower count are different denominators, so the same engagements produce different percentages. That difference is one reason Buffer's 2.5% and Socialinsider's 0.12% can both be correct.
+
+Sprout Social and Emplifi are not in the table because their pages do not give an X engagement rate that I could quote. I explain what they do say below.
+
+## What each benchmark says, in its own words
+
+**Quid** states its method plainly. It says "Engagement rate is calculated by dividing total interactions by follower count," and it takes the median across the companies in each industry, not an average. Its all-industry X number doubled from 0.015% in 2024 to 0.03% in 2025, which the report calls X's "first meaningful rebound in several years." Its sample is companies, not individuals, and it includes paid posts, so a brand running ads can push its own rate up.
+
+**Socialinsider** gives the X formula in its methodology: "The average engagement rate per post (by followers) on X is calculated as the sum of likes and reposts on a post, divided by the number of followers of the profile, multiplied by 100." Comments are not in the numerator, so this rate is structurally lower than one that counts replies. The page also says "The sample size for this analysis includes only organic posts." Its methodology says it left out accounts "with fewer than 1000 followers or more than 100000 followers," yet its X band list includes an accounts-with-100,000-followers band of 10,920 accounts. I quote the bands as printed. Its X sample also includes about 60,000 accounts under 5,000 followers.
+
+Socialinsider's page has two caveats I would not skip. The methodology gives its window as "January 2024 - December 2026", which cannot be a complete window for a page checked in November 2026. The page also says "This study contains 2025 values, presented as 2026, because, at the time of publication, there wasn't enough data for analysis, with the year just starting." So the 0.12% figure is a 2025 number labeled 2026 on the page. I use it with its 2025 date.
+
+**Buffer** uses a different question. Its engagement rate is "engagements ÷ reach, where reach is the number of unique accounts that saw the post." For X it counts "likes + retweets/reposts + comments." Its eligible accounts had to post at least 10 times in the past year across at least 4 different weeks. Buffer is also the only benchmark here that states its own limit in plain words: "These medians represent typical performance in Buffer's dataset, rather than universal benchmarks. (We wish universal benchmarks existed. They don't.)"
+
+Buffer's X numbers also disagree with each other inside the same report. Its tier list puts X at about 2.5% for 2025, while its year-over-year text gives "from ~2.0% to ~2.8%" and a rise of about 44%. I cite the range, not one figure. The report also says X "is increasingly tiered": after January 2025 the rates of Premium and regular accounts "split sharply," and "in the most recent months of the study, the median engagement rate for regular accounts hit 0%." A median of zero means at least half of those regular-account posts had no counted engagement in Buffer's data. That is a striking claim, and it is a reason to read every X benchmark as a snapshot of one kind of account.
+
+**Hootsuite** publishes two framings on two pages. Its benchmark article says the follower-based formula "is the most widely reported engagement rate formula, and the one used for the industry benchmarks below." Its [calculation guide, dated October 6, 2026](https://blog.hootsuite.com/calculate-engagement-rate/), says "The standard engagement rate formula is total engagements divided by reach, multiplied by 100," and calls engagement rate by reach the most common one. The same publisher therefore recommends reach for judging a post and followers for comparing with industry averages. The benchmark article gives X an average of 1.8%, a "Low" below 1%, a "Good" range of 2.5% to 4% and an "Exceptional" level above 4%. It says the figures reflect "each platform's best-performing content type," so 1.8% is not an average of all posts.
+
+**Metricool** reports the rate as a plain number without a percent sign, and its page states no formula. Its table shows 42.71 interactions and 2,711.39 impressions per post for 2025. Dividing 42.71 by 2,711.39 gives 1.58%, which matches the engagement figure on the page. That is my arithmetic from its table, not a formula the page states. The page lists reposts, replies, likes and profile clicks as separate lines but does not say which of them make up the 42.71 total. Its interaction count is therefore not comparable with Socialinsider's likes-and-reposts rate for the same platform.
+
+**Sprout Social** does not give an X engagement rate in the parts I read. Its [2025 Content Benchmarks report](https://sproutsocial.com/insights/social-media-benchmarks-by-industry/), based on "3 billion messages across 1 million active public profiles," reports inbound engagements as counts per post and per day. The page says "Engagements on X have remained steady at 13," which is a count, not a rate. Use it to see how much activity a post draws, not how well it performs against an audience.
+
+**Emplifi** is a similar case. Its [2026 benchmark page](https://emplifi.io/resources/social-media-benchmarks/) says that "X is best treated as a tactical channel rather than a growth driver." Its industry chart is captioned as comparing "paid and organic interactions per 1,000 impressions." The text I read does not give an X engagement rate, so I do not quote one from Emplifi.
+
+## Why the same platform gives different numbers
+
+Four things explain most of the gap. Check each one before you compare any two numbers.
+
+**The denominator.** The smaller the denominator, the higher the rate. A post seen by more people than follow the account gets a lower rate on reach than on followers. A post seen by fewer people gets a higher one. Impressions are at least as large as reach, because one person can see a post more than once, so an impressions rate is never higher than the reach rate for the same post. The worked example below shows one post moving from 3.0% to 7.5% with the denominator alone.
+
+**The numerator.** X's own definition of engagement is the widest in this article. X counts clicks anywhere on a post, and its help text lists them. Quid counts "likes, comments, favorites, reposts, shares, reactions, and video interactions." Hootsuite's list includes clicks, profile visits and taps. Buffer counts likes, reposts and comments, and Socialinsider counts only likes and reposts on X. A rate built from fewer action types will sit below one that also counts profile clicks and expanded-media taps.
+
+**The population.** A study of brand accounts is not a study of solo creators. Quid samples companies, Socialinsider samples accounts between 1,000 and 100,000 followers by its stated exclusions, and Buffer samples people who post through Buffer. Hootsuite's 1.8% is the best-performing content type, which is a ceiling for a format, not an average for an account. Metricool's sample is 15,116 accounts. None of these is a random sample of X users.
+
+**The statistic.** Quid and Buffer use medians. Socialinsider and Hootsuite publish averages, and an average of skewed rates moves with every viral post. A median is less sensitive to outliers, but it can hide a long tail. Buffer's zero median for regular accounts describes the typical post, not the best one.
+
+<Note>Most benchmarks and X's Post Activity Dashboard measure different things. Use the dashboard to track your own change over time, and use a benchmark only as a range.</Note>
+
+## X's own definition of engagement
+
+The X Business help page for the Post Activity Dashboard defines the terms. It says: "Engagements: Total number of times someone interacted with a post. Clicks anywhere on the post, including reposts, replies, follows, likes, links, embedded media, username, profile photo, or post expansion." It then says: "Engagement rate: The number of engagements divided by the number of impressions." It also adds that "our systems take up to 36 hours to stabilize, so you may see a slight fluctuation in data during that time." (Saved copy of the [Post Activity Dashboard help page](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard), read in a browser on 2026-11-09.)
+
+Three practical points follow. First, your dashboard rate uses impressions, so it will differ from any follower-based benchmark even for the same post. Second, a profile-photo tap or a click on an expanded image counts toward the total, so a post with many quiet clicks can have a high rate with few replies. Third, the number is not final for about a day and a half, so a rate you read on the morning after a post can still move.
+
+Views are a separate number again. X's help page for view counts says that "Anyone who is logged into X who views a post counts as a view, regardless of where they see the post," and that "Multiple views may be counted if you view a post more than once, but not all views are unique." A view count is not an impression-based reach figure and cannot stand in for the denominator of any benchmark. (Saved copy of the [View counts help page](https://help.x.com/en/using-x/view-counts), read in a browser on 2026-11-09.)
+
+X's Under the Hood report is a different kind of data. It was first offered in August 2026 as a JSON download of "aggregate stats" that "will show if any labels have been applied to their account or posts over the past calendar month," according to [TechCrunch, August 13, 2026](https://techcrunch.com/2026/08/13/x-open-sources-its-ranking-algorithm-letting-users-see-if-theyve-been-shadowbanned/). It reports visibility labels, not an engagement rate. A reviewer tested it in early September and said it "does not let you view current data" and "does not identify which posts received each label." ([Roboin, September 4, 2026](https://roboin.io/article/en/2026/09/04/checking-xs-official-shadowban-checker-under-the-hood/).) Roboin's September 27 update says X announced on September 19 (JST) that it had expanded access to every eligible user, and that "Earlier versions of Under the hood only let you download a file in JSON format"; X has since added a readable report on the page. ([Roboin, September 27, 2026](https://roboin.io/article/en/2026/09/27/what-is-xs-under-the-hood-how-to-use-the-official-shadowban-checker/).) Read the labels with the [shadowban article](/en/blog/what-an-x-shadowban-means) in mind, not as an input to a benchmark.
+
+## A worked example with made-up numbers
+
+Suppose a post from an account with 3,000 followers gets 90 engagements, counts 2,000 impressions and reaches 1,200 unique accounts. These numbers are invented to show the arithmetic. They are not from any study.
+
+- Engagements divided by followers: 90 divided by 3,000 is 3.0%.
+- Engagements divided by impressions: 90 divided by 2,000 is 4.5%.
+- Engagements divided by reach: 90 divided by 1,200 is 7.5%.
+
+The same post is 3.0% on a follower basis, 4.5% on X's dashboard and 7.5% on a reach basis. Put next to Quid's 0.03%, the 7.5% looks excellent, and the comparison is still wrong, because the two numbers use different denominators and different numerators. The 3.0% sits inside Hootsuite's "good" range of 2.5% to 4%, while the 4.5% on X's dashboard sits between the other two. Before you call a post good or weak, write down the formula you used and the formula the benchmark used.
+
+## Check the numbers before you trust them
+
+Outside the benchmarks, many X rates circulate in posts and forums without a source. One example from the saved Reddit discussions is a post on r/SaaS by u/Initial_Dream5396, dated April 7, 2026, about a new account. It lists "800K total impressions," "6.3K engagements" and "1.1% engagement rate (industry average is 0.05%)." The post gives no source for the 0.05% average. Its own figures do not produce the rate it states either: 6.3K engagements on 800K impressions is about 0.8%. The gap may come from a different denominator, but the post does not say which one it used, so a reader cannot check it. ([Reddit, r/SaaS, April 7, 2026](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/).)
+
+Old comments create the same confusion. In a September 2014 thread on r/socialmedia, someone asked what the "impressions" in Twitter Analytics meant, and a commenter replied that the number "doesnt include views on 3rd party app which is used by about 20% of the Twitter user base." That is a more than ten-year-old comment, not a measurement, and it shows how much an impressions figure depends on which clients count toward it. ([Reddit, r/socialmedia, September 29, 2014](https://www.reddit.com/r/socialmedia/comments/2hsoxu/does_anyone_know_what_the_impressions_in_twitter/).)
+
+For any rate you read, ask for four things: the formula, the sample, the date and the account type. If the source cannot name all four, treat the number as a claim, not a benchmark.
+
+## What counts as a good rate for you
+
+A good rate is one you can beat. This method does not need an outside benchmark at all.
+
+1. Pick one denominator and keep it for a month. Impressions is the natural choice if your dashboard shows them, because that is what X uses.
+2. Group posts by type: a text post, a link post, a reply, a short video. A text post and a link post on the same account have different baselines.
+3. Compare each post with the median of your own posts of the same type over the last 30 days.
+4. Wait at least a day before you read a new post, because X says its numbers can keep moving for up to 36 hours.
+5. Only then set your median beside one outside benchmark, with that benchmark's denominator written next to it.
+
+If your median is above the outside range on the denominator the benchmark used, your posts are doing well for their audience. If it is below, the next question is which post type, time or topic is weak. Do not start by asking whether the whole account is failing.
+
+## Format benchmarks on X
+
+Buffer's format study, published March 19, 2026 and based on more than 45 million posts across platforms, gives a separate X breakdown by content type. Its median engagement rates for X were text 3.56%, images 3.40%, video 2.96% and links 2.25%. The article says "On X, text leads with a 3.56% median engagement rate," and that images have "narrowed the gap to just 5%." The same article says "The best content for you depends on your target audience." ([Buffer, Best Content Format on Social Platforms in 2026, March 19, 2026](https://buffer.com/resources/data-best-content-format-social-media/).)
+
+<Table caption="X median engagement rate by content type, Buffer format study, March 19, 2026" head={["Content type", "Median engagement rate", "Gap to the top type"]} rows={[["Text", "3.56%", "Top"], ["Images", "3.40%", "About 4.5% lower than text"], ["Video", "2.96%", "About 17% lower than text"], ["Links", "2.25%", "About 37% lower than text"]]} />
+
+The gap column is my arithmetic from Buffer's medians. The format table gives a direction, not a target. Buffer's data is its own users' posts, and an account that posts mostly links is not comparable to one that does not.
+
+Format is not the whole picture. Buffer's [State of Social Media Engagement 2026 report](https://buffer.com/resources/state-of-social-media-engagement-2026/) includes a replies analysis that estimates a lift of about 8% on X when an account replies to comments. The report calls that X result "the least certain" in its set of six platforms. Treat it as a direction, not a rule.
+
+## Common mistakes when you compare
+
+- **Comparing across denominators.** A follower rate and a reach rate are different measurements. Put the formula next to every number.
+- **Using a brand benchmark for a person.** Quid and Hootsuite describe companies and their posts. A solo account with 2,000 followers is in a different position.
+- **Reading one post as a verdict.** A single post can be a lucky spike or a flop. Compare medians over a run of posts.
+- **Reading a rate in the first day.** X says its systems can take up to 36 hours to stabilize.
+- **Confusing a count with a rate.** Sprout's "steady at 13" engagements on X is a count. A rate needs a denominator.
+- **Trusting an unsourced average.** A 0.05% "industry average" with no link is not a benchmark.
+
+## Where to find your own numbers
+
+Your own X data is the best benchmark you have. Open the Post Activity Dashboard in X's Business section to see impressions, engagements and the engagement rate for each post. Export the posts to a spreadsheet and keep three columns: date, post type and rate. After a month, the median by post type is your baseline.
+
+If you use a scheduling or analytics tool, check its denominator before you compare its number with X's. Metricool's article describes X's Post Activity Dashboard as "Stats for every post, which you can export as a CSV file." Export the same posts from the source and check that the totals match.
+
+## Summary
+
+There is no universal good engagement rate on X. The five benchmarks I checked use three different denominators, count different actions and sample five kinds of account. They are useful for direction and for a rough range, and useless as a grade for a single post. Match the denominator first, read your own medians by post type, wait a day before you judge a post, and write down the source of every number you quote.
+
+## Sources
+
+Each link was read on 2026-11-09. Where a page summarizes a report, I cite the publisher's own page.
+
+<Sources checked="2026-11-09">
+
+- [Quid, 2026 Social Media Industry Benchmark Report (X methodology, 0.03% median, 150 companies per industry)](https://www.quid.com/knowledge-hub/resource-library/blog/2026-social-media-industry-benchmark-report)
+- [Socialinsider, Social Media Benchmarks For 2026 (X 0.12% for 2025, method, sample by follower band)](https://www.socialinsider.io/social-media-benchmarks)
+- [Buffer, The State of Social Media Engagement in 2026 (reach denominator, X tiers, Premium split, replies analysis)](https://buffer.com/resources/state-of-social-media-engagement-2026/)
+- [Buffer, Best Content Format on Social Platforms in 2026 (X text 3.56%, images 3.40%)](https://buffer.com/resources/data-best-content-format-social-media/)
+- [Hootsuite, Average engagement rate benchmarks: 13 industries (2026)](https://blog.hootsuite.com/average-engagement-rate/)
+- [Hootsuite, How to calculate engagement rate in 2026 (formulas and denominators)](https://blog.hootsuite.com/calculate-engagement-rate/)
+- [Metricool, X (Twitter) Stats 2026: Key Data for Marketers (1,123,528 posts, engagement 1.32 to 1.58)](https://metricool.com/x-twitter-statistics/)
+- [Sprout Social, Social Media Benchmarks by Industry in 2025 (inbound engagements, X count of 13)](https://sproutsocial.com/insights/social-media-benchmarks-by-industry/)
+- [Emplifi, Social media benchmarks to guide your 2026 strategy (X as tactical channel, chart caption)](https://emplifi.io/resources/social-media-benchmarks/)
+- [X Business, Post Activity Dashboard help (engagements and engagement rate definitions, 36-hour stabilization)](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)
+- [X Help Center, View counts (who counts as a viewer, multiple views)](https://help.x.com/en/using-x/view-counts)
+- [TechCrunch, X open sources its ranking algorithm (Under the Hood JSON, August 13, 2026)](https://techcrunch.com/2026/08/13/x-open-sources-its-ranking-algorithm-letting-users-see-if-theyve-been-shadowbanned/)
+- [Roboin, I tried X's official shadowban checker, "Under the hood" (September 4, 2026)](https://roboin.io/article/en/2026/09/04/checking-xs-official-shadowban-checker-under-the-hood/)
+- [Roboin, Under the hood update (September 27, 2026)](https://roboin.io/article/en/2026/09/27/what-is-xs-under-the-hood-how-to-use-the-official-shadowban-checker/)
+- [Reddit, r/SaaS, "I got 800K impressions on X in 12 days" by u/Initial_Dream5396 (April 7, 2026)](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/)
+- [Reddit, r/socialmedia, "Does anyone know what the impressions in Twitter Analytics actually mean?" (September 29, 2014)](https://www.reddit.com/r/socialmedia/comments/2hsoxu/does_anyone_know_what_the_impressions_in_twitter/)
+
+</Sources>

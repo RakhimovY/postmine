@@ -1,0 +1,328 @@
+
+/* size S: the Button S scale (30px tall, the secondary type token, the input radius, 10px inline padding); the arrow keeps its room on the right. */
+.select.select-s { height: 30px; padding: 0 28px 0 10px; font: var(--type-secondary); border-radius: var(--r-input); background-position: right 10px center; }
+
+.badge-warning { background: var(--warning-dim); color: var(--warning); }
+.badge-success { background: var(--success-dim); color: var(--success); }
+.badge-error { background: var(--error-dim); color: var(--error); }
+
+/* ---------- modal (CHANGE 80d: the one shell, src/components/ui/modal.tsx) ----------
+   Header: title left, close right, one centre line, one --border divider below. Surface: --bg (the page background) with one --border outline.
+   Close: the 16px X, the same size everywhere. Footer: one --border hairline above the actions, pinned at the bottom while the body scrolls. */
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--space-modal-y) var(--space-modal-y) var(--space-modal-y) var(--space-modal-x); border-bottom: 1px solid var(--border); flex: none; }
+.modal-title { font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+/* The close is the shared Button (icon-only, secondary: resting border and fill), 32px like the header overflow; on phone its
+   44px hit area is the Button's own. */
+.modal-close { flex: none; width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.modal-body { flex: 1; padding: var(--space-modal-x); overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; min-height: 0; }
+.modal-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: var(--space-modal-y) var(--space-modal-x); border-top: 1px solid var(--border); flex: none; }
+ 
+.modal-foot { padding: var(--space-gap) var(--space-modal-x); border-top-color: var(--border); }
+ 
+.modal-foot > :only-child { margin-left: auto; }
+.modal-body :is(input, textarea, select):not([type='checkbox']):not([type='radio']):not([type='range']) { background: var(--surface-2); border-color: var(--border); }
+ 
+:root { --motion-ms: 250ms; --motion-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes pm-item-enter { from { opacity: 0; transform: translateY(var(--space-field)); } to { opacity: 1; transform: none; } }
+.motion-item[data-motion='enter'] { animation: pm-item-enter var(--motion-ms) var(--motion-ease) calc(var(--motion-order, 0) * 40ms) both; }
+.motion-item[data-motion='leave'] { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .motion-item[data-motion] { animation: none; } }
+/* Explicit Modal option (src/components/ui/modal.tsx): `flushBody` keeps the body full-bleed (the content owns its padding) and
+   scrolls inside the sheet. Desktop is unchanged. */
+.modal-body[data-flush] { padding: 0; overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 639px) {
+  /* Phone hit areas (44px): the close button and every footer button. */
+  .modal-foot:not([data-desktop-only] *) .btn { min-height: 44px; }
+  /* The footer on phone: a single action fills the width; two or more share the row equally. A footer child that wraps
+     exactly one button (the plan modal's action row) takes the same width, and its button fills that wrapper. A wrapper with
+     several buttons (the crop dialog) keeps its own row. */
+  .modal-foot:not([data-desktop-only] *) > * { flex: 1 1 0; min-width: 0; }
+  .modal-foot:not([data-desktop-only] *) > :only-child { flex-basis: 100%; }
+  .modal-foot:not([data-desktop-only] *) > * > .btn:only-child { width: 100%; }
+}
+
+.pm-drawer-content[data-snap='default'] { height: var(--sheet-default-height, 62dvh); }
+/* The sheet's height is its content (the default snap) or the full snap. The body keeps its natural height and a longer body
+   shrinks and scrolls inside the sheet; the footer sits at the bottom of a sheet taller than its content (the full snap). */
+.pm-drawer-content .modal-body { flex: 0 1 auto; }
+.pm-drawer-content > .modal-foot { margin-top: auto; }
+.pm-drawer-content[data-swiping] { transition: none; }
+.pm-drawer-content[data-ending-style],
+.pm-drawer-content[data-starting-style] { transform: translateY(100%); }
+
+/* Drag handle: the grab cue at the top of the sheet. */
+.pm-drawer-handle {
+  width: 36px; height: 4px;
+  background: var(--border-strong);
+  border-radius: 2px;
+  margin: 10px auto 0;
+  flex: none;
+  cursor: grab;
+}
+
+.pm-dialog-content[data-ending-style],
+.pm-dialog-content[data-starting-style] { opacity: 0; transform: scale(0.96); }
+
+/* ---------- kbd ---------- */
+.kbd {
+  font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px;
+  border-radius: 5px; padding: 1px 6px; white-space: nowrap;
+}
+
+.empty-icon {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  color: var(--muted); margin-bottom: 6px;
+}
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text); }
+
+.sidebar {
+  width: 220px; flex: none; border-right: 1px solid var(--border); background: var(--bg);
+}
+
+@media (max-width: 860px) {
+  .sidebar { display: none !important; }
+}
+
+.dash-shell.is-sidebar-collapsed { grid-template-columns: var(--dash-rail-width) minmax(0, 1fr) var(--dash-composer-width); }
+.dash-shell.is-sidebar-ready { transition: grid-template-columns 200ms var(--ease-out); }
+
+
+.dash-shell:has(> [data-composer-mode='drawer'][data-open='true']) { --dash-composer-width: 480px; }
+.dash-shell:has(> [data-composer-mode='fullscreen']) { grid-template-columns: var(--dash-sidebar-width) 0px minmax(0, 1fr); }
+.dash-shell.is-sidebar-collapsed:has(> [data-composer-mode='fullscreen']) { grid-template-columns: var(--dash-rail-width) 0px minmax(0, 1fr); }
+.dash-shell:has(> [data-composer-mode='fullscreen']) > .dash-workspace { visibility: hidden; }
+
+.dash-brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--text); font: 700 18px/28px var(--font-ui); text-decoration: none; transition: none; }
+.dash-brand .logo-mark { width: 28px; height: 28px; border-radius: 6px; background: transparent; }
+.dash-brand-name { font-size: 20px; font-weight: 700; line-height: 28px; letter-spacing: -0.4px; white-space: nowrap; }
+.dash-sidebar-toggle { flex: none; width: var(--dash-icon-control); height: var(--dash-icon-control); border-radius: var(--dash-icon-control-radius); color: var(--text); }
+.dash-sidebar-toggle:hover:not(:disabled):not([aria-disabled='true']) { background: var(--surface-2); color: var(--text); }
+.dash-sidebar-scroll {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 16px;
+  overflow-x: hidden; overflow-y: auto;
+}
+.dash-nav-icon { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; min-width: 24px; height: 24px; }
+
+.dash-shell.is-sidebar-ready .dash-nav-label,
+.dash-shell.is-sidebar-ready .dash-nav-heading,
+.dash-shell.is-sidebar-ready .dash-profile-id,
+.dash-shell.is-sidebar-ready .dash-profile-chevron { transition: opacity 75ms linear; }
+
+/* Create a post: the shared cta variant at full sidebar width. */
+.dash-create { width: 100%; margin: 12px 0; }
+
+/* Grouped navigation: 32px rows, rounded glow on hover, filled pill when active. */
+.dash-nav { display: flex; flex-direction: column; }
+.dash-nav-group { display: flex; flex-direction: column; }
+
+/* Rows keep the mock's 16px/24px base; their labels are text-sm. */
+.dash-nav-item .dash-nav-label { font: var(--type-button); }
+.dash-nav-item::before {
+  content: ''; position: absolute; inset: 2px 0; border-radius: 12px; pointer-events: none;
+  background: color-mix(in srgb, var(--text) 5%, transparent); opacity: 0; transition: opacity 75ms linear;
+}
+.dash-nav-item:hover::before { opacity: 1; }
+.dash-nav-item[data-active]::before,
+.dash-upgrade::before { opacity: 1; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.dash-nav-item[data-active], .dash-upgrade { font-weight: 600; }
+
+/* Footer: Upgrade, AI credits, profile card. */
+.dash-sidebar-foot {
+  display: flex; flex: none; flex-direction: column; gap: 4px; padding: 12px 0 16px; border-top: 1px solid var(--border);
+}
+.dash-credits-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 28px; padding: 2px 8px;
+  border: 0 solid; border-radius: 12px; background: transparent; color: var(--text); font: 500 16px/24px var(--font-ui);
+  text-align: left; cursor: default; transition: all 100ms;
+}
+.dash-credits-text { color: var(--muted-2); font: 500 12px/16px var(--font-ui); cursor: default; }
+/* The mock credits row sits in a `w-full pb-0.5` wrapper. */
+.dash-credits-wrap { width: 100%; padding-bottom: 2px; }
+.dash-credits-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.dash-credits-row .dash-nav-icon { color: var(--accent); }
+.dash-credits-row[data-credit-state='low'] .dash-nav-icon { color: var(--warning); }
+.dash-credits-row[data-credit-state='exhausted'] .dash-nav-icon { color: var(--error); }
+
+.dash-profile-card:hover, .dash-profile-card[data-state='open'] { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.dash-profile-avatar { position: relative; flex: none; }
+.dash-avatar {
+  display: inline-block; width: 40px; height: 40px; border-radius: 9999px; overflow: hidden; flex: none;
+  background: var(--surface); color: var(--muted); font: 500 16px/24px var(--font-ui);
+}
+.dash-avatar-image { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.dash-plan-badge {
+  position: absolute; bottom: -6px; left: 8px; padding: 0 4px; border-radius: 4px;
+  background: var(--accent-solid); color: var(--on-accent-solid); font: 600 7px/12px var(--font-ui); text-transform: uppercase;
+}
+
+.dash-profile-name { overflow: hidden; color: var(--text); font: 500 15px/22.5px var(--font-ui); white-space: nowrap; text-overflow: ellipsis; }
+.dash-profile-handle { overflow: hidden; color: var(--muted-2); font: 500 12px/16px var(--font-ui); white-space: nowrap; text-overflow: ellipsis; }
+
+.dash-profile-chevron > svg { width: 16px; height: 16px; }
+
+.dash-nav-item:focus-visible, .dash-credits-row:focus-visible, .dash-profile-card:focus-visible,
+.dash-tabbar button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* The open phone drawer takes focus itself (a modal layer entry point), not a control inside it. */
+.dash-sidebar:focus { outline: none; }
+
+/* Collapsed rail: icon-only rows, hints carry the names. */
+.dash-shell.is-sidebar-collapsed .dash-sidebar-head { flex-direction: column; justify-content: center; gap: 12px; padding: 0 0 16px; }
+.dash-shell.is-sidebar-collapsed .dash-brand-name { display: none; }
+.dash-shell.is-sidebar-collapsed .dash-nav-item,
+.dash-shell.is-sidebar-collapsed .dash-credits-row { gap: 0; padding-inline: 8px; }
+.dash-shell.is-sidebar-collapsed .dash-nav-label,
+.dash-shell.is-sidebar-collapsed .dash-nav-heading,
+.dash-shell.is-sidebar-collapsed .dash-profile-id,
+.dash-shell.is-sidebar-collapsed .dash-profile-chevron { width: 0; opacity: 0; }
+.dash-shell.is-sidebar-collapsed .dash-nav-heading { height: 1px; margin: 12px 8px; padding: 0; overflow: hidden; background: var(--border); }
+.dash-shell.is-sidebar-collapsed .dash-profile-card { justify-content: center; padding: 6px 0; gap: 0; background: transparent; box-shadow: none; }
+.dash-shell.is-sidebar-collapsed .dash-profile-chevron { margin: 0; }
+
+.dash-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+
+
+.dash-page-body { flex: none; min-height: 100%; min-width: 0; display: flex; flex-direction: column; gap: var(--dash-inset); width: 100%; max-width: var(--pm-page-max); margin-inline: auto; padding-top: var(--dash-page-top-pad); }
+.dash-page-body:has([data-workspace-region="main"]):not(:has([data-workspace-flow="page"])) { flex: 1; min-height: 0; }
+/* The Posts workspace names its section in the page title now, so its own header row keeps only its controls. */
+.dash-shell [data-workspace-source-header] > span:first-child { display: none; }
+.dash-shell [data-workspace-source-header] { justify-content: flex-end; }
+
+.dash-canvas { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dash-canvas-secondary { padding: 8px; }
+.dash-canvas > .dash-col { flex: 1; }
+.dash-drawer-lock { overflow: hidden; }
+
+/* Context retains the shared profile card and About editor primitives. */
+.profile-card {
+  display: flex; flex-direction: column; gap: 12px;
+  border: 1px solid var(--border); border-radius: var(--r-input);
+  background: var(--bg-2); padding: 14px;
+}
+.profile-about { display: flex; flex-direction: column; gap: 6px; }
+.profile-about > span { font-weight: 600; }
+.profile-about > small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.profile-about textarea {
+  width: 100%; min-height: 76px; font-size: 12px; line-height: 1.6; resize: vertical;
+  border: 1px solid var(--border-strong); border-radius: var(--r-input);
+  background: var(--surface-2); color: var(--text); padding: 10px 12px;
+}
+.profile-section-title { font-weight: 600; }
+.profile-keywords { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.profile-keywords-skeleton { display: block; width: 100%; height: 40px; border-radius: var(--r-input); }
+.profile-field-hint { color: var(--warning); font-size: 12px; line-height: 1.35; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-shell.is-sidebar-ready,
+  .dash-shell.is-sidebar-ready .dash-nav-label,
+  .dash-sidebar, .dash-sidebar-scrim { transition: none; }
+}
+
+@media (max-width: 1024px) {
+  .dash-shell { --dash-inset: 6px; }
+}
+
+.divider { height: 1px; background: var(--border); border: none; margin: 0; }
+.section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; }
+
+.b-charge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--text); }
+
+.set-card + .section-title { margin-top: 24px; }
+
+.modal-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; flex-wrap: nowrap; }
+
+/* Connected Accounts hub. */
+.account-note { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+.pdeck-title { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 650; color: var(--text); }
+
+.pdeck-price { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 6px; }
+.pdeck-amt { font-size: 62px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.05; }
+.pdeck-per { color: var(--muted); font-size: 15px; }
+.pdeck-note { min-height: 17px; font-size: 12px; color: var(--muted-2); }
+
+.pdeck-includes { margin-top: 32px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.pdeck-feats { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.pdeck-feats li { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.pdeck-feats li svg { color: var(--accent); flex: none; margin-top: 2.5px; }
+
+.pdeck-cta-row { margin-top: auto; padding-top: 30px; }
+
+.pdeck-solo .pdeck-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.pdeck-solo .pdeck-card-head .seg-toggle { flex: none; margin: 0; }
+.pdeck-solo .pdeck-price { margin: 20px 0 8px; }
+.pdeck-solo .pdeck-amt { font-size: 48px; letter-spacing: -0.04em; line-height: 1; }
+.pdeck-solo .pdeck-per { font-size: 14px; }
+.pdeck-solo .pdeck-includes { margin-top: 24px; }
+.pdeck-solo .pdeck-feats { margin-top: 14px; gap: 12px; }
+.pdeck-solo .pdeck-feats li { gap: 10px; font-size: 14px; color: var(--text); line-height: 1.45; }
+.pdeck-solo .pdeck-feats li svg { margin-top: 3px; }
+.pdeck-solo .pdeck-cta-row { margin-top: 24px; padding-top: 0; }
+.pdeck-solo .pdeck-cta-row .btn { width: 100%; justify-content: center; }
+
+@media (max-width: 639px) {
+  .pdeck-amt { font-size: 46px; }
+}
+
+/* Shared account surfaces keep the same shell and scale as the source pages. */
+@media (max-width: 639px) {
+  .dash-canvas-secondary { padding: 12px; padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+  .profile-about > small { font-size: 11px; }
+}
+
+.dash-canvas[hidden] { display: none; }
+
+.pm-menu-item {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 8px 10px; border-radius: 8px;
+  color: var(--text); font: 500 14px/20px var(--font-ui); cursor: pointer; outline: none; user-select: none;
+}
+.pm-menu-item[data-highlighted] { background: var(--surface-2); }
+.pm-menu-item[data-disabled] { opacity: 0.5; cursor: default; }
+.pm-menu-item[data-tone='danger'] { color: var(--error); }
+.pm-menu-item[data-tone='danger'][data-highlighted] { background: var(--error-dim); }
+.pm-menu-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; color: var(--muted); }
+.pm-menu-item[data-tone='danger'] .pm-menu-icon { color: inherit; }
+.pm-menu-check { display: inline-flex; flex: none; align-items: center; justify-content: center; margin-left: auto; color: var(--accent); }
+.pm-menu-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; font-size: 9px; }
+.pm-menu-separator { height: 1px; margin: 4px 0; background: var(--border); }
+.pm-empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: min(100%, 420px); margin: clamp(24px, 12vh, 96px) auto 32px; text-align: center;
+}
+.pm-empty-state-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 8px;
+  border-radius: var(--r-input); background: var(--surface-3); color: var(--muted);
+}
+.pm-empty-state[data-tone='error'] .pm-empty-state-icon { background: var(--error-dim); color: var(--error); }
+.pm-empty-state-title { margin: 0; color: var(--text); font: 600 16px/1.4 var(--font-ui); }
+.pm-empty-state-body { margin: 0; color: var(--muted); font: 400 14px/1.6 var(--font-ui); }
+.pm-empty-state-action { margin-top: 12px; }
+
+ 
+.dash-account-menu { width: 300px; max-width: calc(100vw - 16px); }
+.pm-menu-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pm-menu-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pm-menu-description { overflow: hidden; color: var(--muted); font: 400 11px/16px var(--font-ui); white-space: nowrap; text-overflow: ellipsis; }
+.pm-menu-section { margin: 4px 16px; color: var(--muted-2); font: 600 10px/15px var(--font-ui); letter-spacing: 0.05em; text-transform: uppercase; user-select: none; }
+.pm-menu-item[data-emphasis] { min-height: 0; padding: 4px 8px; gap: 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pm-menu-item[data-emphasis][data-highlighted] { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.pm-menu-item[data-emphasis] .pm-menu-icon { width: 36px; height: 36px; }
+.pm-menu-item[data-emphasis] .pm-menu-avatar { width: 36px; height: 36px; font-size: 14px; }
+.pm-menu-item[data-tone='accent'] { margin: 0; padding: 6px 16px; border-radius: 0; color: var(--accent); font-size: 12px; }
+.pm-menu-item[data-tone='accent'] .pm-menu-icon { color: inherit; }
+.pm-menu-item > a, a.pm-menu-item { color: inherit; text-decoration: none; }
+
+/* One shared profile Theme block; radio items stay in the menu's roving focus order. */
+.pm-theme-block { margin: 0; padding: var(--space-tool-gap) var(--space-compact-x); }
+.pm-theme-label { margin-bottom: 4px; padding: 0; color: var(--muted-2); font: 600 10px/15px var(--font-ui); letter-spacing: .05em; text-transform: uppercase; }
+.pm-theme-options { display: flex; gap: 6px; }
+.pm-theme-option { flex: 1; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 4px 0; border-radius: 6px; color: var(--text); font: 400 12px/18px var(--font-ui); cursor: pointer; outline: none; }
+.pm-theme-option > span { display: none; }
+.pm-theme-option[data-state="checked"] { background: var(--surface-2); font-weight: 500; }
+.pm-theme-option[data-highlighted] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--accent); }
+
+.pm-menu-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }

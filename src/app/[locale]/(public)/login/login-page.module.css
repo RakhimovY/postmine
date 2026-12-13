@@ -1,0 +1,34 @@
+.main {
+  display: grid;
+  place-items: center;
+  min-block-size: 100svh;
+  padding: var(--rbp-frame-top) var(--space-panel-x) var(--space-feature-head);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-block);
+  inline-size: min(100%, 26em);
+}
+
+.brand { justify-self: start; }
+
+.form h1 {
+  margin: 0;
+  color: var(--accent);
+  font: var(--type-section);
+  font-size: var(--rbp-major-card-title-size);
+  line-height: var(--rbp-section-title-leading);
+  letter-spacing: var(--rbp-section-title-tracking);
+}
+
+.sub {
+  margin: var(--space-field) 0 0;
+  color: var(--muted);
+  font: var(--type-body);
+}
+
+.legal { margin: 0; color: var(--muted); font: var(--type-caption); }
+.legal a { color: var(--text); text-decoration: underline; }
+.legal a:hover { color: var(--accent); }

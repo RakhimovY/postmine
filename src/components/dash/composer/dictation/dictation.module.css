@@ -1,0 +1,23 @@
+/* The dictation pill (DictationButton): a capsule above the mic (React Bits "Voice Pill" reference): waveform, timer, red stop; the toggles under it. Colours and spacing come from the shared tokens. */
+.pill[data-dictation-pill] {
+  width: max-content; max-width: calc(100vw - 2 * var(--space-panel-x)); margin: 0; padding: var(--space-inline);
+  border: var(--border-hairline) solid var(--border); border-radius: var(--r-panel);
+  background: var(--surface); color: var(--text); font: var(--type-caption);
+}
+/* Mic only (no toggles): the capsule alone, no outer surface. */
+.pill[data-dictation-pill][data-bare] { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.capsule { display: flex; align-items: center; gap: var(--space-field); height: var(--capsule-height); padding: 0 var(--space-tool-gap) 0 var(--space-gap); border-radius: var(--r-pill); background: var(--surface-3); }
+.bars { display: flex; align-items: center; gap: var(--wave-bar); height: var(--wave-height); mask-image: linear-gradient(to right, transparent, black 40%); }
+.bar { width: var(--wave-bar); height: var(--wave-height); border-radius: var(--r-pill); background: var(--text); transition: transform 100ms linear; }
+.timer { min-width: var(--timer-min); color: var(--text); font: 500 13px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.timer[data-warn] { color: var(--warning); }
+/* The stop chip keeps the shared Button (its focus ring and disabled look) and restores the base chip: pill radius, no border, the error-dim hover and no press shift. */
+.stop.stop:global(.btn) { border: 0; border-radius: var(--r-pill); }
+.stop.stop:global(.btn):hover:not(:disabled):not([aria-disabled="true"]) { background: var(--error-dim); }
+.stop.stop:global(.btn):active { transform: none; }
+.stopSquare { width: var(--stop-square); height: var(--stop-square); border-radius: var(--stop-square-radius); background: var(--error); }
+.stopTool.stopTool:global(.btn-tool), .stopTool.stopTool:global(.btn-tool):hover { color: var(--error); }
+.stopTool :global(svg) { fill: currentColor; }
+.toggles { display: flex; flex-direction: column; margin-top: var(--space-tool-gap); padding: 0 var(--space-tool-gap); }
+.pill .toggles > :global(.btn) { min-height: var(--icon-control-xs); gap: var(--space-gap); color: var(--muted); font: var(--type-caption); }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }

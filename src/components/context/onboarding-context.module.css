@@ -1,0 +1,77 @@
+ 
+.contextCanvas:global(.dash-canvas-secondary) { padding: 0 0 32px; }
+.page { width: 100%; padding-bottom: 0; color: var(--text); font: var(--type-lead); }
+.stack { min-width: 0; }
+.stack > * + * { margin-top: var(--dash-section-gap); }
+.card { padding: var(--space-card); border: 1px solid var(--border); border-radius: var(--r-surface); background: light-dark(var(--surface), color-mix(in srgb, var(--text) 5%, transparent)); }
+.cardStack > * + *, .cardStackFull > * + * { margin-top: 16px; }
+.cardStackFull { width: 100%; }
+.header, .headerBare { display: flex; align-items: center; gap: 12px; }
+.header { margin-bottom: 16px; }
+.headerText { flex: 1; min-width: 0; }
+.titleRow { display: flex; align-items: center; gap: 12px; }
+.iconTile { padding: 8px; border-radius: var(--r-input); background: light-dark(var(--accent-dim), color-mix(in srgb, var(--accent-solid) 30%, transparent)); color: var(--text); }
+.iconTile svg { display: block; color: var(--accent); }
+.title { margin: 0; color: var(--text); font: var(--type-card); }
+.hint { margin: 0; color: var(--muted); font: var(--type-body); font-weight: 500; }
+.regenerateMobileSlot { flex-shrink: 0; margin-left: auto; }
+.regenerateDesktopSlot { display: none; }
+.regenerateLabel { display: flex; align-items: center; gap: 6px; }
+.field > * + * { margin-top: 8px; }
+.label { color: var(--text); font: 500 14px/20px var(--font-ui); }
+/* Loading stand-in for a textarea: same inline-block box, so the loaded field lands without a shift. */
+.fieldSkeleton { display: inline-block; width: 100%; }
+.fieldHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.counterSlot { display: block; height: 20px; }
+.footer { display: flex; align-items: center; justify-content: space-between; }
+.footHint { color: var(--muted-2); font: 500 12px/16px var(--font-ui); }
+.footActions { display: flex; align-items: center; gap: 16px; }
+.counter { color: var(--muted-2); font: 500 14px/20px var(--font-ui); }
+.save {
+  position: relative; overflow: hidden; padding: 8px 16px; border: 0 solid; border-radius: var(--r-control);
+  background: var(--accent-solid); color: var(--on-accent-solid); font: 600 14px/20px var(--font-ui);
+  cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.save:disabled { background: var(--surface-3); color: var(--muted-2); cursor: not-allowed; }
+.creatorsBlock { padding-top: 8px; }
+.creatorsHead { margin-bottom: 12px; }
+.creatorsTitle { margin: 0; color: var(--text); font: 500 14px/20px var(--font-ui); }
+.creatorsHint { margin: 4px 0 0; color: var(--muted); font: 500 12px/16px var(--font-ui); }
+.creatorsList > * + * { margin-top: 12px; }
+.creatorsCount { color: var(--text); font: 500 14px/20px var(--font-ui); }
+.creatorsRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap); }
+/* The search panel opens by height (grid row 0fr to 1fr) and fade; closed it takes no room and gets no gap, so there is no jump. */
+.creatorsList > .addPanel { margin-top: 0; }
+.addPanel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-panel-duration) var(--ease-out); }
+.addPanel[data-open="true"] { grid-template-rows: 1fr; }
+.addPanelBody { min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--t-panel-duration) var(--ease-out), overflow 0s; }
+/* Closed, the body clips its grid row. Once open, clipping is released after the reveal so the results dropdown can extend below the field. */
+.addPanel[data-open="true"] .addPanelBody { opacity: 1; overflow: visible; transition: opacity var(--t-panel-duration) var(--ease-out), overflow 0s var(--t-panel-duration); }
+.addPanelBody > * { margin-top: var(--space-gap); }
+@media (prefers-reduced-motion: reduce) {
+  .addPanel, .addPanelBody { transition: none; }
+}
+/* The Reply form's children sit directly in the card stack, as in the mock (`space-y-4` siblings). */
+.replyStack { display: contents; }
+.replyStack > * { margin-top: 16px; }
+.switchRow { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.switchText { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+.switchText > span:first-child { color: var(--text); font: 500 14px/20px var(--font-ui); }
+.switchText > span:last-child { color: var(--muted-2); font: 500 12px/16px var(--font-ui); }
+.interestsStack > * + * { margin-top: 24px; }
+.interestsHead { display: flex; align-items: center; justify-content: space-between; }
+.groupsWrap { width: 100%; }
+.groups > * + * { margin-top: 24px; }
+.groupTitle { margin: 0 0 12px; color: var(--muted); font: 500 14px/20px var(--font-ui); text-transform: capitalize; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.interestsFoot { color: var(--muted-2); font: 500 14px/20px var(--font-ui); }
+.interestsFoot p { margin: 0; }
+.modalText { margin: 0; color: var(--muted); font: 400 14px/20px var(--font-ui); }
+.save:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+@media (min-width: 640px) {
+  .regenerateMobileSlot { display: none; }
+  .regenerateDesktopSlot { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save { transition: none; }
+}

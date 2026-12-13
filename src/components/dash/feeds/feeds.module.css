@@ -1,0 +1,232 @@
+ 
+
+.page {
+  flex: none; display: flex; flex-direction: column; width: 100%; margin: 0;
+  padding-bottom: 48px; color: var(--text);
+}
+.page > *, .page [data-engage-controls] > * { width: 100%; }
+
+/* ---------- header ---------- */
+
+/* ---------- approved inline zero-feed chooser ---------- */
+.chooser {
+  display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+  padding: clamp(54px, 11vh, 100px) 0 72px; text-align: center; font-family: var(--font-ui);
+}
+.chooserIcon {
+  display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 24px;
+  border: 2px solid var(--accent); border-radius: 50%; color: var(--accent);
+}
+.chooserTitle { margin: 0 0 8px; font: 600 20px/28px var(--font-ui); }
+.chooserDescription { width: min(100%, 448px); margin: 0 0 26px; color: var(--muted); font: 400 14px/20px var(--font-ui); }
+.chooserChips { display: flex; flex-wrap: wrap; justify-content: center; width: min(100%, 448px); gap: 8px; margin-bottom: 26px; }
+.chooserDivider { display: flex; align-items: center; width: min(100%, 384px); gap: 12px; margin-bottom: 16px; color: var(--muted); font: 400 12px/18px var(--font-ui); }
+.chooserDivider::before, .chooserDivider::after { content: ''; height: 1px; flex: 1; background: var(--border); }
+.chooserForm { display: flex; flex-direction: column; width: min(100%, 384px); gap: 12px; }
+.chooserInput {
+  box-sizing: border-box; width: 100%; height: 46px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 12px;
+  background: var(--surface); color: var(--text); text-align: center; font: 400 14px/20px var(--font-ui);
+}
+.chooserInput::placeholder { color: var(--muted); opacity: 1; }
+.chooserInput[data-custom] { border-color: var(--accent); background: var(--accent-dim); }
+.chooserInput[aria-invalid='true'] { border-color: var(--error); }
+.chooserInput:disabled { opacity: .4; cursor: not-allowed; }
+.chooserInput:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.chooserPrimary { width: 100%; }
+/* The chooser while it loads: inert controls keep their loaded appearance (no dimming), so the page does not change when it settles. */
+.chooserLoading :is(button, input):disabled { opacity: 1; cursor: default; }
+@media (max-width: 680px) {
+  .chooser { padding: 64px 0 calc(108px + env(safe-area-inset-bottom)); }
+  .chooserDescription { margin-bottom: 24px; }
+  .chooserPrimary { min-height: 44px; }
+}
+
+ 
+.paste { display: flex; flex-direction: column; gap: 6px; }
+.pasteBar {
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 4px 0 12px; border: 1px solid var(--border);
+  border-radius: var(--r-input); background: var(--surface);
+}
+.pasteBar:focus-within { border-color: var(--accent); }
+.pasteBar[data-invalid] { border-color: var(--error); }
+.pasteIcon { flex: none; color: var(--muted-2); }
+.pasteField {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: var(--text);
+  font: 400 14px/20px var(--font-ui);
+}
+.pasteField::placeholder { color: var(--muted-2); }
+.pasted { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.pastedHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.how {
+  position: relative; margin-top: 16px; padding: 20px; border: 1px solid var(--border);
+  border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
+}
+.howDismiss { position: absolute; top: 12px; right: 12px; }
+.howTitle { margin: 0; padding-right: 32px; font: 600 14px/20px var(--font-ui); color: var(--text); }
+.howList { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.howRow { display: flex; align-items: flex-start; gap: 10px; }
+.howRow p { margin: 0; color: var(--text); font: 400 14px/22px var(--font-ui); }
+.howIcon {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border-radius: var(--r-input); background: light-dark(#D1FAE4, rgb(16 82 53 / 0.3)); color: var(--accent);
+}
+/* Approved mock bulk glyphs: a translucent filled body under the full-strength stroke. */
+.howIcon svg { fill: currentColor; fill-opacity: 0.4; }
+ 
+.howCollapse {
+  display: grid; grid-template-rows: 1fr; opacity: 1; margin-bottom: 0;
+}
+.howCollapse[data-open='true'] { animation: how-open 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.howCollapse[data-open='false'] { animation: how-close 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes how-open {
+  from { grid-template-rows: 0fr; opacity: 0; margin-bottom: calc(var(--how-gap, 0px) * -1); }
+  to { grid-template-rows: 1fr; opacity: 1; margin-bottom: 0; }
+}
+@keyframes how-close {
+  from { grid-template-rows: 1fr; opacity: 1; margin-bottom: 0; }
+  to { grid-template-rows: 0fr; opacity: 0; margin-bottom: calc(var(--how-gap, 0px) * -1); }
+}
+.howClip { min-height: 0; }
+.howCollapse[data-open='true'] > .howClip { animation: how-open-card 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.howCollapse[data-open='false'] > .howClip { overflow: hidden; animation: how-close-card 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes how-open-card {
+  from { transform: translateY(-4%) scale(0.98); }
+  to { transform: none; }
+}
+@keyframes how-close-card {
+  from { transform: none; }
+  to { transform: translateY(-4%) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .howCollapse, .howCollapse[data-open], .howClip, .howCollapse[data-open] > .howClip { transition: none; animation: none; }
+}
+
+/* ---------- compact variant A toolbar ---------- */
+.toolbar { padding: 9px 0; font-family: var(--font-ui); }
+.toolbarNav { display: flex; align-items: center; gap: 14px; min-height: 42px; }
+.toolbarCompact { display: flex; flex: 1 1 auto; align-items: center; gap: 9px; min-width: 0; }
+.feedTrigger, .keywordTrigger {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 9px; height: 37px;
+  padding: 0 10px 0 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+  background: var(--surface); color: var(--text); font: 600 13px/20px var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.feedTrigger { max-width: 245px; min-width: 0; }
+.feedTriggerName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.keywordTrigger { flex: none; color: var(--muted); }
+/* The keyword count: the full "Keywords (n)" label on desktop; on phones only the number, so the feed name keeps the room (CHANGE 71). */
+.keywordsShort { display: none; }
+.feedTrigger:hover, .keywordTrigger:hover { background: var(--surface-2); border-color: var(--accent); }
+.feedTrigger[aria-expanded='true'], .keywordTrigger[aria-expanded='true'] { border-color: var(--accent); color: var(--accent); }
+.chevron { flex: none; transition: transform var(--t-fast); }
+[aria-expanded='true'] > .chevron { transform: rotate(180deg); }
+.headerIcon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.headerIcon:hover { color: var(--accent); background: var(--accent-dim); }
+.headerIcon:disabled { opacity: .4; cursor: not-allowed; }
+.menuNew {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent;
+  color: var(--accent); font: 600 13px/20px var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.toolbarControls { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 15px; margin-left: auto; }
+/* Compact DashPage header: the controls join the shared actions row (primary actions and the one ⋯), so their gaps come from it. */
+:global([data-compact]) .toolbarControls { display: contents; }
+.count { color: var(--muted); font: 500 12px/16px var(--font-ui); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.headerPositioner { z-index: 80; }
+.headerPopover {
+  width: min(340px, calc(100vw - 24px)); box-sizing: border-box; max-height: min(480px, calc(100dvh - 130px));
+  overflow-y: auto; padding: 11px; border: 1px solid var(--border-strong); border-radius: 12px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-pop); font-family: var(--font-ui);
+}
+.headerPopover > *, .menuGroup > *, .keywordRows > * { width: 100%; min-width: 0; }
+.menuLabel { margin: 0; padding: 11px 0 5px; color: var(--muted); font: 700 11px/16px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
+.menuNew { border-top: 1px solid var(--border); margin-top: 10px; padding: 13px 0 5px; }
+.popoverTitle { margin: 0; padding: 4px 0 10px; font: 700 14px/20px var(--font-ui); }
+.keywordRows { border-top: 1px solid var(--border); padding: 5px 0; }
+.keywordRow { display: flex; justify-content: space-between; align-items: center; min-height: 36px; gap: 8px; font: 500 13px/20px var(--font-ui); }
+.keywordRow > span { min-width: 0; overflow-wrap: anywhere; }
+.keywordAdd { display: flex; gap: 8px; width: 100%; margin: 8px 0 2px; }
+.keywordAdd input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 500 13px/20px var(--font-ui); }
+.keywordAdd input:disabled { opacity: .4; }
+.keywordAdd input[aria-invalid='true'] { border-color: var(--error); }
+.popoverEdit { display: block; width: 100%; margin: 11px 0 2px; text-align: left; }
+.filters { width: min(360px, calc(100vw - 24px)); padding: 16px; }
+.filtersRow { display: flex; flex-direction: column; gap: 8px; }
+.filtersPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; width: 100%; min-height: 36px; }
+.toolbar button:focus-visible, .headerPopover button:focus-visible, .headerPopover input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+
+.pageRetry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--muted); font: 500 13px/18px var(--font-ui);
+}
+
+/* ---------- posts ---------- */
+/* The list follows the How/paste flow in the page column (no column gap there): its top margin is the page rhythm (16px; 12px on phone). */
+.list { display: flex; flex-direction: column; gap: 16px; margin-top: var(--dash-page-rhythm); }
+.mutedLine { margin: 0; color: var(--muted-2); font: 500 13px/18px var(--font-ui); }
+.sentinel { height: 1px; }
+
+/* Reading continuation is available to AT and keyboard, never a pointer pagination control (the shared visually-hidden utility). */
+
+
+
+
+.triggerSkeleton { display: block; flex: none; height: 37px; border-radius: 8px; }
+.triggerSkeletonFeed { width: 150px; max-width: 245px; }
+.triggerSkeletonKeyword { width: 96px; }
+
+/* ---------- New / Edit feed dialog ---------- */
+/* The dialog body column (the shell owns the head, title, close, body padding and footer). */
+.dialogBody { display: flex; flex-direction: column; flex: 0 1 auto; gap: 20px; min-width: 0; }
+.dialogPanel > *, .field > * { width: 100%; min-width: 0; }
+.dialogPanel { display: flex; flex-direction: column; gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.fieldLabel, .sectionLabel { color: var(--muted); font: 500 12px/16px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; }
+.textField {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-control);
+  background: var(--surface-2); color: var(--text); font: 500 14px/20px var(--font-ui);
+}
+.textField:focus { outline: none; border-color: var(--accent); }
+.textField[aria-invalid='true'] { border-color: var(--error); }
+.fieldHint { margin: 0; color: var(--muted-2); font: 400 12px/16px var(--font-ui); }
+.fieldHint[data-tone='error'] { color: var(--error); }
+.presetGrid { display: flex; flex-wrap: wrap; gap: 6px; }
+.peopleRows { display: flex; flex-direction: column; gap: 8px; }
+.peopleRow {
+  display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface-2); color: var(--text); font: 500 14px/20px var(--font-ui); text-align: left; cursor: pointer;
+}
+.peopleRow:hover { background: var(--surface-3); }
+.peopleRow[aria-checked='true'] { border-color: var(--accent); background: var(--accent-dim); }
+.peopleIcon { display: inline-flex; padding: 6px; border-radius: var(--r-input); background: var(--accent-dim); color: var(--accent); }
+.dialogFoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; }
+.dialogFoot[data-split] { justify-content: space-between; }
+.confirmRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.confirmText { color: var(--muted); font: 500 12px/18px var(--font-ui); }
+.dialogBody .keywordAdd { margin: 0; }
+
+ 
+@media (max-width: 639px) {
+  .page { padding-bottom: 24px; }
+  .how { margin-top: 12px; padding: 16px; }
+  .dialogFoot { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .dialogFoot > button { width: 100%; min-height: 44px; }
+  .confirmRow { flex-direction: column; align-items: stretch; width: 100%; }
+  .confirmRow > button { width: 100%; min-height: 44px; }
+  .dialogBody .keywordAdd input, .dialogBody .keywordAdd button { min-height: 44px; }
+  .toolbarNav { flex-wrap: nowrap; }
+  .toolbarCompact { flex-wrap: nowrap; width: 100%; gap: 7px; }
+  .feedTrigger, .triggerSkeletonFeed { flex: 1; max-width: none; }
+  .keywordTrigger { display: none; }
+  .toolbarControls { margin-left: 0; gap: 6px; }
+  .count { font-size: 11px; }
+}
+
+/* The Filters sheet (shared Modal body): one column of labelled groups. Keyword chips are the shared Button chip (size per DESIGN.md). */
+.sheet { max-width: 520px; }
+.sheetBody { display: flex; flex-direction: column; gap: 24px; }
+.sheetGroup { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sheetRows { display: flex; flex-direction: column; }
+.keywordChips { display: flex; flex-wrap: wrap; gap: 6px; }

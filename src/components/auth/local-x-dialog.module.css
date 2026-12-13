@@ -1,0 +1,70 @@
+.title {
+  display: grid;
+  justify-items: center;
+  /* Center the title contents across the space shared with the close control. */
+  width: 100vw;
+  max-width: calc(100% + var(--space-modal-action-x) + var(--space-inline));
+  margin-block: var(--space-inline);
+  gap: var(--space-tile-gap);
+  text-align: center;
+  font: var(--type-modal-title);
+}
+
+.marks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-field);
+  margin-bottom: var(--space-field);
+  color: var(--muted);
+}
+
+.marks > span {
+  display: grid;
+  place-items: center;
+  width: var(--brand-mark-hero);
+  aspect-ratio: 1;
+  background: var(--surface);
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--r-card);
+  color: var(--text);
+}
+
+.marks img { width: var(--field-height); height: var(--field-height); }
+.note { color: var(--muted); font: var(--type-body); text-wrap: pretty; }
+.content { display: grid; gap: var(--space-modal-y); font: var(--type-body); }
+.section { display: grid; gap: var(--space-field); font: var(--type-button); }
+.create { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-field); }
+.callbacks { color: var(--muted); }
+
+.group {
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--r-input);
+  background: var(--surface-2);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-inline);
+  padding: var(--space-field);
+}
+
+.row + .row { border-top: var(--border-hairline) solid var(--border); }
+.label { font: var(--type-meta); color: var(--muted); }
+.row code {
+  grid-area: 2 / 1;
+  font: var(--type-secondary);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.row code span { user-select: none; color: var(--muted); }
+.row > button { grid-area: 1 / 2 / 3; }
+.action { white-space: normal; }
+
+@media (max-width: 639px) {
+  .title .note { max-width: calc(100% - 2 * var(--space-modal-title-x)); text-wrap: balance; }
+  .row > button { grid-row: 1; }
+  .row code { grid-column: 1 / -1; }
+}

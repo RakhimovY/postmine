@@ -1,0 +1,417 @@
+/* Busy controls keep their geometry and accessible name; one centred spinner paints (UXR-1). */
+.publishButton[aria-busy='true'],
+.nextSlotRow[aria-busy='true'] {
+  position: relative; color: transparent !important; pointer-events: none; cursor: progress;
+}
+.publishButton[aria-busy='true'] > *,
+.nextSlotRow[aria-busy='true'] > * { opacity: 0; }
+.publishButton[aria-busy='true']::before,
+.nextSlotRow[aria-busy='true']::before {
+  position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: 14px; height: 14px; content: '';
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: var(--text); border-radius: 50%;
+  animation: composer-spin 0.7s linear infinite;
+}
+.publishButton[aria-busy='true']::before { border-color: color-mix(in srgb, var(--on-accent-solid) 30%, transparent); border-top-color: var(--on-accent-solid); }
+.positioner { z-index: 1000; }
+
+ 
+
+/* ---------- drawer column (the shell grid gives it its animated width) ---------- */
+.column {
+  container: composer-column / inline-size;
+  position: relative; z-index: 2; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0; height: 100%;
+  background: var(--bg);
+}
+.panel {
+  position: absolute; inset: 0 0 0 auto; width: var(--composer-width, 480px); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  background: var(--bg); color: var(--text); font: 500 16px/24px var(--font-ui);
+  /* The mock's dim controls: slate-500 in light; slate-100 at 40% (icons) / 70% (footer) in dark,
+     painted as the text token at the same alpha. */
+  --composer-dim: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent));
+  --composer-dim-label: light-dark(var(--muted), color-mix(in srgb, var(--text) 70%, transparent));
+}
+.column[data-open='false'] .panel { visibility: hidden; }
+/* The panel content fades in after the grid track has opened a little, so nothing paints over the page while it widens. */
+.column[data-open='true'] .panel { animation: composer-content-in 180ms ease-out 60ms both; }
+@keyframes composer-content-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .column[data-open='true'] .panel { animation: none; } }
+.reopen { position: fixed; z-index: 40; right: 24px; bottom: 24px; }
+/* The extension frame (presentation='sidebar') fills its host column; the dashboard keeps the drawer width. */
+.column[data-composer-presentation='sidebar'] { flex: 1; }
+.column[data-composer-presentation='sidebar'] .panel { width: 100%; }
+
+/* ---------- header (mock: `px-4 pt-4 pb-3 text-[12px] font-medium` > row `gap-2`, then `border-t`) ---------- */
+.header { position: relative; z-index: 10; flex: none; padding: 16px 16px 12px; background: var(--bg); font-size: 12px; font-weight: 500; line-height: 18px; }
+.headerRow { display: flex; align-items: center; gap: 8px; width: 100%; }
+/* D14c: the spacer alone takes the free space; the list slot never grows, so Edit Queue sits next to Select. */
+.headerSpacer { flex: 1; }
+/* CHANGE 90: the list's shared selection toolbar in the header row (Select link, or N selected / All / X / trash / Reschedule). */
+.headerListSlot { display: flex; flex: 0 1 auto; align-items: center; justify-content: flex-end; min-width: 0; }
+.headerListSlot > .listToolbar { flex-wrap: wrap; gap: 8px; min-height: 0; margin: 0; padding: 0; color: var(--text); font-size: 14px; line-height: 20px; }
+/* Sidebar header (the extension frame, desktop at any width): equal 14px top and bottom, the shared modal row role (--space-modal-y, not phone-scaled).
+   One constant row height on every tab and state: the S Button height (.btn-sm). The list slot cannot wrap, so it cannot grow the row; nothing here clips, so the Button focus ring stays visible. */
+.column[data-composer-presentation='sidebar'] { --composer-header-pad-y: var(--space-modal-y); --composer-header-row-h: 30px; }
+.column[data-composer-presentation='sidebar'] .header { padding-top: var(--composer-header-pad-y); padding-bottom: var(--composer-header-pad-y); }
+.column[data-composer-presentation='sidebar'] .headerRow { height: var(--composer-header-row-h); }
+ 
+.column[data-composer-presentation='sidebar'] .headerRow:has(> [role='radiogroup']) { gap: var(--space-tool-gap); }
+ 
+.column[data-composer-presentation='sidebar'] .tools { gap: calc(var(--space-tool-gap) / 2); }
+.column[data-composer-presentation='sidebar'] .headerListSlot > .listToolbar { flex-wrap: nowrap; }
+/* Compose | Chat switch in a narrow header: under 480px the tool gap and the phone split padding (8px) fit the switch and the labels;
+   under 444px Draft shows its icon (its name stays on the button) and the toolbar folds into More, as the phone toolbar does. */
+.draftIcon { display: none; }
+/* Desktop drawer and sidebar only (data-composer-mode='drawer'): the phone layout keeps its own header and toolbar. */
+@container composer-column (max-width: 479px) {
+  .column[data-composer-mode='drawer'] .headerRow:has(> [role='radiogroup']) { gap: var(--space-tool-gap); }
+  .column[data-composer-mode='drawer'] .headerRow:has(> [role='radiogroup']) [data-composer-action='schedule'] { padding-inline: var(--space-field); }
+}
+@container composer-column (max-width: 443px) {
+  .column[data-composer-mode='drawer'] .tools { gap: calc(var(--space-tool-gap) / 2); }
+  .column[data-composer-mode='drawer'] .headerRow:has(> [role='radiogroup']) .draftLabel { display: none; }
+  .column[data-composer-mode='drawer'] .headerRow:has(> [role='radiogroup']) .draftIcon { display: inline-flex; }
+}
+.headerListSlot [data-composer-select] { border: 0 solid; color: var(--muted-2); font: 500 12px/16px var(--font-ui); }
+.headerDivider { flex: none; border-top: 1px solid var(--border); }
+/* Tailwind preflight buttons: `border: 0 solid`, display block, bare 18px SVG icons. */
+/* The panel toggle (close and collapse): a 36px hit area (--dash-icon-control, shared with the sidebar toggle), a 20px icon in text colour; hover shows a surface-2 background. */
+.closeButton { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--dash-icon-control); height: var(--dash-icon-control); padding: 0; border: 0; border-radius: var(--dash-icon-control-radius); background: transparent; color: var(--text); cursor: pointer; }
+.closeButton svg { display: block; }
+.closeButton:hover { background: var(--surface-2); color: var(--text); }
+.closeButton:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+/* Autosave: silent while it works; a failed save shows one inline line in the footer, with its retry. */
+.saveError { display: block; margin: 0 0 6px; color: var(--error); font: 500 12px/16px var(--font-ui); }
+.scheduleSplit { margin-left: 2px; }
+
+/* ---------- tabs (mock: `px-4 pt-2` > `justify-center gap-6 py-1.5`, tab `text-[15px] leading-none pb-2`) ---------- */
+.tabs { flex: none; padding: 0 var(--space-panel-x); }
+/* The shared ColumnTabs (ui/column-tabs) draws the full-width border; it bleeds to the panel edges and keeps the 16px gutter inside. */
+.tabsColumn { margin: 0 calc(var(--space-panel-x) * -1); padding: 0 var(--space-panel-x); }
+.body { flex: 1; min-height: 0; overflow-y: auto; }
+ 
+.body[data-composer-body='chat'] { overflow: hidden; }
+.chatContent { height: 100%; }
+ 
+.chatActions { display: flex; align-items: center; gap: var(--space-inline); }
+/* Footer: `px-4 pt-3` (pointer) > `block text-xs mb-2 text-slate-500`; the outer flex item keeps the label's margin. */
+.footer { flex: none; }
+.footerInner { padding: 12px 16px 0; font-size: 16px; line-height: 24px; cursor: pointer; }
+.footerNote {
+  display: block; width: 100%; margin: 0 0 8px; padding: 0; border: 0 solid; background: transparent; color: var(--composer-dim-label);
+  font: 500 12px/16px var(--font-ui); text-align: left;
+}
+.footerSkeleton { display: block; margin-bottom: 8px; }
+
+/* ---------- editor parts (mock: scroller `pl-1.5` / phone `pl-3`, container `pt-2 gap-1`,
+   part `pt-2 pl-6 ml-[-12px] pr-4 rounded-xl mb-1` / phone `pl-3`, avatar 40 + `gap-2`) ---------- */
+.body[data-composer-body='compose'] { padding: 0 0 0 6px; }
+.parts { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
+.part {
+  position: relative; display: flex; flex-direction: column;
+  margin: 0 0 4px -12px; padding: 8px 16px 0 24px; border-radius: 12px; transition: background-color 150ms;
+}
+.partRow { display: flex; flex-direction: row; gap: 8px; width: 100%; }
+.partContent { flex: 1; min-width: 0; }
+.part[data-dragging='true'] { opacity: 0.5; }
+.part[data-drop-target='true'] { box-shadow: inset 0 2px 0 var(--accent); }
+/* Mock avatar column: `flex-shrink-0` block 40px wide (the avatar stays an inline-block). */
+.avatarColumn { position: relative; display: block; flex: none; width: 40px; }
+.avatar {
+  display: inline-block; width: 40px; height: 40px; border-radius: 9999px; object-fit: cover; flex: none;
+  background: var(--surface-3); color: var(--muted);
+}
+.connector { position: absolute; top: 44px; bottom: -16px; left: 19px; width: 2px; background: var(--border-strong); }
+.dragHandle {
+  position: absolute; top: 10px; left: -22px; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 22px;
+  padding: 0; border: 0; background: transparent; color: var(--muted-2); cursor: grab; opacity: 0; transition: opacity var(--t-fast);
+}
+.part:hover .dragHandle, .dragHandle:focus-visible { opacity: 1; }
+.editorArea { position: relative; }
+.textarea {
+  display: block; width: 100%; min-height: 80px; padding: 0 20px 0 0; border: 0 solid; outline: none; resize: none; overflow: hidden; cursor: auto;
+  background: transparent; color: var(--text); font: 500 16px/20px var(--font-ui); white-space: break-spaces; overflow-wrap: break-word;
+  field-sizing: content; caret-color: var(--text);
+}
+.textarea::placeholder { color: var(--muted-2); }
+.foldGuide { position: absolute; left: -56px; right: 0; height: 0; border-top: 1px solid var(--border-strong); pointer-events: none; }
+.foldLabel { position: absolute; top: -8px; left: 0; padding-right: 4px; background: var(--bg); color: var(--muted-2); font-size: 10px; line-height: 14px; }
+.mirror {
+  position: absolute; inset: 0 auto auto 0; width: 100%; visibility: hidden; white-space: break-spaces; overflow-wrap: break-word;
+  font: 500 16px/20px var(--font-ui); padding: 0 20px 0 0; pointer-events: none;
+}
+/* Toolbar row: `flex items-center` height 35, then the tools group `flex items-center gap-0.5`. */
+.toolbar { display: flex; align-items: center; height: 35px; flex-wrap: nowrap; transition: opacity 150ms ease-in-out; }
+.toolbarStart { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+.tools { display: flex; flex: none; align-items: center; gap: 4px; margin-top: 10px; }
+/* One tool box: every trigger is the shared Button tool variant (30px, centred). The slot wrappers are flex so an inline gap never shifts a button. */
+.toolSlot { position: relative; display: inline-flex; vertical-align: middle; }
+.toolSlotSmall { font-size: 14px; line-height: 20px; }
+.incomplete { display: inline-flex; align-items: center; gap: 8px; color: var(--error); font-size: 12px; line-height: 16px; white-space: nowrap; cursor: pointer; }
+/* The status (Incomplete / over the limit) owns a row under the text; the tool row keeps only tools and the counter. */
+.partStatus { display: flex; align-items: center; min-height: 16px; margin-top: 4px; }
+/* The part name and the remove control share the head row; the name takes the free width. */
+.identityRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.identityRow > :first-child { flex: 1; min-width: 0; }
+.partNumber { color: var(--muted-2); font-size: 13px; }
+/* X's counter: 20px ring; 30px with the count in the last 20; the count alone at ten or more over. */
+.ringBox { position: relative; display: grid; place-items: center; width: var(--counter-ring-box); height: var(--counter-ring-box); }
+.ring { grid-area: 1 / 1; display: block; width: var(--counter-ring); height: var(--counter-ring); transform: rotate(-90deg); transition: width var(--t-fast), height var(--t-fast); }
+.ringBox[data-tone='near'] .ring, .ringBox[data-tone='over'] .ring { width: var(--counter-ring-box); height: var(--counter-ring-box); }
+.ringTrack { stroke: var(--border); }
+.ringValue { stroke: var(--accent); transition: stroke-dashoffset var(--t-fast); }
+.ring[data-tone='near'] .ringValue { stroke: var(--warning); }
+.ring[data-tone='over'] .ringValue { stroke: var(--error); }
+.ringCount { grid-area: 1 / 1; color: var(--muted); font: 400 13px/16px var(--font-ui); font-variant-numeric: tabular-nums; }
+.ringBox[data-tone='over'] .ringCount { color: var(--error); }
+/* The Composer's slot around the counter keeps its 8px gap before the part controls. */
+.ringSlot { display: inline-flex; flex: none; margin-right: 8px; }
+.charCounter { display: inline-flex; flex: none; align-items: center; color: var(--composer-dim); cursor: pointer; }
+.charCounter[data-tone='over'] { color: var(--error); }
+.flagDot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.toolWrap { position: relative; display: inline-flex; }
+
+/* ---------- poll ---------- */
+.poll { --poll-control: 42px; display: flex; flex-direction: column; gap: var(--space-field); margin-top: 12px; padding: var(--space-panel-x); border: 1px solid var(--border); border-radius: var(--r-panel); }
+.pollHead { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
+.pollTitle { color: var(--text); font: 600 14px/1 var(--font-ui); }
+.pollField { position: relative; min-width: 0; }
+.pollInput {
+  height: var(--poll-control); padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-input); background: var(--surface-2);
+  color: var(--text); font: 400 16px/1 var(--font-ui); outline: none;
+}
+.pollField .pollInput { width: 100%; padding-right: 56px; }
+.pollInput:focus { border-color: var(--accent); }
+.pollCounter { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--muted-2); font-size: 12px; pointer-events: none; }
+@media (max-width: 639px) { .poll { --poll-control: var(--touch-target); } }
+.pollFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-field); }
+
+/* ---------- popovers (emoji, more) ---------- */
+.popover {
+  z-index: 1000; padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-pop); font-family: var(--font-ui);
+}
+.emoji { width: var(--picker-width, 352px); max-width: calc(100vw - 16px); padding: 8px; }
+.emojiTabs { margin-bottom: 6px; }
+.emojiGlyph { font-size: var(--type-emoji-glyph); line-height: 1; }
+.emojiSearch {
+  width: 100%; height: 34px; margin: 8px 0; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-input);
+  background: var(--surface-2); color: var(--text); font: 400 14px/1 var(--font-ui); outline: none;
+}
+.emojiResults { max-height: 260px; overflow-y: auto; }
+.emojiHeading { display: block; margin: 6px 4px; color: var(--muted-2); font-size: 12px; font-weight: 600; }
+.emojiGrid { display: grid; grid-template-columns: repeat(auto-fill, 36px); gap: 2px; }
+.emojiCell { width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; font-size: 22px; cursor: pointer; }
+.emojiCell:hover, .emojiCell:focus-visible { background: var(--surface-3); outline: none; }
+.emojiEmpty { padding: 16px; color: var(--muted); text-align: center; font-size: 14px; }
+.emojiSearchRow { display: flex; align-items: center; gap: 8px; }
+.emojiSkinTone { flex: 0 0 18px; height: 18px; margin-right: 6px; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
+.emoji[data-dense] { display: flex; flex-direction: column; max-height: min(calc(100dvh - 16px), var(--available-height)); padding: 0 12px 12px; }
+.emoji[data-dense] .emojiTabs { flex-shrink: 0; margin: 0 -12px 12px; padding: 6px 7px 0; }
+.emoji[data-dense] .emojiSearchRow { flex-shrink: 0; }
+.emoji[data-dense] .emojiSearch { height: 42px; margin: 0 0 8px; border: 0; border-radius: 6px; }
+.emoji[data-dense] .emojiHeading { font-size: 13px; margin: 8px 0 4px; }
+.emoji[data-dense] .emojiGrid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; }
+.emoji[data-dense] .emojiCell { width: 100%; height: 38px; font-size: 24px; }
+.emoji[data-dense] .emojiResults { min-height: 0; max-height: 385px; }
+@media (max-width: 639px) {
+  .emoji { width: min(var(--picker-mobile-width, 352px), calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+  .emoji[data-dense] .emojiGrid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; justify-content: stretch; }
+  .emoji .emojiGrid { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); }
+  .emoji .emojiCell { width: 100%; }
+  .emoji[data-dense] .emojiCell { width: 100%; height: 36px; font-size: 23px; }
+  .emoji[data-dense] .emojiResults { max-height: 350px; }
+  .emoji[data-dense] .emojiHeading { margin: 0; line-height: 14px; }
+  .emoji[data-dense] .emojiResults > div + div { margin-top: 15px; }
+}
+.menu { min-width: 240px; }
+/* Phones: the presets menu is as wide as its longest item, inside the 16px dash page gutter, and scrolls past 60vh. */
+@media (max-width: 639px) {
+  .menu { min-width: 0; width: max-content; max-width: calc(100vw - 32px); max-height: 60vh; overflow-y: auto; }
+}
+.menuDescription { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+
+
+.moreMenu {
+  width: 238px; min-width: 0; padding: 0; overflow: hidden; border: none; border-radius: var(--r-input); box-shadow: none;
+  font-size: 13px; font-weight: 500; line-height: 19.5px; transition-property: opacity, transform; transition-duration: 200ms;
+}
+.moreList { min-width: 220px; padding: 6px; }
+ 
+.aiReasons { max-width: 320px; padding: 0 0 4px 32px; }
+.aiReasonList { display: flex; flex-direction: column; gap: 6px; margin: 0 0 4px; padding: 0 10px 0 0; list-style: none; }
+.aiReason { display: flex; flex-direction: column; font: 400 13px/18px var(--font-ui); color: var(--text); }
+.aiReasonQuote { color: var(--muted); font-size: 12px; }
+.aiReasonAction { margin-left: -32px; }
+.spin { animation: composer-spin 0.8s linear infinite; }
+@keyframes composer-spin { to { transform: rotate(360deg); } }
+
+/* ---------- switches (disclosures, numbering) ---------- */
+.switchRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.switchText { display: flex; flex-direction: column; gap: 2px; }
+.switchTitle { font-weight: 600; font-size: 15px; }
+.switchBody { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+
+/* ---------- lists ---------- */
+.listToolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 30px; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.selectedCount { white-space: nowrap; }
+.failedBadge {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+  color: var(--error);
+  font-size: 12px;
+  font-weight: 600;
+}
+.plainFieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.body:not([data-composer-body='compose'])[data-composer-body] { padding: var(--space-gap) 0 0; }
+/* The list root owns the composer column inset (the tab row's token) for every state: skeleton, error, empty, loaded. The masonry owns the card gap (the body's top gap). Cards carry no margins. */
+.listRoot { padding: 0 var(--space-panel-x); }
+.listCards { --masonry-row-gap: var(--space-gap); }
+ 
+.reviewBlock { padding: var(--space-gap) var(--space-panel-x) 0; }
+ 
+.reviewBlock [data-review-divider] { margin: calc(var(--space-card) * 2) 0; }
+/* The shared engage card in the composer list and the Queue: the wrapper hosts the select checkbox; the masonry owns the spacing. */
+.engageCard { position: relative; }
+.engageCard[data-selected='true'] > article { border-color: var(--accent); }
+.engageCheck { position: absolute; top: 50%; left: var(--space-panel-x); z-index: 1; width: 18px; height: 18px; transform: translateY(-50%); accent-color: var(--accent); }
+/* In select mode the card row clears the checkbox: the panel inset, the 18px box and the row gap. The avatar keeps its place in the row. */
+.engageCard[data-selecting='true'] [data-engage-post-body] { padding-left: calc(var(--space-panel-x) + 18px + var(--space-gap)); }
+/* A pending photo reserves the engage card's media box: its text column, its border and radius, and 16:9 until the preview's size is known. */
+.engageMediaPending { margin: 0 16px 12px 68px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-media); background: var(--surface-2); }
+/* IntersectionObserver target for the next page of a list: 1px, no visual role. */
+.moreSentinel { height: 1px; }
+
+/* Publish and Schedule use the shared Modal shell (src/components/ui/modal.tsx): surface, title, close and body come from it.
+   Only the per-dialog width lives here. */
+.publishDialog { width: 100%; }
+.scheduleDialog { width: 100%; }
+.timezoneLine { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
+/* Schedule: zone line `flex justify-center mb-3` > `inline-flex gap-1 text-sm text-gray-500`, chevron 14 at 60%. */
+.scheduleZone { position: relative; display: flex; justify-content: center; margin-bottom: 12px; }
+.scheduleZoneTrigger {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0 solid; background: transparent;
+  color: var(--muted); font: 500 14px/20px var(--font-ui); cursor: pointer; transition: color 200ms;
+}
+.scheduleZoneTrigger:hover:not(:disabled) { color: var(--text); }
+.scheduleZoneTrigger svg { display: block; opacity: 0.6; }
+.scheduleBody { padding: 0 32px; }
+/* Use next free slot: the shared outline Button, full width, label left and time + arrow right (the approved fit). */
+:global(.btn).nextSlotRow { width: 100%; height: auto; padding: 10px 16px; justify-content: space-between; font: 500 16px/24px var(--font-ui); }
+.nextSlotRow > span:first-child { color: var(--accent); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nextSlotWhen { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--accent); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.nextSlotWhen > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nextSlotRow svg { display: block; flex: none; transition: transform 300ms; }
+.nextSlotRow:hover:not(:disabled) svg { transform: translateX(2px); }
+/* `flex items-center gap-3 my-4` (inherits 16/24) > `h-px` lines and a 12px stone-400 label. */
+.divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+.divider > span:nth-child(2) { color: var(--muted-2); font-size: 12px; line-height: 16px; }
+.dividerLine { flex: 1; height: 1px; background: var(--border); }
+/* Free-text time: `w-full px-4 py-2 rounded-lg border`. */
+.pickField { position: relative; }
+.pickInput {
+  display: inline-block; width: 100%; padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--r-input); outline: none;
+  background: var(--surface); color: var(--text); font: 500 16px/24px var(--font-ui);
+}
+.pickInput::placeholder { color: var(--muted-2); }
+.pickInput:focus { border-color: var(--accent); }
+.pickInput[aria-invalid='true'] { border-color: var(--error); }
+.fieldHint { margin: 4px 0 0; color: var(--error); font-size: 12px; line-height: 16px; }
+/* "Will be scheduled for ...": `mt-2 text-sm flex justify-center gap-1.5` with a 6px green dot. */
+.slotPreview { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 20px; }
+.slotPreviewDot { width: 6px; height: 6px; border-radius: 9999px; background: color-mix(in srgb, var(--success) 80%, transparent); }
+/* View queue time slots: `w-full mt-3 py-2.5 px-4 rounded-lg border`, label 500 left, calendar 16 right. */
+.viewQueueSlots {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 10px 16px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: 500 16px/24px var(--font-ui);
+  cursor: pointer; transition: background-color 150ms;
+}
+.viewQueueSlots:hover:not(:disabled) { background: var(--surface-2); }
+.viewQueueSlots:disabled { opacity: 0.5; cursor: not-allowed; }
+.viewQueueSlots svg { display: block; color: var(--muted); }
+/* F6b inline slots (mock schedule-modal-slots): `mt-3 border rounded-lg max-h-[200px] overflow-y-auto`
+   > `px-4 pb-4 flex flex-col gap-2 text-sm`; day head `mt-2 text-base min-h-[30px]` + `small opacity-60 ml-2`;
+   row `border px-4 py-2 rounded-lg bg-slate-100 gap-4` (booked `gap-2`), time `pl-6` (booked `pl-7`). */
+.slotList { margin-top: 12px; max-height: 200px; overflow: hidden auto; border: 1px solid var(--border); border-radius: var(--r-input); }
+.slotDays { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; font-size: 14px; line-height: 20px; }
+.slotDay { display: contents; }
+.slotDayHead { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-top: 8px; font-size: 16px; line-height: 24px; }
+.slotDayHead > span { display: inline-flex; align-items: center; }
+.slotDayHead small { display: block; margin-left: 8px; opacity: 0.6; font-size: 0.8em; line-height: 24px; cursor: default; }
+.slotRow {
+  position: relative; display: flex; flex-direction: row; align-items: center; gap: 16px; width: 100%; padding: 8px 16px;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+  background: light-dark(var(--surface), color-mix(in srgb, var(--text) 5%, transparent));
+  font: inherit; text-align: left; transition: border-color 200ms, background-color 200ms;
+}
+button.slotRow { cursor: pointer; }
+button.slotRow:hover, .slotRow[aria-pressed='true'] { border-color: var(--accent); }
+.slotRow[data-has-tweet='true'] { gap: 8px; }
+.slotRowTime { flex: none; padding-left: 24px; color: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent)); }
+.slotRow[data-has-tweet='true'] .slotRowTime { padding-left: 28px; }
+.slotRowIcon { flex: none; color: var(--muted); }
+.slotRowText { display: block; flex: 1; min-width: 0; transition: opacity 150ms; }
+/* The mock marks the next free slot with `border-sky-600` (the X-blue role here). */
+.slotRow[data-next='true'] { border-color: var(--x-action); }
+.slotTimePending { display: block; width: 56px; height: 14px; margin: 3px 0 3px 24px; border-radius: 4px; }
+.nextSlotPending { display: inline-block; width: 150px; height: 14px; border-radius: 4px; vertical-align: middle; }
+.slotError { display: flex; justify-content: center; padding-top: 16px; }
+.dstChoices { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; padding: 0; border: 0; font-size: 14px; }
+.dstChoice { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+/* Schedule action: `mt-4` > `w-full py-2 rounded-xl font-semibold` accent button. */
+.scheduleAction { margin-top: 16px; }
+.scheduleSubmit { width: 100%; }
+.publishBody { position: relative; }
+.publishPreview { display: flex; flex-direction: column; gap: var(--space-field); margin: 0 0 var(--space-block); text-align: left; }
+.publishPreviewSkeleton { height: 9em; margin: 0 0 var(--space-block); border-radius: var(--r-card); }
+.simulatedNote { margin: 0; color: var(--muted); font: var(--type-secondary); text-align: center; }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; left: var(--confetti-x); width: 6px; height: 10px; border-radius: 1px; background: var(--confetti-color); animation: publish-confetti 1.3s var(--confetti-delay) ease-out both; }
+@keyframes publish-confetti { from { transform: translateY(-20px) rotate(0deg); opacity: 1; } to { transform: translateY(380px) rotate(620deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+
+/* ---------- phone ---------- */
+/* The extension sidebar (presentation='sidebar') keeps the desktop layout at any width: the column rules of the phone block
+   are scoped to the non-sidebar column. Dashboard and real-phone rules keep their values; the schedule dialog rules are portaled and unchanged. */
+@media (max-width: 639px) {
+  /* CHANGE 81c: the phone composer slides in from the right and out to the right, on the sheets' easing. Its bottom edge
+     stops above the bar and the centre fab's overhang (the bar's reserve), so the nav stays visible and no line sits under the fab. Closed, it is hidden only after the slide ends. */
+  .column:not([data-composer-presentation='sidebar']) {
+    position: fixed; z-index: var(--z-composer-phone); inset: 0 0 calc(var(--dash-tabbar-reserve) + env(safe-area-inset-bottom)) 0; height: auto; border: 0;
+    transform: translateX(0); visibility: visible;
+    transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0s;
+  }
+  .column:not([data-composer-presentation='sidebar'])[data-open='false'] {
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 320ms;
+  }
+  .column:not([data-composer-presentation='sidebar'])[data-open='false'] .panel { visibility: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    .column:not([data-composer-presentation='sidebar']), .column:not([data-composer-presentation='sidebar'])[data-open='false'] { transition: none; }
+  }
+  .column:not([data-composer-presentation='sidebar']) .panel { position: static; width: 100%; height: 100%; border-left: 0; }
+  .column:not([data-composer-presentation='sidebar']) .headerRow { gap: var(--space-inline); }
+  /* Phone: the shared sheet is full width (no per-surface size); the handle and sheet come from the shell. */
+  .nextSlotRow { flex-wrap: wrap; row-gap: 4px; }
+  .nextSlotRow > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; }
+  .nextSlotWhen { flex: 0 0 100%; font-size: 12px; line-height: 16px; }
+  :global(.btn).nextSlotRow { flex-wrap: wrap; row-gap: 4px; }
+  .scheduleBody { padding: 0 16px; }
+  .publishButton { padding: 6px 8px; }
+  .column:not([data-composer-presentation='sidebar']) .tabsColumn { padding: var(--space-gap) var(--space-panel-x) 0; }
+  .column:not([data-composer-presentation='sidebar']) .body[data-composer-body='compose'] { padding-left: 12px; }
+  .column:not([data-composer-presentation='sidebar']) .part { padding-left: 12px; }
+  .column:not([data-composer-presentation='sidebar']) .dragHandle { display: none; }
+}
+/* The mock hides Audience & disclosures in the toolbar below 400px (`max-[400px]:hidden`); it stays in More. */
+@media (max-width: 400px) {
+  .tools [data-composer-tool='disclosures'] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  .ringValue { transition: none; }
+}

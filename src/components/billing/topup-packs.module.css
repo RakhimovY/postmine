@@ -1,0 +1,66 @@
+
+
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-field);
+}
+
+.tile {
+  --tile-tone: var(--accent);
+  --tile-ring: 2px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-tool-gap);
+  height: auto;
+  padding: var(--space-field) var(--space-gap);
+  border: var(--border-hairline) solid var(--border);
+  background: color-mix(in srgb, var(--tile-tone) 14%, var(--surface));
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.tile[data-tone="info"] {
+  --tile-tone: var(--info);
+}
+
+.tile[data-tone="warning"] {
+  --tile-tone: var(--warning);
+}
+
+/* Hover raises the tint and shows the tone border; a disabled tile never reacts. */
+.tile:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tile-tone) 22%, var(--surface));
+  border-color: var(--tile-tone);
+}
+
+.tile:focus-visible {
+  outline: var(--tile-ring) solid var(--tile-tone);
+  outline-offset: var(--border-hairline);
+}
+
+.tile:disabled {
+  cursor: not-allowed;
+}
+
+.amount {
+  font: var(--type-section);
+  color: var(--tile-tone);
+}
+
+.price {
+  font: var(--type-secondary);
+  color: var(--muted);
+}
+
+/* The reason a tile is disabled (card update), under the tiles. */
+.note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--muted);
+}

@@ -1,0 +1,96 @@
+ 
+.guide {
+  margin-top: var(--space-feature-compact);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--accent);
+  font: var(--type-caption);
+  text-transform: uppercase;
+  letter-spacing: var(--rbp-kicker-tracking);
+}
+
+.title {
+  margin: var(--space-gap) 0 0;
+  font-size: var(--rbp-section-title-size);
+  line-height: var(--rbp-section-title-leading);
+  letter-spacing: var(--rbp-section-title-tracking);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: var(--rbp-title-copy-gap) 0 0;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: var(--rbp-section-lead-size);
+  line-height: var(--rbp-copy-leading);
+  text-wrap: pretty;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-feature-compact);
+  margin-top: var(--space-feature-compact);
+}
+
+.section {
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--type-section);
+}
+
+.section h4 {
+  margin: var(--space-block) 0 0;
+  font: var(--type-card);
+}
+
+.section p,
+.section ul,
+.section ol {
+  margin: var(--space-gap) 0 0;
+  color: var(--muted);
+  font-size: var(--rbp-section-lead-size);
+  line-height: var(--rbp-copy-leading);
+  text-wrap: pretty;
+}
+
+.section ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+
+.section ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+
+.section li + li {
+  margin-top: var(--space-field);
+}
+
+.section a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.section strong {
+  color: var(--text);
+}
+
+/* A section that needs the full width (examples, the example circle). */
+.wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 639px) {
+  .sections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(2 * var(--space-card));
+  }
+}

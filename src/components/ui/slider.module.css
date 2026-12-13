@@ -1,0 +1,151 @@
+
+
+
+.root {
+  --slider-thumb: 16px;
+  --slider-track: 4px;
+  --slider-dot: 6px;
+  --slider-edge: 20px;
+  --slider-inset: calc(var(--slider-thumb) / 2);
+  display: grid;
+  gap: var(--space-field);
+  width: 100%;
+  min-width: 0;
+}
+
+/* The track box is one thumb tall and inset from the slider's edges by --slider-edge. */
+.track {
+  position: relative;
+  height: var(--slider-thumb);
+  margin: 0 var(--slider-edge);
+}
+
+.rail {
+  position: absolute;
+  top: 50%;
+  left: var(--slider-inset);
+  right: var(--slider-inset);
+  height: var(--slider-track);
+  transform: translateY(-50%);
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+/* The filled part, from the first stop to the thumb centre (its width is set on the element). */
+.fill {
+  position: absolute;
+  top: 50%;
+  left: var(--slider-inset);
+  height: var(--slider-track);
+  transform: translateY(-50%);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent-solid) 45%, transparent);
+  pointer-events: none;
+}
+
+/* One zero-width item per stop: the dot or label inside it is centred on the stop's x. */
+.ticks {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--slider-inset);
+  right: var(--slider-inset);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.stop {
+  display: block;
+  width: 0;
+  flex: none;
+}
+
+.dot {
+  display: block;
+  width: var(--slider-dot);
+  height: var(--slider-dot);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--muted-2);
+}
+
+.dot[data-filled] {
+  background: var(--accent);
+}
+
+/* The native range draws only the thumb: its track is transparent, so the rail, fill and dots show through. */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--slider-thumb);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: var(--slider-thumb);
+  border: 0;
+  background: transparent;
+}
+
+.range::-moz-range-track {
+  height: var(--slider-thumb);
+  border: 0;
+  background: transparent;
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb);
+  height: var(--slider-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-solid);
+  cursor: pointer;
+}
+
+.range::-moz-range-thumb {
+  width: var(--slider-thumb);
+  height: var(--slider-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-solid);
+  cursor: pointer;
+}
+
+.range:focus-visible {
+  outline: var(--pill-outline);
+  outline-offset: 2px;
+}
+
+.range:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* The labels share the stops' positions: the track's edge plus half a thumb on each side. */
+.labels {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 calc(var(--slider-edge) + var(--slider-inset));
+  font: var(--type-caption);
+  color: var(--muted-2);
+}
+
+.label {
+  display: block;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.label[data-active] {
+  color: var(--text);
+}

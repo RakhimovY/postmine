@@ -1,0 +1,186 @@
+
+
+
+/* The screen is the container: the cards stack when the Account column is narrow. */
+.screen {
+  container-type: inline-size;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap);
+  padding: var(--space-row);
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  font: var(--type-body);
+  color: var(--text);
+}
+
+.banner[data-tone="warning"] {
+  border-color: var(--warning);
+  background: var(--warning-dim);
+}
+
+.banner[data-tone="error"] {
+  border-color: var(--error);
+  background: var(--error-dim);
+}
+
+.banner p {
+  margin: 0;
+}
+
+/* The Subscription card (founder rounds 11 and 12b): the header (title row, then one second line: the date, the
+   scheduled change or the end date) and the right-column action, centred to the header; one rule under the header
+   across the card; the features on the left and the remaining usage on the right below the rule. Below 40rem of
+   container width the cells stack in this order: header, rule, features, action, usage. The cells are named areas,
+   so the stacked order does not follow the DOM order. */
+.planCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "rule"
+    "features"
+    "action"
+    "usage";
+}
+
+@container (min-width: 40rem) {
+  .planCard {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title action"
+      "rule rule"
+      "features usage";
+  }
+}
+
+.planTitle {
+  grid-area: title;
+  display: grid;
+  align-content: start;
+  gap: var(--space-field);
+  min-width: 0;
+  padding: var(--space-row);
+}
+
+/* The title row: the plan heading and the badge on one line when there is one. */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-tool-gap);
+  min-width: 0;
+}
+
+.planAction {
+  grid-area: action;
+  align-self: start;
+  justify-self: start;
+  padding: var(--space-row);
+}
+
+/* Desktop: the action is right-aligned and centred to the two-line header block (its row). */
+@container (min-width: 40rem) {
+  .planAction {
+    align-self: center;
+    justify-self: end;
+  }
+}
+
+.planRule {
+  grid-area: rule;
+  height: 0;
+  border-top: var(--border-hairline) solid var(--border);
+}
+
+.planFeatures {
+  grid-area: features;
+  min-width: 0;
+  padding: var(--space-row);
+}
+
+.planUsage {
+  grid-area: usage;
+  min-width: 0;
+  padding: var(--space-row);
+}
+
+/* The renewal date line under the plan name (founder round 12l): the info tone at normal weight, so it reads without the
+   warning or success emphasis. Pending and ending lines keep the warning tone; "Payment failed" is error red. */
+.dateLine {
+  margin: 0;
+  font: var(--type-secondary);
+  color: var(--info);
+}
+
+/* A billing card that follows another card: the dashboard section gap above it. */
+.sectionGap {
+  margin-top: var(--dash-section-gap);
+}
+
+/* The AI credits card: the text on the left, the tiles on the right; the tiles go under the text on narrow widths. */
+.creditsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: var(--space-gap);
+  padding: var(--space-row);
+}
+
+@container (max-width: 40rem) {
+  .creditsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.creditsText {
+  display: grid;
+  gap: var(--space-field);
+  min-width: 0;
+}
+
+.creditsTitle {
+  margin: 0;
+  font: var(--type-card);
+  color: var(--text);
+}
+
+.creditsLine {
+  margin: 0;
+  font: var(--type-secondary);
+  color: var(--text);
+}
+
+.creditsNote {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--muted);
+}
+
+.invoicesLink {
+  margin: var(--space-field) 0 0;
+  padding: var(--space-row);
+  font: var(--type-secondary);
+  color: var(--muted);
+}
+
+.invoicesLink a {
+  color: var(--accent);
+}
+
+.cancel {
+  margin: var(--space-card) 0 0;
+  font: var(--type-secondary);
+  color: var(--muted);
+}
+
+/* Reserved geometry while the billing state loads (review r31): the loaded copy keeps its box and is hidden from view and assistive tech. */
+.ghost {
+  visibility: hidden;
+}

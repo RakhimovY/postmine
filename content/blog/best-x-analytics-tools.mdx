@@ -1,0 +1,190 @@
+---
+title: "Best X analytics tools: what each one measures and where the numbers come from"
+description: "X's own dashboards, SuperX, Tweet Hunter, Buffer, Typefully, ClimbX and PostMine compared on what their pages say they measure, the data source they name, how much history each shows and what they cost. Checked 2026-11-09."
+slug: best-x-analytics-tools
+topic: Roundup
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - "Every X analytics number comes from somewhere: X's own dashboards, a CSV export, an API, or a browser extension that reads the page. The source decides what the number includes, so check it before you trust a trend."
+  - "X's own view counts include your own views and views on other devices, and they are not unique people. X's Post Activity Dashboard shows the last 28 days by default and exports at most 30 days at a time."
+  - "Tools name different things. Buffer's free plan shows 30 days of Insights, Tweet Hunter lists 'Complete X Analytics' on its entry plan, SuperX sells analytics in its extension and web app, and PostMine lists Analytics on its Free plan."
+  - "Analytics tools measure your own account in most cases. A few, such as SuperX's free profile stats page, show public numbers for any account, and those numbers have the limits of public data."
+  - "A reach number is not the same as followers gained. A Reddit poster who had several posts with 100k impressions reported only 10 to 15 new followers from those posts, which is why a follower-growth view belongs next to the reach view."
+faq:
+  - q: "What is the most accurate X analytics tool?"
+    a: "X's own dashboards are the source to check other tools against. The Post Activity Dashboard shows impressions and engagements for each of your posts, organic and promoted, and it exports to CSV. Third-party tools show numbers from X's API or from a page they read, so compare them with X's figures before you rely on them."
+  - q: "Are X view counts the same as impressions?"
+    a: "Not as X describes them. X says view counts show 'the total number of times a post has been viewed' and that multiple views can count, because one person can view a post on web and on phone. The Post Activity Dashboard reports impressions with its own definitions, so do not add the two."
+  - q: "Can a free tool show my X analytics?"
+    a: "Buffer's Free plan shows 30 days of Insights for its connected channels. X's own post dashboard is free for your posts, but it needs an ads account at ads.x.com or a registration at analytics.x.com. PostMine's pricing page lists Analytics on its Free plan. Tweet Hunter lists complete analytics on its paid Discover plan, and SuperX's pricing page description names analytics."
+  - q: "Can I see analytics for another account?"
+    a: "Only public numbers. SuperX's creators page offers free stats for any public account. X's own analytics for a post show the author's data, so for another account you can see public metrics such as views on a post, but not its private dashboard."
+---
+
+I build PostMine, so read this page with that in mind. I wrote it to be checkable. The claims come from X's Help Center and Ads Help Center pages I read on 2026-11-09, and from vendor pages I opened the same day. Where a vendor's page does not say what a number measures, I say "not stated" and do not fill the gap. Where a competitor is stronger, I say so.
+
+Analytics is the least glamorous part of the X toolset, and the one most people trust without checking. A chart shows a line going up, and the line feels like proof. Before you read a trend, you need to know three things: where the number came from, what it counts, and how far back it goes. This roundup compares the tools on those three points first, and on price second.
+
+## Start with X's own numbers
+
+Any third-party number is an approximation of something X measures, so start with what X says.
+
+What X's native analytics show for free is covered in [free X analytics options](/en/blog/free-x-analytics-native-options).
+
+X describes view counts this way: "View counts show the total number of times a post has been viewed." The Help Center adds that "Anyone who is logged into X who views a post counts as a view, regardless of where they see the post... or whether or not they follow the author. If you're the author, looking at your own post also counts as a view." It also says "Multiple views may be counted if you view a post more than once, but not all views are unique," and that "Embedded posts will not add to view counts" ([X Help Center: view counts](https://help.x.com/en/using-x/view-counts), read 2026-11-09). Two more details matter for trend reading. View counts "may take up to a minute after a post is posted" to appear, and some post types, including Community posts and older posts, have none.
+
+For posts, the richer source is the Post Activity Dashboard. X's Ads Help Center describes it as a dashboard that "display[s] data to help you optimize your performance on X" and says the insights apply to "both paid and organic posts." For each post, it "track[s] the number of impressions, engagements, and its earned engagement rate." It shows the last 28 days by default, and you can export a CSV. The file "will include all post-level data and permalinks, broken down by organic vs. promoted metrics," and the page says you "can export up to 30 days of data at a time and there is a 3,000 post cap per .CSV export." The export's timezone is UTC/GMT ([X Ads Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard), read 2026-11-09).
+
+Account-level analytics are a different page. A captured copy of X's account analytics page, at x.com/i/account_analytics, shows a notice: "Advanced analytics with Plus. See your profile analytics, understand your audience and more. Upgrade to continue," with an upgrade button (read 2026-11-09). So the richer account view depends on a paid X subscription, and the free view is narrower. Check your own account on x.com before you plan around it.
+
+These are the numbers every other tool on this page is trying to match or explain. Keep them open in one tab while you read the rest.
+
+## The tools, one by one
+
+### SuperX
+
+SuperX sells analytics in two places: its web app and its Chrome extension. The extension's store description says "Super insights for your X (Twitter) activities and engagements" and that "SuperX only reads data you already see on twitter.com" ([SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), checked 2026-11-09). "Reads data you already see" is a clear source statement. It means the extension's view of your account is limited to what the page shows you. It does not say how far back its history goes.
+
+Extensions for X have their own comparison in [best X Chrome extensions](/en/blog/best-x-chrome-extensions).
+
+SuperX also runs a free page called "X Profile Analytics | Free Twitter/X Stats for Any Account" at [superx.so/creators](https://superx.so/creators), checked 2026-11-09. That page is for public numbers on any account, not private analytics. Its pricing page's description names analytics among the things SuperX sells ([SuperX pricing](https://superx.so/pricing), checked 2026-11-09), and the page does not say how many days of history each plan keeps.
+
+The honest read on SuperX: it is strong on breadth, with analytics next to writing, scheduling and lead tools. Its stated source is what the page shows you, which is a narrow source, and it does not say how far back its numbers go.
+
+### Tweet Hunter
+
+Tweet Hunter's Discover plan lists "Complete X Analytics" next to its 3,000 auto-DMs and its scheduling ([Tweet Hunter pricing](https://tweethunter.io/pricing), checked 2026-11-09). The page does not say which data source it uses, how many days it keeps, or whether it exports, so I cannot describe its numbers beyond the name. The company's Grow plan adds an X CRM, which tracks people and lists rather than posts.
+
+If your question is which numbers a tool shows, ask Tweet Hunter directly before you pay for a trial. Its page leaves the source and history unstated.
+
+### Buffer
+
+Buffer states the most about its analytics. On its Free plan, its feature table lists Insights covering follower growth, engagement, impressions and post performance, "with 30 days of history" ([Buffer pricing](https://buffer.com/pricing.md), checked 2026-11-09). Its Essentials plan lists "Advanced analytics: Unlimited engagement data on posts and channel performance," along with "Performance overview," "Custom analytics," "Reports" and "Custom UTM parameters" ([Buffer pricing](https://buffer.com/pricing.md), checked 2026-11-09). The page calls the feature "Insights" rather than "analytics," and it does not say which X numbers come from X's API and which from a page read. Buffer lists analytics by channel type in a separate table, so check the X row before you rely on a number.
+
+For how Buffer's plans compare with PostMine's on price, read [PostMine vs Buffer](/en/blog/postmine-vs-buffer).
+
+
+### Typefully
+
+Typefully's X page FAQ lists the metrics it shows: "Number of posts published," followers, impressions, engagement rate and profile conversion rate, each per day, per post and cumulative where stated ([Typefully for X](https://typefully.com/x-twitter), checked 2026-11-09). Its pricing page lists "Detailed Metrics," "Profile Conversion Rate," "Tweeting Streaks" and "Download as CSV" under its X Analytics section ([Typefully pricing](https://typefully.com/pricing), checked 2026-11-09). Its data source and history length are not stated.
+
+### ClimbX
+
+ClimbX's pricing page lists "Scheduling and analytics" as part of its plan contents, next to an API and MCP access line ([ClimbX pricing](https://climbx.so/pricing), checked 2026-11-09). The page does not say which metrics it tracks or where they come from. Its trial is $1 for seven days with a card on file, and its FAQ says it bills $29 on day 8 if you do not cancel ([ClimbX pricing](https://climbx.so/pricing), checked 2026-11-09). Before you start the trial, check the analytics view inside the app, because the pricing page does not show it.
+
+For the price, the trial and the automation limits, read [PostMine vs ClimbX](/en/blog/postmine-vs-climbx).
+
+### PostMine
+
+PostMine lists Analytics on its Free plan and on every paid plan on its pricing page ([PostMine pricing](https://postmine.tech/en/pricing), checked 2026-11-09). Its docs say "Analytics shows your account's trends. Import CSV loads an X account_overview export for past days, with Undo for the last import" ([PostMine docs](https://postmine.tech/en/docs), checked 2026-11-09). So PostMine's account numbers come from two places: days it collects, and the CSV export from X's analytics that you can import for past days.
+
+PostMine's privacy page describes what it stores for analytics. It says that for X analytics of your connected X account, "we store your own posts, replies and quote posts: their text, publication time, media and link counts," and that an imported X Analytics export is stored "by the dates in the file, together with each import's time" ([PostMine privacy](https://postmine.tech/en/privacy), checked 2026-11-09). That is a data-handling statement you should read before you connect an account.
+
+PostMine's web app has no sidebar on the timeline. Its optional Chrome extension runs on x.com and places controls there, as its privacy page describes ([PostMine privacy](https://postmine.tech/en/privacy), checked 2026-11-09). That page does not describe the extension's analytics, so I do not compare them.
+
+## Where the numbers come from, side by side
+
+The table compares what each vendor's own page states. "Not stated" means the page I read did not say, not that the feature is missing.
+
+<Table caption="X analytics tools as stated on each vendor's page, checked 2026-11-09" head={["Tool", "What the page says it shows", "Data source the page names", "History the page states", "Entry price for analytics", "Notes"]} rows={[["X Post Activity Dashboard", "Impressions, engagements, earned engagement rate per post; organic and promoted", "X's own dashboard", "Last 28 days by default; CSV export up to 30 days at a time", "Free for your posts, with an ads account or analytics.x.com registration", "Export capped at 3,000 posts per CSV, in UTC"], ["X account analytics", "Profile analytics, audience and more", "X's own dashboard", "Not stated on the captured page", "Upgrade notice: Advanced analytics with Plus", "Captured page shows an upgrade notice"], ["SuperX", "Insights on your X activity, in the extension and web app", "Reads what you already see, per the store listing", "Not stated", "Pro $49 per month; the plan cards do not list analytics", "Free public stats page for any account"], ["Tweet Hunter", "Complete X Analytics", "Not stated", "Not stated", "Discover $29 per month", "Source and history unstated"], ["Buffer", "Follower growth, engagement, impressions, post performance", "Not stated", "30 days on Free, unlimited on Essentials", "Free plan; Essentials from $6 per channel", "Channel-type table lists analytics by channel"], ["Typefully", "Detailed metrics, profile conversion rate, tweeting streaks, CSV download", "Not stated", "Not stated", "Not captured on the pricing page", "Metric list on its X page and pricing page"], ["ClimbX", "Scheduling and analytics on the pricing page", "Not stated", "Not stated", "Base $29 per month", "$1 seven-day trial"], ["PostMine", "Account trends; CSV import for past days; Undo and export", "Daily collection plus imported X Analytics CSV", "Days collected plus imported history", "Free plan and every paid plan", "Stores your post text and counts for analytics, per privacy page"]]} />
+
+Read the table as a list of questions to ask. Which metric is it? Where does it come from? How far back does it go? A tool that cannot answer all three on its own page should answer them in a trial before you pay.
+
+<Stats items={[{ value: 28, suffix: " days", label: "Default window on X's Post Activity Dashboard", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { value: 30, suffix: " days", label: "History on Buffer's Free plan Insights", href: "https://buffer.com/pricing.md" }, { value: 30, suffix: " days", label: "Maximum range in one X CSV export", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { value: 3000, suffix: " posts", label: "Post cap per X CSV export", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }]} variant="cards" />
+
+<Chart title="Days of history stated on each page I read (unlimited and unstated plans are left out)" data={[{ label: "X Post Activity Dashboard, default view", value: 28 }, { label: "Buffer Free, Insights", value: 30 }, { label: "X CSV export, one request", value: 30 }]} />
+
+The chart is small on purpose. Most vendors do not state a history length, and a chart of missing numbers would look like data.
+
+## Reach is not followers
+
+A view count and a follower count answer different questions. Reach tells you how many times a post was shown or viewed. Follower growth tells you how many people chose to follow. A post with a big reach can gain few followers if the audience that sees it does not stay.
+
+A Reddit poster in r/SocialMediaMarketing described this gap in a thread from November 8, 2026: "I had 3-5 posts with 100k impressions, but only 10-15 followers were added from those takes" ([u/ThatFaithlessness819, r/SocialMediaMarketing](https://www.reddit.com/r/SocialMediaMarketing/comments/1xqr2ub/how_did_you_actually_grow_your_x_account_from_100/), November 8, 2026). A commenter in the same thread wrote that "the topic spread is probably killing your profile conversion" (u/KorbiogoDaffyd50, same thread). That is one account's experience, and the commenter's theory is untested. It is still a useful test to run on your own numbers: compare reach with follows, post by post.
+
+Most analytics tools show reach first. Few show follows per post clearly. When you compare tools, check whether the tool can show follows gained for each post, or only account totals.
+
+## What a number can and cannot tell you
+
+Four limits apply to every tool in this roundup.
+
+**Views are not people.** X says "not all views are unique," and one person can count more than once. A high view count tells you that the post was shown or opened. It does not tell you how many people read it.
+
+**Timing lags.** X says a view count "may take up to a minute after a post is posted" to appear. Analytics that refresh once a day will show yesterday's numbers, so do not judge a post in the first hour.
+
+**Some posts have no numbers.** X's view-count page lists Community posts, Circle posts and older posts as having no view counts. A tool may still show a row for them with blank cells.
+
+**Time zones shift days.** X's CSV export is in UTC. A post made at 11 pm in one time zone can land on the next day in the export. If you compare a daily total with your own calendar, check the zone first.
+
+A Reddit commenter in an r/socialmedia thread from September 29, 2014 explained how the platform might count viewers: "I think it works similar to a page view, since each piece of content is assigned a specific id tag" ([u/SimpleSocialStrategy, r/socialmedia, September 29, 2014](https://www.reddit.com/r/socialmedia/comments/2hsoxu/does_anyone_know_what_the_impressions_in_twitter/)). The same commenter said they were "not exactly sure of the mechanics." That thread predates X's current dashboards by years, so I cite it only to show the question is old. Use X's help page for the current answer.
+
+## Public numbers for other accounts
+
+Analytics for another account are a different question. You cannot open another account's private dashboard, and no third-party tool can either, unless the owner connects it. What is public is the post itself: its view count, if X shows one, and its replies and reposts.
+
+SuperX's free stats page at [superx.so/creators](https://superx.so/creators) is built for public numbers on any account. Its page title is "X Profile Analytics | Free Twitter/X Stats for Any Account" (checked 2026-11-09). A public-stats page can only show public metrics. Private numbers need the account owner's own connection.
+
+X's own rules limit how a tool may gather data. X's automation page says "Use non-API-based forms of automation, such as scripting the X website. The use of these techniques may result in the permanent suspension of your account" ([X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation), read 2026-11-09). That rule covers any tool that scripts the website to collect numbers. Ask which method a tool uses before you connect your account, and prefer one that says it uses X's API.
+
+## Price, history and what you get for free
+
+Free and paid analytics differ mainly in history and in exports. Here is what the pages state.
+
+Buffer's free plan gives the most stated history for free: 30 days of Insights for its connected channels, and its Essentials plan lists unlimited history ([Buffer pricing](https://buffer.com/pricing.md), checked 2026-11-09). X's own Post Activity Dashboard is free for your posts, with a 28-day default window and a 30-day export limit per request, once you have an ads account or a registration. PostMine lists Analytics on its free plan without a stated history length on the pricing page ([PostMine pricing](https://postmine.tech/en/pricing), checked 2026-11-09). Tweet Hunter lists complete analytics on its $29 Discover plan ([Tweet Hunter pricing](https://tweethunter.io/pricing), checked 2026-11-09). SuperX's pricing page description names analytics, and its plan cards do not state a history length ([SuperX pricing](https://superx.so/pricing), checked 2026-11-09).
+
+So for one account, the cheapest analytics that state their history are X's own dashboard at no cost and Buffer's free plan at 30 days. Paying for a tool buys you a view across more accounts, longer history or a different layout, not a different source of truth.
+
+## How to pick a tool for the question you have
+
+Start with the question, not the brand.
+
+- **You want to know which post worked:** X's Post Activity Dashboard, exported to CSV, with a spreadsheet to sort by impressions and engagements. It is free and it is X's own number.
+- **You want to see trends over months:** Buffer's Free plan gives 30 days. For longer history, check whether Essentials' unlimited history fits your channel count.
+- **You want to see follows per post:** check each tool for that column before you pay. Several pages do not state it.
+- **You want the numbers for another public account:** SuperX's free stats page shows public metrics. It is not a private dashboard.
+- **You want analytics inside a writing tool:** PostMine's analytics sit next to the composer and the review step. SuperX's sit next to its extension and its lead tools. Choose the one whose other features you will use.
+
+<ProsCons pros={["X's own dashboard is free for your posts and states its window and export limits", "Buffer states 30 days of history on Free and unlimited on Essentials", "PostMine lists Analytics on every plan, including Free, and documents what it stores", "SuperX's free public stats page works for accounts you do not own"]} cons={["Tweet Hunter and ClimbX do not state their data source or history on their pricing pages", "Typefully's pages do not state a history length", "PostMine's analytics are not described beyond its privacy page", "SuperX's extension says it reads what you see, which limits what it can show"]} />
+
+## What users say
+
+The Reddit threads I found about analytics are few and mostly old. In an r/SaaS thread from April 7, 2026, a commenter asked how to avoid a shadowban and wrote that after hand-written replies "my account is suspended in like 5-6 days" ([u/Malota13, r/SaaS](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/), April 7, 2026). The lesson for analytics is narrower: a sudden drop in reach may come from account status, not content. Check the account's status on x.com before you read a drop as a content problem.
+
+I did not find G2 or Capterra reviews of these analytics tools that I could read on 2026-11-09, so I have not quoted any. The Chrome Web Store ratings for SuperX and Tweet Hunter X, which I covered in the extensions roundup, are the only public ratings I could read for these tools ([SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), checked 2026-11-09).
+
+<Note>Analytics numbers change as X changes its dashboards. The X pages I cite were read on 2026-11-09. Check them before you publish a number that depends on them.</Note>
+
+<Callout type="tip">Export your X Post Activity Dashboard once a month and keep the CSV. A tool that changes its numbers or its plan can then be checked against your own file.</Callout>
+
+<Figure src="/blog/best-x-analytics-tools/infographic.webp" alt="Four X number sources: view counts, the post dashboard, the CSV export and reach, with a reminder to check the source before trusting a trend" />
+
+## Verdict
+
+For a trustworthy number on your own posts, use X's Post Activity Dashboard and its CSV. It is free, it is X's source, and it states its window and its export limit. For a trend view with free history, Buffer's Free plan states 30 days. SuperX is the broadest option, with analytics in its extension and a free public stats page for any account, and it names its source only as "what you already see." Tweet Hunter, ClimbX and Typefully do not state enough on their pricing pages for me to rate their numbers, so test them before you rely on them. PostMine lists Analytics on every plan and documents what it stores in its privacy policy. Its optional Chrome extension runs on x.com, and I did not evaluate its analytics.
+
+<ProductCta>PostMine's free plan lists Analytics with 60 posts and 60 replies. Connect your account, import an X Analytics CSV for past days and check the numbers against X's own export.</ProductCta>
+
+<Sources checked="2026-11-09">
+
+- [X Help Center: view counts](https://help.x.com/en/using-x/view-counts), what counts as a view and which posts have none
+- [X Help Center: Tweet activity dashboard](https://help.x.com/en/managing-your-account/using-the-tweet-activity-dashboard), the Plus upgrade notice on account analytics
+- [X Ads Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard), the 28-day default, the export limits and the UTC timezone
+- [X Help Center: automation rules](https://help.x.com/en/rules-and-policies/x-automation), the non-API automation statement
+- [SuperX on the Chrome Web Store](https://chromewebstore.google.com/detail/superx-twitter-analytics/bjobgelaoehgbnklgcaaehdpckmhkplk), the store description and ratings
+- [SuperX pricing](https://superx.so/pricing), the plan contents and the analytics mention
+- [SuperX X Profile Analytics](https://superx.so/creators), the free public stats page
+- [Tweet Hunter pricing](https://tweethunter.io/pricing), the Complete X Analytics line on Discover
+- [Buffer pricing](https://buffer.com/pricing.md), the Insights history and the Essentials analytics rows
+- [Typefully pricing](https://typefully.com/pricing), the Free plan line and the X Analytics metric list
+- [Typefully for X](https://typefully.com/x-twitter), the analytics statement
+- [ClimbX pricing](https://climbx.so/pricing), the plan contents and the trial terms
+- [PostMine pricing](https://postmine.tech/en/pricing), the Analytics line on each plan
+- [PostMine privacy](https://postmine.tech/en/privacy), the analytics storage statements and the optional extension description
+- [u/ThatFaithlessness819 and u/KorbiogoDaffyd50, r/SocialMediaMarketing, November 8, 2026](https://www.reddit.com/r/SocialMediaMarketing/comments/1xqr2ub/how_did_you_actually_grow_your_x_account_from_100/), the reach and follower comments
+- [u/SimpleSocialStrategy, r/socialmedia, September 29, 2014](https://www.reddit.com/r/socialmedia/comments/2hsoxu/does_anyone_know_what_the_impressions_in_twitter/), the older view-count comment
+- [u/Malota13, r/SaaS, April 7, 2026](https://www.reddit.com/r/SaaS/comments/1seuae0/i_got_800k_impressions_on_x_in_12_days_starting/), the account-status comment
+
+</Sources>

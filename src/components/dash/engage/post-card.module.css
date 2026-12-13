@@ -1,0 +1,68 @@
+
+
+/* The mock card's computed fill is the page ground (stone-100 / stone-950), framed by its border. */
+.card { position: relative; min-width: 0; color: var(--text); font: 500 16px/24px var(--font-ui); border: 1px solid var(--border); border-radius: 16px; background: var(--bg); outline: none; overflow: visible; }
+.card:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+/* Mock `motion-safe:animate-feed-card-in`: the entrance runs only when the user allows motion. */
+.enter { position: relative; }
+@media (prefers-reduced-motion: no-preference) { .enter { animation: feed-card-in .25s ease-out; } }
+@keyframes feed-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.cardMenu { position: absolute; top: 8px; right: 8px; z-index: 1; display: flex; align-items: center; gap: var(--space-inline); }
+/* Mentions: the ⋮ menu sits on the author row (headRow), in flow, above the replied dim overlay like the corner menu. */
+.cardMenuInline { position: relative; top: auto; right: auto; flex: none; z-index: 1; margin-block: -4px; }
+.headRow { display: flex; align-items: flex-start; gap: var(--space-inline); min-width: 0; }
+.headRow > .identity { flex: 1 1 auto; min-width: 0; }
+/* A card with an identity action (the composer's Failed badge) before its ⋮ reserves the wider identity inset. */
+.card[data-identity-action]:has(> .cardMenu) .identity { margin-right: var(--card-action-inset); }
+.menuButton { display: inline-flex; padding: 6px; border: 0; border-radius: var(--r-input); background: var(--surface); color: var(--muted-2); cursor: pointer; transition: background var(--t-fast), color var(--t-fast); }
+.menuButton:hover { background: var(--surface-2); color: var(--text); }
+/* The header keeps the corner menu's 36px clear on its right, so reason text never runs under the ⋮ button. */
+.card:has(> .cardMenu) .header { padding-right: 52px; }
+
+.header { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; color: var(--muted-2); font: 500 13px/19.5px var(--font-ui); }
+.headerIcon { display: flex; flex: none; align-items: center; color: var(--muted-2); }
+.headerText { min-width: 0; display: flex; align-items: center; }
+.headerText b { color: var(--text); font-weight: 600; }
+.headerTrailing { margin-left: auto; flex: none; }
+
+.post { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; }
+/* Thread connector (My Replies parent -> own reply only): hidden on every other surface, like the mock. */
+.post::before { content: ''; position: absolute; top: 56px; bottom: 0; left: 35px; display: none; width: 2px; background: var(--border-strong); }
+.avatarLink { position: relative; z-index: 1; flex: none; display: block; width: 40px; height: 40px; border-radius: 9999px; }
+.avatarLink:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.avatar { position: relative; z-index: 1; display: block; width: 40px; height: 40px; flex: none; overflow: hidden; border-radius: 9999px; object-fit: cover; background: var(--surface-3); color: var(--muted); font: 500 16px/24px var(--font-ui); }
+/* Mock post body `flex-1 font-chirp leading-[20px]`: name, handle, time, text and metrics in the X stack. */
+.body { flex: 1; min-width: 0; font-family: var(--font-post); line-height: 20px; }
+/* The identity head itself (IdentityLine, identity-line.module.css) carries the name, handle, badge and time; the card only reserves the menu inset. */
+.card:has(> .cardMenu) .identity { margin-right: 32px; }
+.replyingTo { color: var(--muted); font-size: 13px; line-height: 20px; }
+.replyingTo > span { color: var(--accent); }
+.text { display: flow-root; margin: 0; color: var(--text); font-size: 15px; line-height: 20px; white-space: pre-wrap; overflow-wrap: break-word; }
+/* H33: "More »" sits flush under the text (no left inset); the wrapper is the block, the Button link is the look. */
+.moreRow { display: block; margin-top: 2px; }
+.textLink { color: var(--accent); text-decoration: none; }
+.textLink:hover { text-decoration: underline; }
+
+.media { display: grid; gap: 2px; margin-top: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; }
+.media[data-count='2'], .media[data-count='3'], .media[data-count='4'] { grid-template-columns: 1fr 1fr; }
+.mediaItem { position: relative; display: block; background: var(--surface-2); }
+.mediaItem img { display: block; width: 100%; height: auto; max-height: 480px; object-fit: cover; }
+.mediaPlay { position: absolute; top: 50%; left: 50%; display: inline-flex; padding: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(0 0 0 / 0.6); color: var(--media-ink); }
+
+.quote { display: block; margin-top: 12px; padding: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-2); color: var(--text); text-decoration: none; }
+.quote:hover { background: var(--surface); }
+.quoteHead { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 8px; font-size: 14px; }
+.quoteAvatar { flex: none; width: 20px; height: 20px; overflow: hidden; border-radius: 50%; object-fit: cover; background: var(--surface-3); color: var(--muted); font: 600 10px/1 var(--font-ui); }
+.quoteName { flex: none; max-width: 50%; font-weight: 600; white-space: nowrap; }
+.quoteHandle { color: var(--muted-2); white-space: nowrap; }
+.quoteText { font: 400 14px/20px var(--font-ui); white-space: pre-wrap; }
+
+/* Metrics `mt-3 flex justify-between max-w-[425px] text-[13px] text-slate-500`: replies, reposts, likes, bookmarks, views. */
+.metrics { display: flex; justify-content: space-between; max-width: 425px; margin: 12px 0 0; padding: 0; list-style: none; color: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent)); font-size: 13px; line-height: 20px; user-select: none; }
+.metric { display: flex; align-items: center; gap: 4px; }
+ 
+.card[data-replied]::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; background-color: inherit; opacity: 0.45; pointer-events: none; }
+/* The reply we already sent: the same post body structure as the own reply. */
+.sent { display: flex; gap: 12px; padding: 12px 16px; }
+.sentBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+

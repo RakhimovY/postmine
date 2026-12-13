@@ -1,0 +1,45 @@
+/* The shared page container (.dash-page-body) owns the width; every Home section uses its content width. */
+.screen { width: 100%; min-width: 0; display: block; padding: 0 0 32px; color: var(--text); font-family: var(--font-ui); }
+.screen > * + * { margin-top: var(--dash-section-gap); }
+.retainedWorkspace[hidden] { display: none; }
+.queue { width: 100%; min-width: 0; outline: none; }
+/* Unknown first frame (HomeSkeleton firstSteps null): one title bar over card blocks, stacked at the section gap. */
+.genericSkeleton { display: flex; flex-direction: column; gap: 12px; }
+/* The feed and its additions span the page content edge; columns follow feed width, not the viewport. */
+.recommendations { display: block; width: 100%; min-width: 0; outline: none; font: 500 16px/24px var(--font-ui); }
+.recommendations > * + * { margin-top: 12px; }
+.recommendations > .sectionHeading { justify-content: normal; gap: 6px; }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.headingGroup { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.recommendations:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.draftSkeleton { display: flex; flex-direction: column; gap: var(--skeleton-gap); min-height: 72px; padding: 16px; }
+[data-suggested-draft] .draftSkeleton { padding: 8px 0 0; }
+.learning { width: 100%; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-surface); background: var(--surface); }
+.learning h3 { margin: 0; font: 600 15px/24px var(--font-ui); }
+.learning p { margin: 2px 0 12px; color: var(--muted); font: 400 14px/20px var(--font-ui); }
+.learning ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.learning li { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font: 400 14px/20px var(--font-ui); }
+.learning li svg { flex: none; color: var(--success); margin-top: 2px; }
+/* My queue: mock `div.space-y-3` > h2.text-xl.font-bold; day label 13px/600 slate-500 (mt-3 mb-1, first mb-1); slot row border px-4 py-2 rounded-lg. */
+.queue { display: block; gap: normal; font: 500 16px/24px var(--font-ui); }
+/* The Home "My queue" heading icon: --info (blue), distinct from missions (gold) and analytics (accent). */
+.queueIcon { color: var(--info); }
+.queueList { min-width: 0; margin-top: 12px; }
+.queueDay { margin: 12px 0 4px; color: var(--muted); font: 600 13px/19.5px var(--font-ui); }
+.queueDay[data-first] { margin-top: 0; }
+.queueRow { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--r-input); background: var(--surface); color: var(--text); font: 500 16px/24px var(--font-ui); cursor: pointer; outline: none; transition: all 200ms cubic-bezier(.4, 0, .2, 1); }
+.queueRow + .queueRow { margin-top: 8px; }
+.queueRow:hover { background: var(--surface-3); }
+.queueRow:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.queueTime { color: var(--muted-2); font: 500 13px/19.5px var(--font-ui); white-space: nowrap; }
+.queueRow[data-has-post] .queueTime { color: light-dark(var(--muted), color-mix(in srgb, var(--text) 40%, transparent)); }
+.queueText { flex: 1; min-width: 0; margin-left: 4px; color: var(--text); font: 500 14px/20px var(--font-ui); white-space: nowrap; }
+.queueDaySkeleton { display: block; margin-bottom: 4px; }
+.queueRowSkeleton { display: block; border-radius: var(--r-input); }
+.queueRowSkeleton + .queueRowSkeleton { margin-top: 8px; }
+.emptyQueue { margin: 0; color: light-dark(var(--text), var(--muted)); font: 400 14px/20px var(--font-ui); }
+@media (max-width: 639px) {
+  /* The phone top is the dashboard page pad (12px) alone; Home adds no top inset on phones. */
+  .screen { padding: 0 0 32px; }
+}
+.recommendations > :global(.btn) { min-height: 44px; align-self: flex-start; }

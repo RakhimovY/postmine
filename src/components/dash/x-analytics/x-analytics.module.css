@@ -1,0 +1,206 @@
+.view { display: flex; flex: 1; min-height: 0; min-width: 0; }
+.shapeSkeleton { display: block; width: 100%; height: 218px; }
+.shapeGrid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+.shapeAxis { stroke: var(--border); stroke-width: 1; }
+.shapeLine { fill: none; stroke: var(--surface-3); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.gainHolding { opacity: 0.45; pointer-events: none; transition: opacity var(--t-fast); }
+@media (prefers-reduced-motion: reduce) { .gainHolding { transition: none; } }
+.content { display: flex; flex-direction: column; gap: 32px; width: 100%; min-width: 0; padding-bottom: 36px; }
+.actions, .sectionHeader { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sectionHeader { justify-content: space-between; flex-wrap: wrap; }
+.sectionHeader h2, .panel h2, .home h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.actions { flex-wrap: nowrap; --period-select-width: 128px; --period-select-height: 36px; }
+@media (max-width: 639px) { .actions { flex-wrap: wrap; } }
+.actions select { flex: none; width: var(--period-select-width); min-height: var(--period-select-height); padding-block: 6px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi { min-width: 0; container-type: inline-size; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-card); background: var(--surface); }
+.kpi h3 { font: 500 11px/1.4 var(--font-ui); text-transform: uppercase; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.number { --number-max-size: 32px; display: flex; flex-direction: column; font: 600 clamp(12px, calc(100cqi / (var(--chars) * 0.66)), var(--number-max-size))/1.15 var(--font-ui); }
+.number > span { white-space: nowrap; }
+.kpi small, .number small, .caption { display: block; color: var(--muted); font: 400 12px/1.5 var(--font-ui); }
+.kpi a { color: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.comparison { display: flex; flex-wrap: wrap; gap: 6px; color: var(--accent); font: 400 12px/1.5 var(--font-ui); }
+.comparison small { display: inline; }
+.panel { padding: 20px; border-radius: var(--r-card); background: var(--surface); min-width: 0; }
+.legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); margin-top: 16px; font-size: 11px; }
+.legend i { display: inline-block; width: 18px; height: 12px; background: var(--accent-dim); border-radius: 2px; }
+.importHint { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; color: var(--muted); font: var(--type-caption); }
+.chartFrame { position: relative; width: 100%; min-width: 0; }
+.chartFrame svg { display: block; width: 100%; min-height: 160px; overflow: visible; }
+.chartFrame text { fill: var(--muted); font: 11px var(--font-ui); }
+.gridLine { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+.chartLine { stroke: var(--accent); stroke-width: 2; }
+.chartBar, .chartDot { fill: var(--accent); }
+.carried { fill: var(--surface); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 2 1; }
+.chartFrame g[data-carried='true'] { opacity: .55; }
+.chartFrame :focus-visible { outline: none; filter: brightness(1.3); }
+.chartTooltip { position: absolute; top: 16px; right: 12px; z-index: 2; display: flex; flex-direction: column; gap: 6px; max-width: calc(100% - 24px); padding: 12px; border: 1px solid var(--border); border-radius: var(--r-input); background: var(--surface-2); box-shadow: var(--shadow-pop); font-size: 12px; }
+.chartTooltip strong { color: var(--accent); }
+.emptyChart { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--muted); }
+.emptyChart p { margin: 0; }
+.chartSkeleton { height: 230px; width: 100%; }
+.titleSkeleton { width: 180px; height: 18px; border-radius: 6px; }
+.selectSkeleton { width: 120px; height: 30px; border-radius: 8px; }
+.analyticsKpi { border: 1px solid var(--border); padding: 18px; gap: 6px; }
+.analyticsKpi .number { --number-max-size: 38px; font-weight: 700; letter-spacing: -.03em; }
+.analyticsKpi > div:not(.number):not(.comparison) { font-size: 12px; color: var(--muted); }
+.analyticsKpi .comparison { margin-top: auto; }
+.miniChart { display: block; width: 100%; height: 64px; margin-top: 8px; overflow: hidden; }
+.miniChart g[data-carried='true'] { opacity: .55; }
+.miniSkeleton, .miniEmpty { width: 100%; height: 64px; margin-top: 8px; }
+.miniEmpty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--border); }
+.interactions { display: flex; flex-direction: column; gap: 20px; }
+.retry { align-self: flex-start; }
+.rankedCard { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.rankedCard > strong { font-size: 12px; font-weight: 500; color: var(--muted); }
+.rankedCard .caption { font-size: 11px; margin: 0; }
+.listToolbar { margin-bottom: 12px; }
+.search { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--muted); font-size: 12px; }
+.search input { flex: 1; min-width: 0; }
+.tableScroll { width: 100%; overflow-x: auto; }
+.table { width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; font-size: 12px; }
+.table th, .table td { padding: 12px 10px; border-bottom: 1px solid var(--border); }
+.table th { color: var(--muted); font-weight: 500; }
+.table td:nth-child(2) { min-width: 220px; max-width: 400px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.table td:nth-child(2) a { color: var(--text); }
+.table tbody tr:hover { background: var(--surface); }
+.newData { display: block; width: 100%; border: 0; padding: 12px 0; color: var(--accent); background: none; font-size: 13px; cursor: pointer; }
+.empty { color: var(--muted); text-align: center; margin: 24px 0; font-size: 13px; }
+.dayDrawer { display: flex; flex-direction: column; gap: 16px; }
+/* Home's canvas is not a scroller: the summary and the Posts host flow in the page scroller (.dash-page). */
+.postsHost { flex: 1; min-height: 0; min-width: 0; display: flex; }
+.homeCanvas .postsHost { flex: 0 0 100%; }
+.homeBlock { flex: none; padding: 32px 32px 0; }
+.home { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.homeGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.homeGrid .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.homeGrid .panel { display: flex; flex-direction: column; justify-content: space-between; }
+.homeGrid h3 { margin: 0; }
+@media(max-width: 1024px) { .homeGrid { grid-template-columns: 1fr; } }
+@media(max-width: 639px) {
+  .homeBlock { padding: 12px 16px 0; }
+  .content { gap: 20px; }
+  .analyticsKpi { padding: 12px; }
+  .analyticsKpi .number { --number-max-size: 30px; }
+  .miniChart, .miniSkeleton, .miniEmpty { height: 48px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px; }
+  .number { --number-max-size: 27px; }
+  .panel { padding: 14px; }
+  .sectionHeader .actions { width: 100%; }
+}
+.miniNoData { fill: var(--muted); font: 12px var(--font-ui); }
+
+/* Approved Analytics presentation only. Shared Home defaults above remain unchanged. */
+.view .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.view .analyticsKpi { position: relative; min-height: 160px; padding: 16px; gap: 0; border: 0; border-radius: var(--r-panel); overflow: clip; }
+.view .analyticsKpi > h3, .view .primaryRow { position: relative; z-index: 1; }
+.view .analyticsKpi h3 { font-size: 11px; font-weight: 400; }
+.view .analyticsKpi .number { --number-max-size: 40px; color: var(--text); font-weight: 700; letter-spacing: -.04em; min-width: 0; max-width: 100%; }
+/* Mock anatomy: the big canonical primary value sits left of its inline comparison delta. */
+.view .primaryRow { display: flex; align-items: center; flex-wrap: nowrap; column-gap: 8px; min-width: 0; margin-top: 2px; }
+.view .primaryRow .number { flex: 0 1 auto; }
+.view .primaryRow .number small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.view .inlineDelta { display: flex; flex: none; align-items: center; gap: 4px; font: 500 14px/1.4 var(--font-ui); color: var(--success); white-space: nowrap; }
+.view .inlineDelta[data-negative='true'] { color: var(--error); }
+.view .inlineDelta:not(:has(svg)) { color: var(--muted); }
+.view .analyticsKpi .comparison { margin: 0; color: var(--muted); }
+.view .analyticsKpi .miniChart, .view .analyticsKpi .miniSkeleton, .view .analyticsKpi .miniEmpty { position: absolute; bottom: 0; left: 0; width: 100%; height: 80px; margin: 0; }
+.view .miniChartFrame { position: absolute; bottom: 0; left: 0; width: 100%; height: 80px; }
+.view .analyticsKpi:has(.chartTooltip) { overflow: visible; z-index: 3; }
+.view .kpis .chartTooltip { top: 0; right: 12px; width: calc(100% - 24px); max-width: none; max-height: 50dvh; overflow-y: auto; container-type: inline-size; }
+.view .kpis .chartTooltip .number { --number-max-size: 40px; }
+.view .kpis .miniChartFrame .miniChart { pointer-events: auto; }
+.view .kpis .miniSkeleton { pointer-events: none; }
+.view .miniChartFrame svg:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.view .analyticsKpi .miniChart { pointer-events: none; }
+.view .miniChart .chartLine { vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+.view .miniChart .chartDot:not([data-isolated]) { display: none; }
+.view .miniChart .chartFade:first-child { stop-opacity: .3; }
+.view .miniEmpty { border: 0; }
+.view .chartLine { stroke: var(--x-action); }
+.view .chartBar, .view .chartDot { fill: var(--x-action); }
+.view .chartFade { stop-color: var(--x-action); }
+.view .chartFade:first-child { stop-opacity: .55; }
+.view .carried { stroke: var(--x-action); }
+/* The Daily history chart (founder): the accent token for its line, bars, dots and fill, not the X action grey. */
+.view .gainBody .chartLine, .view .gainBody .carried { stroke: var(--accent); }
+.view .gainBody .chartBar, .view .gainBody .chartDot { fill: var(--accent); }
+.view .gainBody .chartFade { stop-color: var(--accent); }
+.view .chartTooltip strong { color: var(--info); }
+.view .panel { padding: 16px; border-radius: var(--r-panel); }
+.view .calendarPanel { --heat-empty: color-mix(in srgb, var(--text) 9%, transparent); --day-gap: 4px; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.view .calendarPanel .sectionHeader h2 { display: flex; align-items: center; gap: 8px; line-height: 24px; min-height: 24px; }
+.view .calendarPanel .sectionHeader h2 svg { color: var(--success); }
+.view .topRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* Public interactions and the Daily history share one title row and one body row (subgrid), so their bottoms line up. */
+.view .pairRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; row-gap: 12px; align-items: stretch; }
+.view .pairRow > section { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; row-gap: 12px; }
+.view .gainBody { display: flex; flex-direction: column; min-width: 0; }
+.view .legend { margin-top: 16px; gap: 16px; }
+.view .legend > span { display: inline-flex; align-items: center; gap: 4px; }
+.view .interactions { gap: 12px; }
+.view .interactions [data-home-metrics] { height: 300px; }
+.view .gainSection { position: relative; min-width: 0; }
+.view .gainHeading { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.view .gainHeading h2 { font: var(--type-card); }
+.view .gainSection .actions :global(.select) { width: auto; max-width: 100%; }
+.view .chartFrame { margin-top: 12px; }
+.view .chartFrame svg { height: 250px; min-height: 0; }
+.view .chartFrame text { font-size: 10px; }
+.view .chartSkeleton { height: 218px; margin-top: 0; }
+.view .gainBody svg { height: 218px; }
+.view .sectionHeader { min-height: 36px; }
+.view .sectionHeader h2 { font: var(--type-card); }
+.view .rankingSection > .sectionHeader { justify-content: flex-start; align-items: center; flex-wrap: nowrap; gap: 8px; margin-bottom: 16px; }
+.view .rankingSection :global(.select) { width: auto; max-width: 100%; }
+.view .rankedCard { position: relative; }
+.view .listToolbar { flex-wrap: nowrap; gap: 16px; margin-bottom: 16px; }
+.view .postFilters { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.view .search { gap: 8px; margin: 0; max-width: 220px; }
+.view .search svg { flex: none; }
+@media(max-width: 639px) {
+  .view .content { gap: 32px; }
+  .view .kpis { gap: 16px; }
+  .view .analyticsKpi { min-height: 160px; padding: 16px; }
+  .view .analyticsKpi .number { --number-max-size: 40px; }
+  .view .inlineDelta { font-size: 12px; }
+  .view .topRow { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .view .topRow > :nth-child(2) { order: -1; }
+  .view .pairRow { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-items: start; }
+  .view .pairRow > section { grid-row: auto; display: flex; flex-direction: column; gap: 12px; }
+  .view .calendarPanel { height: auto; }
+  .view .sectionHeader .actions { width: auto; flex: none; }
+  .view .gainSection .sectionHeader { flex-wrap: nowrap; align-items: center; }
+  .view .gainHeading { gap: 4px; }
+  .view .gainSection .actions :global(.select) { max-width: 160px; min-height: 34px; height: 34px; }
+  .view .chartFrame svg, .view .chartSkeleton { height: 220px; }
+  .view .rankedCardSkeleton { min-height: 0; }
+  .view .listToolbar > .tabs { flex-basis: 100%; }
+  .view .postFilters { width: 100%; justify-content: space-between; }
+  .view .search { max-width: none; flex: 1; }
+}
+
+/* Window comparison (ChartSvg with a window prop): a card-sized chart that fills its parent. */
+.compareFrame { position: relative; min-width: 0; min-height: 0; width: 100%; height: 100%; color: var(--metric-accent); }
+.compareSvg { display: block; overflow: visible; }
+.compareGrid { stroke: var(--metric-muted); stroke-opacity: 0.25; }
+.compareTick, .compareAxis { fill: var(--metric-muted); font: 500 10px/12px var(--font-ui); font-variant-numeric: tabular-nums; }
+.compareAxis { dominant-baseline: text-after-edge; }
+.compareCurrent { fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: compareDraw 700ms ease-out both; }
+.compareArea { fill: currentColor; fill-opacity: 0.14; stroke: none; animation: compareFade 700ms ease-out both; }
+.comparePrevious { fill: none; stroke: var(--metric-muted); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: compareDraw 700ms ease-out both; }
+.compareGuide { stroke: var(--metric-muted); stroke-dasharray: 3 3; }
+.compareDotCurrent { fill: currentColor; }
+.compareDotPrevious { fill: var(--metric-muted); }
+.compareLegend { position: absolute; top: 0; right: 0; display: flex; gap: 10px; font: 500 11px/14px var(--font-ui); color: var(--metric-muted); white-space: nowrap; pointer-events: none; }
+.compareLegend > span, .compareTooltip > span { display: inline-flex; align-items: center; gap: 4px; }
+.compareSwatchCurrent, .compareSwatchPrevious { display: inline-block; width: 10px; height: 2px; border-radius: 2px; }
+.compareSwatchCurrent { background: currentColor; }
+.compareSwatchPrevious { background: var(--metric-muted); }
+.compareTooltip { position: absolute; top: 0; display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font: 500 12px/16px var(--font-ui); white-space: nowrap; pointer-events: none; transition: left 120ms ease-out, transform 120ms ease-out; }
+.compareTooltip strong { font-weight: 600; }
+.compareSkeleton { width: 100%; height: 100%; border-radius: 8px; }
+@keyframes compareDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes compareFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .compareCurrent, .comparePrevious, .compareArea { animation: none; } }

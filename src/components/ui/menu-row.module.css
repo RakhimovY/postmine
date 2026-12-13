@@ -1,0 +1,8 @@
+
+
+.row { display: flex; align-items: center; gap: 3px; border-radius: var(--r-menu-row); }
+.row:hover, .row:focus-within { background: var(--surface-2); }
+.choice { display: flex; align-items: center; justify-content: space-between; flex: 1; min-width: 0; padding: 8px 0; border: 0; border-radius: var(--r-menu-choice); background: transparent; color: var(--text); text-align: left; font: 500 13px/20px var(--font-ui); cursor: pointer; }
+.choice span { min-width: 0; overflow-wrap: anywhere; }
+.choice[aria-current='true'] { color: var(--accent); font-weight: 700; }
+.choice:disabled { opacity: .4; cursor: default; }

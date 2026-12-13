@@ -1,0 +1,37 @@
+
+
+
+.link {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Apply's height in one custom property: the medium button by default, the phone field height below 640px. */
+.apply {
+  --promo-apply-h: 36px;
+  min-height: var(--promo-apply-h);
+}
+
+@media (max-width: 639px) {
+  .apply {
+    --promo-apply-h: 44px;
+  }
+}
+
+.error {
+  margin: var(--space-field) 0 0;
+  font: var(--type-caption);
+  color: var(--error);
+}
+
+.chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-tool-gap);
+  padding: var(--space-tool-gap) var(--space-gap);
+  border-radius: var(--r-pill);
+  background: var(--success-dim);
+  color: var(--success);
+  font: var(--type-caption);
+}

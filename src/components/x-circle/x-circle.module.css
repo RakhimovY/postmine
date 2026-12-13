@@ -1,0 +1,324 @@
+
+
+.stage.stage {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+
+
+.stage > .birdCell {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  display: flex;
+  contain: size;
+}
+
+.birdCell.birdCell > * {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  align-items: center;
+}
+
+.birdCell.birdCell img {
+  width: auto;
+  height: min(160px, 100%);
+  filter: none;
+}
+
+/* The column stretches over both grid rows (roast .feedColumn); the sticky block inside keeps
+ * its own height, so it travels down the column until the stage ends. */
+.squareColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sticky {
+  position: sticky;
+  top: 110px;
+  align-self: stretch;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.square {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.square > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Idle and loading share the ring geometry; only loading pulses and carries the progress. */
+.rings {
+  position: absolute;
+  inset: 0;
+}
+
+.rings > i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--surface-3);
+  transform: translate(-50%, -50%);
+}
+
+.square[data-loading] .rings {
+  animation: circleLoading 1.2s ease-in-out infinite alternate;
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* One row of three under the square (doubled class: above the shared two-column row). */
+.actions.actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+}
+
+.actions.actions > :nth-child(3) {
+  grid-column: auto;
+}
+
+/* Popup-blocked Post on X: the hint and the visitor-clicked "Open X to post" link, full width. */
+.postLink {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Idle and loading shape of the share row: pills of the real button geometry. */
+.actionsSkeleton > i {
+  display: block;
+  min-height: 40px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.actionsSkeleton[data-state='loading'] > i {
+  animation: circleLoading 1.2s ease-in-out infinite alternate;
+}
+
+/* Below 1024px the circle column is too short to leave the bird card room beside the profile:
+ * one column in DOM order (profile, circle + share row, bird), like the Jev mobile stage. */
+@media (max-width: 1023px) {
+  .stage.stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .stage.stage.stage > * {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .stage > .birdCell {
+    min-height: 190px;
+    contain: none;
+  }
+
+  .birdCell.birdCell img {
+    height: 140px;
+  }
+
+  .sticky {
+    position: relative;
+    top: auto;
+  }
+}
+
+@media (max-width: 760px) {
+
+  /* Phone width: the shared two-column row with Download PNG across it. */
+  .actions.actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions.actions > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .actionsSkeleton > i {
+    min-height: 44px;
+  }
+}
+
+@keyframes circleLoading {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .square[data-loading] .rings,
+  .actionsSkeleton[data-state='loading'] > i {
+    animation: none;
+  }
+}
+
+
+
+.square {
+  container-type: size;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom right, var(--xc-bg-1), var(--xc-bg-2));
+}
+
+.liveNode {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10cqw;
+  height: 10cqw;
+  transform: translate(var(--x), var(--y)) scale(var(--s));
+  transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.livePop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: livePop 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.livePop > img,
+.livePop > span {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0.3cqw solid var(--xc-ring);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--xc-avatar-fallback);
+  color: var(--xc-ink);
+  font-size: 4.2cqw;
+  font-weight: 800;
+}
+
+.liveOwner .livePop > img,
+.liveOwner .livePop > span {
+  border-color: var(--accent);
+}
+
+.livePop > b {
+  position: absolute;
+  top: 80%;
+  left: 50%;
+  padding: 0 0.45em;
+  border-radius: 0.65em;
+  background: var(--xc-pill);
+  color: var(--xc-ink);
+  font-weight: 700;
+  line-height: 1.55;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.livePop > b > i {
+  display: block;
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+
+/* The finished picture fades in over the live view it replaces (same geometry). */
+.square > img {
+  position: absolute;
+  inset: 0;
+  animation: pictureIn 240ms ease-out both;
+}
+
+@keyframes livePop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes pictureIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveNode {
+    transition: none;
+  }
+
+  .livePop,
+  .square > img {
+    animation: none;
+  }
+}
+
+/* A read that stopped after content appeared: the message and Retry over the kept circle. */
+.stopped {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  color: var(--text);
+}
+
+
+
+.example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-feature-compact);
+  align-items: start;
+  margin-top: var(--space-gap);
+}
+
+.exampleSquare {
+  max-width: 420px;
+}
+
+@media (max-width: 639px) {
+  .example {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-block);
+  }
+
+  .exampleSquare {
+    max-width: none;
+  }
+}

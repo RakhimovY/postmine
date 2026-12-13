@@ -1,0 +1,24 @@
+
+
+
+.shareActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 280px);
+  margin: 20px auto 0;
+}
+
+.shareActions .shareButton {
+  align-self: stretch;
+}
+
+/* Download image is the wide primary action: the shared primary Button, spanning both columns. */
+.shareActions .shareButtonPrimary {
+  grid-column: 1 / -1;
+}
+
+.shareActions svg {
+  flex-shrink: 0;
+}
+

@@ -1,0 +1,71 @@
+---
+title: "X advanced search: find conversations, posts and ideas"
+description: "How to open X advanced search on the web, what each form box adds to a search, and how to read the results you get back."
+slug: x-advanced-search
+topic: Search
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-10"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - "Open advanced search from the results page after you search, or go to x.com/search-advanced. X's help page says it is available when you are logged in."
+  - "Each box adds one condition: words, accounts, filters, engagement or dates. Use only the boxes that answer your question."
+  - "Check the timestamps of a few results against the dates you set before you trust the list."
+  - "Write down the boxes you filled in, because the help page does not describe saving a search."
+faq:
+  - q: "How do I open advanced search on X?"
+    a: "Search on X, then click Advanced search under Search filters on the results page, or click More options and then Advanced search. You can also open x.com/search-advanced directly."
+  - q: "Can I search for posts with a minimum number of likes?"
+    a: "Yes. The form has a Minimum Likes box. The web search and the X API use different names for the likes operator, so check the names in the search operators cheat sheet before you copy a query into a tool."
+  - q: "Can I save a search?"
+    a: "The help page does not describe saving a search, and the form showed no save control when checked. Keep the query text and the date you ran it in your own notes."
+  - q: "Why do my date results not match the dates I typed?"
+    a: "Open a few results and compare their timestamps with the range you set. If they disagree, the search did not do what you expected, so do not use the list as it is."
+---
+
+## How to open advanced search on X
+
+Advanced search is available when you are logged in to X ([X Help Center: How to use advanced search](https://help.x.com/en/using-x/x-advanced-search), checked 2026-11-10). The help page gives this route:
+
+1. Type your search in the search bar on x.com and run it.
+2. On the results page, click **Advanced search**, which sits under **Search filters** in the upper right. You can also click **More options**, then **Advanced search**.
+3. Fill in the boxes you need.
+4. Click **Search** to see the results.
+
+The form is also at [x.com/search-advanced](https://x.com/search-advanced). A read-only visit on 2026-11-10 showed the form, and no search was run from it.
+
+To save a search, look for a control on the form or results page. The help page does not describe saving a search, and the form showed no save control on 2026-11-10. Keep the query text and the date you ran it in your own notes.
+
+## What each box adds
+
+The live form on 2026-11-10 has five groups: Words, Accounts, Filters, Engagement and Dates. The help page also describes a Places box with a place dropdown. That box was not in the form snapshot taken on the same day, so check your own form.
+
+<Table caption="Form boxes and what they add to a search" head={["Form box", "What it adds (X Help Center)", "Developer operator with the same meaning"]} rows={[["All of these words", "Posts containing all the words, in any position", "A space between keywords (AND)"], ["This exact phrase", "Posts containing an exact phrase", "\"exact phrase\""], ["Any of these words", "Posts containing any of the words", "OR"], ["None of these words", "Posts excluding specific words", "- before a term"], ["These hashtags", "Posts with a specific hashtag", "#"], ["Language", "Posts in a specific language", "lang:"], ["From these accounts", "Posts from a specific account", "from:"], ["To these accounts", "Posts sent as replies to a specific account", "to:"], ["Mentioning these accounts", "Posts that mention a specific account", "@"], ["Replies (Only show replies)", "Replies only (live form label)", "is:reply"], ["Links (Only show posts with links)", "Posts with a link (live form label)", "has:links"], ["Minimum replies, Minimum Likes, Minimum reposts", "Posts with at least that many of each (live form labels)", "min_replies:, min_likes:, min_reposts:"], ["Dates", "Posts before a date, after a date or within a range, from the first public post onward", "No date operator in the developer operator list"]]} />
+
+The third column names the developer operator with the same meaning, as listed in the [X developer operator reference](https://docs.x.com/x-api/posts/search/integrate/operators.md) (checked 2026-11-10). It does not show which operator the form writes, and this guide did not run a search from the form to check. For operator names and grammar, see the [search operators cheat sheet](/en/blog/x-search-operators-cheat-sheet).
+
+<Figure src="/blog/x-advanced-search/infographic.webp" alt="Flat vector infographic with four steps, Question, Account or phrase, Date and language, Exclude and check, and the banner Check the dates on every result" />
+
+## Reading the boxes
+
+The account boxes answer three different questions. From finds posts an account wrote. To finds posts sent as replies to an account. Mentioning finds posts that include an account name anywhere in the text. A reply to a customer and a post that mentions the customer can be different posts, so pick the box that matches your question.
+
+The Dates box takes a before date, an after date or a range, set with the calendar dropdown. The help page says you can search for posts from any date since the first public post. For a step-by-step on dates, see [how to search X posts by date](/en/blog/how-to-search-x-posts-by-date).
+
+Engagement minimums find posts that already got responses. They show what got attention, not what will. The operator names for likes differ between the web search and the X API, which the cheat sheet covers.
+
+Two sibling guides cover the rest. For phones, see [advanced X search on mobile](/en/blog/advanced-x-search-on-mobile). For niche topics, names and hashtags, see [how to search X for niche keywords](/en/blog/how-to-search-x-for-niche-keywords).
+
+## Where PostMine fits
+
+PostMine's Feeds page shows fresh public posts to reply to, from up to five keywords, your followers, the accounts you follow, repliers or an X list, with the reply box inline. Search answers a question you write. Feeds gives you a steady supply of conversations to join. Use search when you know the question, and Feeds when you want conversations to join.
+
+<ProductCta>Search X for the question, then find the conversations worth joining in PostMine's Feeds.</ProductCta>
+
+<Sources checked="2026-11-10">
+
+- [X Help Center: How to use advanced search (entry point, form fields, logged-in requirement)](https://help.x.com/en/using-x/x-advanced-search)
+- [X advanced search form at x.com/search-advanced (live form labels, read-only visit, no search run)](https://x.com/search-advanced)
+- [X developer docs: Search operators (operator names used in the third column)](https://docs.x.com/x-api/posts/search/integrate/operators.md)
+
+</Sources>

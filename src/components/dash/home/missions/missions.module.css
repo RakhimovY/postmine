@@ -1,0 +1,92 @@
+
+
+
+.section { color: var(--text); font: var(--type-button); }
+.card {
+  --missions-row-h: 44px;
+  --missions-panel-h: 30px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* The heading row (title plus icon) is the shared section-title row; the award icon only sets its colour. */
+.titleIcon { color: var(--warning); }
+
+/* The list has no pinned height: the row controller writes each row's height and margins every frame, so the list
+   follows them through the same spring and never reserves space its rows do not fill. */
+.list { display: flex; flex-direction: column; }
+.row {
+  --corner-floor: 0px;
+  --corner-top: 0px;
+  --corner-bottom: 0px;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: light-dark(var(--surface), color-mix(in srgb, var(--surface-2) 60%, transparent));
+  border-top-left-radius: max(var(--corner-floor), var(--corner-top));
+  border-top-right-radius: max(var(--corner-floor), var(--corner-top));
+  border-bottom-left-radius: max(var(--corner-floor), var(--corner-bottom));
+  border-bottom-right-radius: max(var(--corner-floor), var(--corner-bottom));
+}
+/* The first-steps skeleton (HomeFirstStepsSkeleton) draws its groups with the row surface and the card radius. */
+.skeletonGroup { --corner-floor: var(--r-surface); }
+.skeletonOpen { margin: 0 0 var(--space-accordion-gap); }
+
+.trigger {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--missions-row-h); margin: 0; padding: 0 14px;
+  text-align: left;
+}
+.trigger:hover { background: var(--hover-tint); }
+.rowOpen .trigger { cursor: default; }
+.rowOpen .trigger:hover { background: transparent; }
+.trigger:focus-visible, .action:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.glyph { display: flex; flex: none; width: 18px; height: 18px; color: var(--muted); }
+.glyph > svg { display: block; width: 18px; height: 18px; }
+.label {
+  flex: 1; min-width: 0; color: var(--text);
+  font: var(--type-button); white-space: nowrap;
+}
+
+/* The reward slot is right-anchored next to the chevron. Closed rows show the short "+50" in a 28px slot; the open
+   row shows the full reward, and the slot grows to the left. Both spans share the right edge, so the reward's right
+   edge and the chevron never move; the short and full texts cross-fade. */
+.rewardSlot { position: relative; display: flex; flex: none; justify-content: flex-end; min-width: 28px; }
+.reward, .rewardFull {
+  color: var(--warning); font: var(--type-caption); white-space: nowrap;
+  transition: opacity 150ms ease-out, color 300ms ease;
+}
+.reward { position: relative; font-weight: 500; }
+.rewardFull { position: absolute; top: 0; right: 0; font-weight: 600; opacity: 0; }
+.rowOpen .reward { position: absolute; top: 0; right: 0; opacity: 0; }
+.rowOpen .rewardFull { position: relative; opacity: 1; }
+/* Loading: the reward's shape while the server value is unknown (28px where the short reward sits). */
+.rewardPill { display: block; flex: none; }
+/* Completed: the reward was received; success green, with a 1px strike line drawn over the text. The line is a
+   pseudo-element because text-decoration cannot animate. It is static on a first render; only a live flip draws it. */
+.rewardDone { color: var(--success); }
+.rewardDone::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor;
+  transform-origin: left center;
+}
+[data-live-flip] .rewardDone::after { animation: missions-strike 300ms ease-out both; }
+@keyframes missions-strike {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.chevron { flex: none; color: var(--muted); transition: transform 200ms ease-out; }
+.rowOpen .chevron { transform: rotate(180deg); }
+
+.panel { display: flex; flex-direction: column; }
+.detail {
+  display: flex; align-items: baseline; gap: 12px; width: 100%; height: var(--missions-panel-h); min-width: 0;
+  box-sizing: border-box; margin: 0; padding: 4px 14px 8px 44px; text-align: left;
+}
+.action:hover { background: var(--hover-tint); }
+.description {
+  flex: 1; min-width: 0; margin: 0; color: var(--muted); font: var(--type-meta);
+  white-space: nowrap;
+}
+.installCta { flex: none; color: var(--accent); font: var(--type-button); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron, .reward, .rewardFull { transition: none; }
+  [data-live-flip] .rewardDone::after { animation: none; }
+}

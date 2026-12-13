@@ -1,0 +1,31 @@
+ 
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gap);
+  margin: 0 0 var(--space-card);
+  padding: var(--space-row);
+  border: var(--border-hairline) solid var(--warning);
+  border-radius: var(--r-card);
+  background: var(--warning-dim);
+}
+
+.banner[data-low-credit='zero'] {
+  border-color: var(--error);
+  background: var(--error-dim);
+}
+
+.title {
+  margin: 0;
+  font: var(--type-body);
+  color: var(--text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-field);
+}

@@ -1,0 +1,16 @@
+
+
+.avatar { display: block; width: 40px; height: 40px; border-radius: 9999px; }
+.headRow { display: flex; align-items: center; height: 20px; }
+.name { display: block; width: 104px; height: 14px; border-radius: 6px; }
+.handle { display: block; width: 70px; height: 12px; border-radius: 6px; }
+.copyRow { display: flex; align-items: center; height: 20px; }
+.line { display: block; height: 12px; border-radius: 6px; }
+.metric { display: block; width: 36px; height: 12px; border-radius: 6px; }
+/* The loaded metric item is a 20px line (post-card.module.css .metric): the bar keeps 12px, the slot keeps the row height. */
+.metricSlot { min-height: 20px; }
+
+/* CHANGE 89a: the reply layout is the loaded block's (feeds/reply.module.css); these are only the bars in its slots. */
+.avatarInline { display: block; flex: none; width: 40px; height: 40px; border-radius: 9999px; }
+.collapsedField { display: block; flex: 1; min-width: 0; height: 40px; border-radius: var(--r-pill); }
+.pill { display: block; width: 57px; height: 30px; border-radius: 12px; }

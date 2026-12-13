@@ -1,0 +1,19 @@
+/* FieldTrigger (ui/field-trigger.tsx): the collapsed field, computed like the pill it replaces (surface fill, 40px, full pill radius,
+   400 16px/20px muted placeholder, 16px inline padding, left text, text cursor). Colours and type are tokens. */
+.trigger {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--muted-2);
+  font: 400 16px/20px var(--font-ui);
+  text-align: left;
+  cursor: text;
+}
+.trigger:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }

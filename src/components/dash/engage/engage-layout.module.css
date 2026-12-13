@@ -1,0 +1,5 @@
+ 
+.flow { display: flex; flex-direction: column; gap: 8px; --how-gap: 8px; min-width: 0; }
+.pasteRow { min-width: 0; padding-top: 4px; }
+ 
+.scrollAway { display: contents; }

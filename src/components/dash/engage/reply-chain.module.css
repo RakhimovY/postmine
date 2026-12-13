@@ -1,0 +1,2 @@
+ 
+.photo { display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 0; color: var(--muted); font: var(--type-caption); }

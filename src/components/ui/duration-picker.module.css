@@ -1,0 +1,19 @@
+/* Duration picker layout only (duration-picker.tsx). The controls are the shared Button, SegmentedToggle, Stepper and Modal;
+   the popover surface and its title row are this component's own wrapper, since the shared Popover only positions its panel. */
+
+.trigger { min-width: 128px; }
+@media (max-width: 639px) { .trigger { min-height: var(--touch-target); } }
+
+.content {
+  display: flex; flex-direction: column; gap: var(--space-panel-x);
+}
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.title { color: var(--text); font: var(--type-card); }
+
+.body { display: flex; flex-direction: column; gap: var(--space-block); }
+.custom { display: flex; flex-direction: column; gap: var(--space-field); }
+.customLabel { color: var(--muted); font: var(--type-control-12); }
+.steppers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-field); }
+.cell { width: 100%; }
+
+.done { width: 100%; }

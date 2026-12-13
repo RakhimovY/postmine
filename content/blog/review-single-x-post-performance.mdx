@@ -1,0 +1,147 @@
+---
+title: "How to review the performance of a single X post"
+description: "A repeatable review for one X post: the timing rule, the five numbers to read, the reason behind each, the edge cases for threads, videos and replies, and the one decision each review should produce."
+slug: review-single-x-post-performance
+topic: Analytics
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - Wait until the post is older than 36 hours before you review it, because X says its numbers can take that long to stabilize.
+  - "Read five numbers in a fixed order: views, impressions, engagements, profile clicks and follows from the post."
+  - Compare the post with posts of the same format, and write one decision the review produced.
+  - A post that did well still needs a reason, and a post that did badly needs a check on the format before you blame the idea.
+faq:
+  - q: "When is the right time to review one post?"
+    a: "After 36 hours. X says its systems can take up to that long to stabilize, so an earlier review reads numbers that are still moving."
+  - q: "Should I review a post that got very few views?"
+    a: "Yes, but check its type first. Some post types, such as Community posts, Circle posts and older posts, do not have view counts at all, so a missing count is not a zero."
+  - q: "What is the one decision a review should produce?"
+    a: "Keep, repeat or stop the shape of the post. Write the decision with the reason, so the next review can check whether you were right."
+  - q: "Do I need a tool to review a post?"
+    a: "No. The post's own numbers and the Post Activity Dashboard are enough. A spreadsheet with one row per post is the only extra tool you need."
+---
+
+<Note>PostMine publishes this blog. The "Where PostMine fits" parts describe my product, and the rest is X's own data.</Note>
+
+A single post is the smallest unit of an X account. Reading it in the first hour means reading a number that is still moving, and deciding the post worked or failed too early. The review in this article has three parts: a timing rule, five numbers read in a fixed order, and one decision written down. A suggested budget is about ten minutes per post. That is a rough estimate, not a measured figure, and the review gives the next post a reason to be different.
+
+I use X's own definitions for each number and state the limits of the native data where they matter. The review is a method, not a verdict, and the parts that come from my practice are labelled as mine.
+
+X's marketing page describes the Post Activity Dashboard as the place for every post's activity ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)), and X's Subscriptions account announced the analytics update in December 2024 ([X Subscriptions](https://x.com/Subscriptions/status/1865001079936524670)).
+
+<Figure src="/blog/review-single-x-post-performance/infographic.webp" alt="A single post review: wait 36 hours, read views, impressions, engagements, profile clicks and follows, then write one decision" />
+
+<Stats items={[{ value: 36, suffix: " hours", label: "Time X says its systems can take to stabilize", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }, { value: 3000, label: "Posts per CSV file, the export cap", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }]} />
+
+## Start with the timing rule
+
+The review starts with a clock. X says its post metrics are usually updated within a few seconds, but its systems can take up to 36 hours to stabilize, so the numbers on a post can shift for a day and a half ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). A review done earlier is a review of a number in motion.
+
+So the rule is simple. Do not review a post until it is older than 36 hours. If you need to act sooner, write down the early numbers as provisional, and check them again after the window. The provisional numbers are useful for seeing that something is happening, but they are not evidence about the post.
+
+## Read the five numbers in order
+
+The order matters. Each number tells you whether the next one is worth reading.
+
+<Table caption="The five numbers in a single post review, in the order I read them" head={["Number", "X's definition or source", "What it tells you"]} rows={[["Views", "Times the post was viewed by logged-in users, repeat views included", "How often the post was opened, on any surface"], ["Impressions", "Times people were served an ad across any of X's various display surface areas", "How far the post was served, compared with your other posts"], ["Engagements", "Total number of times someone interacted with the post, including clicks", "What people did with it"], ["Profile clicks", "Clicks on the name, @handle, or profile photo of the post's author", "Whether the post made readers want to know you"], ["Follows from the post", "Times someone began following you directly from the post", "Whether the interest became a follow"]]} />
+
+Views come first because they are the simplest. X defines views as logged-in views on any surface, including Home, Search and Profiles, and views are not unique ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)). Impressions come second, and they need the same caution: the dashboard's definition is written in ad terms, so compare impressions only across your own posts.
+
+Engagements come third. X's Post Activity Dashboard defines engagements as clicks anywhere on the post, including reposts, replies, follows, likes, links and post expansion ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). The total is broad, so the review reads it with the profile clicks and follows, which show whether the readers wanted more.
+
+## Compute the rate, and keep the inputs
+
+The engagement rate is engagements divided by impressions, as X defines it ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). Write the rate and both inputs in the review, so the rate is never read on its own. A 10 percent rate on 80 impressions can be one lucky reply, and the same rate on 8,000 impressions is a different result.
+
+The [engagement rate article](/en/blog/x-engagement-rate-explained) has the arithmetic and a table of how much one extra engagement changes the rate at different impression counts. Read that table before you act on a rate from a small post.
+
+## Compare with posts of the same format
+
+A single post should be compared with single posts, not with threads, videos or replies. Each format reaches readers differently, and X defines video views on their own terms. The Video Activity Dashboard's view rate counts a video that is "watched in 50% view for 2 seconds or more, or when someone clicks to expand/unmute your video" ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)), so a video's view count cannot be set against a text post's view count.
+
+Take the last ten posts of the same format, and place the post's numbers beside their median, not their average. A median is less sensitive to one viral post, and that is the reason I use it for a single-post review.
+
+<Steps>
+
+1. **Check the clock.** Confirm the post is older than 36 hours, or mark the review as provisional.
+2. **Read the five numbers in order.** Views, impressions, engagements, profile clicks and follows from the post.
+3. **Compute the rate.** Write engagements divided by impressions beside the two inputs.
+4. **Compare with the same format.** Place the post against the median of your last ten posts of that format.
+5. **Write one decision.** Keep the shape, repeat it with a new point, or stop the shape. Write the reason in one sentence.
+
+</Steps>
+
+## Edge cases that change the review
+
+Some posts need a different reading. These are the cases where the standard review gives the wrong answer.
+
+- **A reply.** In my reading, a reply rides on the reach of the post it answers. Read the reply's impressions against the original post's impressions, not against your own average post, because the reach came from somebody else's audience.
+- **A thread.** A thread can gain most of its engagements from one part. Read the part that got the reaction, and do not read the whole thread as one unit.
+- **A video.** Videos have their own view rate, and Media Studio is a Premium-tier feature ([X Help Center: Premium](https://help.x.com/en/using-x/x-premium)). Compare videos with videos.
+- **A Community post or a Circle post.** X lists these among post types that do not have view counts ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)). A missing count is not a zero, so review the other numbers.
+- **An older post.** Older posts also have no view count on X's list. Review the other four numbers, and note the missing count.
+
+## The decision is the output
+
+A review that produces no decision is a report, and reports do not change the next post. Each review should end with one decision, written in the same sheet as the numbers. The three decisions are simple.
+
+- **Keep the shape.** The post was above the median on the main metric, and the shape is worth keeping.
+- **Repeat with a new point.** The shape was fine, but the point was not new, so write the next post with the same format and a different idea.
+- **Stop the shape.** The post was below the median on the main metric across two posts of the same shape.
+
+Write the reason in one sentence. The reason is what the next review checks. If the decision was wrong, the next review will show it, and that is the feedback you need.
+
+## Common mistakes
+
+- **Reviewing in the first hour.** The numbers are still moving.
+- **Comparing with another account.** Their audience and history are different.
+- **Reading a rate without its inputs.** The small-base rate is the most misleading number on the page.
+- **Mixing formats.** A video and a single post are not comparable on views.
+- **Skipping the decision.** A review with no decision has no effect on the next post.
+
+<ProsCons pros={["Wait 36 hours, then review", "Five numbers in a fixed order", "The rate with its inputs", "One decision and one reason per post"]} cons={["A review in the first hour", "A rate read alone", "A video compared with a text post", "A report with no decision"]} />
+
+## A worked example, labelled as an illustration
+
+The example below is made up and does not come from any account. A founder reviews a single post that reached 1,500 impressions and drew 60 engagements, a rate of 4 percent. The median rate for the last ten single posts is 3 percent, so the post is above median. The profile clicks are 14, which is above the median for that format, and two follows came from the post. The decision is to keep the shape, and the reason is that the post was above median on the rate and on profile clicks, not only on the total.
+
+The same post with 60 engagements but only three profile clicks would get a different decision. The rate would still be high, but the readers would have liked the post without wanting to know the author. That is the case where I repeat the format with a different invitation, not the same opening.
+
+## Read the click definition before you compare two posts
+
+Two posts can have the same engagement total and very different clicks, and the difference is in what the clicks are. The dashboard's engagement definition covers clicks on the name, @handle or profile photo, clicks on links and clicks on the post itself ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). Read the click types separately before you compare two totals.
+
+For a single-post review, the total can be high because readers tapped your name, not because they liked the idea. Write the profile clicks in their own column, and read the total only after reading the profile clicks and the replies. A post with high profile clicks and few replies is a curiosity result. A post with high replies and low profile clicks is a conversation result. The total alone cannot tell those two apart.
+
+The definition also matters when you compare a post with a reply. X's conversations page says usernames will not automatically be added to the beginning of a reply, so the handle at the start is yours to write ([X Help Center: About conversations](https://help.x.com/en/using-x/x-conversations)). In my reading, the reply's reach comes partly from the post it answers, so a reply's numbers should be read against the post it answered, not against your average post.
+
+Keep the review's source straight, too. X's marketing page describes the post activity dashboard as showing how many times X users have seen, reposted, liked and replied to each post ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)). That is a fair description of the screen, but the single-post review should still use the dashboard's own definitions for each column, and record the source with the numbers.
+
+## Where each review number is defined
+
+A review that cites its sources is easier to defend when the decision changes, so keep a short list of the page behind each column. Views come from X's view counts page, which defines a view as a logged-in view on any surface, with repeat views counted and views not unique ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)). Impressions, engagements and the rate come from the Post Activity Dashboard definitions ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)).
+
+The video row needs its own source. X's Video Activity Dashboard reports view rate, retention and completion rate for videos ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)), and Media Studio is a Premium-tier feature ([X Help Center: Premium](https://help.x.com/en/using-x/x-premium)). Cite the page beside each video number, and do not compare a video's view count with a text post's.
+
+Where two X pages describe the same number differently, write both descriptions in the review and name the one used. Compare a number only with the same metric, from the same screen and date range.
+
+## Where PostMine fits
+
+PostMine's Analytics page shows your account's trends, and it can export the daily CSV, so you can see the trend around each post ([PostMine quickstart](https://postmine.tech/en/docs)). The per-post numbers come from X's Post Activity Dashboard export, so a median of the last ten posts is built from that export, not from PostMine. My Replies, under Engage, lists the replies you sent and how each one performs, which helps when the post you are reviewing is a reply. The review itself is still a decision you write.
+
+X's replies and mentions page says you join conversations by replying to others and by mentioning them ([X Help Center: About replies and mentions](https://help.x.com/en/using-x/mentions-and-replies)). When the post you review is a reply, read it as part of that conversation, and keep its reply count beside the impressions.
+
+<ProductCta>PostMine's Analytics shows your account's trends and My Replies shows how each reply performs, so a single-post review has the trend and the replies in one place.</ProductCta>
+
+For the reading order that comes before a single-post review, see [how to read X analytics](/en/blog/how-to-read-x-analytics). For a weekly view that gathers many single-post reviews, see [how to build a weekly X analytics dashboard](/en/blog/weekly-x-analytics-dashboard).
+
+<Sources checked="2026-11-09">
+
+- [X Business Help: Post and Video Activity Dashboards (36-hour stabilization, impressions, engagement rate, follows, export cap)](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)
+- [X Help Center: Premium (Media Studio is a Premium-tier feature)](https://help.x.com/en/using-x/x-premium)
+- [X Help Center: View counts](https://help.x.com/en/using-x/view-counts)
+- [PostMine quickstart (Analytics, My Replies)](https://postmine.tech/en/docs)
+
+</Sources>

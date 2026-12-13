@@ -1,0 +1,44 @@
+ 
+
+.block { min-width: 0; color: var(--text); }
+/* The header Add new product: inline, so the Hint wraps the button at its content size. */
+.addSlot { display: inline-flex; flex: none; }
+
+/* The block body: the add row, the empty state and the products, one gap apart. */
+.body { display: grid; gap: var(--space-gap); min-width: 0; }
+.addRow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-field); }
+.urlField { display: grid; gap: var(--space-tool-gap); min-width: 0; }
+.addRow > .urlField { flex: 0 1 16em; }
+.urlHint { margin: 0; color: var(--error); font: var(--type-caption); }
+
+/* The empty state: the Feeds chooser composition, centred; the form stays narrow and is not stretched. */
+.emptyBlock { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: var(--space-card) 0; text-align: center; }
+
+/* A product: its own inset container (the darkest surface, --bg), so products never blend. The header sits above its card. */
+.row { display: grid; gap: var(--space-gap); min-width: 0; padding: var(--space-gap); border: 1px solid var(--border); border-radius: var(--r-card); background: var(--bg); }
+.rowHead { display: flex; align-items: center; gap: var(--space-field); min-width: 0; }
+.logoImage { flex: none; width: 2em; height: 2em; border-radius: var(--r-input); }
+.rowText { display: grid; flex: 1; gap: var(--space-tool-gap); min-width: 0; text-align: left; }
+.rowName { color: var(--text); font: var(--type-button); }
+.rowLine { color: var(--muted); font: var(--type-caption); }
+.status { flex: none; padding: var(--space-tool-gap) var(--space-field); border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); font: var(--type-caption); white-space: nowrap; }
+.status[data-phase='reading'] { background: var(--accent-dim); color: var(--accent); }
+.status[data-phase='failed'] { background: var(--error-dim); color: var(--error); }
+/* The Main star: filled amber when the product is Main, outlined and muted when it is not. */
+.mainStar { color: var(--warning); fill: var(--warning); }
+.idleStar { color: var(--muted-2); fill: none; }
+/* Refresh, Main and Delete: the same icon-only ghost size, at the right edge. */
+.rowActions { display: flex; flex: none; align-items: center; gap: var(--space-tool-gap); }
+
+/* The card: four text areas (the Style Guide size) and the link switch. */
+.card { display: grid; gap: var(--space-gap); min-width: 0; }
+.field { display: grid; gap: var(--space-field); min-width: 0; }
+.optional { color: var(--muted-2); }
+.readingLine { margin: 0; color: var(--muted); font: var(--type-meta); }
+.readFailedLine { margin: 0; color: var(--error); font: var(--type-meta); }
+.hint { margin: 0; color: var(--muted-2); font: var(--type-caption); }
+/* The delete X (Context product header and onboarding list): red glyph, the ghost hover background (btn-ghost), a slight scale-up on hover. */
+.removeIcon { color: var(--error); }
+.removeButton { cursor: pointer; transition: transform 160ms var(--ease-out); }
+.removeButton:hover:not(:disabled) { transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .removeButton { transition: none; } }

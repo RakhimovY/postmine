@@ -1,0 +1,9 @@
+
+
+.switchRow { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--muted); font: 500 13px/20px var(--font-ui); cursor: pointer; white-space: nowrap; }
+.switchRow:disabled { cursor: not-allowed; opacity: .4; }
+.labelFirst { display: flex; width: 100%; min-height: 44px; justify-content: space-between; color: var(--text); font: 500 14px/20px var(--font-ui); white-space: normal; text-align: left; }
+.switchTrack { position: relative; display: inline-block; flex: none; width: 30px; height: 17px; border-radius: var(--r-pill); background: var(--switch-track); transition: background var(--t-fast); }
+.switchTrack[data-on] { background: var(--accent-solid); }
+.switchDot { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--switch-knob); transition: transform var(--t-fast); }
+.switchTrack[data-on] .switchDot { transform: translateX(13px); background: var(--on-accent-solid); }

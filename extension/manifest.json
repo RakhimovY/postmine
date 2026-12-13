@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "PostMine",
+  "version": "0.1.0",
+  "description": "Write posts and replies in your own voice right on X. Uses your PostMine account and credits.",
+  "minimum_chrome_version": "141",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAunUGYEXzTWKU6MmZH2goSDn9F6KtbgrfZIFZKh6fPMyREeNxvO28DvDYFwiAVMs1RfZYAen1QhIKjYX2fsGhZg8C7GFwlnCtVQ01U/gtqwEg1LKBu6hiD7lYrE2e7zaHa68sStsNRtU6Qxo6K9dL0/P3G1OvMnH4LkqxOegKeQmVsruvgFdFklOr07rmZ/aUy/JtG+nrB9ZtYUqUALI4TzKPI3B3G6C8KuO5XpsfkJ2WTI3rEi1v7H0Wv6QzC1svC35Dta3UGVTNimJoHBZuC0lp8Diq9J6b3CRkDUFZjblob/1cApTAuVEogpllqlp/p3Xl+fploMuuA5SmVuBCjwIDAQAB",
+  "permissions": ["identity", "storage", "webNavigation", "offscreen"],
+  "host_permissions": ["http://localhost:3004/*", "http://localhost:54364/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "PostMine", "default_icon": "mark-512.png" },
+  "icons": { "128": "mark-512.png" },
+  "content_scripts": [{ "matches": ["https://x.com/*"], "exclude_matches": ["https://x.com/i/oauth2/*", "https://x.com/i/flow/*", "https://x.com/logout*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }, { "matches": ["http://localhost:3004/*"], "js": ["presence.js"], "run_at": "document_start", "all_frames": false }],
+  "web_accessible_resources": [{ "resources": ["mark-512.png", "fonts/*", "panel.html"], "matches": ["https://x.com/*"] }],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'" }
+}

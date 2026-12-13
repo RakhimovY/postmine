@@ -1,0 +1,150 @@
+---
+title: Do links affect X reach? How to test it on your account
+description: Buffer's analysis of 18.8 million X posts found link posts from regular accounts at zero median engagement after March 2025. Here is what that data shows, where it stops, and a fair test for your own account.
+slug: do-links-affect-x-reach
+topic: Algorithm
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - The study I checked found link posts from regular accounts had a median engagement of zero after March 2025.
+  - One link post proves nothing. Compare several pairs of the same text, with and without a link.
+  - Change one thing per test and keep the text length close, counting every link as 23 characters.
+  - Read impressions, link clicks and engagement rate together, after the data settles.
+faq:
+  - q: "Do links hurt reach on X?"
+    a: "The study I checked found link posts from regular accounts had a median engagement of zero after March 2025. The X pages I checked do not state X's own position on links, so run the test on your account before you change your habit."
+  - q: "Are Premium accounts affected differently?"
+    a: "Buffer's data says Premium accounts still get some engagement on link posts, but less than on text, image or video posts. Premium accounts also get much more reach overall, so the same link post behaves differently by account type."
+  - q: "Should I move links into replies?"
+    a: "Buffer says it can sometimes help. Test it with the same pair method, with the link in a reply instead of the post, before you change how you post."
+  - q: "How many tests do I need?"
+    a: "More than one. Plan for at least ten pairs before you read a pattern, and keep the same method until the pattern holds or stops mattering for your goals."
+---
+
+Whether a link hurts reach on X is a common question, and the public answer is not settled. **The best measurement I found is one large study, and a test on your own account will tell you more than either side's opinion.** Here is the data, the limits of it, and a test you can run this month without a tool.
+
+The question matters because links are a common way to send readers to a product, a newsletter or a write-up. If a link quietly costs reach, the cost is paid on every post that carries one. If it costs nothing, you are leaving a habit in place for no reason. Either way, a test is cheaper than a guess.
+
+## What the public data shows
+The link itself has rules, not just a reach cost. X's [automation rules](https://help.x.com/en/rules-and-policies/x-automation) prohibit automated posts with misleading links, including links that maliciously or deceptively redirect through landing pages or ad pages before the final content. Measure both versions the same way: X's [view count page](https://help.x.com/en/using-x/view-counts) defines views as the total number of times a post has been viewed, so count text-only and link versions on the same basis. For a paid tool, the [April 2026 API pricing update](https://devcommunity.x.com/t/x-api-pricing-update-owned-reads-now-0-001-other-changes-effective-april-20-2026/263025) lists $0.20 for a URL post sent through the API, and the update does not say whether that replaces the $0.015 write fee.
+
+
+[Buffer analyzed 18.8 million posts from 71,000 X accounts](https://buffer.com/resources/links-on-x/), and published the results on October 14, 2025. As of August 2025, it reported engagement rates by format and by account type. The table shows the numbers as Buffer published them, rounded the way Buffer rounded them.
+
+<Table caption="Engagement rate by post format, as of August 2025 (Buffer)" head={["Format", "Regular accounts", "Premium accounts"]} rows={[["Text", "~0.40%", "~0.90%"], ["Video", "~0.25%", "~0.85%"], ["Image", "~0.20%", "~0.42%"], ["Link", "0%", "~0.28%"]]} />
+
+<Stats items={[{ value: 18.8, suffix: " million", label: "X posts in Buffer's analysis", href: "https://buffer.com/resources/links-on-x/" }, { value: 71000, label: "X accounts in the sample", href: "https://buffer.com/resources/links-on-x/" }, { value: 0, suffix: "%", label: "median engagement of link posts from regular accounts after March 2025", href: "https://buffer.com/resources/links-on-x/" }]} />
+
+Buffer says link posts from regular accounts stayed at zero engagement rate after March 2025, while every other format kept some engagement. Premium accounts kept some engagement on link posts, but less than on text, image or video. Those are one study's measurements at one point in time. They are not a verdict on how X ranks every post, and they do not say why.
+
+<Figure src="/blog/do-links-affect-x-reach/infographic.webp" alt="Test links on your account. Version A is text only, version B is the same text plus a link. Measure impressions, link clicks and engagement rate. Change one thing per test." />
+
+## Read the sample before you trust the number
+
+**A sample tells you about the sample.** Buffer's 71,000 accounts are accounts whose posts reached its analysis, which is a population shaped by who uses Buffer and how they post. That is useful, and it is not your audience. Before you act on any percentage, check three things about the study: what it counted, when it counted, and who was in it.
+
+What it counted is engagement rate per format. Engagement rate is engagements divided by impressions, so a post with heavy reach and a small engagement count can look worse than a small post with a higher engagement rate. What it counted in time is a snapshot as of August 2025, which is after the change Buffer points to in March 2025. A snapshot at one moment cannot show whether the pattern holds next quarter. Who was in it is a mix of regular and Premium accounts, and the gap between those groups is large.
+
+Reading the sample this way is not a reason to dismiss the study. It is a reason to test your own account before you copy its pattern.
+
+## Why I would not trust one side yet
+
+**Treat every explanation as a hypothesis until you have your own numbers.** Buffer's explanation is that platform incentives push link posts down, especially from accounts that do not pay for Premium. Buffer also says [Premium accounts see around ten times the reach of regular accounts](https://buffer.com/resources/links-on-x/), which points to a distribution gap, not only a link penalty. That is a plausible reading of the data, but it is still a reading.
+
+<Callout type="warning">The X pages I checked, listed in the sources below, do not state a position on links, so this article does not quote one. Do not treat any side's explanation as settled, including Buffer's. If you find an official statement from X, check it against the test below before you rely on it.</Callout>
+
+The useful question is not why links behave this way. It is whether links behave this way on your account, with your text and your audience. A founder with a loyal, small audience may see a very different result from a broad account. Only a test on the account answers that.
+
+## Set up a fair test
+
+**Change one thing per pair.** The point of the test is to isolate the link. Anything else you change, such as the hour, the text or the length, can explain the difference instead. A fair pair has the same words, the same time window and a length that differs by a few characters at most.
+
+Length needs care. X counts every URL as 23 characters, whatever its length, according to [X's developer documentation on counting characters](https://docs.x.com/fundamentals/counting-characters). So a long link does not make version B longer on the count. Keep the text identical, and the count is comparable even when the link is long.
+
+1. Pick a text you would post anyway, and write it once.
+2. Make version A text only, and version B the same text plus one link. Keep the destination the same across every pair.
+3. Post A and B in the same kind of time window, on separate days, so the timing does not decide the result.
+4. Wait for the period to settle. Then compare impressions, link clicks and engagement rate for both versions.
+5. Repeat with a new text, and keep going until you have at least ten pairs.
+
+Keep a log with one row per pair: the text, the version, the publish day, impressions, link clicks and engagement rate. Without the log you remember the pairs that worked and forget the ones that did not. A spreadsheet with a dozen rows will show a pattern faster than any feeling you have about the account.
+
+## A worked pair, with illustrative numbers
+
+The table below is an illustration with made-up numbers, not a real account. It shows what a finished pair can look like, so you know which columns matter.
+
+<Table caption="One pair, illustrative numbers" head={["Pair", "Version", "Impressions", "Link clicks", "Engagements", "Engagement rate"]} rows={[["Pair 1, text", "A, text only", "1,200", "0", "15", "1.25%"], ["Pair 1, link", "B, same text plus link", "1,000", "9", "17", "1.70%"]]} />
+
+Version B looks better on engagement rate in this one pair. X's [dashboard definitions](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard) count clicks anywhere on a post as engagements, including link clicks, so the link itself can lift the number. Read link clicks separately from the rest of the engagements. Do not conclude from one pair that links help or hurt. Pair 2 might show the opposite, and the median across pairs is what you should compare.
+
+Engagement rate is engagements divided by impressions, so compute it the same way for both versions. Check the arithmetic in the log, because a wrong denominator will flip a result.
+
+The numbers in this article come from three places. Buffer's [October 2025 analysis](https://buffer.com/resources/links-on-x/) reports 18.8 million posts from 71,000 accounts, with engagement rates as of August 2025. X's [developer documentation on counting characters](https://docs.x.com/fundamentals/counting-characters) counts every URL as 23 characters, which is why the paired posts keep the same count. The [October 7, 2024 post from @Subscriptions](https://x.com/Subscriptions/status/1843188167324647527) announces that Premium subscribers can post longer posts up to 25,000 characters, and X's [Premium help page](https://help.x.com/en/using-x/x-premium) gives the same limit and the free limit of 280.
+
+## Read the result honestly
+
+**One pair proves nothing. Several pairs start to show a pattern.** Compare the median of your pairs, not the best one. A single viral post is an outlier, and it will mislead you if you let it decide.
+
+<ProsCons pros={["Compare the median of several pairs", "Read link clicks next to impressions", "Keep the same link destination in every test", "Write the rule before you read the result"]} cons={["Judge the link from one post", "Compare a link post at 9 a.m. with a text post at 9 p.m.", "Change the link and the text in the same pair", "Stop the test after the first pair that looks good"]} />
+
+Link clicks belong in their own column. The reason is that a link click is a reaction to the link, not to the text, and it can make an engagement rate look healthier than the text earned. If you only read the total, you may miss the difference between readers who clicked your link and readers who engaged with the words.
+
+<Callout type="tip">Decide the rule before you start. For example: keep the link in the main post only if the median engagement rate of the link versions is within a fixed margin of the text versions. A rule chosen after the data is just a story.</Callout>
+
+## Mistakes that corrupt the test
+
+**Mistake one: changing the content type without noticing.** A link post with a card preview may look different from a bare link. Keep the same kind of post in both versions, and do not add an image to version B.
+
+**Mistake two: testing across the wrong days.** A link post on a news day competes with a lot of news. Mark unusual days in the log and exclude them, or run the pair again later.
+
+**Mistake three: reading before the data settles.** A post from yesterday may still gain impressions. Wait for the period to finish before you compare versions.
+
+**Mistake four: changing the destination.** If version B links to the homepage in one pair and a specific article in the next, you are comparing destinations, not links. Keep the destination fixed for the whole test.
+
+**Mistake five: stopping early.** Two good pairs in a row feel like proof. They are not. A pattern needs enough pairs to survive a bad week.
+
+**Mistake six: treating the study as your result.** Buffer's data is a useful prior. It is not your measurement, and your own log beats it once you have enough rows.
+
+<Note>One pair is an anecdote. Ten pairs start to be evidence.</Note>
+
+## Where the link should go
+
+**Lead with the post, then decide where the link belongs.** Buffer suggests native formats first and links second. It also says putting a link in a reply can sometimes avoid the distribution penalty it describes. Treat that as Buffer's hypothesis, not a fact. If you want to check it, run the same pair test with the link in a reply instead of the post.
+
+A reply test needs one extra rule. The reply has to be earned by a real conversation, so do not post a link reply under every post in your niche. The [reply guide](/en/blog/how-to-reply-on-x-without-sounding-like-ai) covers how to write a reply that reads as yours, and the same test applies here. A link that appears in an unrelated reply is spam to the reader, whatever the test says.
+
+Premium changes the picture for some accounts. Buffer's data shows Premium accounts with a clearly higher reach and better engagement on link posts than regular accounts, though still below text. X's [Premium help page](https://help.x.com/en/using-x/x-premium) describes longer posts for Premium, up to 25,000 characters, and the free limit of 280 characters is unchanged. A longer post does not change how a link is counted, so the 23-character rule still holds. If you run the test on a Premium account, compare it only against other Premium results.
+
+## Edge cases to check
+
+**Several links in one post.** Each link still counts as 23 characters. More links in one post make it a different kind of post, so test one link at a time.
+
+**Your own product page.** A product page is not neutral. The readers who click it are more likely to be prospects, and the result may look better or worse for reasons other than the link. Test it separately from a neutral article.
+
+**A thread that ends with a link.** A thread is a different format from a single post. If you test a link in a thread, keep the thread length the same in both versions.
+
+**A link that breaks.** A broken link can turn a test into a complaint. Open every link in the morning of the post, and log any broken one as a failed pair.
+
+**An evergreen link versus a launch link.** A launch link has a time window that an evergreen link does not. Do not compare them in the same pair, and do not judge a launch link by its engagement rate after a week.
+
+## How PostMine reads the test
+I build PostMine, which this article mentions.
+
+PostMine's Analytics view groups impressions and engagements by publish date, according to its in-app copy. Until your observed daily history covers the period, each post's latest counts land on the day it was published, and days nothing has measured stay empty instead of 0. That lets you line up each test pair against the days it was published, without reading an average across the whole account.
+
+<ProductCta>PostMine's Analytics shows Impressions, Engagements and Daily history by publish date, so each test pair lines up with the day it was published. Days nothing has measured stay empty instead of 0.</ProductCta>
+
+When the pattern is clear, act on it. If link posts keep losing on link clicks and engagement rate across your pairs, move the link into a reply or leave it out of the main post. If they keep holding up, keep sharing them. Either way, write the result down so the next test starts from it. The [how to read X analytics guide](/en/blog/how-to-read-x-analytics) explains the other numbers to check alongside the link result.
+
+<Sources checked="2026-11-09">
+
+- [Buffer: Do Posts with Links Affect Content Performance on X? (18.8 million posts, 71,000 accounts)](https://buffer.com/resources/links-on-x/)
+- [X Developer Documentation: counting characters (URLs count as 23)](https://docs.x.com/fundamentals/counting-characters)
+- [X Help Center: About X Premium (longer posts up to 25,000 characters)](https://help.x.com/en/using-x/x-premium)
+
+- [X Help Center: View counts, how X shows views on your posts](https://help.x.com/en/using-x/view-counts)
+- [X Help Center: Automation rules (misleading links in automated posts)](https://help.x.com/en/rules-and-policies/x-automation)
+- [X Developers: API pricing update effective April 20, 2026](https://devcommunity.x.com/t/x-api-pricing-update-owned-reads-now-0-001-other-changes-effective-april-20-2026/263025)
+</Sources>

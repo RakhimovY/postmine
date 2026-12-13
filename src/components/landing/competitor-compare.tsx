@@ -1,0 +1,120 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { BrandMark } from '@/components/brand/logo';
+import { Check, CircleHelp, Minus, X } from 'lucide-react';
+import styles from './competitor-compare.module.css';
+type Mark = 'yes' | 'partial' | 'no' | 'unclear';
+type Cell = { mark?: Mark; note?: string };
+type Row = { id: string; feature: string; hint?: string; cells: Cell[] };
+const allColumns = [0, 1, 2, 3, 4] as const;
+
+const MARK_ICONS = { yes: Check, partial: Minus, no: X, unclear: CircleHelp } as const;
+
+function MarkStatus({ mark, label, ours }: { mark: Mark; label: string; ours: boolean }) {
+  const Icon = MARK_ICONS[mark];
+  return (
+    <span className={styles.status}>
+      <span className={`lcmp-mark lcmp-mark--${mark}${ours ? ' lcmp-mark--ours' : ''}`} aria-hidden="true">
+        <Icon size={16} strokeWidth={2} />
+      </span>
+      <span>{label}</span>
+    </span>
+  );
+}
+
+function ComparisonTable({ featureColumn, products, rows, labels, columns }: {
+  featureColumn: string;
+  products: string[];
+  rows: Row[];
+  labels: Record<Mark, string>;
+  columns: readonly number[];
+}) {
+  return (
+    <table className="lcmp-table">
+      <thead>
+        <tr>
+          <th scope="col" className="lcmp-feature-col">{featureColumn}</th>
+          {columns.map((index) => (
+            <th scope="col" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
+              {index === 0 && (
+                <span className="lcmp-logo-tile">
+                  <BrandMark size={28} alt={products[index]} loading="lazy" className="lcmp-logo" />
+                </span>
+              )}
+              <span className="lcmp-product">{products[index]}</span>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id}>
+            <th scope="row" className="lcmp-feature-col">
+              <span className="lcmp-feature">{row.feature}</span>
+              {row.hint && <span className="lcmp-hint">{row.hint}</span>}
+            </th>
+            {columns.map((index) => {
+              const cell = row.cells[index];
+              return (
+                <td key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
+                  {cell.mark && <MarkStatus mark={cell.mark} label={labels[cell.mark]} ours={index === 0} />}
+                  {cell.note && <span className="lcmp-note">{cell.note}</span>}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+export function CompetitorCompare() {
+  const t = useTranslations('landing.compare');
+  const products = t.raw('products') as string[];
+  const rows = t.raw('rows') as Row[];
+  const [selectedCompetitor, setSelectedCompetitor] = useState(1);
+  const labels: Record<Mark, string> = {
+    yes: t('marks.yes'),
+    partial: t('marks.partial'),
+    no: t('marks.no'),
+    unclear: t('marks.unclear'),
+  };
+  const accent = (chunks: ReactNode) => <span className="rbp-copy-accent">{chunks}</span>;
+
+  return (
+    <section className="wrap lsec lcmp" id="compare" aria-labelledby="lcmp-title">
+      <header className="lcmp-head rbp-section-head" data-reveal="up">
+        <h2 id="lcmp-title">{t.rich('title', { accent })}</h2>
+        <p>{t('sub')}</p>
+      </header>
+
+      <div className="lcmp-default">
+        <div className="lcmp-scroll" data-reveal="up" tabIndex={0} role="region" aria-label={t('scrollLabel')}>
+          <ComparisonTable featureColumn={t('featureColumn')} products={products} rows={rows} labels={labels} columns={allColumns} />
+        </div>
+      </div>
+
+      <div className="lcmp-mobile-one">
+        <div className="lcmp-competitor-switch" role="group" aria-label={t('chooseCompetitor')}>
+          {products.slice(1).map((name, index) => (
+            <button
+              key={name}
+              type="button"
+              aria-label={name}
+              aria-pressed={selectedCompetitor === index + 1}
+              className={selectedCompetitor === index + 1 ? 'is-selected' : undefined}
+              onClick={() => setSelectedCompetitor(index + 1)}
+            >
+              <span>{name}</span>
+            </button>
+          ))}
+        </div>
+        <div className="lcmp-scroll">
+          <ComparisonTable featureColumn={t('featureColumn')} products={products} rows={rows} labels={labels} columns={[0, selectedCompetitor]} />
+        </div>
+      </div>
+    </section>
+  );
+}

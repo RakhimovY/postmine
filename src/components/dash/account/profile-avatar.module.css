@@ -1,0 +1,8 @@
+/* The avatar as a profile link: a pointer, a slight lift on hover, a visible focus ring. Reduced motion keeps the link, not the motion. */
+.link { display: inline-flex; flex: none; border-radius: var(--r-pill); cursor: pointer; transition: transform var(--t-fast); }
+.link:hover { transform: scale(1.05); }
+.link:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .link { transition: none; }
+  .link:hover { transform: none; }
+}

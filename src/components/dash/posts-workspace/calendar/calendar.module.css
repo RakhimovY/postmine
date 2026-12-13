@@ -1,0 +1,676 @@
+
+
+
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+   
+  padding: 10px 0 8px;
+}
+
+.monthTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-input);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.monthTrigger:hover {
+  background: var(--surface-2);
+}
+
+.modes { margin-left: auto; }
+
+/* Canon: `.pc-weekday` centered, padding 5px, 10px, #72727E, no border, no background. */
+.gridViewport {
+  min-width: 0;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--cal-weekday);
+  text-align: center;
+}
+
+.weekdays > span {
+  padding: 5px;
+}
+
+/* Canon: `.pc-grid` gap 5px, no border, overflow visible. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+}
+
+.grid[data-calendar-view='week'] {
+  grid-template-rows: 320px;
+}
+
+/* A narrow viewport reaches the week's columns by horizontal scroll, never by squeezing them. */
+@media (max-width: 700px) {
+  .gridViewport[data-calendar-viewport='week'] {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .gridViewport[data-calendar-viewport='week'] > .weekdays,
+  .gridViewport[data-calendar-viewport='week'] > .grid {
+    width: max(100%, 954px);
+    grid-template-columns: repeat(7, minmax(132px, 1fr));
+  }
+
+  .grid[data-calendar-view='week'] > .day {
+    scroll-snap-align: start;
+  }
+}
+
+
+
+.day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px;
+  border: 1px solid var(--cal-cell-border);
+  border-radius: 11px;
+  background: var(--cal-cell-bg);
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:hover {
+  border-color: var(--cal-cell-hover-border);
+  background: var(--cal-cell-hover-bg);
+}
+
+.day:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/*
+ * The selected-day wash, border and inset ring follow shared accent tokens.
+ */
+.day[data-day-selected='true'] {
+  border-color: var(--cal-cell-selected-border);
+  background: linear-gradient(145deg,
+    var(--cal-cell-selected-wash-from),
+    var(--cal-cell-selected-wash-to));
+  box-shadow: inset 0 0 0 1px var(--cal-cell-selected-ring),
+    0 0 16px var(--cal-cell-selected-glow);
+}
+
+.day[data-day-outside='true'] .dayNumber {
+  opacity: 0.55;
+}
+
+/*
+ * Canon `.pc-number` resolves to `padding: 1px 1px 4px` (its base 1px inset plus the 4px override)
+ * with the badge at the RIGHT edge, so the badge's border-box inset is 1px cell border + 6px cell
+ * padding + 1px here = 8px. `flex-end` puts one child where the mock's spacer-plus-badge pair does.
+ */
+.dayHead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 1px 1px 4px;
+}
+
+/* Canon `.pc-number span`: a 23x23 badge, 11px mono, #A1A1AD, radius 6px. */
+.dayNumber {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 6px;
+  color: var(--cal-day);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.dayNumber[data-today='true'] {
+  background: var(--cal-day-today-bg);
+  color: var(--cal-day-today);
+}
+
+/* Canon `.pc-cell.selected .pc-number span`: the filled accent badge at radius 8px. */
+.day[data-day-selected='true'] .dayNumber {
+  border-radius: 8px;
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
+}
+
+.dayStrips {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.grid[data-calendar-view='week'] .dayStrips {
+  position: relative;
+  overflow-y: auto;
+}
+
+/* The fade only exists while content actually overflows, so a short day has no phantom shadow. */
+.dayScrollFade {
+  position: sticky;
+  bottom: -6px;
+  height: 18px;
+  margin-top: -18px;
+  background: linear-gradient(to top, var(--surface), transparent);
+  pointer-events: none;
+}
+
+/*
+ * Canon `.pc-chip` (`/tmp/mock-canon`): a full-width block, border 1px in the kind's own border
+ * colour, radius 7px, padding 6px, line-height 1.4, font-size 10px, margin 3px 0, with
+ * `.pc-chip-top` (time + platform glyph, gap 3px in both the month and the week grid,
+ * margin-bottom 3px) above a 2-line clamped copy. `--pm-cal-chip` is assigned per kind at the
+ * bottom of this file, where Published/Publishing still takes visual priority.
+ */
+.strip {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--pm-cal-chip-border, var(--cal-chip-post-border));
+  border-radius: 7px;
+  background: var(--pm-cal-chip, var(--cal-chip-post));
+  color: var(--pm-cal-chip-copy, var(--cal-chip-post-copy));
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+
+.strip:hover {
+  background: color-mix(in oklab, var(--pm-cal-chip, var(--cal-chip-post)) 82%, var(--text));
+}
+
+/* Canon month and week grids both override `.pc-chip-top` to gap 3px; month also wraps. */
+.stripTop {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+
+.grid[data-calendar-view='month'] .stripTop {
+  flex-wrap: wrap;
+}
+
+/* Canon `.pc-chip-top time`: flex 1 with a 30px basis, 10px, #B0B0BD. */
+.stripTime {
+  flex: 1 1 30px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--cal-chip-time);
+  font-family: var(--font-mono);
+}
+
+.stripGlyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--cal-chip-time);
+}
+
+/*
+ * Canon `.pc-chip-top [data-pc-grab]`: the chip's drag affordance, shown in the week column and
+ * hidden in the month grid, where the mock hides it too. The chip itself is the drag source.
+ */
+.stripGrab {
+  display: none;
+  flex: none;
+  color: var(--cal-chip-time);
+  cursor: grab;
+}
+
+.grid[data-calendar-view='week'] .stripGrab {
+  display: inline-flex;
+}
+
+/* Canon `.pc-chip-copy`: a two-line clamp at 10px in the kind's copy colour. */
+.stripText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pm-cal-chip-copy, var(--cal-chip-post-copy));
+}
+
+/* Canon `.pc-more`: a plain 10px overflow line, block on its own row. */
+.more {
+  display: block;
+  width: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cal-m-more);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.iconAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  min-width: 34px;
+  height: 32px;
+  border: 1px solid var(--cal-action-border);
+  border-radius: 7px;
+  background: var(--cal-action-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.iconAction:hover {
+  color: var(--text);
+  border-color: var(--cal-cell-hover-border);
+}
+
+
+
+
+.popupLayer {
+  z-index: var(--z-workspace-popup, 70);
+}
+
+.popupLayer[data-modal-popup="true"] {
+  z-index: var(--z-modal-popup);
+}
+
+/* The anchored schedule popover: three compact rows, never a modal or a full-screen sheet. */
+.popover {
+  --pm-cal-thread: var(--cal-chip-thread);
+  --pm-cal-attention: var(--warning);
+  display: grid;
+  gap: 8px;
+  width: min(272px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.monthOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.monthOptions > button {
+  min-width: 0;
+  padding-inline: 4px;
+  white-space: normal;
+}
+
+.popoverRow {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.scheduleForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.scheduleForm > .popoverRow {
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.scheduleForm :global(.input),
+.scheduleForm :global(.select) {
+  color-scheme: inherit;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.popoverArrow {
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+.popoverArrow[data-side='bottom'] { top: -6px; border-right: 0; border-bottom: 0; }
+.popoverArrow[data-side='top'] { bottom: -6px; border-left: 0; border-top: 0; }
+
+.popoverLabel {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.popoverTime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.popoverActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}
+
+.popoverActions > .pickTime { margin-right: auto; }
+
+.popoverActions :global(.btn) {
+  min-width: 0;
+  min-height: 30px;
+  padding-inline: 6px;
+  font-size: 11px;
+}
+
+
+
+.dateField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.dateFieldHint {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-dim);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+/* The typed time stays a plain field: no browser time popup, no full-screen sheet. */
+.timeField {
+  font-variant-numeric: tabular-nums;
+}
+
+.timeField[data-invalid] {
+  border-color: var(--error);
+}
+
+/* The nested day calendar. Same surface language as the popover it opens inside. */
+.datePopover {
+  display: grid;
+  gap: 8px;
+  width: min(268px, calc(100vw - 24px));
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  --app-primary: var(--accent-solid);
+  --app-primary-hover: var(--accent-solid-hover);
+  --app-on-primary: var(--on-accent-solid);
+}
+
+.datePopoverHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.datePopoverTitle {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.dateNav {
+  min-width: 28px;
+  padding-inline: 4px;
+}
+
+.dateWeekdays,
+.dateGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.dateWeekdays > span {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.dateCell {
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--r-input);
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.dateCell:hover {
+  border-color: var(--cal-cell-hover-border);
+}
+
+.dateCell[data-outside] {
+  color: var(--muted);
+}
+
+.dateCell[data-today] {
+  border-color: var(--accent);
+}
+
+.dateCell[aria-selected='true'] {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent-fill);
+}
+
+.datePopoverActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/*
+ * A touch viewport gets real 44px targets for every day and every child-popover control -
+ * the one place where the compact 30/34px desktop rhythm is not enough to hit reliably.
+ */
+@media (max-width: 700px) {
+  .dateCell {
+    min-height: 44px;
+  }
+
+  .datePopoverActions :global(.btn),
+  .datePopoverHead :global(.btn) {
+    min-height: 44px;
+  }
+
+  .dateField {
+    min-height: 44px;
+  }
+}
+
+.dstChoice {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid color-mix(in oklab, var(--pm-cal-attention) 40%, transparent);
+  border-radius: var(--r-input);
+  background: color-mix(in oklab, var(--pm-cal-attention) 10%, transparent);
+  font-size: 12px;
+}
+
+.dstOption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Pick a time" carries the accepted violet gradient; reduced motion drops its sheen only. */
+.pickTime {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--pm-cal-thread) 78%, var(--bg)), var(--pm-cal-thread));
+  color: var(--text-strong);
+}
+
+.pickTime::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--text-strong) 22%, transparent), transparent);
+  animation: pm-cal-sheen 2.6s ease-in-out infinite;
+}
+
+@keyframes pm-cal-sheen {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+
+@media (max-width: 639px) {
+  .head {
+    padding: 8px 10px 6px;
+  }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .pickTime::after {
+    animation: none;
+  }
+}
+
+
+
+/* MINOR 1: the type palette is ASSIGNED here from the server-derived kind, and a Published or
+   Publishing status takes visual priority over the type hue without changing the type label. */
+/* Every carrier of the attribute is named: CSS Modules rejects a top-level attribute-only
+   selector, and the status rules stay AFTER the kind rules so equal specificity keeps the
+   documented priority of Published/Publishing over the type hue. */
+.strip[data-plan-kind='post'] {
+  --pm-cal-strip: var(--pm-cal-post);
+  --pm-cal-chip: var(--cal-chip-post);
+  --pm-cal-chip-border: var(--cal-chip-post-border);
+  --pm-cal-chip-copy: var(--cal-chip-post-copy);
+}
+.strip[data-plan-kind='thread'] {
+  --pm-cal-strip: var(--pm-cal-thread);
+  --pm-cal-chip: var(--cal-chip-thread);
+  --pm-cal-chip-border: var(--cal-chip-thread-border);
+  --pm-cal-chip-copy: var(--cal-chip-thread-copy);
+}
+.strip[data-plan-kind='reply'] {
+  --pm-cal-strip: var(--pm-cal-reply);
+  --pm-cal-chip: var(--cal-chip-reply);
+  --pm-cal-chip-border: var(--cal-chip-reply-border);
+  --pm-cal-chip-copy: var(--cal-chip-reply-copy);
+}
+/* A settled publication drops the kind hue for the muted grey surface, label untouched. */
+.strip[data-plan-status='published'] {
+  --pm-cal-strip: var(--pm-cal-published);
+  --pm-cal-chip: color-mix(in oklab, var(--pm-cal-published) 26%, var(--surface));
+  --pm-cal-chip-border: color-mix(in oklab, var(--pm-cal-published) 48%, var(--surface));
+  --pm-cal-chip-copy: var(--cal-chip-sent-copy);
+}
+.strip[data-plan-status='publishing'] {
+  --pm-cal-strip: var(--info);
+  --pm-cal-chip: color-mix(in oklab, var(--info) 26%, var(--surface));
+  --pm-cal-chip-border: color-mix(in oklab, var(--info) 48%, var(--surface));
+  --pm-cal-chip-copy: var(--cal-chip-sent-copy);
+}
+
+
+.cellSkeleton { display: block; height: 24px; width: 90%; margin: 8px auto 0; border-radius: 4px; }
+
+
+.dayStrips .cellSkeleton[data-loading-fade='out'] {
+  position: absolute;
+  top: 8px;
+  left: 5%;
+  z-index: -1;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) { .day, .cellSkeleton { animation: none; } }
+
+.dateTimeFields { display: flex; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.dateTimeFields label { display: grid; flex: 1; min-width: 0; gap: 4px; text-align: center; color: var(--muted); font-size: 10px; }
+
+.dateCalendarPane { display: grid; gap: 8px; min-width: 0; }
+.dateTimePopover { width: min(520px, calc(100vw - 24px)); grid-template-columns: minmax(240px, 1fr) 190px; padding: 14px; gap: 14px; }
+.dateTimePopover .datePopoverActions { grid-column: 1 / -1; }
+.dateTimePopover .dateTimeFields { border: 0; padding: 0; gap: 6px; }
+.dateTimeFields select { width: 100%; height: 230px; padding: 0; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--text); font: 500 18px/1.4 var(--font-ui); }
+.dateTimeFields option { padding: 10px 4px; text-align: center; border-radius: 6px; }
+.dateTimeFields option:checked { background: var(--accent-fill) linear-gradient(var(--accent-fill), var(--accent-fill)); color: var(--on-accent-fill); }
+@media (max-width: 540px) {
+  .dateTimePopover { grid-template-columns: minmax(0, 1fr); width: min(320px, calc(100vw - 24px)); }
+  .dateTimeFields select { height: 114px; }
+}
+
+.dateTimePopover .dateCell[aria-selected="true"] { background: var(--accent-fill); color: var(--on-accent-fill); }

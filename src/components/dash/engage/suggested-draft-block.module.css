@@ -1,0 +1,21 @@
+/* Mock `mx-3 mb-3 rounded-xl border p-3` (computed white / stone-100 at 5% on dark); head `flex items-center gap-2`. */
+.block { margin: 0 12px 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: light-dark(var(--surface), color-mix(in srgb, var(--text) 5%, transparent)); }
+.head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* Mock head rule `> .uppercase.tracking-wide`: one ellipsized line, `font-size: clamp(9px, 2.6vw, 11px)` on a 1.5 line. */
+.label { min-width: 0; color: var(--muted-2); font: 600 clamp(9px, 2.6vw, 11px)/1.5 var(--font-ui); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+/* Draft variants use the shared SegmentedToggle; this module only places it and paints a failed draft's own error icon. */
+.tabs { flex: none; margin-left: auto; }
+.failedIcon { flex: none; margin-right: 4px; color: var(--error); }
+.panel { outline: none; }
+.panel p { margin: 8px 0 0; color: var(--text); font: 500 15px/20.625px var(--font-ui); white-space: pre-wrap; overflow-wrap: break-word; }
+/* Footer `mt-3 flex justify-end` > `button.relative.px-3.py-1.5.rounded-xl.text-sm.font-medium` + `bg-black/0 group-hover:bg-black/10` overlay. */
+.actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* Mock `bg-gradient-to-r from-600 to-500` pill (PostMine green) with a `to-white/5` shine and a hover shade layer. */
+.edit { position: relative; flex: none; overflow: hidden; padding: 6px 12px; border: 0; border-radius: 12px; background-color: transparent; background-image: linear-gradient(to right, var(--accent-solid-hover), var(--accent-solid)); color: var(--on-accent-solid); font: 500 14px/20px var(--font-ui); cursor: pointer; transition: all 200ms; }
+.editShine { position: absolute; inset: 0; background-image: linear-gradient(to top, transparent, rgb(255 255 255 / .05)); pointer-events: none; }
+.edit:active:not(:disabled) { transform: scale(.97); }
+.edit:disabled { cursor: default; opacity: .5; }
+.edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.editOverlay { position: absolute; inset: 0; border-radius: 12px; background: rgb(0 0 0 / 0); transition: all 200ms; }
+.edit:hover:not(:disabled) .editOverlay { background: rgb(0 0 0 / .1); }
+.editLabel { position: relative; z-index: 10; display: flex; align-items: center; gap: 6px; }

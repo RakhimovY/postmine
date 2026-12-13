@@ -1,0 +1,3 @@
+
+
+export const COMPOSER_GENERATION_LEASE_MS = 60_000;

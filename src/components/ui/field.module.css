@@ -1,0 +1,32 @@
+
+
+@media (max-width: 639px) {
+  .input:global(.input) { height: 44px; font-size: var(--type-field-phone); }
+  .textarea:global(.textarea) { min-height: 44px; font-size: var(--type-field-phone); }
+}
+/* size S: the Button S scale on desktop (30px tall, the secondary type token, the input radius). The phone rule keeps fields 44px. */
+.sizeS:global(.input) { height: 30px; padding: 0 10px; font: var(--type-secondary); border-radius: var(--r-input); }
+@media (max-width: 639px) {
+  .sizeS:global(.input) { height: 44px; font-size: var(--type-field-phone); }
+}
+/* size L: the chooser field of the empty states (the Feeds chooser look): 46px, centred text, the control radius. */
+.sizeL:global(.input) { height: 3.3em; padding: 0 var(--space-panel-x); border-color: var(--border-strong); border-radius: var(--r-control); font: var(--type-body); text-align: center; }
+/* aria-invalid: the field's error border (one field's validation hint sits under it). */
+.input[aria-invalid='true'] { border-color: var(--error); }
+/* leadingIcon: the wrapper is the field's box; the icon sits inside its leading edge and the text starts after it. */
+.iconField { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; width: 100%; color: var(--muted); }
+.leadingIcon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: inline-flex; pointer-events: none; }
+.withIcon:global(.input) { padding-inline-start: 34px; }
+/* Textarea variant `panel` (Context card fields): surface fill, 8px radius, no resize, 120px minimum; `tall` raises the minimum to 160px.
+   Typography is longhands, never a shorthand, so the phone field role keeps winning: below 640px no rule here sets font-size, and the
+   phone rule above (`.textarea:global(.textarea)`, --type-field-phone, 16px) applies. From 640px up the desktop size is set. */
+.panel:global(.textarea) {
+  width: 100%; min-height: var(--field-panel-min); padding: var(--space-panel-x); resize: none; border-radius: var(--r-input);
+  background: light-dark(var(--surface), color-mix(in srgb, var(--surface) 50%, transparent)); color: var(--text);
+  font-family: var(--font-ui); font-weight: var(--font-weight-field); line-height: var(--line-height-field);
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.panel:global(.textarea):focus { outline: none; border-color: color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent); }
+.tall:global(.textarea) { min-height: var(--field-panel-tall-min); }
+@media (min-width: 640px) { .panel:global(.textarea) { font-size: var(--font-size-field); } }
+@media (prefers-reduced-motion: reduce) { .panel:global(.textarea) { transition: none; } }

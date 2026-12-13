@@ -1,0 +1,39 @@
+html, body, #root { height: 100%; margin: 0; }
+body { overflow: hidden; container: panel / inline-size; }
+/* Width queries of the website pages (build.mjs turns each width @media into @container panel) read the panel column, not the window; a dialog portaled to body reads the window. */
+.extension-panel { display: flex; flex-direction: column; height: 100dvh; background: var(--bg); color: var(--text); font-family: var(--font-ui); container: panel / inline-size; }
+/* A website dialog is open: the frame spans the window. The column stays pinned at the right with its normal width; the rest is transparent under the dialog backdrop. */
+html:has(.extension-panel[data-overlay]), html:has(.extension-panel[data-overlay]) body { background: transparent; }
+.extension-panel[data-overlay] { width: min(400px, 100vw); margin-left: auto; border-left: 1px solid var(--border); box-shadow: var(--shadow-pop); }
+ 
+.extension-panel, .extension-tab-page { overflow-x: clip; }
+.extension-grow { flex: 1; }
+.extension-auth-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.extension-gate { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--space-gate); text-align: center; }
+.extension-gate img { width: 64px; height: 64px; border-radius: var(--r-surface); margin: var(--space-gate-mark); }
+.extension-gate h2 { font: var(--type-gate-title); margin: var(--space-gate-title); }
+.extension-gate p { color: var(--muted); font: var(--type-gate-copy); margin: var(--space-gate-copy); }
+.extension-auth-legal { padding: var(--space-gate-legal); font: var(--type-gate-legal); text-align: center; color: var(--muted); }
+.extension-auth-legal a { color: var(--text); text-decoration: underline; }
+.extension-startup { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-gate-inset); }
+.extension-composer-startup { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; }
+.extension-composer-startup > [data-composer-presentation='sidebar'] { flex: 1; }
+.extension-skel-tabs { display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap); padding: calc(var(--space-gap) + var(--space-field) / 2) var(--space-panel-x) var(--space-gap); }
+.extension-skel-editor { display: flex; align-items: center; gap: var(--space-gap); padding: calc(var(--space-gap) * 2 + var(--space-field)) var(--space-panel-x) 0; }
+.extension-skel-toolbar { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-field); padding: calc(var(--space-gap) * 8 + var(--space-field)) var(--space-panel-x) 0 calc(var(--space-panel-x) * 4 + var(--space-gap) * 2); }
+.extension-native { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.extension-refusal-banner { flex: none; margin: var(--space-field) var(--space-panel-x) 0; padding: var(--space-field) var(--space-gap); font: var(--type-secondary); color: var(--text); background: var(--warning-dim); border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent); border-radius: var(--r-input); }
+.extension-native[hidden] { display: none; }
+.extension-tabs { display: flex; align-items: center; gap: var(--space-inline); padding: var(--space-field) var(--space-field) var(--space-field) var(--space-tabs-lead); border-bottom: 1px solid var(--border); flex: none; }
+ 
+.extension-tabs[data-signed-out] { border-bottom: 0; min-height: 47px; }
+.extension-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.extension-menu-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.extension-tabs button[aria-current='page'] { color: var(--accent); }
+.extension-credits .dash-credits-row { width: auto; gap: var(--space-inline); padding-inline: 0; }
+.extension-tab-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.extension-tab-page[hidden] { display: none; }
+.extension-tab-page > .dash-page { flex: 1; min-height: 0; overflow-y: auto; }
+/* The Account and Context screens: the tab row sits on the page's own spacing; no extra top inset under the panel's tab row. */
+.extension-tab-page .extension-account-canvas { padding: 0 0 var(--dash-section-gap); }
+.extension-tab-placeholder { padding: var(--space-panel-x); font: var(--type-secondary); color: var(--muted); }

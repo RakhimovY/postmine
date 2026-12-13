@@ -1,0 +1,426 @@
+/* The stack is a grid. Collapsed: four cells in a 2x2 grid, the height of the missions card (--metric-stack-height, shared in globals.css).
+   Expanded: the big card across the top (at least --metric-row-big, as on desktop before) and the three small cards in a row that sizes to
+   its annotation (auto), so a two-line note fits at every width. The stack grows to its content only when expanded. The cards are
+   persistent (one element per metric), so the morph between states is one motion. */
+.stack {
+  display: grid;
+   
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--metric-stack-height);
+}
+
+.stack[data-state='expanded'] {
+  /* The height never depends on which card is open: 300px on its own (Analytics), the missions height beside them (Home). */
+  /* A definite height: with only a minimum the fr rows size to the morphing content and the page below jumps. Beside the
+     missions card the flex row still grows it to their height. */
+  height: max(var(--metric-stack-height), var(--metric-stack-min));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+   
+  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* One card for every variant. The variant is data-size on the card: it picks the padding, the icon size and the grid areas.
+   Padding, icon size, type sizes and line heights are transitions on this element, so a switch interpolates them. */
+.card {
+  --metric-morph: var(--t-morph);
+  --pad: var(--metric-pad-cell);
+  --icon-size: 32px;
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  /* Big: icon, label, value, chip on the head row; the chart fills the middle; the foot sits at the bottom. */
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(34px, auto) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon label value chip"
+    "middle middle middle middle"
+    "foot foot foot foot";
+  align-items: center;
+  align-content: start;
+  column-gap: 0;
+  row-gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--pad);
+  border-radius: 16px;
+  background: var(--metric-surface);
+  color: var(--metric-text);
+  transition: translate 150ms ease-out, background-image 150ms ease-out, padding var(--metric-morph);
+}
+
+.card[data-size='cell'] {
+  cursor: pointer;
+}
+
+.card[data-size='small'] {
+  --pad: var(--metric-pad-small);
+  --icon-size: 18px;
+  cursor: pointer;
+}
+
+
+/* Small and cell: the icon and chip on the top row, the label and value stacked at the bottom, the chart area a spacer, no foot. */
+.card[data-size='small'],
+.card[data-size='cell'] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    "icon . chip"
+    "middle middle middle"
+    "label label label"
+    "value value value"
+    "foot foot foot";
+}
+
+/* Small head row: grows to the chip's 21px when the card has room, and shrinks to HEAD's 18px minimum when it does not (desktop padding). */
+.card[data-size='small'] {
+  grid-template-rows: minmax(18px, auto) minmax(0, 1fr) auto auto auto;
+}
+
+/* Big: the expanded card, across the whole top row of the expanded stack. */
+.card[data-size='big'] {
+  --pad: var(--metric-pad-big);
+  --icon-size: 24px;
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.card[data-size='cell']:focus-visible,
+.card[data-size='small']:focus-visible,
+.details:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Hover and keyboard focus (CHANGE 74h): the 2px lift over the quiet --hover-tint, with no ring, border or shadow. The lift is the
+   individual `translate` property, so it composes with the layout morph's transform; off while a morph runs (data-morphing);
+   reduced motion keeps the tint only. */
+.stack:not([data-morphing]) .card:hover,
+.stack:not([data-morphing]) .card:focus-visible {
+  translate: 0 -2px;
+  background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack:not([data-morphing]) .card:hover,
+  .stack:not([data-morphing]) .card:focus-visible { translate: none; }
+}
+
+/* The head and meta wrappers have no box: their children are the card's grid items. */
+.top,
+.meta {
+  display: contents;
+}
+
+.icon {
+  position: relative;
+  z-index: 1;
+  grid-area: icon;
+  align-self: center;
+  justify-self: start;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--metric-accent);
+  transition: width var(--metric-morph), height var(--metric-morph);
+}
+
+/* Collapsed cells: one decorative layer in the bottom-right quadrant only, so it never sits under the icon, label, value or chip (low contrast, never interactive). */
+.backdrop { position: absolute; left: 50%; right: 0; top: 45%; bottom: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.chartBackdrop { opacity: 0.4; color: var(--metric-accent); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 45%); mask-image: linear-gradient(to right, transparent 0, #000 45%); }
+ 
+.postBackdrop { top: 0; opacity: 0.35; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 35%); mask-image: linear-gradient(to right, transparent 0, #000 35%); }
+.postBackdrop > * { width: 200%; }
+.avatarBackdrop { display: flex; align-items: center; justify-content: flex-end; margin: 0; padding: 0 8px 0 0; list-style: none; opacity: 0.45; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 35%); mask-image: linear-gradient(to right, transparent 0, #000 35%); }
+.avatarBackdrop li { flex: none; margin-left: -8px; }
+.avatarBackdrop li:first-child { margin-left: 0; }
+.avatarBackdropImg { display: block; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--metric-chip); }
+.card[data-size='small'] .avatarBackdrop li { margin-left: -6px; }
+.card[data-size='small'] .avatarBackdropImg { width: 20px; height: 20px; }
+.card[data-size='small'] .postBackdrop > [data-engage-post-only] { zoom: 0.7; }
+
+/* Expanded Top Post: the views sit top-right on the title row and keep the big type (HEAD: .big .value outranks .topValue); the post card is the body (zoomed and dimmed) and fades only at its very bottom edge. */
+.card[data-size='big'][data-home-metric='topPost'] .value { text-align: right; }
+.postFill { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 84%, transparent 100%); }
+.postFill [data-engage-post-only] { zoom: 0.8; opacity: 0.85; }
+.postFillPending { display: block; width: 100%; height: 100%; border-radius: 12px; }
+
+.pct {
+  position: relative;
+  z-index: 1;
+  grid-area: chip;
+  justify-self: end;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--metric-chip);
+  color: var(--metric-accent);
+  font: 500 13px/18px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: font-size var(--metric-morph), line-height var(--metric-morph);
+}
+
+.card[data-size='big'] .pct {
+  font: 500 14px/20px var(--font-ui);
+}
+
+.card[data-size='small'] .pct {
+  font: 500 11px/16px var(--font-ui);
+}
+
+.pct[data-negative] {
+  color: var(--metric-negative);
+}
+
+.label {
+  position: relative;
+  min-height: 1lh;
+  z-index: 1;
+  grid-area: label;
+  align-self: center;
+  min-width: 0;
+  color: var(--metric-text);
+  font: var(--metric-label) var(--font-ui);
+  transition: font-size var(--metric-morph), line-height var(--metric-morph);
+}
+
+.card[data-size='small'] .label {
+  font: var(--metric-label-small) var(--font-ui);
+}
+
+.card[data-size='big'] .label {
+  justify-self: stretch;
+}
+
+/* Big head: the gap is a margin on the items after the icon, so the empty chip column (Top Post has no chip) adds no extra gap. */
+.card[data-size='big'] .label,
+.card[data-size='big'] .value,
+.card[data-size='big'] .pct {
+  margin-left: 8px;
+}
+
+.value {
+  position: relative;
+  z-index: 1;
+  min-height: 1lh;
+  grid-area: value;
+  align-self: center;
+  display: flow-root;
+  min-width: 0;
+  color: var(--metric-text);
+  font: var(--metric-value) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  transition: font-size var(--metric-morph), line-height var(--metric-morph), letter-spacing var(--metric-morph);
+}
+
+.card[data-size='big'] .value {
+  font: var(--metric-value-big) var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+/* Small and cell: the value sits two pixels under its label; small's value fits its cell (one step down, about 6 digits wide). */
+.card[data-size='small'] .value,
+.card[data-size='cell'] .value {
+  margin-top: 2px;
+}
+
+.card[data-size='small'] .value {
+  font-size: var(--metric-value-small);
+  line-height: 24px;
+}
+
+.valuePending {
+  display: block;
+  width: 72px;
+  height: 18px;
+  margin: 6px 0;
+  border-radius: 6px;
+}
+
+.valuePendingSmall {
+  display: block;
+  width: 56px;
+  height: 14px;
+  margin: 5px 0;
+  border-radius: 6px;
+}
+
+.valuePendingBig {
+  display: block;
+  width: 140px;
+  height: 28px;
+  margin: 3px 0;
+  border-radius: var(--r-input);
+}
+
+/* Middle (grid area middle): the expanded chart or the Top Post, between the head and the foot. Empty and flat in small and cell. */
+.middle {
+  position: relative;
+  grid-area: middle;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--metric-morph);
+}
+
+ 
+.card[data-size='big'] .middle {
+  opacity: 1;
+  contain: size;
+}
+
+/* The expanded chart fills the free height of the big card between the value and the footer. */
+.chartSlot {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  margin: 6px 0;
+}
+
+.chartPending {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-input);
+}
+
+/* Foot (grid area foot): the avatars or the caption, and Details. Big only; it fades and grows in, and folds away in small and cell. */
+.foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height var(--metric-morph), opacity var(--metric-morph);
+}
+
+.card[data-size='big'] .foot {
+  max-height: 96px;
+  opacity: 1;
+  overflow: visible;
+}
+
+
+
+.card[data-has-note] .foot { max-height: none; opacity: 1; overflow: visible; }
+/* A small card is too narrow for the sparkline and the note together: the note wins and the decorative sparkline steps aside. */
+.card[data-size='small'][data-has-note] .backdrop { display: none; }
+
+/* Analytics: the follower avatars and their words ("latest followers") on one line. */
+.avatarFoot { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* The explanation line's type and colour (muted token type). Plain text spans use it directly. */
+.caption {
+  min-width: 0;
+  color: var(--metric-muted);
+  font: var(--type-meta);
+}
+/* The annotation container: a flex row that the shared TruncatedText fills; its type and colour come from .caption. */
+.note { display: flex; min-width: 0; }
+/* Top Post only: the caption reads as the card's label in full text colour; the post text beside it stays muted. */
+.captionStrong { color: var(--text); font-weight: 500; }
+/* Placement only, for the TruncatedText inside an annotation container. */
+.noteText { min-width: 0; }
+/* The publish-date basis name keeps its place beside the caption. */
+.basisLabel { flex: none; }
+/* The chart slot's note (history start where the chart is not drawn yet): centred in the slot, muted, same type as .caption. */
+.chartNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+  text-align: center;
+  color: var(--metric-muted);
+  font: var(--type-meta);
+}
+
+.details {
+  flex: none;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--metric-chip);
+  color: var(--metric-text);
+  font: 600 13px/18px var(--font-ui);
+  cursor: pointer;
+}
+
+/* The chip's accessible title (e.g. "vs previous 7 days"): read by screen readers, invisible on screen. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+ 
+.followers { display: flex; align-items: center; flex: 1 1 0; min-width: 0; overflow-x: clip; overflow-y: visible; margin: 0; padding: 4px; list-style: none; }
+.followers li { flex: none; margin-left: -5px; position: relative; }
+.followers li:first-child { margin-left: 0; }
+.followers li:hover, .followers li:focus-within { z-index: 1; }
+.follower { display: block; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px var(--metric-surface); transition: transform 150ms ease, box-shadow 150ms ease; }
+.follower:hover, .follower:focus-visible { transform: translateY(-3px) scale(1.15); box-shadow: 0 0 0 2px var(--accent); outline: none; }
+.followerImg { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--metric-chip); color: var(--metric-text); font: 600 10px/1 var(--font-ui); }
+
+/* CHANGE 83a/83b: decorative motion. Transform and opacity only (no layout). Paused while the stack is idle (off-screen or a hidden tab, data-idle) and during a morph (data-morphing); reduced motion is static. */
+@keyframes avatar-bubble {
+  0% { transform: scale(0.6); opacity: 0; }
+  14% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(1); opacity: 1; }
+  84%, 100% { transform: scale(0.6); opacity: 0; }
+}
+@keyframes avatar-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes avatar-out {
+  to { transform: scale(0.4); opacity: 0; }
+}
+@keyframes post-scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--scroll-travel, 0px)); }
+}
+/* Collapsed Followers: the dimmed avatars bubble in one after another and cycle (calm: 4.5 s loop, 60 ms stagger). */
+.avatarBackdrop li { animation: avatar-bubble 4.5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 60ms); }
+/* Expanded Followers: the foot avatars pop in one by one after the morph starts: 180 ms each, 35 ms stagger, ~0.65 s for six. */
+.followers li { animation: avatar-pop 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(300ms + var(--i, 0) * 35ms); }
+/* Collapse: the foot avatars bubble out before the morph (data-leaving holds the card for 300 ms; 150 ms each, 25 ms stagger). */
+[data-leaving] .followers li { animation: avatar-out 150ms ease-in both; animation-delay: calc(var(--i, 0) * 25ms); }
+/* Top Post backdrop: a slow scroll through the dimmed post. The frame fades out at both edges (no hard cut line), and the travel
+   is the overflow only (set in PostScroll), so the post never leaves the frame. Transform only; no layout change. */
+.postScrollFrame {
+  height: 100%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.postScroll { animation: post-scroll 28s ease-in-out 2s infinite alternate; }
+/* Idle (off-screen or hidden tab) and morph: freeze the decorative loops. */
+[data-idle] .avatarBackdrop li,
+[data-idle] .postScroll,
+[data-morphing] .avatarBackdrop li,
+[data-morphing] .postScroll { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .avatarBackdrop li,
+  .followers li,
+  [data-leaving] .followers li,
+  .postScroll { animation: none; }
+  /* 74a: no morph animation at all; the card's padding, type and foot take their end values at once. */
+  .card, .card *, .middle, .foot { transition: none !important; }
+}

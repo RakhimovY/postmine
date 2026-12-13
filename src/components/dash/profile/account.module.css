@@ -1,0 +1,248 @@
+.canvas:global(.dash-canvas-secondary)[data-account-canvas] {
+  padding: 0 0 32px;
+}
+
+.frame {
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.screen {
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+}
+
+.sectionTitle {
+  margin: 24px 0 var(--space-gap);
+  font: var(--type-section);
+}
+
+.sectionTitle:first-child { margin-top: 0; }
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: var(--space-row);
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row strong,
+.row label {
+  font: var(--type-card);
+  font-weight: 600;
+}
+
+.rowCopy {
+  min-width: 0;
+}
+
+.row p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font: var(--type-secondary);
+}
+
+.identity .row {
+  border-bottom: 0;
+}
+
+.rowValue {
+  min-width: 0;
+  color: var(--text);
+  font: var(--type-body);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  display: block;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.avatarImage {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  object-fit: cover;
+  font-size: 16px;
+}
+
+.row .connectionMeta {
+  min-height: 21px;
+}
+
+.connectionState[data-tone="success"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+}
+
+.connectionState[data-tone="warning"] {
+  color: var(--warning);
+}
+
+.timezoneRow {
+  display: block;
+}
+
+.timezoneValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.planLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.badge[data-tone="success"] {
+  background: var(--success-dim);
+  color: var(--success);
+}
+
+.badge[data-tone="error"] {
+  background: var(--error-dim);
+  color: var(--error);
+}
+
+.badge[data-tone="pending"] {
+  background: var(--warning-dim);
+  color: var(--warning);
+}
+
+.planButton {
+  flex-shrink: 0;
+}
+
+.link {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: var(--type-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover:not(:disabled) {
+  color: var(--accent-hover);
+}
+
+.link:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--accent-solid);
+  outline-offset: 2px;
+}
+
+/* The approved mock keeps unavailable portal links green; the native disabled button blocks activation. */
+.link:disabled {
+  cursor: default;
+}
+
+.invoiceTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.invoiceTable th,
+.invoiceTable td {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.invoiceTable th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.invoiceEmpty {
+  color: var(--muted);
+}
+
+.cancel {
+  margin: 24px 0 0;
+  color: var(--muted);
+  font: var(--type-secondary);
+}
+
+.cancel .link {
+  color: var(--error);
+}
+
+.offer {
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 16px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font: var(--type-body);
+  overflow-wrap: anywhere;
+}
+
+.offer strong {
+  font-weight: 700;
+}
+
+.offer p {
+  margin: 5px 0 12px;
+  color: var(--muted);
+  font: var(--type-secondary);
+  font-weight: 500;
+}
+
+@media (max-width: 639px) {
+  .canvas:global(.dash-canvas-secondary)[data-account-canvas] { padding: 12px 0 32px; }
+  .sectionTitle { margin: var(--dash-section-gap) 0 var(--space-gap); }
+  .row { gap: 12px; }
+  .row .connectionMeta { min-height: 18px; }
+  .invoiceTable th, .invoiceTable td { padding: 12px 10px; font-size: 12px; }
+  .invoiceTable th { font-size: 10px; }
+}

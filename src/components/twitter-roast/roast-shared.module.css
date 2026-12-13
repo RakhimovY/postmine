@@ -1,0 +1,763 @@
+
+
+
+.roastMain {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 100px 32px 64px;
+  position: relative;
+  z-index: 1;
+  line-height: 1.55;
+}
+
+
+
+
+.roastMain.roastMain {
+  z-index: 2;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  padding: 48px 0 36px;
+  text-align: left;
+}
+
+/* Sized exactly as the reference renders it: the shared landing-hero clamp and tracking. */
+
+.heroTitle {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+  font-weight: 600;
+}
+
+.heroTitle em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero > p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.roastForm {
+  display: flex;
+  gap: 10px;
+  max-width: 560px;
+  margin: 25px 0 10px;
+}
+
+.inputWrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  border-radius: var(--r-pill);
+  flex: 1;
+  padding-left: 16px;
+  min-width: 0;
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.inputAt {
+  color: var(--muted-2);
+}
+
+.inputWrap input {
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  padding: 13px 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+.inputWrap input::placeholder {
+  color: var(--muted-2);
+}
+
+/* One quiet focus treatment on the wrapper, per DESIGN.md focus rules. */
+
+.inputWrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+
+
+
+.roastForm .roastCta {
+  margin: 0;
+  width: auto;
+  max-width: none;
+  flex: none;
+  justify-content: flex-start;
+}
+
+
+
+
+.roastForm .roastCta :global(.hero-url-go):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* ---------- verdict stage ---------- */
+
+
+
+
+.stage {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-rows: auto 1fr;
+  gap: 20px 32px;
+  align-items: start;
+  margin-top: 0;
+  scroll-margin-top: 110px;
+}
+
+.stage > .inspector {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.stage > .feedColumn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.stage > .summaryRow {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+ 
+
+.features {
+  min-width: 0;
+}
+
+.features :global(.rbp-feature-bento) {
+  max-width: none;
+  padding: 72px 0 0;
+}
+
+
+
+
+.inspector {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.feedColumn {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+}
+
+/* ---------- profile card (skeleton keeps geometry before profile_loaded) ---------- */
+
+.xProfile {
+  position: relative;
+  background: var(--bg);
+  /* No own radius: the profile block is flush inside the black inspector; the
+     inspector's overflow+radius shapes the outer corners. */
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.xCoverSlot {
+  display: block;
+  aspect-ratio: 3 / 1;
+}
+
+.xCover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.xCoverGradient {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, var(--surface-3), var(--surface-2));
+}
+
+.xProfileBody {
+  padding: 0 16px 20px;
+}
+
+.xAvatarRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  min-height: 70px;
+}
+
+.xAvatar {
+  display: block;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 4px solid var(--bg);
+  margin-top: -62px;
+  position: relative;
+  object-fit: cover;
+}
+
+/* Loading placeholder circle: identical box to .xAvatar, skeleton surface. */
+
+.xAvatarIdle {
+  background: var(--surface-3);
+}
+
+ 
+
+.xProfile[data-loading] .xCoverGradient,
+.xProfile[data-loading] .xAvatarIdle,
+.openProfile[data-placeholder] {
+  animation: roastLoading 1.2s ease-in-out infinite alternate;
+}
+
+/* X's outline pill (doubled class: above the shared .btn.btn-secondary fill). */
+
+.openProfile.openProfile {
+  margin-top: 12px;
+  pointer-events: auto;
+  border-radius: var(--r-pill);
+  background: transparent;
+  border-color: var(--border-strong);
+  padding: 0 16px;
+}
+
+.openProfile.openProfile:hover {
+  background: var(--surface-2);
+}
+
+/* Loading: the inert control is a blank shape, never a label. */
+
+.openProfile.openProfile[data-placeholder] {
+  border-color: transparent;
+  background: var(--surface-3);
+  color: transparent;
+}
+
+/* Real content stays mounted (stable geometry); hidden until profile_loaded. */
+
+.xHiddenWhenIdle {
+  position: relative;
+}
+
+.xHiddenWhenIdle[data-hidden='true'] {
+  visibility: hidden;
+}
+
+.xHiddenWhenIdle h3 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 8px 0 2px;
+  line-height: 1.25;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--info);
+  color: var(--bg);
+  border-radius: var(--r-pill);
+  width: 17px;
+  height: 17px;
+  font: 700 11px var(--font-ui);
+  vertical-align: middle;
+}
+
+.xHandle {
+  color: var(--muted-2);
+  font-size: 15px;
+  margin: 0;
+}
+
+.xBio {
+  font-size: 15px;
+  color: var(--text);
+  margin: 16px 0;
+  line-height: 1.4;
+}
+
+.xBio a {
+  color: var(--info);
+}
+
+.xMeta {
+  color: var(--muted-2);
+  font-size: 14px;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+}
+
+.xStats {
+  display: flex;
+  gap: 22px;
+  margin-top: 13px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.xStats b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Placeholder lines laid over the hidden sample text in its rhythm: name, handle, two bio
+ * lines, then the stats row. The only visible part of the hidden block while loading. */
+
+.profileSkeleton {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: visible;
+  padding-top: 12px;
+  animation: roastLoading 1.2s ease-in-out infinite alternate;
+}
+
+.profileSkeleton > i {
+  display: block;
+  background: var(--surface-3);
+  border-radius: 6px;
+  height: 13px;
+  margin: 0 0 14px;
+  width: 85%;
+}
+
+.profileSkeleton > i:nth-child(1) {
+  height: 18px;
+  width: 46%;
+  margin-bottom: 10px;
+}
+
+.profileSkeleton > i:nth-child(2) {
+  width: 28%;
+  margin-bottom: 26px;
+}
+
+.profileSkeleton > i:nth-child(4) {
+  width: 62%;
+  margin-bottom: 26px;
+}
+
+.skStats {
+  display: flex;
+  gap: 20px;
+  max-width: 240px;
+}
+
+.skStats i {
+  display: block;
+  background: var(--surface-3);
+  border-radius: 6px;
+  height: 13px;
+  width: 76px;
+}
+
+
+
+
+.idleProfile {
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.idleCover {
+  aspect-ratio: 3 / 1;
+  background:
+    radial-gradient(circle at 72% 30%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 48%),
+    linear-gradient(125deg, var(--surface-3), var(--surface-2) 58%, var(--bg-2));
+}
+
+.idleProfileBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 250px;
+  padding: 0 18px 24px;
+}
+
+.idleProfileHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: 66px;
+}
+
+.idleAvatar {
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  margin-top: -47px;
+  border: 4px solid var(--bg);
+  border-radius: 50%;
+  color: var(--muted-2);
+  background: var(--surface-3);
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.idleProfileTag {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.idleProfileBody h2 {
+  margin: 16px 0 7px;
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.idleProfileBody p {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.idleProfileSteps {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.idleProfileSteps span {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  color: var(--muted-2);
+  font-size: 11px;
+}
+
+/* ---------- summary row (donor preview.css:112-123) ---------- */
+
+
+
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* ---------- mascot ---------- */
+
+.mascot {
+  position: relative;
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  height: 340px;
+  min-height: 340px;
+  padding: 86px 8px 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mascot img {
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+  /* Donor treatment: normal blending (no lighten matte ghost) with a small
+     brightness/contrast lift so the art sits IN the black surface. */
+  mix-blend-mode: normal;
+  filter: brightness(1.08) contrast(1.2);
+}
+
+ 
+.mascotPicture {
+  display: contents;
+}
+
+.comebackPicture {
+  display: block;
+}
+
+.bubble {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  left: 12px;
+  z-index: 1;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 12px;
+  transform: rotate(2deg);
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 32%);
+  max-width: none;
+}
+
+/* ---------- comeback CTA (copy left, bird right on desktop) ---------- */
+
+
+
+
+.comeback {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 72px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg);
+  padding: 32px 52px 32px 24px;
+}
+
+.comebackCopy h2 {
+  font-size: 40px;
+  line-height: 1.13;
+  letter-spacing: -1.5px;
+  margin: 0 0 18px;
+  font-weight: 500;
+}
+
+.comebackCopy em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.comebackCopy p {
+  max-width: 340px;
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+
+
+
+.comebackCta {
+  display: flex;
+}
+
+.comebackCta :global(.hero-url-form) {
+  justify-content: flex-start;
+}
+
+.comebackCta :global(.hero-url-form .btn) {
+  height: 56px;
+  padding: 0 18px;
+  font-size: 14.5px;
+  border-radius: var(--r-pill);
+}
+
+@media (max-width: 639px) {
+  .comebackCta :global(.hero-url-form .btn) {
+      padding: 0 12px;
+      font-size: 12.5px;
+    }
+}
+
+.comebackArt {
+  min-width: 0;
+}
+
+.comebackArt img {
+  display: block;
+  width: 100%;
+  max-height: 370px;
+  object-fit: contain;
+}
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 760px) {
+  .roastMain {
+      padding: 80px 20px 40px;
+    }
+  .hero {
+      padding: 32px 0;
+    }
+  .hero > p {
+      font-size: 16px;
+    }
+  .heroTitle {
+      gap: 12px;
+      align-items: flex-start;
+    }
+  .heroTitle span {
+      font-size: 40px;
+      line-height: 1.1;
+    }
+  .heroTitle img {
+      width: 36px;
+      height: 36px;
+      margin-top: 7px;
+    }
+  .roastForm .roastCta :global(.hero-url-pill.hero-url-pill) {
+      --hero-pill-collapsed-width: 150px;
+    }
+  .features :global(.rbp-feature-bento) {
+      padding-top: 40px;
+    }
+  .stage {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      gap: 24px;
+      scroll-margin-top: 90px;
+    }
+  .stage > .inspector,
+    .stage > .feedColumn,
+    .stage > .summaryRow {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  .inspector {
+      padding: 0;
+    }
+  .xAvatar {
+      width: 94px;
+      height: 94px;
+      margin-top: -47px;
+    }
+  .xAvatarRow {
+      min-height: 53px;
+    }
+  .xHiddenWhenIdle h3 {
+      font-size: 18px;
+    }
+  .xBio,
+    .xHandle {
+      font-size: 14px;
+    }
+  .xMeta,
+    .xStats {
+      font-size: 12px;
+    }
+  .summaryRow {
+      grid-template-columns: 1fr;
+    }
+  .mascot {
+      height: 190px;
+      min-height: 190px;
+      padding: 12px;
+      justify-content: flex-start;
+    }
+  .mascot img {
+      height: 165px;
+      width: 44%;
+    }
+  .bubble {
+      left: 46%;
+      right: 12px;
+      top: 28px;
+    }
+  .comeback {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 24px 24px 32px;
+    }
+  .comebackCopy {
+      display: contents;
+      text-align: center;
+    }
+  .comebackCopy h2 {
+      order: 1;
+      margin-bottom: 0;
+      font-size: 30px;
+      letter-spacing: -0.8px;
+    }
+  .comebackCopy p {
+      order: 2;
+      font-size: 14px;
+      margin: 0 auto 4px;
+    }
+  .comebackArt {
+      order: 3;
+    }
+  .comebackArt img {
+      height: 230px;
+    }
+  .comebackCta {
+      order: 4;
+      margin-top: 4px;
+    }
+  .comebackCta :global(.hero-url-form) {
+      width: 100%;
+    }
+  .comebackCta :global(.hero-url-form .hero-url-pill.is-collapsed.is-collapsed) {
+      --hero-pill-collapsed-width: 100%;
+    }
+}
+
+@media (max-width: 639px) {
+  .roastForm {
+      gap: 8px;
+    }
+  .inputWrap {
+      padding-left: 12px;
+    }
+  .inputWrap input {
+      padding-inline: 10px 8px;
+    }
+  .roastForm.roastForm .roastCta :global(.hero-url-pill.hero-url-pill) {
+      --hero-pill-collapsed-width: clamp(108px, 32vw, 124px);
+    }
+  .roastForm .roastCta :global(.hero-url-go.hero-url-go) {
+      padding-inline: 8px;
+    }
+}
+
+ 
+
+@keyframes roastLoading {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profileSkeleton,
+  .xProfile[data-loading] .xCoverGradient,
+  .xProfile[data-loading] .xAvatarIdle,
+  .openProfile[data-placeholder] {
+    animation: none;
+  }
+}

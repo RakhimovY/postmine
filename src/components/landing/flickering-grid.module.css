@@ -1,0 +1,12 @@
+/* Page-wide flickering grid behind every landing section: fixed to the viewport, visible at the edges, clear in the reading column. */
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: light-dark(color-mix(in srgb, var(--accent) 36%, transparent), var(--accent));
+  -webkit-mask-image: radial-gradient(ellipse 42% 60% at 50% 50%, transparent 40%, var(--text) 100%);
+  mask-image: radial-gradient(ellipse 42% 60% at 50% 50%, transparent 40%, var(--text) 100%);
+}

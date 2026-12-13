@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "target": "ES2022", "incremental": false, "plugins": [], "types": ["node"], "paths": { "@/*": ["../src/*"] } },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vitest.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

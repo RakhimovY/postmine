@@ -1,0 +1,14 @@
+ 
+.analytics { display: block; width: 100%; min-width: 0; color: var(--text); font: 500 16px/24px var(--font-ui); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+/* The missions card takes the first cell beside the metric stack; with no card (dismissed, none left) the stack takes the row. */
+.missionSlot { width: 100%; min-width: 0; }
+.missionSlot:empty { display: none; }
+.grid:has(> .missionSlot:empty) > .metricsBlock { grid-column: 1 / -1; }
+/* Nothing loaded and no read in flight: the card alone takes the full row at every breakpoint, as it did before the metrics block existed. */
+.grid:not(:has(> .metricsBlock)) { grid-template-columns: minmax(0, 1fr); }
+.metricsBlock { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.metricsIcon { color: var(--accent); }
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

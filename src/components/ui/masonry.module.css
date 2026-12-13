@@ -1,0 +1,8 @@
+.container { container: pm-masonry / inline-size; width: 100%; min-width: 0; }
+.items { --masonry-columns: 1; position: relative; display: grid; grid-template-columns: repeat(var(--masonry-columns), minmax(0, 1fr)); gap: var(--masonry-row-gap, 12px) var(--masonry-column-gap, 24px); align-items: start; width: 100%; min-width: 0; transition: height var(--motion-ms) var(--motion-ease); }
+.item { min-width: 0; }
+.items[data-masonry-ready] { display: block; }
+.items[data-masonry-ready] > .item { position: absolute; width: calc((100% - (var(--masonry-columns) - 1) * var(--masonry-column-gap, 24px)) / var(--masonry-columns)); }
+@container pm-masonry (min-width: 904px) {
+  .items { --masonry-columns: 2; }
+}

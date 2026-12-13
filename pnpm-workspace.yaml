@@ -1,0 +1,42 @@
+# Keep native libraries at plain paths for Next.js tracing and Vercel packaging.
+nodeLinker: hoisted
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true
+  esbuild: true
+  "@tailwindcss/oxide": true
+  "@parcel/watcher": true
+  "@swc/core": true
+  core-js: true
+
+# Security overrides (pnpm 11 reads these here, NOT from package.json's ignored "pnpm.overrides"):
+overrides:
+  # GHSA-frvp-7c67-39w9 (no compatible 1.x fix; remains below the HIGH gate).
+  "@hono/node-server@1": "^1.19.17"
+  # GHSA-v422-hmwv-36x6.
+  body-parser@2: "^2.3.0"
+  # GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895.
+  brace-expansion@1: "^1.1.18"
+  # GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895.
+  brace-expansion@5: "^5.0.9"
+  # GHSA-73wf-gq98-2v4g, GHSA-c83g-rgw3-j3cx.
+  browserslist: "^4.28.7"
+  # GHSA-55q2-fjhq-7xh7, GHSA-c2j3-45gr-mqc4.
+  dompurify@3: "^3.4.13"
+  # GHSA-7p8r-x3mc-p8w7.
+  fast-uri@3: "^3.1.5"
+  # GHSA-54fx-42gc-7vw4, GHSA-8j4g-w8fx-2239, GHSA-f23p-vx2j-j53r,
+  # GHSA-hvrm-45r6-mjfj, GHSA-w62v-xxxg-mg59, GHSA-xgm2-5f3f-mvvc,
+  # GHSA-79qm-7rj5-m7r9.
+  hono@4: "^4.13.1"
+  # GHSA-mwp4-54f8-5fhr, GHSA-22jq-vg5j-6vgg, GHSA-4xrf-jv44-h6hh.
+  ip-address@10: "^10.4.0"
+  # GHSA-5p4m-2wfm-xmqj.
+  js-yaml@4: "^4.3.1"
+  # GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8.
+  nanoid@3: "^3.3.18"
+  # GHSA-r28c-9q8g-f849, GHSA-fxqj-rqcc-2cmp.
+  postcss@8: "^8.5.26"
+  # GHSA-f88m-g3jw-g9cj; sharp 0.34.5 is an optional dependency of Next.js.
+  sharp@0.34.5: "^0.35.3"

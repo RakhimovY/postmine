@@ -1,0 +1,208 @@
+.root { height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 16px; font-weight: 500; line-height: 1.5; }
+.root button, .root input, .root textarea { font-family: inherit; }
+.root h1 { text-wrap: wrap; }
+.root button:focus-visible, .root a:focus-visible, .postReader:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.steps { flex: none; padding: var(--space-block) var(--space-panel-x); overflow-x: auto; }
+.stepsInner { width: max-content; margin: auto; padding: 0; display: flex; gap: 88px; list-style: none; }
+.step { position: relative; width: 78px; display: flex; align-items: center; flex-direction: column; gap: 7px; white-space: nowrap; font-size: 12px; line-height: 18px; color: light-dark(var(--text), var(--muted-2)); }
+.activeStep { color: var(--text); }
+.step[aria-current] { font-weight: 600; }
+.stepDot { width: 12px; height: 12px; border-radius: 50%; background: var(--border-strong); display: grid; place-items: center; }
+.activeStep .stepDot { background: var(--accent); color: var(--on-accent); }
+.step[aria-current] .stepDot { box-shadow: 0 0 0 6px var(--accent-dim); }
+.stepLine { position: absolute; width: 64px; height: 2px; left: -76px; top: 5px; background: var(--border-strong); }
+.doneLine { background: var(--accent); }
+.main { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 32px 16px 20px; display: flex; justify-content: center; }
+.stage { width: 100%; max-width: 672px; flex: none; display: flex; flex-direction: column; }
+.intro { text-align: center; margin-bottom: 24px; }
+.introIcon { width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 12px; background: var(--accent-dim); display: grid; place-items: center; color: var(--accent); }
+.intro h1 { font-size: 24px; line-height: 32px; letter-spacing: -.02em; margin: 0; font-weight: 700; }
+.intro p { max-width: 480px; margin: 8px auto 0; color: light-dark(var(--text), var(--muted)); font-size: 16px; line-height: 24px; white-space: pre-line; }
+.dnaStage .intro { margin-bottom: var(--space-block); }
+.dnaStage .intro p { max-width: 640px; }
+.dnaStage { display: flex; flex-direction: column; justify-content: center; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.cardSlot { width: 100%; max-width: 400px; height: 264px; min-height: 0; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.postCard { position: relative; width: 100%; max-height: 100%; display: flex; flex-direction: column; padding: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); cursor: grab; touch-action: pan-y; user-select: none; transition: transform 300ms ease-out, opacity 300ms ease-out; }
+.dragging { transition: none; cursor: grabbing; }
+.avatar { width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover; background: var(--surface-3); display: grid; place-items: center; color: var(--muted); font-weight: 600; }
+.creatorLabel { min-width: 0; overflow: hidden; text-align: left; }
+.creatorLabel strong, .creatorLabel small { display: block; white-space: nowrap; font-weight: 500; }
+.creatorLabel strong { font-size: 12px; line-height: 17px; }
+.creatorLabel small { font-size: 12px; line-height: 17px; color: var(--muted); }
+.postReader { min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.postCopy { font-size: 15px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 400; }
+.stamp { position: absolute; top: 32px; padding: 8px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; line-height: 24px; transition: opacity 200ms; pointer-events: none; color: var(--bg); }
+.likeStamp { left: 32px; background: var(--success); }
+.passStamp { right: 32px; background: var(--error); }
+.swipeActions { display: flex; justify-content: center; gap: 48px; margin-top: var(--space-block); }
+.dnaCounter { text-align: center; }
+.dnaCounter .progress { margin: 0 auto; }
+.continueWrap { display: inline-flex; }
+.dnaContent { position: relative; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.saving { position: absolute; inset: 0 0 auto; min-height: 264px; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: var(--muted); pointer-events: none; }
+.dnaContent:has(.saving) .swipeActions { visibility: hidden; }
+.loadingDna { display: flex; align-items: center; flex-direction: column; gap: 16px; color: var(--muted); }
+.loadingDna svg, .saving svg { width: 28px; height: 28px; color: var(--accent); }
+.profilePanel, .creatorsPanel { padding: 32px; }
+.profilePanel label { display: block; margin-bottom: 8px; font-size: 14px; }
+.profileField { position: relative; }
+.profilePanel textarea { display: block; width: 100%; height: 180px; min-height: 180px; resize: none; background: light-dark(var(--surface), var(--surface-2)); padding: 16px; color: var(--text); font-size: 16px; line-height: 24px; }
+.profilePanel textarea:focus, .searchControl input:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.profileLoading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.counter { text-align: right; color: var(--muted); font-size: 14px; margin-top: 12px; }
+.creatorsPanel { display: flex; flex-direction: column; gap: 16px; }
+.searchWrap { position: relative; z-index: 2; }
+.searchControl { position: relative; }
+.searchControl > svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); width: 20px; height: 20px; color: var(--muted-2); pointer-events: none; }
+.searchControl input { width: 100%; background: light-dark(var(--surface), var(--surface-2)); color: var(--text); font-size: 16px; }
+/* Desktop leading pinned to the pre-promotion value: the shadcn input's text-sm leading, calc(1.25 / 0.875) = 1.4286, at 16px = 22.857px. */
+@media (min-width: 640px) { .searchControl input { height: 52px; padding: 0 104px 0 40px; line-height: calc(1.25 / 0.875); } }
+:is(.root, .creatorScope) .searchControl > button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-width: 78px; min-height: 32px; height: 32px; border-radius: 8px; font-size: 14px; padding: 0 10px; }
+/* Phone: the search button is the 36px icon inside the field's right edge and the only magnifier. The decorative left icon is hidden,
+   and the text keeps the product .input inset on the left (no override), so the text area grows by the label width. */
+@media (max-width: 639px) {
+  .searchControl > svg { display: none; }
+  .searchControl input { padding-right: 44px; }
+  :is(.root, .creatorScope) .searchControl > button { min-width: 36px; padding: 0; }
+}
+/* The product step's field: the same field as Creators, with its Add button. On phones the globe stays visible, so its inset is kept. */
+.searchControl.productSearch > svg { display: block; }
+.searchControl.productSearch input { padding-left: calc(var(--space-panel-x) * 2 + var(--space-field)); }
+.hint { font-size: 12px; line-height: 18px; color: var(--muted); margin: 0; }
+.groupLabel { font-size: 14px; line-height: 20px; margin-bottom: 12px; }
+.suggestions { display: flex; flex-direction: column; gap: 16px; }
+.suggestedGrid, .selectedGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.selectedGrid { gap: 12px; }
+/* Context's Inspiration-from-creators list carries creatorScope to take the same search and chip rules as the onboarding root (:is keeps the specificity). */
+.creatorScope { min-width: 0; }
+:is(.root, .creatorScope) .creatorsPanel .suggested { min-width: 0; height: 50px; border: 1px solid var(--border); background: light-dark(var(--surface), var(--surface-2)); color: var(--text); padding: 8px; border-radius: 8px; display: flex; justify-content: flex-start; align-items: center; gap: 8px; text-align: left; }
+:is(.root, .creatorScope) .creatorsPanel .suggested:hover { background: var(--accent-dim); border-color: var(--accent); }
+.selected { position: relative; min-height: 62px; display: flex; align-items: center; gap: 12px; padding: 10px 24px 10px 10px; border: 1px solid var(--accent); background: var(--accent-dim); border-radius: 8px; min-width: 0; }
+.selected .avatar { width: 40px; height: 40px; }
+.selected strong { font-size: 14px; line-height: 20px; }
+:is(.root, .creatorScope) .remove { position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; min-height: 24px; padding: 0; border-radius: 50%; color: var(--muted); }
+:is(.root, .creatorScope) .remove svg { width: 16px; height: 16px; }
+.emptyVoice { height: 60px; display: grid; place-items: center; border: 2px dashed var(--border); border-radius: 8px; color: var(--muted-2); font-size: 14px; }
+.emptyVoice[role="button"] { cursor: pointer; }
+.emptyVoice[role="button"]:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.why { margin: 24px 0 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+.why strong { color: var(--text); }
+.results { position: absolute; top: calc(100% + 7px); left: 0; right: 0; max-height: 192px; overflow: auto; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-pop); }
+.result { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 9px; padding: 4px 8px; background: none; color: var(--text); border: 0; border-radius: 7px; text-align: left; cursor: pointer; }
+.result:hover, .current { background: var(--accent-dim); }
+.result strong { font-size: 14px; }
+.searchEmpty, .loadingRow { padding: 12px 0; color: var(--muted); font-size: 13px; }
+.results .searchEmpty, .results .loadingRow { padding: 12px; }
+.loadingRow { display: flex; align-items: center; gap: 8px; }
+.loadingRow svg { width: 16px; height: 16px; flex: none; }
+.footer { flex: none; border-top: 1px solid var(--border); min-height: 84px; display: flex; align-items: center; justify-content: center; padding: 12px 16px; }
+.footerInner { width: 100%; max-width: 672px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 12px; }
+.dnaFooter { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.footerLeft { justify-self: start; }
+.footerMiddle { min-width: 0; max-width: 100%; justify-self: center; }
+.footerRight { justify-self: end; }
+.progress { width: 224px; max-width: 100%; font-size: 14px; line-height: 20px; color: light-dark(var(--text), var(--muted)); }
+.progressTrack { height: 8px; border-radius: 99px; background: var(--border); margin-top: 8px; overflow: hidden; }
+.progressTrack > div { height: 100%; border-radius: 99px; background: var(--accent); }
+.extensionPanel { text-align: center; padding: 24px 32px; }
+.extensionShot { overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-card); }
+.extensionShot img { display: block; width: 100%; height: auto; }
+.extensionShot .shotLight { display: none; }
+html:has([data-app-scope][data-app-theme="light"]) .extensionShot .shotDark { display: none; }
+html:has([data-app-scope][data-app-theme="light"]) .extensionShot .shotLight { display: block; }
+@media (prefers-color-scheme: light) {
+  html:has([data-app-scope][data-app-theme="system"]) .extensionShot .shotDark { display: none; }
+  html:has([data-app-scope][data-app-theme="system"]) .extensionShot .shotLight { display: block; }
+}
+.benefits { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 16px auto; }
+.benefits span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; font-size: 14px; color: var(--muted); }
+.root .install { min-height: 40px; border-radius: 8px; }
+.completion { align-items: center; justify-content: center; padding: 24px 16px 55px; text-align: center; }
+.orbit { position: relative; width: 128px; height: 128px; margin: 0 auto 20px; display: grid; place-items: center; }
+.orbitRing { position: absolute; border: 1px dashed var(--accent); opacity: .5; border-radius: 50%; inset: 9px; animation: orbitSpin 20s linear infinite; }
+.innerRing { inset: 25px; animation-duration: 14s; animation-direction: reverse; }
+.orbitDot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent-dim); }
+.orbitDot:nth-of-type(1) { top: 13px; left: 45px; }
+.orbitDot:nth-of-type(2) { top: 35px; right: 8px; width: 5px; height: 5px; }
+.orbitDot:nth-of-type(3) { bottom: 16px; left: 13px; }
+.orbitDot:nth-of-type(4) { bottom: 31px; right: 18px; width: 6px; height: 6px; }
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+.orbitBrand { width: 48px; height: 48px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; display: grid; place-items: center; z-index: 1; }
+.completion h1 { font-size: 24px; font-weight: 700; line-height: 32px; margin: 0 0 24px; letter-spacing: -.02em; }
+.completionList { width: min(384px, 100%); display: grid; gap: 12px; }
+.completionItem { height: 51px; display: flex; align-items: center; gap: 14px; text-align: left; padding: 0 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 11px; }
+.completionItem > span { width: 21px; height: 21px; display: grid; place-items: center; color: var(--accent); border: 1px solid var(--accent); border-radius: 50%; }
+.completionNote { max-width: 384px; display: flex; align-items: flex-start; gap: 12px; text-align: left; color: var(--muted); font-size: 14px; line-height: 20px; margin: 24px 0 38px; }
+ 
+.completionProduct { max-width: 24em; margin: 0 0 var(--space-block); color: var(--muted); font: var(--type-body); text-align: left; }
+.completionProduct a { color: var(--accent); }
+/* The products added on this step: each its own container, the list grows downward, 16px below the field. */
+.productList { display: grid; gap: var(--space-gap); min-width: 0; margin-top: var(--space-panel-x); }
+.noteDot { width: 8px; height: 8px; margin-top: 6px; background: var(--accent); border-radius: 50%; flex: none; }
+.root .completeCta { height: 48px; padding: 0 20px; border-radius: 12px; }
+.noteBody { position: relative; min-width: 0; }
+.notePending { opacity: 0; }
+.noteTyped { position: absolute; inset: 0; }
+.ctaGate { display: flex; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .notePending { opacity: 1; } .noteTyped { display: none; } }
+@media (max-width: 639px) {
+  .steps { padding: var(--space-gap) var(--space-gap); }
+  .stepsInner { gap: 24px; }
+  .step { width: 54px; font-size: 9px; line-height: 14px; gap: 5px; }
+  .stepDot { width: 10px; height: 10px; }
+  .stepLine { width: 16px; left: -20px; top: 4px; }
+  .main { padding: 16px 12px 32px; }
+  .intro { margin-bottom: 16px; }
+  .introIcon { width: 42px; height: 42px; margin-bottom: 8px; }
+  .intro h1 { font-size: 20px; line-height: 28px; }
+  .intro p { font-size: 14px; line-height: 16px; margin-top: 4px; }
+  .dnaStage .introIcon { width: 48px; height: 48px; margin-bottom: 16px; }
+  .dnaStage .intro { margin-bottom: 56px; }
+  .dnaStage .intro p { margin-top: 6px; line-height: 20px; }
+  .profileStage .intro { margin-bottom: 6px; }
+  .creatorsStage .intro { margin-bottom: 12px; }
+  .cardSlot { max-width: 340px; height: 245px; }
+  .postCard { padding: 16px; }
+  .postCopy { font-size: 14px; line-height: 23px; }
+  .swipeActions { margin-top: var(--space-block); }
+  .swipeCircle { width: 56px; height: 56px; }
+  .stamp { top: 24px; padding: 6px 12px; font-size: 14px; line-height: 20px; }
+  .likeStamp { left: 16px; } .passStamp { right: 16px; }
+  .saving { min-height: 245px; }
+  .profilePanel, .creatorsPanel, .extensionPanel { padding: 12px; }
+  .profilePanel textarea { padding: 12px; height: 40dvh; min-height: 180px; line-height: 20px; }
+  .profilePanel label, .counter { font-size: 12px; }
+  .creatorsPanel { gap: 12px; }
+  .creatorsPanel .suggestedGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .selectedGrid { grid-template-columns: 1fr; }
+  .why { margin-top: 12px; font-size: 12px; line-height: 16px; }
+  .footer { min-height: 69px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .footerInner:not(.dnaFooter) { grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-gap); }
+  .footerMiddle { min-width: 0; justify-self: stretch; }
+  .progress { width: 100%; max-width: 200px; }
+  .dnaFooter { grid-template-columns: minmax(0, 1fr); gap: var(--space-gap); }
+  .dnaFooter .footerLeft { display: none; }
+  .dnaFooter .footerRight { justify-self: center; }
+  .benefits { gap: 4px; margin: 14px auto; }
+  .benefits span { font-size: 11px; padding: 6px 9px; }
+  .root .install { width: 100%; }
+  .completion { padding-bottom: 30px; }
+  .completion h1 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { .postCard, .stamp { transition: none; } .orbitRing { animation: none; } }
+/* The empty slots that add a creator are real controls: pointer, the design system's choice hover, a focus ring from the base rule. */
+.emptyVoice[role="button"]:hover { background: var(--accent-dim); border-color: var(--accent); }
+
+
+.compactPicker { display: flex; flex-direction: column; gap: var(--space-field); min-width: 0; }
+.searchControl.compactSearch input { height: var(--field-height); }
+/* The Search button sits inside the field with the same inset on the top, right and bottom (--space-tile-gap), so it never touches the border. */
+.searchControl.compactSearch > button { right: var(--space-tile-gap); height: calc(var(--field-height) - 2 * var(--space-tile-gap)); min-height: 0; }
+.compactHint { margin: 0; font: var(--type-assurance); color: var(--muted); }
+.compactSlots { grid-template-columns: minmax(0, 1fr); gap: var(--space-field); }
+@container (min-width: 600px) { .compactSlots { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.compactSlots .selected { min-height: var(--field-height); gap: var(--space-field); padding: 0 calc(var(--space-card) + var(--space-field)) 0 var(--space-field); }
+.compactSlots .selected .avatar { width: var(--tile-lead); height: var(--tile-lead); }
+.compactSlots .remove { top: 50%; transform: translateY(-50%); }
+.compactSlots .emptyVoice { height: var(--field-height); font: var(--type-caption); }

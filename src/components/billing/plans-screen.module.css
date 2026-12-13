@@ -1,0 +1,263 @@
+
+
+
+.root {
+  container-type: inline-size;
+  --popular-outset: 12px;
+  display: grid;
+  gap: var(--space-block);
+  width: 100%;
+  padding: 0 0 var(--space-section-pad);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-gap);
+}
+
+.saving {
+  font: var(--type-caption);
+  color: var(--accent-solid);
+}
+
+.yearlyLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-tool-gap);
+}
+
+/* The plan grid (founder round 12e): explicit column counts only, never 3+1: one column narrow, two in the middle, four wide.
+   The row gap is one token larger than the column gap, so the Most popular outset (12px) and its badge (8px above the frame)
+   clear the card above. Container queries follow the space the grid gets, with the sidebar open or collapsed. */
+.grid {
+  display: grid;
+  padding-block: calc(var(--popular-outset) * 2);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto auto;
+  column-gap: var(--space-gap);
+  row-gap: calc(var(--space-block) + var(--space-gap));
+}
+
+@container (min-width: 30rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 58.25rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-field);
+  min-width: 0;
+  padding: var(--space-card);
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--r-surface);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* The six rows of a card: 1 heading, 2 tagline, 3 price, 4 the Ultra slider slot, 5 the action, 6 features. */
+.cell1 { grid-row: 1; min-width: 0; }
+.cell2 { grid-row: 2; min-width: 0; }
+.cell3 { grid-row: 3; min-width: 0; container-type: inline-size; }
+.cell4 { grid-row: 4; min-width: 0; }
+.cell5 { grid-row: 5; min-width: 0; display: grid; align-content: start; gap: var(--space-field); }
+.cell6 { grid-row: 6; min-width: 0; }
+
+
+@container not (min-width: 58.25rem) {
+  .grid[data-card-rows='natural'] { grid-template-rows: none; align-items: start; }
+  .grid[data-card-rows='natural'] > .card { grid-row: auto; grid-template-rows: none; display: flex; flex-direction: column; }
+  .grid[data-card-rows='natural'] > .card > * { grid-row: auto; }
+}
+
+/* The "Most popular" card (founder round 12d): its frame grows by --popular-outset above and below, with the same padding
+   offset so its rows line up with the neighbours. Accent border and a soft accent glow; no outset at phone width. */
+.card[data-popular] {
+  --popular-glow: 0 0 24px -8px color-mix(in srgb, var(--accent-solid) 35%, transparent);
+  margin-block: calc(var(--popular-outset) * -1);
+  padding-block: calc(var(--space-card) + var(--popular-outset));
+  border-color: var(--accent-solid);
+  box-shadow: var(--popular-glow);
+}
+
+@media (max-width: 639px) {
+  .root {
+    --popular-outset: 0px;
+  }
+}
+
+.card[data-current] {
+  border-color: var(--border-strong);
+}
+
+/* The card a guest or checkout intent names: a visible ring; it is never submitted. */
+.card[data-highlighted] {
+  border-color: var(--accent-solid);
+  outline: var(--border-hairline) solid var(--accent-solid);
+  outline-offset: var(--border-hairline);
+}
+
+.card[data-popular] h2 {
+  color: var(--accent);
+}
+
+
+.price {
+  display: grid;
+  gap: var(--space-tool-gap);
+  justify-items: start;
+}
+
+/* One row, never wrapping: the discount price reads as one line on every card (SuperX). */
+.priceRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  justify-content: start;
+  align-items: baseline;
+  gap: var(--space-tool-gap);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.amount {
+  font: var(--type-page);
+  color: var(--text);
+}
+
+/* Narrow cards keep the discount price on one line: the big amount steps down one type size, as SuperX does. */
+@container (max-width: 18rem) {
+  .amount {
+    font: var(--type-section);
+  }
+}
+
+.price small {
+  font: var(--type-secondary);
+  color: var(--muted);
+}
+
+ 
+.was {
+  font: var(--type-secondary);
+  color: var(--muted-2);
+}
+
+/* The percentage badge: success tint, never the orange warning colour. */
+.discount {
+  padding: var(--space-tool-gap) var(--space-gap);
+  border-radius: var(--r-pill);
+  background: var(--success-dim);
+  color: var(--success);
+  font: var(--type-caption);
+}
+
+.billing {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--muted);
+}
+
+/* The one action of a card, directly under the price (above the feature list). */
+.action {
+  display: grid;
+  min-height: var(--plan-cta-min-h);
+}
+
+/* The card's top badge (founder round 12i): one shape for every card, landing and in-app. Accent for "Current plan" and
+   "Most popular" (accent fill, white text); warning for "Starts <date>" (a warning tint with a warning border). */
+.badge {
+  position: absolute;
+  top: calc(var(--space-field) * -1);
+  left: 50%;
+  padding: var(--space-tool-gap) var(--space-gap);
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--r-pill);
+  font: var(--type-caption);
+  white-space: nowrap;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+
+.badgeAccent {
+  background: var(--accent-solid);
+  color: var(--on-accent-solid);
+  border-color: var(--accent-solid);
+}
+
+.badgeWarning {
+  background: var(--warning-dim);
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+ 
+.actionError {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--error);
+  text-align: center;
+}
+
+/* The top-up block on the Plans page: the same tiles as Account > Billing. */
+.topUp {
+  display: grid;
+  gap: var(--space-field);
+  padding: var(--space-card);
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--r-surface);
+  background: var(--surface);
+}
+
+.topUpTitle {
+  margin: 0;
+  font: var(--type-card);
+  color: var(--text);
+}
+
+.topUpNote {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--muted);
+}
+
+/* A legacy Advanced owner keeps a plain notice row under the toolbar, outside the four-card grid. */
+.legacy {
+  padding: var(--space-row);
+  border: var(--border-hairline) solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.legacyName {
+  margin: 0;
+  font: var(--type-card);
+  color: var(--text);
+}
+
+.marketing .grid {
+  column-gap: var(--space-gap);
+}
+
+/* Narrow cards (the 217px grid minimum): the discount row fits one line with tighter badge padding and caption text. */
+@container (max-width: 18rem) {
+  .discount {
+    padding: var(--space-tool-gap);
+  }
+  .price small {
+    font: var(--type-caption);
+  }
+}

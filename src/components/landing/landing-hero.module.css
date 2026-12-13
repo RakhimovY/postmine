@@ -1,0 +1,69 @@
+/* Landing hero: headline and product screenshot on a flickering grid. */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: calc(var(--public-header-offset) + var(--space-feature-compact));
+}
+.inner { position: relative; z-index: 1; }
+
+.copy { text-align: center; }
+.title {
+  margin: var(--rbp-title-copy-gap) 0 0;
+  font: var(--type-page);
+  font-size: calc(var(--rbp-hero-title-size) * 1.35);
+  line-height: var(--rbp-section-title-leading);
+  letter-spacing: var(--rbp-section-title-tracking);
+  color: var(--text);
+}
+.xLogo { display: inline-block; width: 0.78em; height: 0.78em; vertical-align: -0.04em; }
+.word { position: relative; display: inline-block; color: var(--accent); white-space: nowrap; }
+.sub {
+  max-width: 34em;
+  margin: var(--rbp-title-copy-gap) auto 0;
+  font: var(--type-feature-copy);
+  font-size: calc(var(--rbp-section-lead-size) * 1.125);
+  color: var(--muted);
+}
+.cta { margin-top: var(--space-modal-action-x); }
+.localActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-field);
+}
+.localActions :global(.hero-url-form) { width: auto; max-width: 100%; margin: 0; }
+
+.window {
+  margin-top: var(--rbp-section-content-gap);
+  border-radius: var(--r-surface);
+  overflow: hidden;
+}
+
+.window img { display: block; width: 100%; height: auto; }
+.shotDark { display: block; }
+.shotLight { display: none; }
+:global(html:has([data-app-scope][data-app-theme="light"])) .shotDark { display: none; }
+:global(html:has([data-app-scope][data-app-theme="light"])) .shotLight { display: block; }
+
+@media (prefers-color-scheme: light) {
+  :global(html:has([data-app-scope][data-app-theme="system"])) .shotDark { display: none; }
+  :global(html:has([data-app-scope][data-app-theme="system"])) .shotLight { display: block; }
+}
+
+@media (max-width: 639px) {
+  .hero { padding-top: calc(var(--public-header-offset) + var(--space-panel-x)); }
+  .cta, .window { margin-top: var(--space-block); }
+}
+
+/* Morphing phrase: the old word blurs out while the new one blurs in. */
+.morphIn { animation: morph-in 700ms ease both; }
+.morphOut { position: absolute; inset: 0; animation: morph-out 700ms ease both; }
+@keyframes morph-in { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
+@keyframes morph-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .morphIn, .morphOut { animation: none; }
+}

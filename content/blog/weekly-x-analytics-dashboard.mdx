@@ -1,0 +1,136 @@
+---
+title: "How to build a weekly X analytics dashboard"
+description: "A weekly X analytics dashboard you can build in a spreadsheet: the columns, the cut-off rule, the weekly roll-up that avoids averaging rates, and a short weekly routine."
+slug: weekly-x-analytics-dashboard
+topic: Analytics
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - A weekly dashboard is a sheet with one row per post, the same columns every week, and one roll-up row.
+  - Roll up the weekly rate from total engagements divided by total impressions, not from an average of post rates.
+  - Only include posts older than 36 hours, because X says its numbers can take that long to stabilize.
+  - Keep the dashboard to the numbers you will act on. Every extra column is a column you will stop reading.
+faq:
+  - q: "Which tool should I use for a weekly dashboard?"
+    a: "A spreadsheet is enough. The columns matter more than the tool, and the same sheet can move into any product later."
+  - q: "Why not average the engagement rate across posts?"
+    a: "An average of rates gives a small post the same weight as a large post. The weekly rate built from total engagements over total impressions shows how the whole week landed."
+  - q: "How many posts should a weekly review include?"
+    a: "Every post older than 36 hours in the week. Do not drop the weak ones, because the weak posts tell you what to stop."
+  - q: "How long should the dashboard run before I trust it?"
+    a: "Four weeks is the minimum I use. One week is a snapshot, and four weeks show a direction."
+---
+
+<Note>PostMine publishes this blog. The "Where PostMine fits" parts describe my product, and the rest is X's own data.</Note>
+
+A weekly X analytics dashboard is a sheet you open once a week and read in the same order every time. It is not a graphic with twelve charts. It is one row per post, the same columns each week, and a roll-up row at the bottom. That is enough to see which formats are holding up, which are fading, and whether the numbers you care about are moving.
+
+This article shows how to build one in any spreadsheet, which columns earn their place, how to roll the week up without a common mistake, and how to run the review in a short, fixed block of time. The definitions come from X's own pages, and the parts that depend on my own method are labelled as mine.
+
+<Figure src="/blog/weekly-x-analytics-dashboard/infographic.webp" alt="A weekly X dashboard: one row per post, a cut-off at 36 hours, a weekly roll-up and one note on what changed" />
+
+## Start with the cut-off rule
+
+A weekly dashboard is only fair if the posts in it have settled. X says its post metrics are usually updated within a few seconds, but its systems can take up to 36 hours to stabilize, so the numbers can shift for a day and a half ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)).
+
+So the first rule of the dashboard is a cut-off. Include posts that are older than 36 hours when you export. A post from yesterday evening belongs in next week's sheet, not this one. The cut-off keeps a week from looking worse only because its newest posts were still moving.
+
+<Timeline items={[{ date: "Monday", title: "Export the posts older than 36 hours from the previous week" }, { date: "Tuesday", title: "Paste the rows into the sheet and fill the derived columns" }, { date: "Wednesday", title: "Read the roll-up and write one line on what changed" }, { date: "Four weeks", title: "Read the trend across the four rows of roll-ups", href: "https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard" }]} />
+
+## Choose the columns
+
+The dashboard has three kinds of columns: the facts, the context you type, and the derived numbers. Keep the list short. Each column should be a number you would change your plan for.
+
+<Table caption="The weekly dashboard columns, with where each value comes from" head={["Column", "Where it comes from", "Why it stays"]} rows={[["Post date and time", "The export", "Lets you check the cut-off and the week"], ["Format", "You type it: single, thread, video, reply", "Comparisons only work inside a format"], ["Topic and first line", "You type it", "Shows the shape, not only the subject"], ["Impressions", "The export, from the Post Activity Dashboard", "How far the post travelled"], ["Engagements", "The export", "What people did with the post"], ["Engagement rate", "Derived: engagements divided by impressions", "Compares posts of different sizes"], ["Profile clicks", "The export", "Interest in you, not only in the post"], ["Follows from the post", "The export", "Whether the interest became a follow"]]} />
+
+X's dashboard defines engagements as the total number of times someone interacted with a post, and it defines the rate as engagements divided by impressions ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). The December 2024 analytics update that [X Subscriptions](https://x.com/Subscriptions/status/1865001079936524670) pointed to added an engagements tile ([@ZachWarunek's update](https://x.com/ZachWarunek/status/1864881579081760844)). The derived column is the only one you compute yourself, so write the formula in the header row and check one row by hand.
+
+Leave out anything you cannot act on. Columns for every metric in the export make the sheet hard to read, and a sheet nobody reads is not a dashboard. My rule is six numbers and three labels per row, and I add a column only when I have a decision that needs it.
+
+## Roll the week up without averaging rates
+
+A common shortcut is to average the engagement rate across the posts in the week. That gives a 20-impression post the same weight as a 2,000-impression post, so one tiny post can pull the whole week up or down.
+
+The right roll-up is the total engagements divided by the total impressions for the week. That is the same arithmetic as the post rate, applied to the sums. It shows how the whole week landed, weighted by how many people saw each post.
+
+<Table caption="Illustration: an average of rates versus a weekly roll-up, with made-up posts" head={["Post", "Impressions", "Engagements", "Post rate"]} rows={[["A", "1,000", "40", "4.0%"], ["B (small)", "300", "30", "10.0%"], ["C", "2,000", "80", "4.0%"], ["Average of the three rates", "", "", "6.0%"], ["Weekly roll-up: 150 divided by 3,300", "3,300", "150", "4.5%"]]} />
+
+These posts are made up for the arithmetic. The average says the week was a 6 percent week, and the roll-up says 4.5 percent. The gap comes from post B, which had a high rate on a small base. The roll-up is the number I trust for week-to-week comparison, and the post-level rates stay in the sheet for the detail.
+
+## Run the weekly review step by step
+
+The routine below is short on purpose. It has four steps, and each one has a clear output.
+
+<Steps>
+
+1. **Export the week.** Download the posts from the Post Activity Dashboard, using a date range that matches the week and excludes posts younger than 36 hours. The export timezone is UTC/GMT, so set the week's dates in UTC. X allows 30 days at a time and 3,000 posts per CSV, so one week is well inside the limit ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)).
+2. **Fill the derived columns.** Compute the rate for each row and check one row by hand. A typo in one formula breaks every row below it.
+3. **Write the roll-up.** Sum impressions and engagements, divide, and record the week's rate beside the totals for profile clicks and follows.
+4. **Write one line.** Say what changed in the format, the topic or the first line, and what you will test next week. The line is the most useful part of the dashboard.
+
+</Steps>
+
+A suggested budget is thirty minutes, which is my estimate, not a measured time. The time goes up when the columns change, so keep the template fixed and change only the one line you write.
+
+## Read the trend, not the week
+
+One week is a snapshot. Four weeks show a direction. The dashboard does its job when you read the roll-up rows as a short series and ask whether the rate and the profile clicks move together.
+
+If the rate rises and profile clicks rise with it, the format is working and the interest is reaching your profile. If the rate rises and profile clicks stay flat, the posts are interesting but the profile does not yet answer the reader's question. If impressions rise and the rate falls, the posts reach a colder audience. Each of those readings points to a different next step, which is why the dashboard keeps the impressions, the rate and the profile clicks in the same row.
+
+For the reasoning behind those readings, see [how to read X analytics](/en/blog/how-to-read-x-analytics) and [X engagement rate explained](/en/blog/x-engagement-rate-explained).
+
+## Common mistakes
+
+- **Averaging rates.** Use the roll-up from total engagements and total impressions.
+- **Mixing formats in one comparison.** A video and a text post are not measured the same way, and Media Studio is a Premium-tier feature ([X Help Center: Premium](https://help.x.com/en/using-x/x-premium)).
+- **Including posts younger than 36 hours.** The week looks worse, and the week is not comparable.
+- **Reading the rate without the inputs.** Keep the impression and engagement columns next to it.
+- **Changing the template every week.** A moving template makes the four-week trend impossible to read.
+
+<ProsCons pros={["One row per post with the same columns", "A roll-up from totals, not averages", "A cut-off that keeps the week fair", "One written line on what changed"]} cons={["Twelve charts nobody reads", "An average of post rates", "Posts from the last 36 hours in the week", "A new template every Monday"]} />
+
+## Check the export against the dashboard once
+
+A weekly sheet is only as good as the export behind it, and the export is not guaranteed to match what you see on screen. Test it once, as described below, before you trust the routine.
+
+Test it once before you build the routine. Pick one post from last week, write its row from the dashboard screen, then write the same row from the CSV. Note every column where the two differ, and use the CSV for every week after that only once you can explain each difference.
+
+The check also tells you which numbers to ignore. X's marketing page says the post activity dashboard shows how many times X users have "seen, reposted, liked, and replied to each post" ([X Marketing: Measure results](https://marketing.x.com/en/solutions/measure-results)). That is a reach description, not the dashboard's own impression definition, which is written in ad terms. Keep that gap in mind when a column in your sheet is labelled impressions.
+
+Video needs its own columns. Video metrics come from the Video Activity Dashboard, which tracks retention, view rates and completion rates ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)), and Media Studio is a Premium-tier feature ([X Help Center: Premium](https://help.x.com/en/using-x/x-premium)). A video row cannot be summed with text rows without a note, so I put videos in their own block at the bottom of the sheet and roll them up separately.
+
+Four habits keep the check useful from week to week. Name each export file with its date range. Keep the column headers exactly as the export gives them. Write the definition of each derived column in the header row. And never delete a week from the sheet, even a bad one, because the bad week is the one that shows what changed.
+
+## Which columns to label with their source
+
+Every column in the weekly sheet should carry the name of its source, because X's pages do not use one name for each number. The Post Activity Dashboard's engagement rate is engagements divided by impressions ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)). Label any rate you copy from another report with the tool it came from.
+
+The view count is a different source again. X's view counts page says a view is a logged-in view on any surface, and repeat views count ([X Help Center: View counts](https://help.x.com/en/using-x/view-counts)). Put views in their own column and label it with the view counts page, so no one reads it as impressions.
+
+I also label the roll-up row. The roll-up is my calculation from the sums, not a number X reports, so the label should say sums and total engagements divided by total impressions. That keeps a reader from thinking the roll-up came from the dashboard's weekly view, which X does not provide in the pages I checked.
+
+## Schedule the review on a fixed day
+
+A weekly review only works on a fixed day, because the cut-off rule depends on it. If the export runs on Monday, the posts older than 36 hours are the ones published before the previous Saturday evening, and the sheet should say so in its header. X says its metrics can take up to 36 hours to stabilize, so a review on a fixed day keeps every post in the sheet at the same stage of settling ([X Business Help: Post and Video Activity Dashboards](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)).
+
+The routine also needs a fixed place for the reply and the scheduling data. Posts that you scheduled, whether in X's own tools or another scheduler, should be noted with the schedule time in the sheet. X's scheduled-tweets page covers Promoted-only and organic Posts scheduled inside X Ads ([X Help Center: Scheduled tweets](https://help.x.com/en/business-and-advertising/scheduled-tweets)). It does not describe the Schedule post button in the x.com web composer. On 2026-11-09 I saw a Schedule post button in the x.com web composer, so record those posts with their schedule time too. A scheduled post can be read against the time it was meant to go out, and that note is what lets you separate a timing effect from a content effect later.
+
+## Where PostMine fits
+
+PostMine's Analytics page shows your account's trends, and it can export the daily CSV, so you can keep the dashboard in your own sheet while PostMine holds the trend ([PostMine quickstart](https://postmine.tech/en/docs)). The dashboard you build does not depend on PostMine. PostMine is one place to read the trend, and the weekly sheet is the place to decide what changed.
+
+<ProductCta>PostMine's Analytics shows your account's trends and exports the daily CSV, so your weekly sheet always has a source.</ProductCta>
+
+If you want the full routine behind the dashboard, read [free X analytics: what the native tools show](/en/blog/free-x-analytics-native-options), which covers the four native places to look.
+
+<Sources checked="2026-11-09">
+
+- [X Business Help: Post and Video Activity Dashboards (36-hour stabilization, export limits, engagement definition, rate formula)](https://business.x.com/en/help/campaign-measurement-and-analytics/tweet-activity-dashboard)
+- [X Help Center: Premium (Media Studio is a Premium-tier feature)](https://help.x.com/en/using-x/x-premium)
+- [X Help Center: Scheduled tweets (Promoted-only Posts)](https://help.x.com/en/business-and-advertising/scheduled-tweets)
+- [PostMine quickstart (Analytics, daily CSV export)](https://postmine.tech/en/docs)
+
+</Sources>

@@ -1,0 +1,115 @@
+ 
+
+.section {
+  display: grid;
+  gap: var(--space-gap);
+  margin-bottom: var(--space-gap);
+  padding: var(--space-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.heading {
+  margin: 0;
+  font: var(--type-section);
+  color: var(--text);
+}
+
+.subheading {
+  margin: 0;
+  font: var(--type-card);
+  color: var(--text);
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap);
+  margin: 0;
+}
+
+.totals > div {
+  display: grid;
+  gap: var(--space-inline);
+  flex: 1 1 auto;
+}
+
+.totals dt {
+  font: var(--type-caption);
+  color: var(--muted-2);
+}
+
+.totals dd {
+  margin: 0;
+  font: var(--metric-value) var(--font-ui);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.notReady {
+  margin: 0;
+  font: var(--type-secondary);
+  color: var(--muted);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-body);
+  color: var(--text);
+}
+
+.table caption {
+  padding-bottom: var(--space-gap);
+  text-align: left;
+  font: var(--type-card);
+  color: var(--text);
+}
+
+.table th,
+.table td {
+  padding: var(--space-gap);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font: var(--type-caption);
+  color: var(--muted-2);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gap);
+  margin: 0;
+}
+
+.delta > div {
+  display: grid;
+  gap: var(--space-inline);
+  flex: 1 1 auto;
+}
+
+.delta dt {
+  font: var(--type-caption);
+  color: var(--muted-2);
+}
+
+.delta dd {
+  margin: 0;
+  font: var(--type-card);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}

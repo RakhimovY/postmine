@@ -1,0 +1,381 @@
+
+
+
+/* ---------- identity (author line) ---------- */
+
+/* `readonly` / `editable`: the output card's one-line identity. */
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: var(--post-card-identity-align, center);
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--post-card-identity-size, 13px);
+  line-height: var(--post-card-identity-line, 1.4);
+}
+
+
+
+.identity > .status {
+  margin-left: auto;
+}
+
+.identity strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--post-card-identity-size, 13px);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity .handle {
+  color: var(--post-card-handle-color, var(--muted));
+  font-size: var(--post-card-handle-size, 12px);
+  white-space: nowrap;
+}
+
+
+
+.identitySource {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.identitySource .name {
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.identitySource .name strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verified {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent);
+}
+
+.identitySource .meta {
+  display: flex;
+  grid-row: 2;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.identitySource .meta b {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 400;
+}
+
+/* The handle is the only part of this line that may be cut; the date is short and stays whole. */
+.identitySource .meta .handle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identitySource .meta time {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---------- text ---------- */
+
+.text {
+  margin: var(--post-card-text-margin, 0);
+  color: var(--post-card-text-color, var(--text));
+  font-size: var(--post-card-text-size, 14.5px);
+  line-height: var(--post-card-text-line, 1.55);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Six lines, then the measured escape control - never a guessed character count. */
+.clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+.expand {
+  justify-self: start;
+  margin-top: var(--post-card-expand-margin, 0);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.expand:hover {
+  color: var(--text);
+}
+
+.expand:active {
+  color: var(--accent);
+  transform: translateY(1px);
+}
+
+.expand:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* ---------- media ---------- */
+
+/* `source`: the original post's image rail, scrolled horizontally, no scrollbar chrome. */
+.mediaRail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+
+.mediaRail .mediaTile {
+  flex: 0 0 var(--post-card-media-width, 172px);
+  height: var(--post-card-media-height, 128px);
+  border: 1px solid var(--border);
+}
+
+.mediaRail .mediaTile img {
+  object-fit: contain;
+}
+
+/* `readonly` / `editable`: the own post's photo grid, two columns. */
+.mediaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--post-card-media-gap, 6px);
+  margin-top: var(--post-card-media-margin, 12px);
+  min-width: 0;
+}
+
+.mediaGrid .mediaTile {
+  max-height: var(--post-card-media-max-height, 160px);
+}
+
+.mediaGrid .mediaTile img {
+  max-height: var(--post-card-media-max-height, 160px);
+  object-fit: cover;
+}
+
+.mediaTile {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--post-card-media-radius, var(--r-input));
+  background: var(--post-card-media-bg, var(--bg));
+}
+
+.mediaTile img {
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Two classes, not one: a rail tile carries its own solid border from `.mediaRail .mediaTile`, and
+ * the unavailable state has to be able to replace it with the dashed one.
+ */
+.mediaTile.mediaUnavailable {
+  min-height: var(--post-card-media-unavailable-height, 72px);
+  border: 1px dashed var(--post-card-media-unavailable-border, var(--border));
+  color: var(--muted-2);
+}
+
+.mediaTile.mediaUnavailable::before {
+  width: 22px;
+  border-top: 1px solid currentColor;
+  content: '';
+  transform: rotate(-45deg);
+}
+
+/* ---------- metrics ---------- */
+
+.metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-2);
+  font: 400 11px var(--font-mono), monospace;
+}
+
+/* ---------- status ---------- */
+
+/*
+ * v66's status pill. The word is always present, so the colour is redundant reinforcement and
+ * never the message. `used` and `published` are both success-coloured but carry different words
+ * and different icons, which is what keeps a used SOURCE from reading as a published POST.
+ */
+.status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status svg {
+  flex: none;
+}
+
+.status span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status[data-post-card-status='used'],
+.status[data-post-card-status='published'] {
+  border-color: var(--success-dim);
+  background: var(--success-dim);
+  color: var(--success);
+}
+
+.status[data-post-card-status='scheduled'] {
+  border-color: var(--warning-dim);
+  background: var(--warning-dim);
+  color: var(--warning);
+}
+
+/* ---------- original link ---------- */
+
+/* The icon affordance in a card header row: its own 30x30 hit area, never over the status. */
+.linkIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.linkIcon:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.linkIcon:active {
+  background: var(--bg-2);
+  color: var(--text);
+  transform: translateY(1px);
+}
+
+.linkIcon:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* The block link under the copy (the approved link reply, a published post's URL). */
+.linkBlock {
+  display: block;
+  margin-top: var(--post-card-link-margin, 7px);
+  overflow: hidden;
+  color: var(--post-card-link-color, var(--info));
+  font-size: 13px;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkBlock:hover {
+  text-decoration: underline;
+}
+
+/* ---------- status + link row ---------- */
+
+
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.statusRow .linkBlock {
+  flex: 1 1 auto;
+  margin-top: 0;
+  min-width: 0;
+}
+
+.statusRow .status {
+  margin-left: auto;
+}
+
+@media (max-width: 639px) {
+  .statusRow .status {
+    margin-left: 0;
+  }
+
+  /* A phone rail shows a smaller tile, so two of them still fit beside each other. */
+  .mediaRail {
+    --post-card-media-width: 136px;
+    --post-card-media-height: 102px;
+  }
+
+  /*
+   * 44px touch targets for the two small controls in a card, expanded with a pseudo-element so the
+   * drawn box keeps its 30x30 geometry and the row's rhythm does not change.
+   */
+  .linkIcon,
+  .expand {
+    position: relative;
+  }
+
+  .linkIcon::after,
+  .expand::after {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 44px;
+    height: 44px;
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+}

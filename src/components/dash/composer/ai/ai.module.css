@@ -1,0 +1,75 @@
+
+
+
+/* ---------- shared surfaces ---------- */
+.aiPopover { composes: aiPopover from '../../../ui/ai-popover.module.css'; }
+.sectionHeading { composes: sectionHeading from '../../../ui/ai-popover.module.css'; }
+.spin { animation: ai-spin 0.8s linear infinite; }
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin, .thinkingIcon { animation: none; } }
+
+/* ---------- Improve / presets menu (composer and reply) ---------- */
+.menu { composes: menu from '../../../ui/ai-popover.module.css'; }
+.menuItem {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 6px 0; border: 0; border-radius: 6px;
+  background: none; color: var(--accent); font: 400 14px/20px var(--font-ui); text-align: left; cursor: pointer;
+}
+.menuItem:hover, .menuItem:focus-visible { background: var(--surface-2); outline: none; }
+.menuIcon { flex: none; color: var(--accent); }
+.menuText { flex: 1; min-width: 0; }
+/* The explanation of a menu item on touch: a muted second line under the label (the same look as the More options description). */
+.menuTip { display: block; color: var(--muted); font: var(--type-caption); }
+.menuRow { display: flex; align-items: center; gap: 10px; }
+.menuRow > .menuItem { flex: 1; min-width: 0; }
+.menuTrailing { flex: none; display: flex; align-items: center; min-height: 20px; }
+/* The Pitch item: the blue second accent (the Schedule split), icon and text; muted with no product (it still opens Context). */
+.menuItem[data-tone='pitch'], .menuItem[data-tone='pitch'] .menuIcon { color: var(--split-blue); }
+.menuItem[data-muted] { opacity: 0.5; }
+
+/* ---------- Rewrite popover: prompt, thinking, diff ---------- */
+.popover { --pop-pad: 10px; display: flex; flex-direction: column; gap: 10px; width: 360px; max-width: calc(100vw - 16px); padding: var(--pop-pad); }
+/* One full-width divider, edge to edge of the popover, right after Accept/Reject: the padding is cancelled, not the gap. */
+.divider { height: 1px; margin: 4px calc(var(--pop-pad) * -1); background: var(--border-strong); }
+.decision { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* The Improve menu body: the Generate spacing, 12px between the field, the groups and the Pitch row; 6px from a heading to its chips. */
+.improveBody { display: grid; gap: var(--ai-popup-pad); }
+.improveGroup { display: grid; gap: var(--space-inline); }
+
+/* The thinking status: an accent brain that breathes, the label in full text colour (not muted). The accent tint is laid over an
+   opaque surface so the editor text beneath the pill is fully hidden (the same flat layer .btn-split:hover uses). */
+.thinking {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: var(--r-pill);
+  background: linear-gradient(var(--accent-dim), var(--accent-dim)), var(--surface);
+  color: var(--text); font: 500 13px/18px var(--font-ui);
+}
+.thinkingIcon { flex: none; color: var(--accent); animation: ai-pulse 1.2s ease-in-out infinite; }
+@keyframes ai-pulse { 50% { opacity: 0.4; } }
+
+/* The inline diff in place of the editor: original with a red highlight, the rewrite with a green one and a "+". */
+.diff { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; font: 400 17px/24px var(--font-ui); color: var(--text); }
+.diffLine { position: relative; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.removed { background: var(--error-dim); color: var(--text); box-shadow: 0 0 0 1px var(--error-dim); border-radius: 2px; }
+.added { background: var(--success-dim); color: var(--text); box-shadow: 0 0 0 1px var(--success-dim); border-radius: 2px; }
+.gutter { position: absolute; left: -18px; top: 0; color: var(--success); font-weight: 700; }
+
+/* ---------- selection tip ---------- */
+.tip {
+  position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px;
+  transform: translateY(calc(-100% - 6px)); border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-pop); font: 500 13px/1 var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.tip:hover { background: var(--surface-2); }
+.tip > svg { flex: none; color: var(--accent); }
+.kbd { color: var(--muted-2); font: 500 12px/1 var(--font-ui); }
+
+/* Phones (≤640px): the Rewrite popover is as wide as its content (no stretching), chips in two natural-width columns,
+   Accept/Reject in one row, scrolls past 60vh. The side margin is the dash page gutter (16px, globals.css ≤640px). */
+@media (max-width: 639px) {
+  .popover { --pop-pad: 8px; width: max-content; max-width: calc(100vw - 32px); max-height: 60vh; overflow-y: auto; gap: 8px; padding: var(--pop-pad); }
+  .decision { grid-template-columns: repeat(2, auto); gap: var(--space-inline); }
+  .chipGroup { gap: 4px; }
+  .chips { grid-template-columns: repeat(2, auto); gap: 4px; }
+  .chip { min-width: 0; min-height: 28px; padding: 3px 8px; gap: 4px; font-size: 12px; line-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .thinking { margin-top: 6px; padding: 5px 8px; font-size: 12px; line-height: 16px; }
+}

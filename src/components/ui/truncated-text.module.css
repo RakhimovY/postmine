@@ -1,0 +1,5 @@
+
+
+.text { white-space: nowrap; }
+:where(.text) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:where(.clamp) { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); }

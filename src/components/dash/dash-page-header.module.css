@@ -1,0 +1,74 @@
+
+
+
+/* Header: the title block. The gap below it is the section gap when no toolbar row follows (a toolbar row takes back to the rhythm token). */
+.header {
+  flex: none; min-width: 0; margin-bottom: calc(var(--dash-section-gap) - var(--dash-inset));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; row-gap: 8px;
+}
+.head { display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-width: 0; }
+.titleRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.header .title { margin: 0; font: var(--type-page); letter-spacing: normal; }
+.info { display: inline-flex; align-items: center; flex: none; }
+/* A1 (page actions): the right end of the title block, centred on title and subtitle. Wraps under the subtitle when it does not fit. */
+.headerEnd { display: flex; align-items: center; flex: none; flex-wrap: nowrap; gap: 8px; margin-left: auto; min-width: 0; }
+.headerEnd:empty { display: none; }
+.info:empty { display: none; }
+.subtitle {
+  margin: 0; color: var(--muted); font: var(--type-secondary);
+}
+
+/* The ONE toolbar row: the only sticky element of the page flow. Start (left) holds the page's tabs and filters, end
+   (right) its actions; both areas hide when empty, and the whole row hides when neither has content. */
+.toolbar {
+  position: sticky; top: 0; z-index: 15; flex: none; min-width: 0; box-sizing: border-box; height: var(--dash-toolbar-height);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 12px;
+  margin-bottom: calc(var(--dash-page-rhythm) - var(--dash-inset));
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+ 
+.header + .toolbar { margin-top: calc(var(--dash-page-rhythm) - var(--dash-section-gap)); }
+/* A title-less header (the panel keeps one for its header-end slot) takes no room: the toolbar starts at the page top, as on the website. */
+.header:not(:has(h1)) { display: none; }
+.header:not(:has(h1)) + .toolbar { margin-top: 0; }
+.toolbar:not([data-toolbar-tabs]):not(:has(> .toolbarStart:not(:empty))):not(:has(> .toolbarEnd:not(:empty))) { display: none; }
+.toolbarStart { display: flex; align-items: stretch; flex: 1 1 auto; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.toolbarStart:empty, .toolbarEnd:empty { display: none; }
+.toolbarEnd { display: flex; align-items: center; flex: none; flex-wrap: nowrap; gap: 8px; margin-left: auto; min-width: 0; }
+/* A toolbar that hosts a tab row (the shell sets data-toolbar-tabs in the same render that mounts the row): the start slot fills the
+   toolbar's height, so the row ends on the content edge and its underline lands on the toolbar's own border (see column-tabs). */
+.toolbar[data-toolbar-tabs] > .toolbarStart { align-self: stretch; }
+.toolbar[data-compact][data-toolbar-tabs] > .toolbarStart { flex: 1 1 100%; }
+/* Compact widths: the actions stack above the row and the row takes the full width, so the row sits on the toolbar's bottom edge. */
+.toolbar[data-compact][data-toolbar-tabs] > .toolbarEnd { order: -1; flex: 1 1 100%; justify-content: flex-start; margin-left: 0; }
+
+@media (max-width: 639px) {
+  /* Phone: one line in the same --dash-toolbar-height row (founder, change 41). The count shortens to the number before anything else. */
+  .toolbarEnd { gap: 6px; }
+  .headerEnd { gap: 6px; }
+  /* Phone: the start (left) holds one line too (CHANGE 71). Its one child shrinks inside the row and never wraps into the row below or under the end slot. */
+  .toolbarStart { flex-wrap: nowrap; gap: 6px; }
+  .toolbarStart > * { min-width: 0; flex: 0 1 auto; }
+}
+
+/* Compact toolbar (phone, or a desktop row that cannot hold its content; DashPage sets data-compact). R1: the start takes its own
+   full row only when it holds a tablist; without tabs the start and the end share ONE row that never wraps (start at the left, end
+   at the right, the shared ⋯ last), so a lone control never sits on a row of its own. R2: the sticky row owns its gap: the rhythm
+   token is its bottom margin, below the divider, so the first body element is never under or touching the toolbar. */
+.toolbar[data-compact] { height: auto; min-height: var(--dash-toolbar-height); flex-wrap: wrap; align-items: center; row-gap: 8px; margin-bottom: var(--dash-page-rhythm); }
+/* The header's icon-only triggers (⋯) take the same 32px box as the Filters trigger; a placed box, not a glyph-sized button. */
+.trigger { flex: none; width: 32px; height: 32px; }
+.toolbar[data-compact] .toolbarStart { flex: 0 0 auto; flex-wrap: wrap; }
+.toolbar[data-compact] .toolbarStart:has(> [role='tablist']) { flex: 1 1 100%; }
+/* A compact tab row fills the toolbar's start side; ColumnTabs owns its own split (equal columns on phone, hugging labels on desktop). */
+.toolbar[data-compact] .toolbarStart [role='tablist'] { flex: 1 1 100%; }
+.toolbar[data-compact] .toolbarEnd { flex: 1 1 auto; min-width: 0; margin-left: auto; justify-content: flex-end; flex-wrap: wrap; }
+.toolbar[data-compact]:not(:has(> .toolbarStart > [role='tablist'])) .toolbarEnd { flex-wrap: nowrap; }
+.toolbar[data-compact]:has(> .toolbarStart > [role='tablist']) .toolbarEnd { flex: 1 1 100%; margin-left: 0; justify-content: flex-start; }
+/* A page action is a wrapper with no box: its controls are the row's own items, pinned right when declared align="end". */
+.action { display: contents; }
+.action[data-dash-align='end'] > * { margin-left: auto; }
+.more { display: inline-flex; flex: none; }
+.toolbarEnd:not(:has(> .action[data-dash-align='end'])) .more { margin-left: auto; }
+/* Phone row with no tablist: the end group is packed to the right (count, sort, then the more menu) instead of the more menu pushing it. */
+.toolbar[data-compact]:not(:has(> .toolbarStart > [role='tablist'])) .toolbarEnd .more { margin-left: 0; }

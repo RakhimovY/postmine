@@ -1,0 +1,73 @@
+
+
+
+/* The plan heading: the plan icon beside the name, sized by the heading's own font. */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tool-gap);
+  margin: 0;
+  font: var(--type-label);
+  color: var(--text);
+}
+
+/* Feature list: one indent level for every row; the icon column is fixed, the text wraps beside it. The
+   icon box is one line tall, so it sits on the first text line and never overlaps the text. */
+.features {
+  display: grid;
+  gap: var(--space-field);
+  margin: 0;
+  padding: var(--space-row) 0 0;
+  border-top: var(--border-hairline) solid var(--border);
+  list-style: none;
+  font: var(--type-meta);
+  color: var(--text);
+}
+
+/* A feature list whose card draws the rule above it (Account > Billing: one rule under the title row across the card). */
+.unruled {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* A scheduled change or an end date on a card: the warning tone, so a pending state is not missed (founder round 12b). */
+.scheduled {
+  margin: 0;
+  font: var(--type-secondary);
+  color: var(--warning);
+}
+
+/* A payment failure on a card: the error token, same type as the scheduled line (founder round 12l). */
+.failure {
+  margin: 0;
+  font: var(--type-secondary);
+  color: var(--error);
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-tool-gap);
+}
+
+.featureIcon {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+.featureText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-tool-gap);
+  min-width: 0;
+}
+
+/* The tagline under the plan name: caption type, muted, one line group that wraps inside the card. */
+.tagline {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--muted);
+}

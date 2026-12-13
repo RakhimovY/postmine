@@ -1,0 +1,39 @@
+
+
+.row { display: flex; align-items: stretch; min-width: 0; box-shadow: inset 0 -1px 0 var(--border); }
+/* A row inside a page toolbar draws no line: the toolbar's own 1px bottom border is the one line. The row moves down one pixel by paint
+   (no layout change), so its underline lands on that border. */
+:global([data-dash-page-toolbar]) > .row { box-shadow: none; transform: translateY(1px); }
+.tabs { position: relative; display: flex; align-items: stretch; align-self: flex-end; flex: 0 1 auto; min-width: 0; min-height: 44px; }
+.tab {
+  position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; align-self: stretch;
+  min-width: 0; margin: 0; padding: 0 var(--space-gap); border: 0; background: transparent; color: var(--muted);
+  font: var(--type-tab); white-space: nowrap; cursor: pointer; transition: color 200ms;
+}
+.tab:first-child { margin-left: calc(-1 * var(--space-gap)); }
+.tab:hover { color: var(--text); }
+.tab[aria-selected='true'] { color: var(--text); font-weight: 600; }
+.tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.tab:disabled { cursor: default; }
+.count { font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; width: 26px; height: 14px; margin-left: 6px; border-radius: 4px; vertical-align: middle; }
+/* icon-only tab: the glyph is centred; the accessible name is the tab's aria-label. */
+.icon { display: flex; }
+.leadingIcon { display: flex; flex: none; margin-inline-end: var(--space-field); }
+.underline { position: absolute; left: var(--space-gap); right: var(--space-gap); bottom: 0; height: 3px; background: var(--accent); }
+/* scroll: a wider tab set scrolls inside the row; each tab keeps its own width (the posts list tabs, and a phone row that falls back). */
+.scroll { flex: 1 1 auto; overflow-x: auto; }
+.scroll > .tab { flex: none; }
+.trailing { display: flex; align-items: center; flex: 0 1 auto; gap: 8px; min-width: 0; margin-left: auto; }
+@media (max-width: 639px) {
+  .tabs { min-height: 40px; }
+  .tab { height: auto; }
+  /* Phone, up to four tabs: equal columns, each label centred, the underline under the whole tab. */
+  .equal { flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr)); }
+  .equal > .tab { width: 100%; margin-left: 0; padding: 0 var(--space-gap); }
+  .equal .underline { left: 0; right: 0; }
+  /* Phone with controls on the row: the controls stack above the tabs, so the tabs keep the row's bottom edge and its line. */
+  .withTrailing { flex-direction: column; gap: 8px; }
+  .withTrailing > .tabs { align-self: stretch; flex: none; width: 100%; }
+  .withTrailing > .trailing { order: -1; width: 100%; margin-left: 0; }
+}

@@ -1,0 +1,208 @@
+
+
+
+/*
+ * Every OWNER of a decoration - the region, and the standalone wrappers that render a placeholder
+ * or a refresh chip themselves - needs two things: the positioning context its out-of-flow
+ * decoration is measured against, and a stacking context so a residual pushed behind the content
+ * (`z-index: -1`) cannot escape into the surface around it.
+ */
+.region,
+.owner {
+  position: relative;
+  isolation: isolate;
+}
+
+/*
+ * The 120ms fade. A transition, deliberately, not a keyframe animation: when a response lands
+ * mid-fade the element's target opacity flips and the browser eases back from WHEREVER it is, so
+ * the indicator never reaches full visibility and never restarts. A keyframe would replay.
+ *
+ * `@starting-style` is what lets the entrance happen in ONE render: the element mounts with its
+ * target opacity already set and the browser animates it from the starting value, so the hook
+ * needs no second "now become opaque" render for the transition to have something to animate.
+ *
+ * `.fade` is the fade ALONE, with no geometry of its own, so a consumer that owns its own layout -
+ * a Calendar grid cell, the chat's typing dots, a button's spinner - takes exactly the shared
+ * timing and nothing else. `.placeholder` and `.refresh` are that fade PLUS their own
+ * placement; a button's spinner is the global `::before`, re-timed by `.action` below.
+ */
+.fade,
+.placeholder,
+.refresh {
+  opacity: 0;
+  transition: opacity var(--post-loading-fade, 120ms) var(--ease-out);
+}
+
+.fade[data-loading-fade='in'],
+.placeholder[data-loading-fade='in'],
+.refresh[data-loading-fade='in'] {
+  opacity: 1;
+}
+
+@starting-style {
+  .fade[data-loading-fade='in'],
+  .placeholder[data-loading-fade='in'],
+  .refresh[data-loading-fade='in'] {
+    opacity: 0;
+  }
+}
+
+/*
+ * Two geometry rules, both absolute requirements of the contract:
+ *
+ * 1. A RESIDUAL decoration - one whose request has settled and which is only finishing its fade -
+ *    never occupies layout and never sits ON TOP of the ready content. It is taken out of the flow
+ *    and placed BEHIND the region's content (`z-index: -1`, kept inside the region by
+ *    `isolation`), so nothing shifts when it goes and no ready text is covered while it fades. It
+ *    never hit-tests. No content wrapper is introduced for this - a wrapper would change every
+ *    consumer's flex/grid rhythm.
+ * 2. The background-REFRESH decoration is non-layout for its ENTIRE lifetime, not only while
+ *    fading: it is anchored in the region's top-right corner, outside the readable card column, so
+ *    a slow refresh cannot add a row at 150ms and remove it at settlement, and in a grid it
+ *    consumes no cell.
+ */
+.placeholder,
+.refresh {
+  pointer-events: none;
+}
+
+.placeholder[data-loading-fade='out'] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+/* Reduced motion: a stable decoration. Present, full strength, no fade and no shimmer - and it
+   leaves at settlement rather than lingering, so it can never be a residual in the layout. */
+.fade[data-loading-fade='static'],
+.placeholder[data-loading-fade='static'],
+.refresh[data-loading-fade='static'] {
+  opacity: 1;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade,
+  .placeholder,
+  .refresh {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/*
+ * The background-refresh indicator: small, local, and OUT OF FLOW from the first frame to the
+ * last. Anchored to the region's trailing top corner, where no card content is read.
+ */
+.refresh {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 60%;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- one card placeholder geometry ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  width: var(--post-skeleton-avatar, 40px);
+  height: var(--post-skeleton-avatar, 40px);
+  border-radius: 50%;
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name {
+  width: 42%;
+  height: 12px;
+}
+
+.meta {
+  width: 26%;
+  height: 10px;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.copy > span {
+  height: 11px;
+}
+
+/* The last copy line is short, exactly like a real paragraph's last line. */
+.copy > span:last-child {
+  width: 62%;
+}
+
+/*
+ * The media block reserves a KNOWN height, so the ready image lands in the space the placeholder
+ * already held and the card does not jump. The surface supplies the tiles; this owns the grid and
+ * the reserved size of each one.
+ */
+.media {
+  display: grid;
+  grid-template-columns: var(--post-skeleton-media-columns, repeat(2, minmax(0, 1fr)));
+  gap: var(--post-skeleton-media-gap, 8px);
+  min-width: 0;
+}
+
+.media > span {
+  height: var(--post-skeleton-media-height, 112px);
+  border-radius: var(--r-input);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.metric {
+  width: 64px;
+  height: 10px;
+}
+
+.action {
+  width: 82px;
+  height: 30px;
+  border-radius: 7px;
+}

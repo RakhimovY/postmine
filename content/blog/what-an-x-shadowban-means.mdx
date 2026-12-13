@@ -1,0 +1,153 @@
+---
+title: "What an X shadowban means and how to investigate a reach drop"
+description: What people mean by an X shadowban, what X's published code and Help Center say about limited visibility, which checks you can run yourself, and why third-party shadowban tests cannot prove much.
+slug: what-an-x-shadowban-means
+topic: Reach
+publishedAt: "2026-11-09"
+updatedAt: "2026-11-09"
+author: yerkebulan-rakhimov
+draft: false
+takeaways:
+  - Shadowban is a word people use for several different things. X's own documents describe visibility limits, not a single switch.
+  - "Check the facts you can see: search visibility, account status, your Under the Hood report if you have it, and your own analytics."
+  - A third-party shadowban test sees one check from one place. It cannot prove what every viewer saw.
+  - Reach drops can have several overlapping causes. Change one variable and compare over a fixed window before you conclude anything.
+faq:
+  - q: "Is there such a thing as a shadowban on X?"
+    a: "X's published material describes visibility filtering and label-based limits, and it does not describe a single shadowban switch. The word is useful as a description of a drop you cannot explain, not as a name for a specific mechanism."
+  - q: "Can a third-party tool confirm that I am shadowbanned?"
+    a: "Not on its own. A tool can check one visible signal from one location. The visibility rules read the viewer, the labels and the account, so one checker cannot represent what every follower or non-follower saw."
+  - q: "How do I know whether my posts are limited in search?"
+    a: "Search for a distinctive sentence from one of your posts while signed in, then while signed out in a private window. Compare the results, and check the account protection and email confirmation settings that X's search help page lists."
+  - q: "Should I change my posting pattern because my reach dropped?"
+    a: "Not in a hurry. Check the facts first, then change one variable at a time over a fixed window. Large changes made in a panic make the next drop harder to explain."
+---
+
+Keith Coleman's August 2026 post quotes "Am I shadowbanned?" among the questions people ask. The phrase describes a feeling: a post that used to reach people now reaches almost nobody, and the creator cannot see why. The phrase is useful for describing that feeling. It is much less useful as a diagnosis, because it bundles several different causes under one name and implies a single switch that someone turned off.
+
+This guide separates what X has published about limited visibility from what people infer, lists the checks you can run yourself, and explains why a third-party shadowban test cannot settle the question on its own. It also gives a step-by-step method for investigating a reach drop, so you can change the right variable instead of changing everything at once.
+
+For the free checkers and what each one says it tests, see [X shadowban test tools](/en/blog/x-shadowban-test-tools).
+
+<Note>The fastest way to stop a reach panic is to write down the three facts you can check today.</Note>
+
+<Figure src="/blog/what-an-x-shadowban-means/infographic.webp" alt="Flat vector infographic with four stages, Check settings, Search twice, Read the label file, Compare over a window, with the banner Fix the facts before the theory" />
+
+## What X has said about visibility
+
+X's own public material does not describe a shadowban as a named mechanism. It describes visibility in a more specific way. On August 13, 2026, Keith Coleman, X's VP of Product, posted that the company was giving the public more transparency into the algorithm. His post quoted questions people ask, and he quoted them directly: ["Am I shadowbanned?" "Is X fair?" "Why am I seeing this post?"](https://x.com/kcoleman/status/2087952961045414211) The post says the company wants the public to be able to answer these questions themselves.
+
+The published ranking code describes the mechanism behind those questions. The repository README says that ranking sets the order of posts, but that whether a post can be shown at all is decided separately, by a system called visibility filtering. It lists four answers that system can give for each post and viewer: allow, notice, interstitial, and drop. A notice attaches a notice to the post. An interstitial puts the post behind a tap-through screen. A drop removes the post from the feed. The README states that the rules read labels attached to posts and accounts, and also read whether the viewer blocks, mutes or follows the author.
+
+That last point is easy to miss. The visibility rules are applied per viewer. The same post can be allowed to a follower and dropped for a non-follower, because some rules only drop a post when it is a recommendation from an account the viewer does not follow. The README gives spam caught at high recall as an example of such a rule. This is one of the reasons a single shadowban test cannot describe what everyone saw.
+
+<Timeline items={[{ date: "Aug 13, 2026", title: "Code release and the Under the Hood tool", href: "https://x.com/kcoleman/status/2087952961045414211" }, { date: "Aug 14, 2026", title: "Note that weights scale predicted probabilities, not counts", href: "https://github.com/xai-org/x-algorithm#august-14th-2026" }, { date: "Sep 18, 2026", title: "Reports show legal-compliance visibility limits by country", href: "https://github.com/xai-org/x-algorithm#september-18th-2026" }]} />
+
+The timeline shows the three dated changes that bear on visibility. The first is the release itself, with the Under the Hood tool. The second is the note about weights, which matters because people often read a weight as a count. The third adds legal-compliance limits to the reports, which means some visibility limits are tied to a country and a legal demand, not to your behaviour.
+
+## What the Under the Hood report can tell you
+
+Under the Hood is the official tool that shows some of your visibility history. According to [TechCrunch's report on the release](https://techcrunch.com/2026/08/13/x-open-sources-its-ranking-algorithm-letting-users-see-if-theyve-been-shadowbanned/), in August the tool sat on an Under the Hood page in settings, and users who had posted 10 or more times over the past month could download aggregate statistics as a JSON file. The file shows whether labels were applied to the account or its posts during the past calendar month. TechCrunch also reports that the first pilot was limited to accounts at least a year old. [Roboin's September 27 update](https://roboin.io/article/en/2026/09/27/what-is-xs-under-the-hood-how-to-use-the-official-shadowban-checker/) says X announced on September 19 (JST) that all users who meet the eligibility requirements can now use the tool, and that "Earlier versions of Under the hood only let you download a file in JSON format." X has since added a readable report on the page.
+
+The README adds that since September 18, 2026, the reports include whether an account or post was limited for legal compliance, and in which country. The README describes the Under the Hood report. If you are eligible, that report is direct official evidence you can get. It does not give you a reach number, a score or a per-viewer breakdown, and you should read it as a list of labels for a month, not as an explanation of one post.
+
+<Stats items={[{ value: 10, label: "Posts in the past month to qualify for the Under the Hood download", href: "https://techcrunch.com/2026/08/13/x-open-sources-its-ranking-algorithm-letting-users-see-if-theyve-been-shadowbanned/" }, { value: 4, label: "Answers visibility filtering can give a post for a viewer: allow, notice, interstitial, drop", href: "https://github.com/xai-org/x-algorithm" }, { value: 3, label: "Post-selection filters that remove posts after ranking, per the README", href: "https://github.com/xai-org/x-algorithm" }]} />
+
+## The visible causes you can check
+
+Some reasons a post does not appear in search are visible from your own account. X's [Help Center page on search](https://help.x.com/en/using-x/x-search-not-working) lists common reasons that posts, hashtags or accounts may not appear in search results, including protected posts, an account without a confirmed email address, and content that the safe search setting filters. If one of those applies, the cause is in your settings, not in a hidden penalty. X's [search rules and restrictions page](https://help.x.com/en/rules-and-policies/x-search-policies) says that when an account is filtered from search, its followers still receive its updates. So a drop in search does not mean the followers stopped seeing you.
+
+Check these before anything else. Is the account protected? Is the email address confirmed? Has the safe search setting changed? Is the post's content one that a filter is likely to catch? None of these explains every drop, but each one takes a minute to rule out, and each one is a fact you can change.
+
+## A method for investigating a reach drop
+
+The method below is the one I use when a number falls. It is slow on purpose, because a fast answer is usually a wrong answer.
+
+<Steps>
+
+1. **Write down the drop in numbers.** Note the impressions and engagements for the same weekdays over the last four to six weeks, not only the last post. A single weak post is not a drop.
+2. **Check the account facts.** Confirm protection, email confirmation and the safe search setting. Note any change you made in the same period.
+3. **Check search visibility from two places.** Search for a distinctive sentence from one of your posts while signed in, then do the same signed out in a private window. A post that appears only when signed in is a useful clue. Do not draw a conclusion from one search.
+4. **Read your Under the Hood file if you have one.** Look only for labels in the past calendar month. If none are listed, that is evidence about labels, not about your topic or timing.
+5. **List the other causes.** Timing, topic, the day of the week, a change in your format, a wave of similar posts from others, and simple variance across a small sample. Write each one next to the evidence for and against it.
+6. **Change one variable and compare.** Post one format change over a fixed window, keep the rest steady, and compare with the same weekdays before the change.
+
+</Steps>
+
+The last step is easy to skip. A reach drop is easy to explain after the fact, and it is hard to test before. A fixed window with one change is a fair way to separate a real effect from the noise of a small account.
+
+## A table of symptoms and what they can mean
+
+The table below pairs what you see with the causes it can point to, and with the check that separates them. A symptom rarely points to one cause, so use the table to narrow the list, not to pick a winner.
+
+<Table caption="Reach symptoms, possible causes and the check that separates them" head={["What you see", "Possible causes", "The check that separates them"]} rows={[["Posts vanish from search but reach followers", "Search-specific filtering, protected settings, a sensitive-content setting", "Signed-in and signed-out search, plus the account settings page"], ["One post reaches almost nobody", "Timing, topic, a weak hook, a link, or a filter on that post", "Compare with three similar posts from the same weekday"], ["Everything drops for weeks", "A change in format or frequency, a change in your audience mix, or a visibility label", "The analytics window, the change log, and the Under the Hood file if you have it"], ["Replies stop getting responses", "The conversations you joined changed, or your replies got shorter or more generic", "Your own reply history, not your reach"], ["A third-party checker says you are limited", "The checker tested one signal from one place", "Repeat the test from a second checker and a manual search; if they disagree, the checker is not the evidence"]]} />
+
+The table makes one point clear. Symptoms can have more than one possible cause, and the cheapest check is not always the most informative one. Start with the settings, because they are quick to verify and easy to fix. Move to the analytics window next, and treat the label file as one piece of evidence among several.
+
+## What users report on Reddit
+
+Reddit threads are one more place where people describe the same symptoms. They are not evidence about X's systems, and each account below is one user's experience.
+
+One thread on r/twitterhelp describes replies that disappear without notice. Its author, DG-ZTE16, writes that "my comments are hidden on every post I comment on", and says they had received no message from the platform about rules, reports or suspension ([r/twitterhelp, 2026-08-06, by DG-ZTE16](https://www.reddit.com/r/twitterhelp/comments/1vh1ado/ghostbans_shadowbans_and_all_that_stuff_is/)). That is the symptom people call a ghost ban. It is worth checking against your replies page.
+
+A second thread argues that waiting does nothing. The author cites Grok for the claim that "inactivity does not remove reply visibility limits", and then lists behaviours to avoid, such as mass replies and generic one-liners ([r/twitterhelp, 2026-07-20, by Mooorgan_69](https://www.reddit.com/r/twitterhelp/comments/1v1khb8/if_youre_shadowbanned_on_x_doing_nothing_wont_fix/)). I could not confirm the Grok claim from X's pages. The list of behaviours is worth reading, because several of them overlap with the rules on automated and repeated replies.
+
+A third report describes a review path. After a temporary label appeared in the app, the author clicked a notice, requested a review, and says X removed the label a few minutes later ([r/twitterhelp, 2026-08-14, by ConsciousMaterial230](https://www.reddit.com/r/twitterhelp/comments/1voijdl/xs_opensource_algorithm_and_ghost_bans/)). The author adds that they had already submitted an EU/DSA inquiry before the notice appeared, and says "I can't prove that caused the review option to surface". They also say they do not think every shadowban has the same cause or fix. That matches the point of this article: a temporary label is a specific, checkable thing, and one report is one case, not a rule.
+
+Some reports describe restrictions that did not lift with time. One user says each new account they created was banned within days of the first interaction, even after leaving the account untouched for two to three weeks ([r/twitterhelp, 2026-11-05, by Research-Rare](https://www.reddit.com/r/twitterhelp/comments/1xof5jp/you_basically_cannot_into_x_right_now_as_a_new/)). A commenter in the same thread warns that rotating accounts can get a device or IP limited. That is a claim about security systems that I cannot verify, and I would not build a plan around it.
+
+Reading these threads together, the reports describe different routes out. One author says a review removed a label ([r/twitterhelp, 2026-08-14, by ConsciousMaterial230](https://www.reddit.com/r/twitterhelp/comments/1voijdl/xs_opensource_algorithm_and_ghost_bans/)). In that same thread, a commenter, u/New_Flatworm7318, writes "My first ban expired after exactly 30 days". A commenter, u/chaotic_loverrr, in the thread by Mooorgan_69 writes that a restriction "got fixed after almost 12 days break from any activity" ([r/twitterhelp, 2026-07-20, by Mooorgan_69](https://www.reddit.com/r/twitterhelp/comments/1v1khb8/if_youre_shadowbanned_on_x_doing_nothing_wont_fix/)). The original poster in another thread, TheCryptoCat75, writes that "7 days isn't folklore. It's a number sitting in a config file" ([r/twitterhelp, 2026-08-28, by TheCryptoCat75](https://www.reddit.com/r/twitterhelp/comments/1w0mk2d/i_dug_through_xs_opensourced_algo_code_looking/)). I checked the README's notable updates and did not find that number, so I treat it as unverified.
+
+The [X Help Center page on search](https://help.x.com/en/using-x/x-search-not-working) lists reasons a post may not appear in search results, including protected posts, an unconfirmed email, safe-search filtering and relevance. Check those before you assume a limit. Those reasons concern search results, so they do not by themselves explain a drop in the timeline. The [view counts page](https://help.x.com/en/using-x/view-counts) says that any logged-in view counts wherever the post was seen, so compare views only within the same window. Keep a note of the date you first noticed the change, so that its timing can be compared with the reports.
+
+## Why a third-party shadowban test cannot settle it
+
+Third-party shadowban tests are popular because they promise a yes or no. They can check one signal, such as whether a post appears in a search from one location at one moment. They cannot check the per-viewer rules that the README describes, because those rules read the viewer's own blocks, mutes and follows, and they read labels that are not published. A checker that says "limited" has seen one view. A checker that says "fine" has seen one view too.
+
+The research question is simple: what did the people who should have seen your post actually see? A third-party test cannot answer that, and neither can a single manual search. Your own analytics, read over a fixed window and compared with similar posts, is closer to the answer, because it counts the viewers you really had. If you run a checker, treat its result as one data point, and run a second check before you act on it.
+
+Be careful with any claim that a tool has confirmed a penalty. Visibility rules can apply to a post, an account, or a country, and some are tied to legal demands that the README says are now shown in the reports. A tool with no access to those records cannot confirm them.
+
+## Common mistakes in a reach investigation
+
+- **Treating shadowban as a diagnosis.** The word is a description. Name the specific check that failed.
+- **Changing everything at once.** A new topic, a new format and a new posting time in the same week tell you nothing about any of them.
+- **Reading one post as a verdict.** A single weak post is common. Compare several posts over the same window.
+- **Trusting a single test.** Two tests from different places, plus a manual search, give you a better picture than one checker.
+- **Ignoring your own settings.** Protection, email confirmation and the safe search setting are the cheapest causes to rule out.
+- **Posting more to recover.** More posts in a panic usually add noise and repeat the problem. Fix the facts first.
+
+## Edge cases that change the reading
+
+Some drops have a plain explanation. A post about a news event can reach many people in a day and then fall quickly, which can happen without any limit. Check the date and the topic before you treat a drop as unusual.
+
+A reach drop after a change of account status, such as a new protection setting or a changed email address, is a sign to check the settings first. If you are eligible, the Under the Hood report can show labels applied for legal compliance, so check that file when a drop follows a legal notice in your country.
+
+## How to keep a record during a suspected restriction
+
+A restriction is easier to judge when you have a record. Before you change anything, write down the date you first noticed the drop, the last change you made to your account, and the posts or replies you published in the seven days before it. Keep the numbers you can see in the analytics window, and note which ones you could not see. If you later request a review, the record shows what you did and when.
+
+Keep the record short. A spreadsheet with one row per day is enough: posts published, replies published, impressions for the replies, and any notice that appeared in the app. The point is to test the hypothesis that a particular behaviour is the cause, not to collect every number. When the same pattern repeats over several weeks, the record is the evidence that separates a bad week from a limit.
+
+Do not treat the record as proof of anything. It shows what happened to your account, and it cannot show what X's systems decided. Its value is that it lets you compare a suspected cause with the timing of the drop, and that it stops you from changing five things at once and learning nothing.
+
+## Where PostMine fits
+
+PostMine does not check whether an account is limited, and it does not claim to. What it gives you is your own numbers in one place. Analytics shows your account's trends, and you can import an X account_overview CSV to load past days. That is the data for the method above: a fixed window, compared with the same weekdays, with the changes you made written down. Home shows your own posts that outperform, which helps you see whether a drop is across the account or limited to a topic.
+
+<ProductCta>Use Analytics to compare your posts over a fixed window before you change anything. PostMine does not check shadowban status, and it does not promise to restore reach.</ProductCta>
+
+If a product tells you it can confirm a shadowban with certainty, ask it to show the method and the data it used. A claim that cannot name its inputs is not evidence.
+
+<Sources checked="2026-11-09">
+
+- [X post by Keith Coleman, August 13, 2026 (transparency and "Am I shadowbanned?")](https://x.com/kcoleman/status/2087952961045414211)
+- [GitHub: xai-org/x-algorithm README (visibility filtering, Under the Hood, September 18, 2026 update)](https://github.com/xai-org/x-algorithm)
+- [TechCrunch: X open sources its ranking algorithm (Under the Hood eligibility and pilot)](https://techcrunch.com/2026/08/13/x-open-sources-its-ranking-algorithm-letting-users-see-if-theyve-been-shadowbanned/)
+- [Roboin, What is X's "Under the hood"? (September 27, 2026 update)](https://roboin.io/article/en/2026/09/27/what-is-xs-under-the-hood-how-to-use-the-official-shadowban-checker/)
+- [X Help Center: Help with X search (reasons posts may not appear in search)](https://help.x.com/en/using-x/x-search-not-working)
+- [X Help Center: About search rules and restrictions](https://help.x.com/en/rules-and-policies/x-search-policies)
+- [X Help Center: view counts (views count logged-in views on any surface)](https://help.x.com/en/using-x/view-counts)
+- [PostMine docs: Analytics and CSV import](https://postmine.tech/en/docs)
+
+</Sources>
