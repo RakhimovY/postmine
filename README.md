@@ -20,14 +20,14 @@
 
 **Start a thread in Chrome, finish it on the web, then schedule it from the same queue. Track performance or connect your AI agent through MCP.**
 
-PostMine is free software with no PostMine subscription when you self-host it. Your provider costs are separate and come from the services you connect: an X data provider or the official X API for reads, AI keys, and X's own API charges for your app. The hosted app at [postmine.tech](https://postmine.tech) has its own plans. You stay the editor: nothing publishes without your approval or your schedule.
+PostMine is free software with no PostMine subscription when you self-host it. Your provider costs are separate and come from the services you connect: TwitterAPI.io for reads, the official X API for author analysis, AI keys, and X's own API charges for your app. The hosted app at [postmine.tech](https://postmine.tech) has its own plans. You stay the editor: nothing publishes without your approval or your schedule.
 
 ## How people use it
 
 - **Chrome.** Keep editing a draft in Chrome with the PostMine extension.
 - **Write.** Open **Create a post** to draft in **Compose**. Drafts save as you type. For a line or a selection, **Improve writing with AI** suggests a rewrite, and you accept or reject it.
 - **Schedule.** Pick the next free slot or a time. Scheduled posts wait in Queue until they are due.
-- **Analyze.** X Analytics shows your stored posts and how they performed, by day, with search. Self-hosted, it needs the separate X data provider.
+- **Analyze.** X Analytics shows your stored posts and how they performed, by day, with search. Self-hosted, it needs TwitterAPI.io.
 - **MCP.** Connect an MCP client on the same computer. A read-only key lets it view your workspace. A read and write key also lets it save drafts and preview Queue times.
 
 ## Quick start
@@ -51,8 +51,8 @@ Next steps:
 
 - **Connect X.** Signing in with X needs your own X app. Create it in the X Developer Console, then run `pnpm selfhost:configure x`. The [local X app setup](docs/self-hosting.md#optional-local-x-app) lists the callback URLs.
 - **Choose a read source.** After you sign in, choose a read source for your connected account. The dashboard and onboarding open only after that choice. Both options can charge you. Choose **Sign out** if you do not want paid reads.
-  - **Separate X data provider (TwitterAPI.io).** Used for imports and X Analytics. Run `pnpm selfhost:configure twitterapi` to enter your key and a daily credit cap.
-  - **X API.** Uses your X app and is used only for author analysis, one public handle per request in MCP or Chat. It runs no automatic imports. Run `pnpm selfhost:configure official` to set a daily USD cap. X can charge your app for each profile and post returned.
+  - **TwitterAPI.io (separate X data provider).** Required for X Analytics, Mentions, Feeds and imports. Run `pnpm selfhost:configure twitterapi` to enter your key and a daily credit cap.
+  - **Official X API.** Uses your X app and covers only author analysis, one public handle per request in MCP or Chat. It cannot run Analytics, Mentions or Feeds, and it runs no automatic imports. Run `pnpm selfhost:configure official` to set a daily USD cap. X can charge your app for each profile and post returned.
 - **Drafts.** Choose **Create a post**, write in **Compose**, and choose **Draft** when you are ready. Your edits save to **Drafts** as you type.
 - **Publishing (opt-in).** Local publishing is off by default. Before you turn it on, stop jobs, check **Scheduled**, and review overdue posts first, because the next publish tick can send them at once. Then run `pnpm selfhost:configure publish`, enter `1` at the hidden prompt, and run `pnpm selfhost:up`. To turn it off, run `pnpm selfhost:configure publish --remove` and then `pnpm selfhost:up`.
 - **Scheduler.** Scheduled posts go out only while `pnpm selfhost:jobs` runs. Start it in its own terminal after you have checked Queue and overdue posts. See [local jobs](docs/local-jobs.md).
@@ -73,8 +73,8 @@ Optional [chat](docs/self-hosting.md#chat-with-your-own-provider) and [Soniox di
 | X access | Sign in with X | Your own X app, plus a read source you choose |
 | Composer, Drafts and Queue | Yes | Yes |
 | Publishing to X | Yes | Off until you turn it on |
-| X Analytics | Yes | Needs the separate X data provider |
-| Mentions and Feeds | Yes | Needs a paid read source |
+| X Analytics | Yes | Needs TwitterAPI.io |
+| Mentions and Feeds | Yes | Needs TwitterAPI.io |
 | Chrome extension | Yes | Build and load it locally |
 | MCP | Yes | Local key on `localhost`, read-only unless you allow writes |
 | AI writing | Included in plan credits | Your own provider keys |
