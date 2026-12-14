@@ -113,7 +113,8 @@ describe('public marketing paths', () => {
     ['/en/', '/en'],
     ['/en/pricing', '/en/pricing'],
     ['/en/blog', '/en/blog'],
-    ['/en/blog/x-bio-ideas', '/en/blog/x-bio-ideas'],
+    ['/en/blog/x-bio-ideas', '/en/blog'],
+    ['/en/blog/john-smith', '/en/blog'],
     ['/en/docs/agents', '/en/docs/agents'],
     ['/en/twitter-roast', '/en/twitter-roast'],
     ['/en/x-circle', '/en/x-circle'],
@@ -128,6 +129,7 @@ describe('public marketing paths', () => {
     '/en/login',
     '/en/blog/My_Post',
     '/en/blog/a/b',
+    '/en/blog/john.smith',
     '/en/docs/agents/x',
     '/api/posts',
     '/pricing',
@@ -179,7 +181,7 @@ describe('revocation and client navigation', () => {
     ga4.sync();
     expect(pageViews()).toHaveLength(2);
     expect(pageViews()[1][2]).toEqual({
-      page_location: 'https://postmine.tech/en/blog/x-bio-ideas',
+      page_location: 'https://postmine.tech/en/blog',
       page_referrer: GA4_ORIGIN,
     });
   });
@@ -206,29 +208,63 @@ describe('sanitization', () => {
     expect(sent).not.toContain('someone@example.com');
     expect(sent).not.toContain('abc123');
     expect(sent).not.toContain('inbox');
+    expect(sent).not.toContain('mail.example');
     expect(sent).not.toContain('?');
     expect(sent).toContain('https://postmine.tech/en/pricing');
-    expect(sent).toContain('https://mail.example.org');
+    expect(sent).toContain(`"page_referrer":"${GA4_ORIGIN}"`);
   });
 
-  it('sends safe UTM values as campaign fields and drops the rest', () => {
+  it('keeps only allowlisted UTM values and drops every other value', () => {
     expect(
-      campaignFields('?utm_source=x_twitter&utm_medium=social&utm_campaign=launch.v1&utm_term=secret&utm_content=bio'),
-    ).toEqual({ campaign_source: 'x_twitter', campaign_medium: 'social', campaign_name: 'launch.v1' });
-    expect(campaignFields('?utm_source=me@example.com&utm_medium=' + 'a'.repeat(65))).toEqual({});
-    expect(campaignFields('?utm_source=two%20words')).toEqual({});
+      campaignFields('?utm_source=x&utm_medium=social&utm_campaign=selfhost_queue&utm_term=secret&utm_content=bio'),
+    ).toEqual({ campaign_source: 'x', campaign_medium: 'social', campaign_name: 'selfhost_queue' });
+    expect(campaignFields('?utm_source=reddit&utm_medium=referral')).toEqual({
+      campaign_source: 'reddit',
+      campaign_medium: 'referral',
+    });
   });
 
-  it('sends campaign fields with the page view when UTMs are present', () => {
-    const { ga4, gtag } = fixture({ search: '?utm_source=producthunt&utm_campaign=spring' });
+  it.each([
+    'utm_source=john.smith',
+    'utm_medium=john.smith',
+    'utm_campaign=john.smith',
+    'utm_source=me@example.com',
+    'utm_source=X',
+    'utm_source=x%20',
+    'utm_campaign=selfhost_queue2',
+    'utm_campaign=launch',
+    'utm_medium=' + 'a'.repeat(65),
+  ])('drops the disallowed identifier in %s', (query) => {
+    expect(campaignFields(`?${query}`)).toEqual({});
+    expect(JSON.stringify(campaignFields(`?${query}`))).not.toContain('john');
+  });
+
+  it('sends allowlisted campaign fields with the page view and no others', () => {
+    const { ga4, gtag } = fixture({ search: '?utm_source=x&utm_campaign=john.smith' });
     ga4.sync();
-    expect(gtag).toHaveBeenCalledWith('set', 'campaign_source', 'producthunt');
-    expect(gtag).toHaveBeenCalledWith('set', 'campaign_name', 'spring');
+    expect(gtag).toHaveBeenCalledWith('set', 'campaign_source', 'x');
+    expect(gtag).not.toHaveBeenCalledWith('set', 'campaign_name', expect.anything());
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain('john');
+  });
+
+  it('drops arbitrary blog slugs and referrer identifiers', () => {
+    const { ga4, gtag } = fixture({
+      pathname: '/en/blog/john-smith',
+      referrer: 'https://john.smith.example/profile',
+    });
+    ga4.sync();
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain('john');
+    expect(gtag).toHaveBeenCalledWith('set', 'page_location', 'https://postmine.tech/en/blog');
+    expect(gtag).toHaveBeenCalledWith('set', 'page_referrer', GA4_ORIGIN);
   });
 
   it.each([
     ['https://news.ycombinator.com/item?id=1', 'https://news.ycombinator.com'],
-    ['http://blog.example.com/post#top', 'http://blog.example.com'],
+    ['http://www.github.com/x#y', 'https://github.com'],
+    ['https://www.reddit.com/r/saas?utm=1', 'https://reddit.com'],
+    ['https://john.smith.example/profile', GA4_ORIGIN],
+    ['https://mail.google.com/mail/u/0', GA4_ORIGIN],
+    ['http://blog.example.com/post#top', GA4_ORIGIN],
     ['', GA4_ORIGIN],
     ['not a url', GA4_ORIGIN],
     ['javascript:alert(1)', GA4_ORIGIN],
@@ -251,7 +287,7 @@ describe('content security policy', () => {
 
 describe('load order and ads', () => {
   it('sets the sanitized page fields before config, with signals and ads off in config', () => {
-    const { ga4, gtag } = fixture({ search: '?utm_source=x_twitter', referrer: 'https://news.ycombinator.com/item?id=1' });
+    const { ga4, gtag } = fixture({ search: '?utm_source=x', referrer: 'https://news.ycombinator.com/item?id=1' });
     ga4.sync();
     const order = gtag.mock.calls.map(([cmd, a]) => (cmd === 'set' ? `set:${String(a)}` : String(cmd)));
     expect(order.indexOf('js')).toBe(0);

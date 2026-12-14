@@ -37,13 +37,18 @@ export function isGa4MeasurementId(id: string | undefined): id is string {
   return typeof id === 'string' && MEASUREMENT_ID_RE.test(id);
 }
 
-/** Public marketing routes only, with the locale segment. Dynamic ids are limited to blog slugs. */
+/** Public marketing routes only, with the locale segment. Blog posts are all reported as the blog index. */
 const MARKETING_PATH_RE =
-  /^\/en(?:\/(?:blog(?:\/[a-z0-9-]+)?|changelog|docs(?:\/agents)?|pricing|privacy|terms|legal|x-circle|twitter-roast))?$/;
+  /^\/en(?:\/(?:blog|changelog|docs(?:\/agents)?|pricing|privacy|terms|legal|x-circle|twitter-roast))?$/;
+const BLOG_POST_RE = /^\/en\/blog\/[a-z0-9-]+$/;
 
-/** The sanitized path for an allowlisted marketing page, or null. Query and hash never reach here. */
+/**
+ * The sanitized path for an allowlisted marketing page, or null. Query and hash never reach here, and
+ * a blog slug is an arbitrary identifier, so every post is reported as /en/blog.
+ */
 export function marketingPath(pathname: string): string | null {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (BLOG_POST_RE.test(path)) return '/en/blog';
   return MARKETING_PATH_RE.test(path) ? path : null;
 }
 
@@ -64,30 +69,55 @@ export function clickEventName(href: string): 'login_intent' | 'self_host_click'
   return null;
 }
 
-const UTM_VALUE_RE = /^[A-Za-z0-9_.-]{1,64}$/;
-const UTM_FIELDS = {
-  utm_source: 'campaign_source',
-  utm_medium: 'campaign_medium',
-  utm_campaign: 'campaign_name',
-} as const;
+/**
+ * Exact allowlists. A value outside its list is dropped, so personal or made-up identifiers never reach
+ * GA4. Add a value here only when a real campaign uses it.
+ */
+const UTM_ALLOWLIST: Readonly<Record<string, { field: string; values: readonly string[] }>> = {
+  utm_source: {
+    field: 'campaign_source',
+    values: ['x', 'twitter', 'reddit', 'hackernews', 'github', 'linkedin', 'producthunt', 'newsletter', 'google', 'bing', 'duckduckgo'],
+  },
+  utm_medium: { field: 'campaign_medium', values: ['social', 'referral', 'organic', 'cpc', 'email'] },
+  utm_campaign: { field: 'campaign_name', values: ['selfhost_queue'] },
+};
 
-/** Campaign fields from safe utm_source, utm_medium and utm_campaign values only. Anything else is dropped. */
+/** Campaign fields from the allowlisted utm_source, utm_medium and utm_campaign values only. Anything else is dropped. */
 export function campaignFields(search: string): Record<string, string> {
   const params = new URLSearchParams(search);
   const fields: Record<string, string> = {};
-  for (const [utm, field] of Object.entries(UTM_FIELDS)) {
+  for (const [utm, { field, values }] of Object.entries(UTM_ALLOWLIST)) {
     const value = params.get(utm);
-    if (value && UTM_VALUE_RE.test(value)) fields[field] = value;
+    if (value !== null && values.includes(value)) fields[field] = value;
   }
   return fields;
 }
 
-/** The referrer as scheme and host only. Empty, invalid or same-site referrers become our own origin. */
+/** Known referrer sites by exact host (a leading www. is ignored). */
+const REFERRER_HOSTS: ReadonlySet<string> = new Set([
+  'x.com',
+  'twitter.com',
+  't.co',
+  'reddit.com',
+  'news.ycombinator.com',
+  'github.com',
+  'linkedin.com',
+  'producthunt.com',
+  'google.com',
+  'bing.com',
+  'duckduckgo.com',
+]);
+
+/**
+ * The referrer reduced to https and a known host. Anything else, including our own site, empty or
+ * invalid referrers, becomes our own origin, so unknown referrer identifiers are never sent.
+ */
 export function referrerOrigin(referrer: string): string {
   try {
     const url = new URL(referrer);
-    if ((url.protocol === 'https:' || url.protocol === 'http:') && url.origin !== GA4_ORIGIN) {
-      return url.origin;
+    const host = url.hostname.replace(/^www\./, '');
+    if ((url.protocol === 'https:' || url.protocol === 'http:') && REFERRER_HOSTS.has(host)) {
+      return `https://${host}`;
     }
   } catch {
     // no referrer or not a URL
