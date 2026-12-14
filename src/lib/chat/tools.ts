@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { tool, type ToolSet } from 'ai';
 import { z, ZodError } from 'zod';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { isXSendDisabled } from '@/lib/services/x-publish-mode';
 import { mcpErrorOf, mcpInvalidArguments } from '@/lib/mcp/errors';
 import { mcpRegistry } from '@/lib/mcp/registry';
 import type { McpCall, McpToolRegistration } from '@/lib/mcp/tools';
@@ -275,7 +276,7 @@ async function runRegistered(call: McpCall, reg: McpToolRegistration, rawArgs: u
       (state.deferred ??= []).push({ type: 'data-card', data: { tool: reg.name, result: { show: 'analytics', period: String((args as { period?: unknown }).period ?? '30d') } } });
     }
     // The card shows the snapshot this answer read, so the number the answer states and the card's number are one value.
-    if (CREDIT_READS.has(reg.name)) (state.deferred ??= []).push({ type: 'data-card', data: { tool: reg.name, result: { show: 'credits', snapshot: creditSnapshotOf(reg.name, result) } } });
+    if (!isSelfHostOriginPair() && CREDIT_READS.has(reg.name)) (state.deferred ??= []).push({ type: 'data-card', data: { tool: reg.name, result: { show: 'credits', snapshot: creditSnapshotOf(reg.name, result) } } });
     return boundedResult(result);
   } catch (error) {
     const mapped = error instanceof ZodError ? mcpInvalidArguments(error.issues) : mcpErrorOf(error);
@@ -323,7 +324,7 @@ export function showTopPosts(call: McpCall, emit: ChatEmit, state: ChatToolState
 /** The model's tools for one turn: every registry tool but `confirm`, plus the two UI-only tools. */
 export function chatTools(call: McpCall, emit: ChatEmit, state: ChatToolState): ToolSet {
   const tools: ToolSet = {};
-  const selfHost = isSelfHostOriginPair();
+  const sendDisabled = isXSendDisabled();
   for (const reg of mcpRegistry(call)) {
     if (reg.kind === 'confirm' || reg.kind === 'execute') continue;
     // A direct write the chat offers only as its preview and Confirm pair (the pair is in the registry, see confirmed-action.ts).
@@ -337,7 +338,7 @@ export function chatTools(call: McpCall, emit: ChatEmit, state: ChatToolState): 
   // The reply drafts of this answer: each reply box of a mention or reply-target card opens with its draft (the user sends it).
   // The posts the answer names, as their cards (ids from this turn's reads). A list the answer does not name is not shown.
   tools.show_posts = tool({
-    description: selfHost
+    description: sendDisabled
       ? 'Show cards only for the posts your answer names, by post_id from this turn’s results. Never show a whole list.'
       : 'Show the posts your answer is about as their cards, by post_id from this turn\'s results. Show only the posts you name in the answer (the best one, the ones to reply to, the ones to schedule); never a whole list.',
     inputSchema: z.object({ post_ids: z.array(z.string().min(1).max(64)).min(1).max(10) }),
@@ -360,7 +361,7 @@ export function chatTools(call: McpCall, emit: ChatEmit, state: ChatToolState): 
     },
   });
   tools.draft_replies = tool({
-    description: selfHost
+    description: sendDisabled
       ? 'Write one short reply draft per post shown in a card, using its post_id, only when asked. This fills the reply boxes. Sending replies is disabled locally.'
       : 'Write the reply drafts the user asked for: one short reply per post shown in a card (post_id from its result). Each fills that post\'s reply box; nothing is sent until the user presses Reply.',
     inputSchema: z.object({ drafts: z.array(z.object({ post_id: z.string().min(1).max(64), text: z.string().min(1).max(500) })).min(1).max(10) }),

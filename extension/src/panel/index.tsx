@@ -1,3 +1,4 @@
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { createRoot } from 'react-dom/client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
@@ -39,7 +40,7 @@ import type { DashNavItem } from '../../../src/components/dash/dash-app-shell';
 import { PORTAL_HREF, type BillingSnapshot } from '../../../src/components/billing/billing-state';
 import { setBillingRefresh, setCheckoutNavigation } from '../../../src/components/billing/leave-site';
 
-const BILLING_PAGES: Readonly<Record<string, true>> = { account: true, billing: true, pricing: true };
+const BILLING_PAGES: Readonly<Record<string, true>> = isSelfHostOriginPair() ? {} : { account: true, billing: true, pricing: true };
 // Install before React commits/effects: the content script hands off at iframe load.
 const handshake = Promise.withResolvers<MessagePort>();
 let parentPort: MessagePort | null = null;
@@ -138,6 +139,7 @@ function Panel() {
   // A tab mounts on its first open and then stays mounted but hidden: its drafts and scroll survive a switch.
   const [mounted, setMounted] = useState<ReadonlySet<PanelTabId>>(() => new Set<PanelTabId>(['composer']));
   const selectTab = useCallback((id: PanelTabId) => {
+    if (isSelfHostOriginPair() && (id === 'billing' || id === 'pricing')) id = 'account';
     setTab(id);
     selectPanelAddress(id);
     setMounted((previous) => previous.has(id) ? previous : new Set(previous).add(id));
@@ -325,7 +327,7 @@ function Panel() {
   return <AiCreditUsageProvider key={signedOwner?.id ?? ''} initialSnapshot={null} onHostNavigate={hostNavigate} refusalPresentation="banner" refreshRevision={signedOwner ? billingRevision : null}>
   <main data-app-scope data-app-theme={theme} className="extension-panel" data-overlay={overlay || undefined}>
     <PanelTabRow signedIn={signedIn} active={tab} onSelect={selectTab}
-      credits={signedOwner ? <CreditsPill identity={signedOwner} onUpgrade={() => selectTab('pricing')} /> : null}
+      credits={signedOwner && !isSelfHostOriginPair() ? <CreditsPill identity={signedOwner} onUpgrade={() => selectTab('pricing')} /> : null}
       account={signedIn && owner ? <AccountMenu identity={owner} theme={theme} onAccount={() => selectTab('account')} onBilling={() => selectTab('billing')} onUpgrade={() => selectTab('pricing')} onTheme={setTheme} onLogOut={logOut} /> : null} />
     {tab === 'composer' && restoredTab && !showComposer && (status === null || setupPending || composerReady) ? <ComposerStartupSkeleton /> : null}
     {status !== null && !signedIn ? <section className="extension-auth-screen">

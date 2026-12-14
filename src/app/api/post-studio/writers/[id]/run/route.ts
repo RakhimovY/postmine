@@ -5,6 +5,7 @@ import { logError, logEvent } from '@/lib/log';
 import { resolveStudioDay } from '@/lib/post-studio/day';
 import { RUN_COLUMNS, RUN_WRITER_COLUMNS, runWriterRun, toStudioRun, type RunWriter } from '@/lib/post-studio/runner';
 import type { StudioRunRow } from '@/lib/post-studio/repo';
+import { generalAiReady } from '@/lib/selfhost-jobs';
 import { createAdminSupabase } from '@/lib/services/supabase';
 import { resolveStudioScope } from '../../../_lib';
 
@@ -32,6 +33,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       .eq('id', id.data).eq('workspace_id', scope.workspaceId).eq('user_id', scope.userId).is('deleted_at', null).maybeSingle();
     if (found.error) throw new Error(`studio writer read failed: ${found.error.message}`);
     if (!found.data) return Response.json({ error: 'not_found' }, { status: 404 });
+    if (!generalAiReady()) return Response.json({ error: 'studio_unavailable' }, { status: 503 });
     const writer = found.data as RunWriter & { posts_per_run: number };
     const inserted = await admin.from('studio_runs').insert({
       user_id: scope.userId, writer_id: writer.id, kind: 'writer', status: 'running',

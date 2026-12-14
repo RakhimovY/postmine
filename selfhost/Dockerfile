@@ -8,14 +8,15 @@ RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 # Never send an installation's keys to the builder. Next inlines public values.
 RUN NEXT_PUBLIC_ORIGIN=http://localhost:3004 NEXT_PUBLIC_SUPABASE_URL=http://localhost:54364 \
+    NEXT_PUBLIC_KLIPY_API_KEY=POSTMINE_LOCAL_KLIPY_PLACEHOLDER \
     NEXT_PUBLIC_SUPABASE_ANON_KEY=POSTMINE_LOCAL_ANON_PLACEHOLDER pnpm build && \
-    rm -rf .next/cache && grep -rlF --include='*.js' POSTMINE_LOCAL_ANON_PLACEHOLDER .next/static .next/server > anon-files
+    rm -rf .next/cache && grep -rlF --include='*.js' -e POSTMINE_LOCAL_ANON_PLACEHOLDER -e POSTMINE_LOCAL_KLIPY_PLACEHOLDER .next/static .next/server > public-files
 RUN rm -rf node_modules && pnpm install --prod --offline --frozen-lockfile --ignore-scripts
 
 FROM base
 ENV NODE_ENV=production PORT=3004
 COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json /app/next.config.ts /app/tsconfig.json /app/anon-files /app/selfhost/start.mjs ./
+COPY --from=build /app/package.json /app/next.config.ts /app/tsconfig.json /app/public-files /app/selfhost/start.mjs ./
 COPY --from=build /app/src/lib/csp.ts /app/src/lib/klipy-hosts.ts /app/src/lib/posthog-shared.ts /app/src/lib/posthog-sourcemaps.ts ./src/lib/
 COPY --from=build /app/src/i18n ./src/i18n
 COPY --from=build /app/public ./public

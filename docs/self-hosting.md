@@ -25,9 +25,9 @@ No Vercel account, provider key or environment export is needed.
 
 * Keep **`.env.selfhost.local`** in a separate encrypted store from the data backup.
   It contains the only copy of the generated secrets. Keep it out of images, build contexts, logs and support requests.
-* **`extension/config.local.json`** supplies the unpacked extension with just `websiteOrigin`, `supabaseOrigin`
-  and `anonKey`. The extension build reads it directly. It needs no server environment.
-* Both startup commands check these files on every start. Existing files stay byte-for-byte intact.
+* **`extension/config.local.json`** supplies the unpacked extension with `websiteOrigin`, `supabaseOrigin`,
+  `anonKey` and optional public `klipyApiKey`. The extension build reads it directly. It needs no server environment.
+* Both startup commands check these files on every start. Setup refreshes the extension file only when the public GIF key changes.
 
 ## Optional local X app
 
@@ -59,6 +59,8 @@ pnpm selfhost:configure x --file /private/path/to/x.env
 
 To remove both entries, run `pnpm selfhost:configure x --remove`. This edits only
 `.env.selfhost.local` and leaves existing account connections and the original input file alone.
+Removing the pair pauses publishing but keeps the opt-in. Before restoring the pair,
+[review due posts](#publishing-to-x) or remove the opt-in first.
 Setup, configuration and startup reject partial, empty or duplicate entries and
 [Compose interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)
 in assignments. Restore a valid private file before retrying.
@@ -115,22 +117,38 @@ requires confirmation or sign out.
 
 ## Publishing to X
 
-On the standard local setup (`http://localhost:3004` with Supabase at
-`http://localhost:54364`), you cannot schedule or reschedule posts directly,
-publish to X or send native replies. Connecting X or choosing a paid read
-source does not enable sending. The local publisher skips queued work and
-never simulates a successful send.
+Local X publishing is **off by default** on new installs and upgrades.
+Connecting X or selecting a paid read source does not enable sending. While off,
+you can save drafts, preview times and unschedule posts. PostMine skips queued
+work and refuses sends, retries and direct scheduling without simulating success.
+Replies you write in an X window are separate.
 
-You can still write and edit drafts, preview times and unschedule posts.
-A preview does not reserve a slot. If you try to publish, retry a send,
-or directly schedule or reschedule a post, PostMine tells you that sending is disabled.
-The editor keeps your text. Save a draft before leaving if you want to keep it.
-A reply you write in an X window is separate from sending through PostMine.
+**Stop jobs and check Scheduled before enabling or restoring publishing.**
+The next publish tick can send older due posts immediately, including restored
+posts. Compare them with X and unschedule anything already sent or uncertain.
+Never retry an uncertain send. X may charge your app for real requests.
+
+Configure [your X app](#optional-local-x-app), connect the intended account
+and check its publish permission. In the project root run
+`pnpm selfhost:configure publish` and enter `1` at the hidden prompt.
+This saves `SELFHOST_X_PUBLISH_ENABLED=1` in the private `.env.selfhost.local`.
+For unattended setup, use `--file PATH` with just that assignment in a regular
+`0600` file. Run `pnpm selfhost:up` to apply the change.
+
+The web server can now send real posts, threads, media and native replies,
+retry failed sends, and schedule or reschedule posts. The local extension uses
+the same server. MCP with write access can use `schedule_one` directly.
+MCP and Chat can confirm a batch after preview. For scheduled delivery, run
+[local jobs](local-jobs.md) with `pnpm selfhost:jobs`. The runner uses the
+same web setting automatically. Compose alone starts no timer.
+
+To disable sending, stop jobs, run `pnpm selfhost:configure publish --remove`
+and then `pnpm selfhost:up`. This leaves scheduled posts in place.
 
 **Changing weekly Queue slots can move scheduled posts to new times**, including
 posts restored from a backup. Only unclaimed posts in the current project that
 are still scheduled and linked to a slot more than two minutes in the future
-on the old schedule can move. Nothing is sent locally. After a restore, keep
+on the old schedule can move. After a restore, keep
 jobs off and complete the [restore checks](#restore-or-roll-back) **before
 editing any slots**.
 
@@ -144,7 +162,7 @@ editing any slots**.
 
 For suggested times from `queue_get`, display `localAt` and its label as given,
 including seconds. Never pass `localAt` to `times`. For `schedule_preview`, use
-`next_slots` or specify a time on a whole minute. This preview cannot schedule a post.
+`next_slots` or specify a time on a whole minute. The preview alone does not reserve a slot.
 
 ## Optional X data key
 
@@ -316,7 +334,7 @@ read credits. A page opened after the redirect can issue a separate request that
   and retry, topic feed discovery and Authors writers need both. The primary topic
   embedding model uses the same general key.
 
-Standard Compose supplies no general model key for these jobs. The checks establish
+Configure [general AI](#general-ai-and-gif-search) separately. The checks establish
 configuration only. They neither validate a key with the provider nor confirm funds.
 A blocked start uses no attempt, first free run or refresh unit. After the first choice, saved profiles, cards
 and cached reads remain available. Blocked voice and onboarding work can appear
@@ -741,8 +759,8 @@ print expanded Compose configuration, or distribute a running container's filesy
 
 | Consumer | Required inputs and routing |
 | --- | --- |
-| Browser | `NEXT_PUBLIC_ORIGIN` is `http://localhost:3004` for both pages and `/api`. `NEXT_PUBLIC_SUPABASE_URL` is `http://localhost:54364`. The [image](../selfhost/Dockerfile) builds with those fixed addresses and a placeholder. [Startup](../selfhost/start.mjs) fills it with the installation's public `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the container. |
-| Web server | The three browser inputs plus `SUPABASE_SERVICE_ROLE_KEY`, `CREDENTIALS_ENCRYPTION_KEY` and `CRON_SECRET` reach the server at runtime. Web and Auth receive the [optional X app pair](#optional-local-x-app). Only web receives the optional [Chat keys](#chat-with-your-own-provider), [Soniox key](#dictation-with-soniox) and [X data key and limit](#optional-x-data-key). `PORT=3004` inside the container matches the host. Only web publishes ports, both on `127.0.0.1`. |
+| Browser | `NEXT_PUBLIC_ORIGIN` is `http://localhost:3004` for both pages and `/api`. `NEXT_PUBLIC_SUPABASE_URL` is `http://localhost:54364`. The [image](../selfhost/Dockerfile) builds with those fixed addresses and placeholders. [Startup](../selfhost/start.mjs) fills them with the public `NEXT_PUBLIC_SUPABASE_ANON_KEY` and optional `NEXT_PUBLIC_KLIPY_API_KEY` in the container. |
+| Web server | The browser inputs plus `SUPABASE_SERVICE_ROLE_KEY`, `CREDENTIALS_ENCRYPTION_KEY` and `CRON_SECRET` reach the server at runtime. Web and Auth receive the [optional X app pair](#optional-local-x-app). Only web receives the optional [general AI keys](#general-ai-and-gif-search), [Chat keys](#chat-with-your-own-provider), [Soniox key](#dictation-with-soniox) and [X data key and limit](#optional-x-data-key). `PORT=3004` inside the container matches the host. Only web publishes ports, both on `127.0.0.1`. |
 | API gateway | Share the web network namespace (`network_mode: service:web` on the gateway). Listen on 54364 and publish that port on loopback through `web`. This lets the server, browser and extension all reach the exact same public Supabase address. Route `/auth/v1`, `/rest/v1` and `/storage/v1` to their private services. Accept the generated anon and service role keys. |
 | Private callers | `SUPABASE_INTERNAL_URL` is `http://web:54364`. `POSTMINE_INTERNAL_URL` is `http://web:3004`. Jobs use the latter with `CRON_SECRET` as a bearer credential. Keep both internal addresses out of redirects, tokens and browser bundles. |
 | Database | Use `POSTGRES_HOST` (`db`), `POSTGRES_PORT` (`5432`) and `POSTGRES_PASSWORD` for local service connections. Keep the database private. Reuse the original password with its volume. |
@@ -766,25 +784,26 @@ background jobs are outside this local baseline.
 
 ### Local cron jobs
 
-Compose runs no scheduler. The [hosted schedule](../vercel.json) is shown for reference.
-The four eligible jobs use only the local database. The selector checks the current
-UTC minute and skips jobs already running. It never calls a route, retries a failure
-or replays missed minutes. It excludes paid work and [publishing](#publishing-to-x).
+Compose starts no scheduler. Run `pnpm selfhost:jobs` separately and see
+[local jobs](local-jobs.md) for options and the [hosted schedule](../vercel.json)
+for comparison. Review [publishing to X](#publishing-to-x) first.
+The optional `--analytics` flag needs the TwitterAPI key and credit cap.
+The optional `--writers` flag needs `OPENAI_API_KEY` on web. Both can incur charges.
 
 All ten GET routes require the server's `CRON_SECRET` as a bearer token.
 A missing or incorrect token returns HTTP 401. An unset server secret returns HTTP 500.
 
 | Route | Hosted time (UTC) | Local status | Effect of a failed or missed call |
 | --- | --- | --- | --- |
-| `/api/cron/publish` | Every minute | Disabled | Queued posts stay unsent. |
+| `/api/cron/publish` | Every minute | With local X publishing enabled | Due posts can go out on a later tick. |
 | `/api/cron/token-health` | Daily 06:00 | Eligible | No scan count. Account status stays unchanged. |
 | `/api/cron/x-circle-shares-purge` | Daily 04:00 | Eligible | Expired shares remain until a successful purge or save. |
-| `/api/cron/x-analytics` | Hourly at minute 00 | Excluded, may cost money | No hourly purge or refresh. |
+| `/api/cron/x-analytics` | Hourly at minute 00 | `--analytics`, may cost money | No hourly purge or refresh. |
 | `/api/cron/billing-reconcile` | Every 10 minutes | Excluded | No payment reconciliation. |
 | `/api/cron/spend-rollup` | Daily 01:30 | Eligible | A later successful call covers all pending complete UTC days. |
 | `/api/cron/post-library-refresh` | Monday 04:00 | Excluded | No weekly library update. |
 | `/api/cron/product-updates` | Daily 05:00 | Disabled | No daily website refresh. |
-| `/api/cron/post-studio-writers` | Every 5 minutes | Excluded, may cost money | No automatic draft generation. |
+| `/api/cron/post-studio-writers` | Every 5 minutes | `--writers`, may cost money | No automatic draft generation. |
 | `/api/cron/post-studio-retention` | Daily 03:15 | Eligible | Any remaining expired posts await cleanup. |
 
 ### Local rate limits
@@ -813,6 +832,38 @@ Authentication and each action's own credit and provider limits still apply. Wit
 gateway has no shared request pacing, author analysis lacks its 12-hour cache and
 My Replies can only use cached parent posts. Shared Post Audit provider limits, Redis locks and job
 flags also remain unavailable. The X account lease below uses Postgres independently.
+
+### General AI and GIF search
+
+After `pnpm selfhost:setup`, choose the features you want. Each command prompts
+without echoing the value and updates only its own field in `.env.selfhost.local`.
+
+| Command | Field | Use |
+| --- | --- | --- |
+| `pnpm selfhost:configure ai-openai` | `OPENAI_API_KEY` | General AI and embeddings, server only |
+| `pnpm selfhost:configure ai-google` | `GOOGLE_GENERATIVE_AI_API_KEY` | Optional generation fallback, server only |
+| `pnpm selfhost:configure klipy` | `NEXT_PUBLIC_KLIPY_API_KEY` | Public browser key for GIF search on web and in Chrome |
+
+Append `--file PATH` for a private mode 0600 file containing one unquoted
+`NAME=value` line, or `--remove` to clear that entry. Stop jobs before changes.
+Build the current image once with `pnpm selfhost:compose build web`. Run
+`pnpm selfhost:up` after each change. [Chat](#chat-with-your-own-provider)
+uses separate keys. The Account AI indicators cover Chat only.
+
+**Automatic calls can spend provider credits even with jobs stopped.** Set provider
+budgets before enabling AI. Opening Home, completing onboarding, preparing daily
+Studio drafts, learning tone and discovering feeds can send profile or post data
+to providers. Composer rewrites and manual writers can also incur charges. Existing
+[read permissions](#when-initial-work-can-start) and credit checks still apply.
+Without the primary key, local writers leave due slots and expired leases untouched.
+After restoring it, [`pnpm selfhost:jobs --writers`](local-jobs.md) can pick them up.
+Review due posts first if X publishing is enabled.
+
+Use only a dedicated **public** KLIPY key. Opening the picker sends requests
+and search terms directly to KLIPY. Without the key, search makes no request.
+After adding, changing or removing it, bypass the website cache and rebuild with
+`pnpm --dir extension build`, then reload the unpacked extension. For an extension
+build without starting web, run `pnpm selfhost:setup` first to refresh its public config.
 
 ### Chat with your own provider
 
@@ -851,7 +902,7 @@ always lists all five models. If the selected key is missing, the server returns
 
 Only the [web server](../selfhost/compose.web.yaml) receives these keys at runtime.
 Only a Chat turn on the exact localhost pair uses the selected provider's key.
-Compose leaves the general AI keys unset. Chat keys do not enable background AI,
+Chat keys do not enable background AI,
 tools' own model calls, rewrites, embeddings, DM assistance or voice input.
 
 **What leaves your machine.** The selected provider receives your message, recent
@@ -985,12 +1036,13 @@ when invoked, including readers that can call an external service without a key.
 | `SPEND_ADMIN_USER_IDS`, `PRODUCT_LINK_ENABLED` | Server requests. Admin spend and library access default to nobody. The product link switch in `dashboard-flags.ts` defaults off. |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Optional server-only pair from `pnpm selfhost:configure x`. In website mode it enables Supabase Auth's X provider and supplies direct X connection and token operations in `connections/x.ts` and `x-gateway/official.ts`. |
 | `TWITTERAPI_IO_KEY` | Hosted X reads only. Ignored on the local origin pair. |
+| `SELFHOST_X_PUBLISH_ENABLED` | Web only. Set to `1` for [real X publishing](#publishing-to-x). Absent by default. |
 | `SELFHOST_X_DAILY_USD_CAP` | Optional positive daily USD limit for [X API author analysis](#server-prerequisite-for-paid-reads). Web only, shared by all accounts, no default. |
 | `SELFHOST_TWITTERAPI_KEY`, `X_API_DAILY_CREDIT_CAP` | [Configure both](#optional-x-data-key) for web only. Local paid reads require owner confirmation and a daily limit on estimated credits. The global cap remains optional on hosted deployments. |
 | `REPLIES_PROVIDER_RUN_CREDIT_CAP`, `REPLIES_PROVIDER_DAILY_CREDIT_CAP`, `REPLIES_PROVIDER_MAX_INFLIGHT` | X reads. `x-gateway/ledger.ts` applies optional run and account caps. `replies/provider-sync.ts` controls concurrency. |
 | `THREADS_APP_SECRET` | Server requests. Retained deauthorization and deletion callbacks only. |
 | `SELFHOST_CHAT_OPENAI_KEY`, `SELFHOST_CHAT_GOOGLE_KEY` | Optional server keys for [local text Chat](#chat-with-your-own-provider). Only `chat/models.ts` reads the selected key. |
-| `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | Hosted Chat and general AI requests in `services/openai.ts` and `services/google.ts`. Local Compose passes neither key. |
+| `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | Hosted Chat and general AI requests in `services/openai.ts` and `services/google.ts`. Local Compose passes configured [general AI keys](#general-ai-and-gif-search) only to web at runtime. |
 | `SELFHOST_DICTATION_SONIOX_KEY` | Optional [local dictation](#dictation-with-soniox) key for web only. Account reports its presence. The session route uses it to request a temporary key. |
 | `SONIOX_API_KEY` | Hosted dictation only. `dictation/service.ts` mints a short-lived key for the browser. Local Compose leaves this unset. |
 | `TYPESAFE_API_KEY` | Post Audit evaluator. Live Post Audit requires unscoped X reads, which the local key cannot authorize. The local production build keeps Post Audit unavailable. |

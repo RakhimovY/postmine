@@ -1,6 +1,7 @@
 
 
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import '@/app/app.css';
 import { redirect } from '@/i18n/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -121,7 +122,7 @@ export default async function DashboardLayout({ children, params }: Props) {
    
   const [workspace, { row: billingRow, creditSnapshot }, xAccount, engageConsentAt, activeProject] = await Promise.all([
     workspaceRead,
-    readDashboardBilling({
+    isSelfHostOriginPair() ? { row: null, creditSnapshot: null } : readDashboardBilling({
       client: createAdminSupabase(),
       accountId: user.id,
       readRow: (effectiveEntitlement) => readBillingRow(user.id, { effectiveEntitlement }),

@@ -16,6 +16,7 @@ import { GET as analyticsOverview } from '@/app/api/x-analytics/overview/route';
 import { GET as analyticsSeries } from '@/app/api/x-analytics/series/route';
 import { GET as analyticsPosts } from '@/app/api/x-analytics/posts/route';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { isXSendDisabled } from '@/lib/services/x-publish-mode';
 import { COMPOSER_TABS } from '@/lib/composer-drafts/contract';
 import { studioPostStatusSchema, type StudioPost } from '@/lib/post-studio/contract';
 import type { StudioPage } from '@/lib/post-studio/posts';
@@ -115,18 +116,23 @@ export function tool<S extends z.ZodRawShape>(name: string, description: string,
 
 
 export function mcpTools(call: McpCall): McpToolRegistration[] {
+  const local = isSelfHostOriginPair();
+  const localAccess = { message: 'Self-hosted. No PostMine credits or subscription required. Provider charges and limits apply.' };
   return [
-    tool('credits_get', 'AI credit balance: monthly allowance and top-up credits.', {}, () =>
-      route(call, creditsSnapshot, '/api/credits/snapshot')),
-    tool('limits_get', 'AI credit balance, post and reply allowances, what each AI action costs in credits, and what is left today of the daily Feeds refreshes, Mentions syncs and X author analyses (each with its reset time, UTC midnight).', {}, async () => ({
-      credits: await route(call, creditsSnapshot, '/api/credits/snapshot'),
-      billing: await route(call, billingSnapshot, '/api/billing/snapshot'),
-      actionPrices: AI_ACTION_PRICES,
-      editLimits: AI_EDIT_LIMITS,
+    tool('credits_get', local ? localAccess.message : 'AI credit balance: monthly allowance and top-up credits.', {}, async () =>
+      local ? localAccess : route(call, creditsSnapshot, '/api/credits/snapshot')),
+    tool('limits_get', local ? 'Remaining daily Feeds, Mentions and author analysis limits.' : 'AI credit balance, post and reply allowances, what each AI action costs in credits, and what is left today of the daily Feeds refreshes, Mentions syncs and X author analyses (each with its reset time, UTC midnight).', {}, async () => ({
+      ...(local ? localAccess : {
+        credits: await route(call, creditsSnapshot, '/api/credits/snapshot'),
+        billing: await route(call, billingSnapshot, '/api/billing/snapshot'),
+        actionPrices: AI_ACTION_PRICES,
+        editLimits: AI_EDIT_LIMITS,
+      }),
       dailyLimits: { feedsRefreshes: await xRefreshDailyLeft('feeds', call.userId), mentionsSyncs: await xRefreshDailyLeft('mentions', call.userId),
         authorAnalyses: await xRefreshDailyLeft('authors', call.userId) },
     })),
-    tool('billing_get', 'Current plan, the other plans and their terms, and invoices.', {}, async () => {
+    tool('billing_get', local ? localAccess.message : 'Current plan, the other plans and their terms, and invoices.', {}, async () => {
+      if (local) return localAccess;
       const [plan, history] = await Promise.all([
         route(call, billingSnapshot, '/api/billing/snapshot'),
         route(call, polarHistory, '/api/polar/history'),
@@ -147,7 +153,7 @@ export function mcpTools(call: McpCall): McpToolRegistration[] {
       ...pageShape,
     }, (args) => route(call, composerDrafts, '/api/composer/drafts', { tab: args.tab, limit: args.limit, cursor: args.cursor })),
     tool('queue_get', isSelfHostOriginPair()
-      ? `Read weekly Queue slots. Offer only future freeSlots in the Queue timeZone, never UTC. ${LOCAL_SLOT_TIME_HINT} Times are for preview only. Direct scheduling, rescheduling and sending are disabled locally.`
+      ? `Read weekly Queue slots. Offer only future freeSlots in the Queue timeZone, never UTC. ${LOCAL_SLOT_TIME_HINT}${isXSendDisabled() ? ' Times are for preview only. Direct scheduling, rescheduling and sending are disabled locally.' : ' Use next_slot for schedule_one.'}`
       : 'Queue: your posting slots, the time zone and freeSlots, the next free slots (future only). Each freeSlot has localAt (its local time in timeZone, for schedule_one with that timeZone) and its label. Offer only freeSlots when you name a time. Scheduled posts are listed by posts_list with tab scheduled. Times are in the Queue time zone (timeZone); tell the user their local time, never UTC.', {}, async () => {
       const schedule = await route(call, queueSchedule, '/api/queue/schedule') as { schedule: { timeZone?: string } | null };
       // The free slots are read in the Queue's own zone: without it the answer's labels are UTC.

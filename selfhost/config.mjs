@@ -7,9 +7,13 @@ import {
 export const envPath = '.env.selfhost.local';
 export const providerFields = {
   official: ['SELFHOST_X_DAILY_USD_CAP'],
+  publish: ['SELFHOST_X_PUBLISH_ENABLED'],
   x: ['X_CLIENT_ID', 'X_CLIENT_SECRET'],
   openai: ['SELFHOST_CHAT_OPENAI_KEY'],
   google: ['SELFHOST_CHAT_GOOGLE_KEY'],
+  'ai-openai': ['OPENAI_API_KEY'],
+  'ai-google': ['GOOGLE_GENERATIVE_AI_API_KEY'],
+  klipy: ['NEXT_PUBLIC_KLIPY_API_KEY'],
   twitterapi: ['SELFHOST_TWITTERAPI_KEY'],
   soniox: ['SELFHOST_DICTATION_SONIOX_KEY'],
 };
@@ -84,6 +88,9 @@ export function parseEnv(text, source = envPath) {
       fail(source, `Supply ${fields.join(' and ')} using letters, digits or ._~+/=- only.`);
     }
   }
+  if (env.SELFHOST_X_PUBLISH_ENABLED !== undefined && env.SELFHOST_X_PUBLISH_ENABLED !== '1') {
+    fail('SELFHOST_X_PUBLISH_ENABLED', 'Enter 1 to enable sending or run pnpm selfhost:configure publish --remove.');
+  }
   const usd = env.SELFHOST_X_DAILY_USD_CAP;
   if (usd !== undefined && (!/^(?:\d+\.?\d*|\.\d+)$/.test(usd) || !Number.isFinite(Number(usd)) || Number(usd) <= 0)) {
     fail('SELFHOST_X_DAILY_USD_CAP', 'Supply a positive finite USD amount or run pnpm selfhost:configure official --remove.');
@@ -110,6 +117,10 @@ export function loadConfig(text) {
   }
 
   const env = parseEnv(text);
+  const browserKey = env.NEXT_PUBLIC_KLIPY_API_KEY;
+  if (browserKey && Object.entries(env).some(([name, value]) => name !== 'NEXT_PUBLIC_KLIPY_API_KEY' && value === browserKey)) {
+    fail('NEXT_PUBLIC_KLIPY_API_KEY', 'Use a separate public browser key.');
+  }
   for (const [key, value] of Object.entries(addresses)) {
     if (env[key] !== value) fail(key, 'Restore the local address from docs/self-hosting.md.');
   }

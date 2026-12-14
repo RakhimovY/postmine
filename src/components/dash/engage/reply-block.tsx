@@ -10,7 +10,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { useReplyMorph } from './reply-morph';
 import { useTranslations } from 'next-intl';
 import { Hint } from '@/components/ui/tooltip';
-import { isSelfHostOriginPair } from '@/lib/csp';
 import { dismissToast, notify } from '@/lib/toast';
 import { weightedLength } from '@/lib/platforms/weighted';
 import { xReplyIntentUrl } from '@/lib/platforms/x/web-intent';
@@ -471,10 +470,6 @@ export function ReplyBlock({ target, viewer, onAnswered, home }: { target: Reply
   };
   const reply = () => {
     if (!canReply) return;
-    if (transport === 'native' && isSelfHostOriginPair()) {
-      notify({ type: 'error', title: composerToast('xSendDisabled') });
-      return;
-    }
     withConsent('send', sendReply);
   };
   // CHANGE 76: the editor collapses on blur only when it is empty and no layer is open. Focus moving into this block or into a

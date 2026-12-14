@@ -1,3 +1,4 @@
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { z } from 'zod';
 import { POST as dailyEnsure } from '@/app/api/post-studio/daily/ensure/route';
 import { GET as writersList, POST as writerCreate } from '@/app/api/post-studio/writers/route';
@@ -191,7 +192,9 @@ export function mcpWriteTools(call: McpCall): McpToolRegistration[] {
       },
       ({ id }) => [id]),
 
-    writeTool(call, 'writer_run', 'Start a Post Studio run for one writer, the same as Run now in the app. The result gives the run id and the price per post (3 AI credits). The run uses credits as it writes each post; when credits run out the run ends, as in the app. Follow the run with run_get. At most 10 writer runs per key per hour.',
+    writeTool(call, 'writer_run', isSelfHostOriginPair()
+      ? 'Start a Post Studio writer with your configured provider. Follow it with run_get. At most 10 writer runs per key per hour.'
+      : 'Start a Post Studio run for one writer, the same as Run now in the app. The result gives the run id and the price per post (3 AI credits). The run uses credits as it writes each post; when credits run out the run ends, as in the app. Follow the run with run_get. At most 10 writer runs per key per hour.',
       { id: z.uuid().describe('Writer id from writers_list.') },
       async ({ id }) => {
         const limit = await rateLimit(RATE_LIMITS.mcpWriterRun, `key:${principalOf(call)}`);
@@ -199,11 +202,13 @@ export function mcpWriteTools(call: McpCall): McpToolRegistration[] {
         const started = await route(call, (request) => writerRun(request, { params: Promise.resolve({ id }) }),
           `/api/post-studio/writers/${id}/run`, {}, { method: 'POST' }) as { run: { id: string } };
         // Nothing is read after the run starts: once it has started, its id is always in the result.
-        return { response: { run: started.run, creditsPerPost: AI_ACTION_PRICES.postGenerate }, targetIds: [id, started.run.id] };
+        return { response: { run: started.run, creditsPerPost: isSelfHostOriginPair() ? 0 : AI_ACTION_PRICES.postGenerate }, targetIds: [id, started.run.id] };
       },
       ({ id }) => [id]),
 
-    writeTool(call, 'daily_posts_run', "Start today's Daily batch: four posts for your account, funded by PostMine (no credits). Returns the batch state: preparing, ready, waiting with a reason, or failed. Read the posts with studio_posts_list.",
+    writeTool(call, 'daily_posts_run', isSelfHostOriginPair()
+      ? "Start today's Daily batch using your configured provider. Read the posts with studio_posts_list."
+      : "Start today's Daily batch: four posts for your account, funded by PostMine (no credits). Returns the batch state: preparing, ready, waiting with a reason, or failed. Read the posts with studio_posts_list.",
       {},
       async () => {
         const batch = await route(call, dailyEnsure, '/api/post-studio/daily/ensure', {}, { method: 'POST', body: {} });

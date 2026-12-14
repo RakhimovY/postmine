@@ -3,6 +3,8 @@ import 'server-only';
 
 
 
+import { isSelfHostOriginPair } from '@/lib/csp';
+import { generalAiReady } from '@/lib/selfhost-jobs';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { readAiAdmissionContext } from '@/lib/ai-credits/entitlements';
@@ -84,9 +86,11 @@ export async function rewriteComposerText(input: {
   const trace = { requestId, selection: input.selection !== null };
   const admin = createAdminSupabase();
 
-  let entitlement: AiAdmissionContext;
+  if (!generalAiReady()) return unavailable;
+  const local = isSelfHostOriginPair();
+  let entitlement: AiAdmissionContext | null;
   try {
-    entitlement = await readAiAdmissionContext(admin, { accountId: input.userId });
+    entitlement = local ? null : await readAiAdmissionContext(admin, { accountId: input.userId });
   } catch {
     logWarn('composer-chat', 'rewrite_refused', { ...trace, stage: 'entitlement' });
     return unavailable;
@@ -113,14 +117,14 @@ export async function rewriteComposerText(input: {
     slot: 'composer_rewrite',
   };
   const quoted = quoteAiAction({ ...scope, operation: 'edit', fragment: passage,
-    policyVersion: entitlement.policyVersion, payloadFingerprint });
+    policyVersion: local ? 'selfhost' : entitlement!.policyVersion, payloadFingerprint });
   if (!quoted.ok) return quoted.error === 'scope_reduction_required'
     ? { ok: false, error: quoted.error } : unavailable;
-  const ledger = createAiCreditLedger(admin);
+  const ledger = local ? null : createAiCreditLedger(admin);
   let requestStartId: string | null = null;
   let refusal: RewriteOutcome | null = null;
   const beforeRequest = async (descriptor: ComposerModelDescriptor) => {
-    if (requestStartId) return;
+    if (!ledger || !entitlement || requestStartId) return;
     payloadFingerprint = composerModelPayloadFingerprint(descriptor);
     try {
       const reservation = await reserveComposerGeneration({
@@ -172,7 +176,11 @@ export async function rewriteComposerText(input: {
     logWarn('composer-chat', 'rewrite_failed', trace);
     return unavailable;
   }
-  if (!requestStartId) return unavailable;
+  const text = input.selection
+    ? input.text.slice(0, input.selection.start) + rewritten + input.text.slice(input.selection.end)
+    : rewritten;
+  if (local) return { ok: true, text };
+  if (!ledger || !requestStartId) return unavailable;
 
   try {
     await recordComposerProviderCalls({
@@ -195,8 +203,5 @@ export async function rewriteComposerText(input: {
     return unavailable;
   }
   logEvent('composer-chat', 'rewrite_generated', trace);
-  const text = input.selection
-    ? input.text.slice(0, input.selection.start) + rewritten + input.text.slice(input.selection.end)
-    : rewritten;
   return { ok: true, text };
 }

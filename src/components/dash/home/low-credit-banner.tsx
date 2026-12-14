@@ -3,6 +3,7 @@
 
 
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { lowCreditLevel } from '@/components/billing/billing-state';
@@ -19,7 +20,7 @@ export function LowCreditBanner() {
   const display = useBillingDisplay({ billing, snapshot: useLiveCreditSnapshot(creditSnapshot) });
   const [dismissed, setDismissed] = useState(false);
   const level = lowCreditLevel(display);
-  if (level === null || dismissed) return null;
+  if (isSelfHostOriginPair() || level === null || dismissed) return null;
   return (
     <section className={styles.banner} aria-label={t('label')} data-low-credit={level}>
       <p className={styles.title}>{level === 'zero' ? t('zeroTitle') : t('lowTitle')}</p>

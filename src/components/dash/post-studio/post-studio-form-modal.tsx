@@ -1,5 +1,6 @@
 'use client';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/modal';
@@ -253,7 +254,6 @@ export function WriterFormModal({ initial, prefill, contextAuthors = null, focus
     && (settings.aboutKind !== 'topic' || topicLength >= TOPIC_MIN)
     && (settings.aboutKind !== 'authors' || settings.authors.length > 0)
     && (settings.aboutKind === 'authors' || settings.shape !== 'popular' || settings.keywords.trim() !== '');
-  const credits = settings.postsPerRun * CREDITS_PER_POST;
   const zones = TIMEZONES.includes(settings.timezone) ? TIMEZONES : [settings.timezone, ...TIMEZONES];
 
   return (
@@ -321,7 +321,7 @@ export function WriterFormModal({ initial, prefill, contextAuthors = null, focus
               <OptionTile key={count} pressed={settings.postsPerRun === count} onClick={() => update({ postsPerRun: count })}>
                 <span className={styles.tile}>
                   <span className={styles.tileTitle}>{count}</span>
-                  <span className={styles.tileText}>{t('posts.credits', { credits: count * CREDITS_PER_POST })}</span>
+                  {!isSelfHostOriginPair() && <span className={styles.tileText}>{t('posts.credits', { credits: count * CREDITS_PER_POST })}</span>}
                 </span>
               </OptionTile>
             ))}
