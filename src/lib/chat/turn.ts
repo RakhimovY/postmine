@@ -375,7 +375,7 @@ async function admitTurn(input: TurnInput, release: () => Promise<void>): Promis
           recordTurnSpend(input.model, { userId: input.userId, workspaceId }, usage, outcome.failed, assistantId);
         }
         // A remix's answer ends with its real charge: the post's (charged in its own save) and this turn's settlement.
-        const remixLine = (state.used ?? []).includes('post_remix') ? remixCreditsLineOf(state.language, state.postCredits ?? 0, charged ?? 0) : '';
+        const remixLine = hosted && (state.used ?? []).includes('post_remix') ? remixCreditsLineOf(state.language, state.postCredits ?? 0, charged ?? 0) : '';
         const shown = [answer, remixLine].filter((line) => line !== '').join('\n\n');
         const stored: StoredPart[] = shown ? [{ type: 'text', text: shown }, ...parts] : parts;
         // A stop before any text or card leaves nothing to show: no empty answer is stored.

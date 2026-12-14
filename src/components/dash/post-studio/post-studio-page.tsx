@@ -1,5 +1,6 @@
 'use client';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Info, Pause, Pencil, PenLine, Play, ShieldCheck, Target, Trash2 } from 'lucide-react';
@@ -249,7 +250,7 @@ export function PostStudioPage() {
           <p className={feedsStyles.chooserDescription}>{t('empty.body')}</p>
           <div className={feedsStyles.chooserForm}>
             <Button variant="cta" className={feedsStyles.chooserPrimary} onClick={() => startNew('picker')}><MagicWand01Icon size={18} />{t('empty.start')}</Button>
-            <p className={styles.firstRun}>{t('empty.firstRun')}</p>
+            {!isSelfHostOriginPair() && <p className={styles.firstRun}>{t('empty.firstRun')}</p>}
             <div className={feedsStyles.chooserDivider}>{t('empty.divider')}</div>
             <ButtonSplit size="cta" className={feedsStyles.chooserPrimary} main={{ onClick: () => startNew('create'), children: <span>{t('empty.build')}</span> }} />
           </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import {
   createContext,
   useCallback,
@@ -155,7 +156,7 @@ export function AiCreditUsageProvider({
   const [notice, setNotice] = useState<RulesNotice>({ state: 'pending' });
   useEffect(() => {
     // Reply and DM tools have no rules modal. A relative notice request here would go to X.
-    if (location.origin === 'https://x.com') return;
+    if (isSelfHostOriginPair() || location.origin === 'https://x.com') return;
     const controller = new AbortController();
     void readCreditRulesNotice(controller.signal).then((next) => { if (!controller.signal.aborted) setNotice(next); });
     return () => controller.abort();
@@ -169,6 +170,7 @@ export function AiCreditUsageProvider({
    * describing the position this tab happened to boot with. `null` means UNMEASURED.
    */
   const refresh = useCallback(async (): Promise<AiCreditSnapshot | null> => {
+    if (isSelfHostOriginPair()) return null;
     const revision = ++refreshRevisionRef.current;
     try {
       const response = await fetch('/api/credits/snapshot', { cache: 'no-store' });

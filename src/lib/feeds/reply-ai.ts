@@ -4,6 +4,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
+import { generalAiReady } from '@/lib/selfhost-jobs';
 import { readAiAdmissionContext } from '@/lib/ai-credits/entitlements';
 import type { AiAdmissionContext } from '@/lib/ai-credits/entitlements';
 import { EDIT_ARTIFACT_CAP, editCredits, quoteAiAction } from '@/lib/ai-credits/quote';
@@ -237,17 +239,18 @@ async function runReplyAi(scope: RepliesScope, input: GenerateReplyInput | Impro
   load: (admin: SupabaseClient) => Promise<ReplyAiLoad>,
   plan: (context: ReplyAiContext) => ReplyPlan | Extract<ReplyAiOutcome, { ok: false }>): Promise<ReplyAiOutcome> {
   const admin = createAdminSupabase();
-  const ledger = createAiCreditLedger(admin);
+  if (!generalAiReady()) return { ok: false, error: 'reply_ai_unavailable' };
+  const ledger = isSelfHostOriginPair() ? null : createAiCreditLedger(admin);
   const owner = { accountId: scope.userId };
   const requestId = randomUUID();
-  let entitlement: AiAdmissionContext;
+  let entitlement: AiAdmissionContext | undefined;
   let context: ReplyAiContext;
   try {
     // Admission of the target comes first: nothing below runs for an unadmitted id.
     const loaded = await load(admin);
     if ('refusal' in loaded) return loaded.refusal;
     context = loaded.context;
-    entitlement = loaded.entitlement ?? await readAiAdmissionContext(admin, owner);
+    if (ledger) entitlement = loaded.entitlement ?? await readAiAdmissionContext(admin, owner);
   } catch {
     return { ok: false, error: 'reply_ai_unavailable' };
   }
@@ -265,7 +268,7 @@ async function runReplyAi(scope: RepliesScope, input: GenerateReplyInput | Impro
     slot: planned.slot,
   };
   const quoted = quoteAiAction({
-    policyVersion: entitlement.policyVersion, payloadFingerprint,
+    policyVersion: ledger ? entitlement!.policyVersion : 'selfhost', payloadFingerprint,
     ...(planned.quote ? { operation: 'edit' as const, fragment: planned.quote.fragment, ...planned.quote.scope }
       : { operation: 'reply_generate' as const }),
   });
@@ -274,7 +277,7 @@ async function runReplyAi(scope: RepliesScope, input: GenerateReplyInput | Impro
   let requestStartId: string | null = null;
   let refusal: ReplyAiOutcome | null = null;
   const beforeRequest = async (descriptor: ComposerModelDescriptor) => {
-    if (requestStartId) return;
+    if (!ledger || !entitlement || requestStartId) return;
     payloadFingerprint = composerModelPayloadFingerprint(descriptor);
     const reserved = await ledger.reserve(owner, { requestId, quote: { ...quoted.value, payloadFingerprint },
       dispatchEvidenceRef: null, leaseExpiresAt: new Date(Date.now() + 2 * COMPOSER_GENERATION_LEASE_MS).toISOString() });
@@ -307,6 +310,7 @@ async function runReplyAi(scope: RepliesScope, input: GenerateReplyInput | Impro
         failure = 'validation_failed';
         continue;
       }
+      if (!ledger) return { ok: true, text: final, requestId };
       if (!requestStartId) return { ok: false, error: 'reply_ai_unavailable' };
       failure = 'result_uncommitted';
       await recordComposerProviderCalls({ accountId: scope.userId, requestId, attempt: 1, telemetries,
@@ -322,7 +326,7 @@ async function runReplyAi(scope: RepliesScope, input: GenerateReplyInput | Impro
     // The failure class was fixed at the observed provider/validation/acceptance boundary.
   }
   // Lost admission/start acknowledgment is not evidence permitting cancellation of the original.
-  if (!requestStartId) return refusal ?? { ok: false, error: 'reply_ai_unavailable' };
+  if (!ledger || !requestStartId) return refusal ?? { ok: false, error: 'reply_ai_unavailable' };
   if (!recorded) {
     await recordComposerProviderCalls({ accountId: scope.userId, requestId, attempt: 1, telemetries,
       contributingTelemetryIndex: null }).catch(() => {});
@@ -515,11 +519,12 @@ function quoteXPostOperation(scope: RepliesScope, policyVersion: string, postId:
 
  
 async function loadXPostContext(admin: SupabaseClient, scope: RepliesScope, postId: string, operation: XPostOperation): Promise<ReplyAiLoad> {
-  const entitlement = await readAiAdmissionContext(admin, { accountId: scope.userId });
-  const quoted = quoteXPostOperation(scope, entitlement.policyVersion, postId, operation);
+  const local = isSelfHostOriginPair();
+  const entitlement = local ? undefined : await readAiAdmissionContext(admin, { accountId: scope.userId });
+  const quoted = quoteXPostOperation(scope, local ? 'selfhost' : entitlement!.policyVersion, postId, operation);
   if (!quoted.ok) return { refusal: { ok: false, error: quoted.error === 'scope_reduction_required' ? quoted.error : 'reply_ai_unavailable' } };
-  const ai = entitlement.snapshot.resources.ai;
-  if (ai.kind === 'metered' && ai.availableUnits < quoted.value.costUnits) return { refusal: {
+  const ai = entitlement?.snapshot.resources.ai;
+  if (entitlement && ai?.kind === 'metered' && ai.availableUnits < quoted.value.costUnits) return { refusal: {
     ok: false, error: 'insufficient_credits', tier: entitlement.tier, resetAt: entitlement.periodEndsAt,
     cta: entitlement.tier === 'free' ? 'upgrade' : 'wait',
   } };

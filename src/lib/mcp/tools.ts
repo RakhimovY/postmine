@@ -116,18 +116,23 @@ export function tool<S extends z.ZodRawShape>(name: string, description: string,
 
 
 export function mcpTools(call: McpCall): McpToolRegistration[] {
+  const local = isSelfHostOriginPair();
+  const localAccess = { message: 'Self-hosted. No PostMine credits or subscription required. Provider charges and limits apply.' };
   return [
-    tool('credits_get', 'AI credit balance: monthly allowance and top-up credits.', {}, () =>
-      route(call, creditsSnapshot, '/api/credits/snapshot')),
-    tool('limits_get', 'AI credit balance, post and reply allowances, what each AI action costs in credits, and what is left today of the daily Feeds refreshes, Mentions syncs and X author analyses (each with its reset time, UTC midnight).', {}, async () => ({
-      credits: await route(call, creditsSnapshot, '/api/credits/snapshot'),
-      billing: await route(call, billingSnapshot, '/api/billing/snapshot'),
-      actionPrices: AI_ACTION_PRICES,
-      editLimits: AI_EDIT_LIMITS,
+    tool('credits_get', local ? localAccess.message : 'AI credit balance: monthly allowance and top-up credits.', {}, async () =>
+      local ? localAccess : route(call, creditsSnapshot, '/api/credits/snapshot')),
+    tool('limits_get', local ? 'Remaining daily Feeds, Mentions and author analysis limits.' : 'AI credit balance, post and reply allowances, what each AI action costs in credits, and what is left today of the daily Feeds refreshes, Mentions syncs and X author analyses (each with its reset time, UTC midnight).', {}, async () => ({
+      ...(local ? localAccess : {
+        credits: await route(call, creditsSnapshot, '/api/credits/snapshot'),
+        billing: await route(call, billingSnapshot, '/api/billing/snapshot'),
+        actionPrices: AI_ACTION_PRICES,
+        editLimits: AI_EDIT_LIMITS,
+      }),
       dailyLimits: { feedsRefreshes: await xRefreshDailyLeft('feeds', call.userId), mentionsSyncs: await xRefreshDailyLeft('mentions', call.userId),
         authorAnalyses: await xRefreshDailyLeft('authors', call.userId) },
     })),
-    tool('billing_get', 'Current plan, the other plans and their terms, and invoices.', {}, async () => {
+    tool('billing_get', local ? localAccess.message : 'Current plan, the other plans and their terms, and invoices.', {}, async () => {
+      if (local) return localAccess;
       const [plan, history] = await Promise.all([
         route(call, billingSnapshot, '/api/billing/snapshot'),
         route(call, polarHistory, '/api/polar/history'),

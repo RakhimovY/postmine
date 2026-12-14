@@ -1,5 +1,6 @@
 'use client';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
@@ -287,7 +288,7 @@ function MissionRow({ mission, open, roundTop, roundBottom, rowRef, onOpen, onAc
       <span className={styles.glyph} data-mission-icon aria-hidden="true"><MissionGlyph id={mission.id} /></span>
       <TruncatedText as="span" text={t(`items.${mission.id}.title`)} clickable className={styles.label} data-mission-title>{t(`items.${mission.id}.title`)}</TruncatedText>
       <span className={styles.rewardSlot}>
-        {mission.rewardAiCredits <= 0 ? null : <>
+        {isSelfHostOriginPair() || mission.rewardAiCredits <= 0 ? null : <>
           <span className={cn(styles.reward, done && styles.rewardDone)} data-mission-reward aria-hidden={open || undefined}>{t('rewardShort', { credits: mission.rewardAiCredits })}</span>
           <span className={cn(styles.rewardFull, done && styles.rewardDone)} data-mission-reward-line aria-hidden={!open || undefined}>{t('reward', { credits: mission.rewardAiCredits })}</span>
         </>}

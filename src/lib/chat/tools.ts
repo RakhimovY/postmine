@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { tool, type ToolSet } from 'ai';
 import { z, ZodError } from 'zod';
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { isXSendDisabled } from '@/lib/services/x-publish-mode';
 import { mcpErrorOf, mcpInvalidArguments } from '@/lib/mcp/errors';
 import { mcpRegistry } from '@/lib/mcp/registry';
@@ -275,7 +276,7 @@ async function runRegistered(call: McpCall, reg: McpToolRegistration, rawArgs: u
       (state.deferred ??= []).push({ type: 'data-card', data: { tool: reg.name, result: { show: 'analytics', period: String((args as { period?: unknown }).period ?? '30d') } } });
     }
     // The card shows the snapshot this answer read, so the number the answer states and the card's number are one value.
-    if (CREDIT_READS.has(reg.name)) (state.deferred ??= []).push({ type: 'data-card', data: { tool: reg.name, result: { show: 'credits', snapshot: creditSnapshotOf(reg.name, result) } } });
+    if (!isSelfHostOriginPair() && CREDIT_READS.has(reg.name)) (state.deferred ??= []).push({ type: 'data-card', data: { tool: reg.name, result: { show: 'credits', snapshot: creditSnapshotOf(reg.name, result) } } });
     return boundedResult(result);
   } catch (error) {
     const mapped = error instanceof ZodError ? mcpInvalidArguments(error.issues) : mcpErrorOf(error);

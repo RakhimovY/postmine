@@ -1,5 +1,6 @@
 'use client';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -54,7 +55,7 @@ export function RunHistory() {
             const name = run.kind === 'daily' ? t('daily') : (run.writerName ?? '');
             const status = runStatus(run);
             const counts = { posts: run.postsDone, target: run.postsTarget, credits: run.credits };
-            const countsKey = run.kind === 'daily' ? 'runs.dailyCounts' : run.errorCode === 'not_enough_author_posts' ? 'runs.notEnough' : 'runs.counts';
+            const countsKey = isSelfHostOriginPair() ? 'runs.partial' : run.kind === 'daily' ? 'runs.dailyCounts' : run.errorCode === 'not_enough_author_posts' ? 'runs.notEnough' : 'runs.counts';
              
             const reason = run.kind === 'writer' && isReasonCode(run.errorCode) ? t(`runs.reason.${run.errorCode}`) : null;
             const skipped = run.authorSkips.length > 0
