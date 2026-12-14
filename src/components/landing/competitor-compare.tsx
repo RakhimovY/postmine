@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { BrandMark } from '@/components/brand/logo';
+import { IconGithub } from '@/components/app/icons';
+import { SELF_HOST_URL } from '@/components/public/socials';
 import { Check, CircleHelp, Minus, X } from 'lucide-react';
 import styles from './competitor-compare.module.css';
 type Mark = 'yes' | 'partial' | 'no' | 'unclear';
@@ -89,6 +91,17 @@ export function CompetitorCompare() {
         <h2 id="lcmp-title">{t.rich('title', { accent })}</h2>
         <p>{t('sub')}</p>
       </header>
+
+      <div className={styles.oss} data-reveal="up">
+        <IconGithub size={28} className={styles.ossMark} />
+        <div className={styles.ossText}>
+          <h3 className={styles.ossTitle}>{t('oss.title')}</h3>
+          <p className={styles.ossBody}>{t('oss.body')}</p>
+        </div>
+        <a className={styles.ossLink} href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">
+          {t('oss.link')}
+        </a>
+      </div>
 
       <div className="lcmp-default">
         <div className="lcmp-scroll" data-reveal="up" tabIndex={0} role="region" aria-label={t('scrollLabel')}>

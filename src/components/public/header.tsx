@@ -40,6 +40,8 @@ import { Moon02Icon } from '@/components/ui/moon-icon';
 import { useAppTheme } from '@/components/app/theme-provider';
 import { Button } from '@/components/ui/button';
 import { Sun03Icon } from '@/components/ui/sun-icon';
+import { IconGithub } from '@/components/app/icons';
+import { REPO_URL } from './socials';
 
 /** Clearance under the floating header when an in-page anchor scrolls a section into view. */
 const HEADER_CLEARANCE = 76;
@@ -127,7 +129,14 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
     { id: 'pricing', label: t('pricing'), href: `/${locale}/pricing`, active: false },
     { id: 'faq', label: t('faq'), href: `${base}#faq`, active: false },
     { id: 'blog', label: t('blog'), href: `/${locale}/blog`, active: pathname.startsWith('/blog') },
+    { id: 'github', label: t('github'), href: REPO_URL, active: false, external: true, icon: <IconGithub size={16} />, className: 'lh-repo' },
   ];
+  // External links open the repository in a new tab and never glide or navigate in place.
+  const linkProps = (a: (typeof anchors)[number]) => ({
+    target: a.external ? '_blank' : undefined,
+    rel: a.external ? 'noopener noreferrer' : undefined,
+    onClick: a.id === 'pricing' || a.id === 'blog' || a.external ? undefined : (e: React.MouseEvent<HTMLAnchorElement>) => onAnchor(e, a.id),
+  });
 
   const authedCta = !authed ? null : (
     <Link className="btn btn-primary" href="/dashboard">
@@ -155,7 +164,8 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
         )}
         <nav className="land-nav" aria-label="Landing">
           {anchors.map((a) => (
-            <a key={a.id} href={a.href} onClick={a.id === 'pricing' || a.id === 'blog' ? undefined : (e) => onAnchor(e, a.id)} aria-current={a.active ? 'page' : undefined}>
+            <a key={a.id} className={a.className} href={a.href} {...linkProps(a)} aria-current={a.active ? 'page' : undefined}>
+              {a.icon}
               {a.label}
             </a>
           ))}
@@ -185,7 +195,8 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
         {/* mobile dropdown (below the pill) */}
         <div className={`lh-menu${open ? ' is-open' : ''}`} ref={menuRef} inert={!open}>
           {anchors.map((a) => (
-            <a className="lh-menu-item" key={a.id} href={a.href} onClick={a.id === 'pricing' || a.id === 'blog' ? undefined : (e) => onAnchor(e, a.id)} aria-current={a.active ? 'page' : undefined}>
+            <a className={a.className ? `lh-menu-item ${a.className}` : 'lh-menu-item'} key={a.id} href={a.href} {...linkProps(a)} aria-current={a.active ? 'page' : undefined}>
+              {a.icon}
               {a.label}
             </a>
           ))}

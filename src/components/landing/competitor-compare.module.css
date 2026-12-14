@@ -10,3 +10,47 @@
 }
 
 .status > :first-child { flex: none; }
+
+/* Open-source block above the table: one full-width row on desktop, stacked on phones. */
+.oss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+  margin-bottom: var(--rbp-section-content-gap);
+  padding: 20px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.ossMark { flex: none; color: var(--text); }
+.ossText { display: grid; flex: 1 1 320px; gap: 4px; min-width: 0; }
+.ossTitle { margin: 0; color: var(--text-strong); font-family: var(--font-ui); font-size: var(--rbp-compact-body-size); font-weight: 600; line-height: 1.35; }
+.ossBody { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+/* Same inverse pill as the hero self-host button; the explicit colours beat the global a:hover green. */
+.ossLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--public-inverse-bg);
+  color: var(--public-inverse-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--t-fast);
+}
+.ossLink:hover {
+  color: var(--public-inverse-text);
+  background: color-mix(in srgb, var(--public-inverse-bg) 90%, var(--public-inverse-text));
+}
+.ossLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .oss { padding: 18px; }
+  .ossLink { width: 100%; }
+}
