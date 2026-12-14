@@ -774,7 +774,7 @@
         },
         {
           "q": "Is PostMine open source, and can I self-host it for free?",
-          "a": "Yes. PostMine is open source, and you can self-host it with Docker on your own machine. Self-hosting has no PostMine subscription. You need your own X app and a paid data source for the workspace. Optional AI features use your own model keys, and your model provider charges for usage. X publishing and the scheduler stay off until you turn them on. Hosted PostMine is the quickest way to start."
+          "a": "Yes. PostMine Cloud and the self-hosted version use the same open-source code. You can run it with Docker without a PostMine subscription. You need your own X app and a paid data source for the workspace. Optional AI features use your own model keys, and your model provider charges for usage. X publishing and the scheduler stay off until you turn them on. Hosted PostMine is the quickest way to start."
         }
       ]
     },
