@@ -13,6 +13,7 @@
     "selfhost:compose": "sh selfhost/compose.sh -f selfhost/compose.web.yaml",
     "selfhost:db": "node selfhost/db.mjs",
     "selfhost:up": "node selfhost/db.mjs --web",
+    "selfhost:jobs": "node selfhost/jobs.mjs",
     "selfhost:upgrade": "node selfhost/db.mjs --upgrade"
   },
   "dependencies": {
