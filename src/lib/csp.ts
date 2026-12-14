@@ -69,10 +69,14 @@ function loopbackStorageOrigin(supabaseUrl: string | null | undefined): string |
 
 
 
+/** Google Analytics 4 (gtag.js loader and measurement hits). Loaded only on public marketing pages after consent. */
+const GA4_SCRIPT_ORIGIN = 'https://www.googletagmanager.com';
+const GA4_COLLECT_ORIGINS = `${GA4_SCRIPT_ORIGIN} https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com`;
+
 export function buildCsp({ nonce, isDev, supabaseUrl, siteOrigin }: BuildCspOptions): string {
   const scriptSrc = nonce
     ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`
-    : `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`;
+    : `script-src 'self' 'unsafe-inline' ${GA4_SCRIPT_ORIGIN}${isDev ? " 'unsafe-eval'" : ''}`;
   const localGateway = isSelfHostOriginPair({ siteOrigin, supabaseUrl }) ? supabaseUrl : null;
   const imageOrigin = isDev ? loopbackStorageOrigin(supabaseUrl) : localGateway;
 
@@ -86,7 +90,7 @@ export function buildCsp({ nonce, isDev, supabaseUrl, siteOrigin }: BuildCspOpti
     `style-src 'self' 'unsafe-inline'`,
      
      
-    `img-src 'self' data: blob: https://*.supabase.co https://icons.duckduckgo.com https://www.google.com https://*.gstatic.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://pbs.twimg.com https://i.ytimg.com https://ry3lg8h3agqljj5y.public.blob.vercel-storage.com https://api.producthunt.com https://noonlaunch.com https://nicklaunches.com https://saascity.io https://vibecodinglist.com https://startupfa.me https://submitaitools.org https://img.turbo0.com https://verifieddr.com https://www.startupfa.st https://twelve.tools https://fazier.com https://assets.dang.ai https://findly.tools https://dofollow.tools https://neeed.directory https://confettisaas.com https://www.seewhatnewai.com ${KLIPY_MEDIA_ORIGINS.join(' ')}${imageOrigin ? ` ${imageOrigin}` : ''}`,
+    `img-src 'self' data: blob: https://*.supabase.co https://icons.duckduckgo.com https://www.google.com https://*.gstatic.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com https://pbs.twimg.com https://i.ytimg.com https://ry3lg8h3agqljj5y.public.blob.vercel-storage.com https://api.producthunt.com https://noonlaunch.com https://nicklaunches.com https://saascity.io https://vibecodinglist.com https://startupfa.me https://submitaitools.org https://img.turbo0.com https://verifieddr.com https://www.startupfa.st https://twelve.tools https://fazier.com https://assets.dang.ai https://findly.tools https://dofollow.tools https://neeed.directory https://confettisaas.com https://www.seewhatnewai.com ${GA4_COLLECT_ORIGINS} ${KLIPY_MEDIA_ORIGINS.join(' ')}${imageOrigin ? ` ${imageOrigin}` : ''}`,
      
     `frame-src https://www.youtube-nocookie.com`,
     // Hero demo video + poster live on our Vercel Blob store (postmine-media); without an
@@ -97,7 +101,7 @@ export function buildCsp({ nonce, isDev, supabaseUrl, siteOrigin }: BuildCspOpti
     // pbs.twimg.com serves the audit result's post media; the capture bundle inlines
     // images via fetch(), so without this the share picture omits every X image. The KLIPY API
      
-    `connect-src 'self' https://*.supabase.co wss://*.supabase.co wss://stt-rt.soniox.com https://pbs.twimg.com https://api.fxtwitter.com ${KLIPY_API_ORIGIN}${isDev ? ' ws: http:' : localGateway ? ` ${localGateway}` : ''}`,
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co wss://stt-rt.soniox.com https://pbs.twimg.com https://api.fxtwitter.com ${GA4_COLLECT_ORIGINS} ${KLIPY_API_ORIGIN}${isDev ? ' ws: http:' : localGateway ? ` ${localGateway}` : ''}`,
     `worker-src 'self' blob:`,
     `manifest-src 'self'`,
   ].join('; ');

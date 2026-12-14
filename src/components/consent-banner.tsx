@@ -13,6 +13,8 @@ import {
   denyConsent,
   postHogEnabled,
 } from '@/lib/posthog-client';
+import { isGa4MeasurementId } from '@/lib/ga4';
+import { syncGa4 } from '@/lib/ga4-client';
 
 
 
@@ -33,7 +35,9 @@ export function ConsentBanner() {
     // The first render matches the server HTML (visible), so hydration never mismatches. The
     // setState is deferred out of the effect body (repo rule: no synchronous setState in an effect
     // -> cascading renders). A stored choice, or PostHog not being configured, hides the banner.
-    const id = setTimeout(() => setVisible(postHogEnabled() && getConsentChoice() === null), 0);
+    const analyticsConfigured =
+      postHogEnabled() || isGa4MeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+    const id = setTimeout(() => setVisible(analyticsConfigured && getConsentChoice() === null), 0);
     return () => clearTimeout(id);
   }, []);
 
@@ -41,12 +45,14 @@ export function ConsentBanner() {
 
   const accept = () => {
     grantConsent();
+    syncGa4();
     window.dispatchEvent(new Event('pm:consent-changed'));
     syncConsentToServer(true);
     setVisible(false);
   };
   const reject = () => {
     denyConsent();
+    syncGa4();
     syncConsentToServer(false);
     setVisible(false);
   };

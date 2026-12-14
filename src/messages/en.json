@@ -295,7 +295,8 @@
       "login": "Log in",
       "cta": "Start free",
       "ctaShort": "Start free",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "github": "GitHub"
     },
     "phBadge": {
       "alt": "PostMine on Product Hunt",
@@ -319,10 +320,9 @@
       "aiToolzAlt": "Featured on AI Toolz Dir"
     },
     "hero": {
-      "badge": "Your X growth workspace",
-      "title": "Grow your X faster",
+      "title": "Grow your audience on X",
       "titleLead": "Grow your",
-      "sub": "AI-assisted X writing, reply discovery and drafting, scheduling and analytics in one workspace. Build your following without spending your whole day on X.",
+      "sub": "PostMine is <strong>open source</strong>. Write, schedule and publish on X from one workspace.",
       "screenshotAlt": "PostMine Home with first steps, analytics and today's signals",
       "proofLabel": "The real PostMine workspace",
       "ctaPrimary": "Get started for free",
@@ -334,6 +334,8 @@
       "cta": "Get started for free",
       "connectX": "Connect X",
       "tryHosted": "Try without API keys",
+      "cloudCta": "Start with Cloud",
+      "selfHost": "Self-host for free",
       "openDashboard": "Open dashboard",
       "liveSub": "Turn your ideas, experience and saved inspiration into posts and replies in your voice. Plan what comes next and keep the conversation going.",
       "typing": [
@@ -465,6 +467,11 @@
       "scrollLabel": "Feature comparison table, scroll sideways to see other tools",
       "featureColumn": "Feature",
       "chooseCompetitor": "Choose a competitor",
+      "oss": {
+        "title": "Open source. Free to self-host.",
+        "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
+        "link": "Self-host guide"
+      },
       "products": [
         "PostMine",
         "SuperX",
@@ -484,7 +491,7 @@
           "feature": "Price",
           "hint": "Monthly plans",
           "cells": [
-            { "note": "Free plan · paid from $29/mo" },
+            { "note": "Cloud: free plan · paid from $29/mo" },
             { "note": "$49/mo Pro" },
             { "note": "$29/mo Discover" },
             { "note": "Creator $99/yr ≈$8.25/mo" },
@@ -764,6 +771,10 @@
         {
           "q": "Can I use PostMine on my phone?",
           "a": "Yes. Open PostMine in your browser on mobile or desktop and work on your posts and conversations wherever you are."
+        },
+        {
+          "q": "Is PostMine open source, and can I self-host it for free?",
+          "a": "Yes. PostMine Cloud and the self-hosted version use the same open-source code. You can run it with Docker without a PostMine subscription. You need your own X app and a paid data source for the workspace. Optional AI features use your own model keys, and your model provider charges for usage. X publishing and the scheduler stay off until you turn them on. Hosted PostMine is the quickest way to start."
         }
       ]
     },
@@ -799,7 +810,8 @@
         "docs": "Docs",
         "audit": "Jev Post Audit",
         "auditFree": "Free",
-        "circle": "X Circle"
+        "circle": "X Circle",
+        "selfHost": "Self-host guide"
       },
       "legal": {
         "privacy": "Privacy",
@@ -811,8 +823,8 @@
       "rights": "© 2026 PostMine"
     },
     "seo": {
-      "title": "Grow your X faster",
-      "description": "Write X posts in your voice, schedule them, reply in Feeds and Mentions, and track what grows your account. Start free."
+      "title": "PostMine | Open-source publishing for X",
+      "description": "Open source X workspace to write posts in your voice, schedule and publish them, reply in Feeds and Mentions, and track growth. Self-host for free or start on PostMine."
     },
     "pricingSeo": {
       "title": "Pricing",
@@ -2061,6 +2073,7 @@
               "Soniox for voice dictation: while you dictate in the composer, your browser streams the microphone audio to Soniox to be transcribed. Dictation keeps no audio and no transcript record of its own; the text you insert is saved with your draft, like any typed text. If you choose Improve or Auto-translate, the transcript is sent to our AI model providers for that one rewrite.",
               "Resend for transactional email: the failed-publish alert described under Emails, and forwarding of mail sent to support@postmine.tech.",
               "PostHog (EU region) for product analytics and session replay, enabled only after you accept analytics cookies. After you accept, PostHog receives your user ID and, unless it is a reserved sign-in address, your email address; for an internal test account, product analytics sends neither. Session replays record your session, including the content you type and view, such as draft posts and captions; passwords are excluded. Retention for PostHog data is set in the PostHog project, not in this policy.",
+              "Google Analytics (Google) for page views on PostMine's public marketing pages, enabled only after you accept analytics cookies and never on app pages. It receives the page path without any query text, and blog posts appear as one blog page. It receives the domain of your referrer only when it is a known search, social or code site, and campaign values only from a short list of known sources, media and campaigns. It receives the device and browser details Google Analytics collects by default. On those pages it also receives two click events with no other details: login_intent when you follow the sign-in link, and self_host_click when you follow the self-host quick start link on GitHub. It receives no link address, no user ID, no email address and no content. PostMine turns off Google signals and advertising features for this property. Google Analytics does not log or store IP addresses, and retention is set in the Google Analytics property.",
               "Technical error reports: when a page or API request fails, PostMine sends a technical report to PostHog (EU region) so we can find and fix the failure. The report holds the type of error, the page or API path without any query text, the app version, the location of the failing code and your user ID. It never holds the content of your posts, drafts, messages or other input. These reports are not analytics: they are sent without analytics cookies, they set no cookie and store nothing new in your browser, and they are sent whether or not you accepted analytics cookies.",
               "Vercel Web Analytics and Speed Insights measure page views and page performance across PostMine. They load on every page, and their page view and performance measurement is not controlled by the analytics consent choice; product usage events (named actions such as scheduling a post, with no content) are sent to Vercel Web Analytics only after you accept analytics. Vercel sets their retention.",
               "AI model providers (OpenAI, and Google Gemini as the fallback when an OpenAI request fails, times out or returns unusable output) to adapt your text per platform, to draft and improve replies, to write your Style Guide and author memory, to suggest onboarding topics and analyze creators, and to rank Feeds posts by relevance. The inputs are sent only to provide these features; neither OpenAI nor Google uses this text or data to train their models. When Feeds searches, your Feeds keywords and the text of each public post found are sent to these providers to compute text embeddings that decide which posts are relevant enough to show.",
@@ -2104,11 +2117,11 @@
             "t": "Cookies and browser storage",
             "items": [
               "Essential cookies for sign-in, your session and your theme preference, plus a cookie that records your analytics-consent choice.",
-              "Analytics cookies (PostHog) are set only after you click Accept in the consent banner, and never for advertising. If you Reject, no analytics cookies are set. You can change your choice any time by clearing cookies in your browser and choosing again in the consent banner; until you choose again, your last choice still applies to product events recorded on our servers.",
+              "Analytics cookies (PostHog, and Google Analytics on public marketing pages) are set only after you click Accept in the consent banner, and never for advertising. If you Reject, no analytics cookies are set. You can change your choice any time by clearing cookies in your browser and choosing again in the consent banner; until you choose again, your last choice still applies to product events recorded on our servers.",
               "The public account audit sets pm_pa_guest, a strictly necessary cookie that marks your browser as the owner of the audit runs you start, so only your browser can view their results. It carries no tracking data and is stored for one year.",
               "Local and session storage hold working state in your browser: your theme and sidebar preferences, the Feeds you last opened, Home first-step progress, composer text that has not reached the server yet, and the analytics-consent state. Session storage holds the open composer and sign-in return state for the current tab. This state stays in your browser until you clear site data or the app replaces it. Deleting your PostMine account does not clear it.",
               "When you reply to a post in PostMine, local storage keeps the ID of that post in this browser for 7 days, so its card shows as replied. It is cleared when you log out and is never sent to PostMine.",
-              "When you accept analytics, PostHog keeps its identifiers in local storage and in a cookie."
+              "When you accept analytics, PostHog keeps its identifiers in local storage and in a cookie, and Google Analytics sets its first-party _ga cookies on public marketing pages."
             ]
           },
           {

@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { preload } from 'react-dom';
 import { Link, useRouter } from '@/i18n/navigation';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { SELF_HOST_URL } from '@/components/public/socials';
 import { HERO_SHOT, variantSrc, variantSrcSet, type PublicImageVariant } from '@/lib/public-image-variants';
 import { LandingCta } from './landing-cta';
 import { useLandingCtaState } from './landing-cta-state';
-import { LandingBadge } from './landing-badge';
-import { IconArrowR, IconXLogo } from '@/components/app/icons';
+import { IconArrowR, IconGithub, IconXLogo } from '@/components/app/icons';
 import { LocalXSetup } from '@/components/auth/local-x-setup';
 import { LinkPendingSpinner } from '@/components/public/link-pending';
 import { Button } from '@/components/ui/button';
@@ -23,10 +23,18 @@ function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function HeroBadge() {
+/** Hosted first screen: the cloud CTA (signed-out label only; signed-in visitors keep the dashboard CTA) plus the free self-host pill. */
+function HostedActions() {
   const t = useTranslations('landing.hero');
-
-  return <LandingBadge icon={<IconXLogo size={16} />} label={t('badge')} />;
+  return (
+    <div className={s.hostedActions}>
+      <LandingCta cta={t('cloudCta')} align="center" shimmer />
+      <a className={s.selfHost} href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">
+        <IconGithub size={18} />
+        {t('selfHost')}
+      </a>
+    </div>
+  );
 }
 
 function SelfHostActions() {
@@ -34,7 +42,7 @@ function SelfHostActions() {
   const state = useLandingCtaState();
   const router = useRouter();
   return (
-    <div className={s.localActions}>
+    <div className={s.ctaActions}>
       {state?.status === 'authenticated' || state?.status === 'unavailable' ? (
         <LandingCta align="center" shimmer />
       ) : (
@@ -150,15 +158,15 @@ export function LandingHero() {
     <section className={s.hero} aria-labelledby="landing-hero-title">
       <PublicContainer className={s.inner}>
         <div className={s.copy} data-reveal="up">
-          <HeroBadge />
-          { }
           <h1 id="landing-hero-title" className="sr-only">{t('title')}</h1>
           <div className={s.title} aria-hidden="true" data-hero-lockup>
             {t('titleLead')} <IconXLogo className={s.xLogo} /> <MorphPhrase />
           </div>
-          <p className={s.sub}>{t('sub')}</p>
+          <p className={s.sub}>
+            {t.rich('sub', { strong: (chunks) => <strong className={s.emph}>{chunks}</strong> })}
+          </p>
           <div className={s.cta}>
-            {isSelfHostOriginPair() ? <SelfHostActions /> : <LandingCta align="center" shimmer />}
+            {isSelfHostOriginPair() ? <SelfHostActions /> : <HostedActions />}
           </div>
         </div>
         <HeroHome />
