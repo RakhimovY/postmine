@@ -18,6 +18,7 @@
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Logo } from '@/components/brand/logo';
+import { IconGithub } from '@/components/app/icons';
 import { SELF_HOST_URL, SOCIALS } from './socials';
 import { useAuditNavHref, useCircleNavHref } from '@/components/twitter-roast/audit-nav';
 
@@ -67,6 +68,7 @@ export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNo
                   aria-label={s.label}
                   title={s.label}
                 >
+                  {s.id === 'github' && <IconGithub size={14} />}
                   {s.label}
                 </a>
               ))}

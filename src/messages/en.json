@@ -320,10 +320,9 @@
       "aiToolzAlt": "Featured on AI Toolz Dir"
     },
     "hero": {
-      "badge": "Open source",
       "title": "Grow your audience on X",
       "titleLead": "Grow your",
-      "sub": "AI-assisted X writing, reply discovery and drafting, scheduling and analytics in one workspace. Build your following without spending your whole day on X.",
+      "sub": "PostMine is <strong>open source</strong>. Write, schedule and publish on X from one workspace.",
       "screenshotAlt": "PostMine Home with first steps, analytics and today's signals",
       "proofLabel": "The real PostMine workspace",
       "ctaPrimary": "Get started for free",
@@ -335,8 +334,8 @@
       "cta": "Get started for free",
       "connectX": "Connect X",
       "tryHosted": "Try without API keys",
+      "cloudCta": "Start with Cloud",
       "selfHost": "Self-host for free",
-      "selfHostNote": "No PostMine subscription. Bring your own X app and paid data source.",
       "openDashboard": "Open dashboard",
       "liveSub": "Turn your ideas, experience and saved inspiration into posts and replies in your voice. Plan what comes next and keep the conversation going.",
       "typing": [
@@ -770,7 +769,7 @@
         },
         {
           "q": "Is PostMine open source, and can I self-host it for free?",
-          "a": "Yes. PostMine is open source on GitHub. Self-hosting runs the same code with Docker on your own machine, with no PostMine subscription. You need your own X app and a paid data source. AI features use your own model keys. Providers may charge for usage. X publishing and the scheduler stay off until you turn them on. Hosted PostMine is the quickest way to start, and self-hosting suits people who want to run their own setup."
+          "a": "Yes. PostMine is open source, and you can self-host it with Docker on your own machine. Self-hosting has no PostMine subscription. You need your own X app and a paid data source for the workspace. Optional AI features use your own model keys, and your model provider charges for usage. X publishing and the scheduler stay off until you turn them on. Hosted PostMine is the quickest way to start."
         }
       ]
     },

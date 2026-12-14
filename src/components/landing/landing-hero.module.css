@@ -1,10 +1,19 @@
-/* Landing hero: headline and product screenshot on a flickering grid. */
+/* Landing hero: branded headline, deck and CTAs over a calm field, then the product screenshot. */
 
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-top: calc(var(--public-header-offset) + var(--space-feature-compact));
+}
+/* A calm canvas behind the copy: the page's dot grid fades out around the centre. */
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: '';
+  background: radial-gradient(ellipse 48% 42% at 50% 34%, var(--public-canvas) 0%, var(--public-canvas) 52%, transparent 100%);
 }
 .inner { position: relative; z-index: 1; }
 
@@ -20,18 +29,15 @@
 .xLogo { display: inline-block; width: 0.78em; height: 0.78em; vertical-align: -0.04em; }
 .word { position: relative; display: inline-block; color: var(--accent); white-space: nowrap; }
 .sub {
-  max-width: 34em;
+  max-width: 28em;
   margin: var(--rbp-title-copy-gap) auto 0;
   font: var(--type-feature-copy);
   font-size: calc(var(--rbp-section-lead-size) * 1.125);
+  text-wrap: balance;
   color: var(--muted);
 }
-.note {
-  max-width: 34em;
-  margin: var(--space-field) auto 0;
-  font: var(--type-body);
-  color: var(--muted);
-}
+/* The open-source claim: full text colour and weight against the muted deck. */
+.emph { color: var(--text-strong); font-weight: 600; }
 .cta { margin-top: var(--space-modal-action-x); }
 .ctaActions {
   display: flex;
@@ -41,6 +47,39 @@
   gap: var(--space-field);
 }
 .ctaActions :global(.hero-url-form) { width: auto; max-width: 100%; margin: 0; }
+/* Hosted first screen: the cloud pill and the self-host pill share one row, height, padding and label size. */
+.hostedActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.hostedActions :global(.hero-url-form) { width: auto; max-width: 100%; margin: 0; }
+.hostedActions :global(.hero-url-form) :global(.hero-url-go) { height: 56px; padding: 0 22px; font-size: 15px; font-weight: 600; }
+/* The collapsed shell keeps a transparent 1px border; drop it so both pills share the same edges. */
+.hostedActions :global(.hero-url-form) :global(.hero-url-pill.is-collapsed) { border-width: 0; }
+.selfHost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 56px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--public-inverse-bg);
+  color: var(--public-inverse-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background var(--t-fast);
+}
+.selfHost:hover { background: color-mix(in srgb, var(--public-inverse-bg) 86%, var(--public-inverse-text)); }
+.selfHost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .window {
   margin-top: var(--rbp-section-content-gap);
@@ -62,6 +101,12 @@
 @media (max-width: 639px) {
   .hero { padding-top: calc(var(--public-header-offset) + var(--space-panel-x)); }
   .cta, .window { margin-top: var(--space-block); }
+  /* Phone: the two actions stack as equal full-width pills. */
+  .hostedActions { flex-direction: column; align-items: stretch; }
+  .hostedActions :global(.hero-url-form) { width: 100%; }
+  .hostedActions :global(.hero-url-form) :global(.hero-url-pill),
+  .hostedActions :global(.hero-url-form) :global(.hero-url-go) { width: 100%; }
+  .selfHost { width: 100%; }
 }
 
 /* Morphing phrase: the old word blurs out while the new one blurs in. */
