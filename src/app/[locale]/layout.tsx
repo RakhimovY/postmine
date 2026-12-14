@@ -6,6 +6,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { PostHogProvider } from "@/components/posthog-provider";
+import { Ga4Provider } from "@/components/ga4-provider";
 import { ClientErrorReporter } from "@/components/client-error-reporter";
 import { ConsentSlot } from "@/components/consent-slot";
 import { routing } from "@/i18n/routing";
@@ -73,6 +74,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <Analytics />
         <SpeedInsights />
         <PostHogProvider />
+        <Ga4Provider />
       </body>
     </html>
   );
