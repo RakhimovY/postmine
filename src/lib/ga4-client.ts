@@ -26,6 +26,17 @@ const browserHost: Ga4Host = {
   setDisabled: (id, disabled) => {
     (window as unknown as Record<string, boolean>)[`ga-disable-${id}`] = disabled;
   },
+  // Capture phase and read-only: the app's own handlers and the link's navigation run unchanged.
+  onClick: (handler) => {
+    document.addEventListener(
+      'click',
+      (event) => {
+        const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+        if (link instanceof HTMLAnchorElement) handler(link.href);
+      },
+      true,
+    );
+  },
 };
 
 const ga4 = createGa4(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID, browserHost);

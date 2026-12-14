@@ -3,11 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildCsp } from './csp';
 import {
   campaignFields,
+  clickEventName,
   createGa4,
   GA4_ORIGIN,
   isGa4MeasurementId,
   marketingPath,
   referrerOrigin,
+  SELF_HOST_URL,
   type Ga4Page,
 } from './ga4';
 
@@ -25,10 +27,17 @@ function fixture(page: Partial<Ga4Page> = {}, accepted = true, measurementId: st
     accepted: () => state.accepted,
     load: vi.fn(() => gtag),
     setDisabled: vi.fn(),
+    onClick: vi.fn(),
   };
   const ga4 = createGa4(measurementId, host);
   const pageViews = () => gtag.mock.calls.filter(([cmd, name]) => cmd === 'event' && name === 'page_view');
-  return { ga4, state, host, gtag, pageViews };
+  const events = (name: string) => gtag.mock.calls.filter(([cmd, n]) => cmd === 'event' && n === name);
+  /** Simulates a click on a link whose resolved href is `href`, through the registered listener. */
+  const click = (href: string) => {
+    const handler = host.onClick.mock.calls[0]?.[0] as (href: string) => void;
+    handler(href);
+  };
+  return { ga4, state, host, gtag, pageViews, events, click };
 }
 
 describe('opt-in and refusal', () => {
@@ -85,7 +94,7 @@ describe('hosted-only and configuration gates', () => {
   );
 
   it('stays off when no measurement id is configured', () => {
-    const host = { page: vi.fn(), accepted: vi.fn(() => true), load: vi.fn(), setDisabled: vi.fn() };
+    const host = { page: vi.fn(), accepted: vi.fn(() => true), load: vi.fn(), setDisabled: vi.fn(), onClick: vi.fn() };
     createGa4(undefined, host).sync();
     expect(host.load).not.toHaveBeenCalled();
     expect(host.setDisabled).not.toHaveBeenCalled();
@@ -237,5 +246,118 @@ describe('content security policy', () => {
     expect(directive('connect-src')).toContain('https://*.google-analytics.com');
     expect(directive('connect-src')).toContain('https://*.analytics.google.com');
     expect(directive('img-src')).toContain('https://www.google-analytics.com');
+  });
+});
+
+describe('load order and ads', () => {
+  it('sets the sanitized page fields before config, with signals and ads off in config', () => {
+    const { ga4, gtag } = fixture({ search: '?utm_source=x_twitter', referrer: 'https://news.ycombinator.com/item?id=1' });
+    ga4.sync();
+    const order = gtag.mock.calls.map(([cmd, a]) => (cmd === 'set' ? `set:${String(a)}` : String(cmd)));
+    expect(order.indexOf('js')).toBe(0);
+    expect(order.indexOf('set:page_location')).toBeLessThan(order.indexOf('config'));
+    expect(order.indexOf('set:page_referrer')).toBeLessThan(order.indexOf('config'));
+    expect(order.indexOf('set:campaign_source')).toBeLessThan(order.indexOf('config'));
+    expect(order.indexOf('config')).toBeLessThan(order.indexOf('event'));
+    expect(gtag).toHaveBeenCalledWith('set', 'page_location', 'https://postmine.tech/en/pricing');
+    expect(gtag).toHaveBeenCalledWith('set', 'page_referrer', 'https://news.ycombinator.com');
+    expect(gtag).toHaveBeenCalledWith('config', ID, expect.objectContaining({
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    }));
+  });
+});
+
+describe('click events', () => {
+  it('registers exactly one click listener across repeated syncs', () => {
+    const { ga4, host } = fixture();
+    ga4.sync();
+    ga4.sync();
+    ga4.sync();
+    expect(host.onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires login_intent once for the sign-in link on a marketing page, with no parameters', () => {
+    const { ga4, click, gtag, events } = fixture({ pathname: '/en' });
+    ga4.sync();
+    click('https://postmine.tech/en/login');
+    expect(events('login_intent')).toEqual([['event', 'login_intent']]);
+    expect(gtag).toHaveBeenLastCalledWith('event', 'login_intent');
+  });
+
+  it('fires self_host_click once for the exact quick-start URL', () => {
+    const { ga4, click, events } = fixture({ pathname: '/en/pricing' });
+    ga4.sync();
+    click(SELF_HOST_URL);
+    expect(events('self_host_click')).toEqual([['event', 'self_host_click']]);
+  });
+
+  it('does not fire for the plain repo link, other GitHub or site links, or login with a query', () => {
+    const { ga4, click, events, gtag } = fixture({ pathname: '/en' });
+    ga4.sync();
+    const before = gtag.mock.calls.length;
+    click('https://github.com/RakhimovY/postmine');
+    click('https://github.com/RakhimovY/postmine#quick-start-old');
+    click('https://github.com/RakhimovY');
+    click('https://postmine.tech/en/pricing');
+    click('https://postmine.tech/en/login?next=/en/dashboard');
+    click('https://postmine.tech/en/login#top');
+    click('https://example.com/en/login');
+    expect(events('login_intent')).toEqual([]);
+    expect(events('self_host_click')).toEqual([]);
+    expect(gtag.mock.calls.length).toBe(before);
+  });
+
+  it('never fires on the authenticated dashboard', () => {
+    const { ga4, state, click, events } = fixture({ pathname: '/en/dashboard' });
+    ga4.sync();
+    click('https://postmine.tech/en/login');
+    click(SELF_HOST_URL);
+    expect(events('login_intent')).toEqual([]);
+    expect(events('self_host_click')).toEqual([]);
+    expect(state.page.pathname).toBe('/en/dashboard');
+  });
+
+  it('fires nothing without consent, and nothing after revocation', () => {
+    const refused = fixture({ pathname: '/en' }, false);
+    refused.ga4.sync();
+    refused.click('https://postmine.tech/en/login');
+    expect(refused.host.load).not.toHaveBeenCalled();
+    expect(refused.events('login_intent')).toEqual([]);
+
+    const revoked = fixture({ pathname: '/en' });
+    revoked.ga4.sync();
+    revoked.state.accepted = false;
+    revoked.click(SELF_HOST_URL);
+    expect(revoked.host.setDisabled).toHaveBeenLastCalledWith(ID, true);
+    expect(revoked.events('self_host_click')).toEqual([]);
+  });
+
+  it('follows SPA navigation: fires on marketing pages and stops on app routes', () => {
+    const { ga4, state, click, events, pageViews } = fixture({ pathname: '/en/pricing' });
+    ga4.sync();
+    click(SELF_HOST_URL);
+    expect(events('self_host_click')).toHaveLength(1);
+
+    state.page = { ...state.page, pathname: '/en/dashboard' };
+    click('https://postmine.tech/en/login');
+    click(SELF_HOST_URL);
+    expect(events('self_host_click')).toHaveLength(1);
+    expect(events('login_intent')).toEqual([]);
+
+    state.page = { ...state.page, pathname: '/en/blog/x-bio-ideas' };
+    click('https://postmine.tech/en/login');
+    expect(events('login_intent')).toHaveLength(1);
+    // The click on the new page first sent its own page_view, exactly once.
+    expect(pageViews()).toHaveLength(2);
+  });
+
+  it('a click on a marketing page sends the missing page view first, once', () => {
+    const { ga4, state, click, pageViews } = fixture({ pathname: '/en/pricing' });
+    ga4.sync();
+    state.page = { ...state.page, pathname: '/en/docs' };
+    click('https://postmine.tech/en/login');
+    click('https://postmine.tech/en/login');
+    expect(pageViews()).toHaveLength(2);
   });
 });

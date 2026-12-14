@@ -12,6 +12,7 @@
 
 export const GA4_ORIGIN = 'https://postmine.tech';
 export const GA4_SCRIPT_URL = 'https://www.googletagmanager.com/gtag/js';
+export const SELF_HOST_URL = 'https://github.com/RakhimovY/postmine#quick-start';
 
 export type Gtag = (...args: unknown[]) => void;
 
@@ -26,6 +27,8 @@ export type Ga4Host = {
   load: (measurementId: string) => Gtag;
   /** Sets the gtag opt-out flag for one measurement id. */
   setDisabled: (measurementId: string, disabled: boolean) => void;
+  /** Registers one read-only click listener. The handler gets the clicked link's resolved href. */
+  onClick: (handler: (href: string) => void) => void;
 };
 
 const MEASUREMENT_ID_RE = /^G-[A-Z0-9]{6,20}$/;
@@ -42,6 +45,23 @@ const MARKETING_PATH_RE =
 export function marketingPath(pathname: string): string | null {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   return MARKETING_PATH_RE.test(path) ? path : null;
+}
+
+/**
+ * The event for a clicked link, or null. Only the sign-in link on the site (exactly /en/login, no
+ * query or hash) and the exact self-host quick-start URL count. Other links, including the plain repo URL, do not.
+ */
+export function clickEventName(href: string): 'login_intent' | 'self_host_click' | null {
+  if (href === SELF_HOST_URL) return 'self_host_click';
+  try {
+    const url = new URL(href, GA4_ORIGIN);
+    if (url.origin === GA4_ORIGIN && url.pathname === '/en/login' && !url.search && !url.hash) {
+      return 'login_intent';
+    }
+  } catch {
+    // not a URL
+  }
+  return null;
 }
 
 const UTM_VALUE_RE = /^[A-Za-z0-9_.-]{1,64}$/;
@@ -79,6 +99,7 @@ export function createGa4(measurementId: string | undefined, host: Ga4Host) {
   let gtag: Gtag | null = null;
   let lastPath: string | null = null;
   let viewSent = false;
+  let listening = false;
 
   /** The sanitized path when every gate holds, else null. */
   function activePath(): string | null {
@@ -87,50 +108,78 @@ export function createGa4(measurementId: string | undefined, host: Ga4Host) {
     return marketingPath(page.pathname);
   }
 
-  function ensureLoaded(id: string): Gtag {
+  /**
+   * Sets the page fields for the current view. They are global, so every later hit reuses them.
+   * Returns the values the page_view event carries too.
+   */
+  function setPageFields(send: Gtag, path: string): { location: string; referrer: string } {
+    const page = host.page();
+    const location = `${GA4_ORIGIN}${path}`;
+    // The first view in this document keeps the real referrer domain; later in-site views are internal.
+    const referrer = viewSent ? GA4_ORIGIN : referrerOrigin(page.referrer);
+    send('set', 'page_location', location);
+    send('set', 'page_referrer', referrer);
+    for (const [field, value] of Object.entries(campaignFields(page.search))) {
+      send('set', field, value);
+    }
+    viewSent = true;
+    return { location, referrer };
+  }
+
+  /**
+   * Click-time check: sync() sends the current page view first if it is missing, then one event with
+   * no parameters. Clicks on other links, or outside the gates, send nothing.
+   */
+  function trackClick(href: string): void {
+    const name = clickEventName(href);
+    if (name === null) return;
+    sync();
+    if (!gtag || activePath() === null) return;
+    gtag('event', name);
+  }
+
+  /**
+   * Call on mount, on every client navigation, and after the consent choice changes.
+   * Sends one page_view per sanitized path; turns GA4 off whenever a gate fails.
+   */
+  function sync(): void {
+    if (!isGa4MeasurementId(measurementId)) return;
+    if (!listening) {
+      listening = true;
+      host.onClick(trackClick);
+    }
+    const path = activePath();
+    if (path === null) {
+      if (gtag) {
+        host.setDisabled(measurementId, true);
+        lastPath = null;
+      }
+      return;
+    }
+    if (path === lastPath) return;
+
+    let send: Gtag;
+    let fields: { location: string; referrer: string };
     if (!gtag) {
-      gtag = host.load(id);
-      gtag('js', new Date());
-      // Signals and ads stay off: GA4 gets page measurement only, no user id, no ad features.
-      gtag('config', id, {
+      // First load: page fields and the signal opt-outs must precede config, so automatic hits use them.
+      send = host.load(measurementId);
+      gtag = send;
+      send('js', new Date());
+      host.setDisabled(measurementId, false);
+      fields = setPageFields(send, path);
+      send('config', measurementId, {
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
       });
+    } else {
+      host.setDisabled(measurementId, false);
+      send = gtag;
+      fields = setPageFields(send, path);
     }
-    host.setDisabled(id, false);
-    return gtag;
+    send('event', 'page_view', { page_location: fields.location, page_referrer: fields.referrer });
+    lastPath = path;
   }
 
-  return {
-    /**
-     * Call on mount, on every client navigation, and after the consent choice changes.
-     * Sends one page_view per sanitized path; turns GA4 off whenever a gate fails.
-     */
-    sync(): void {
-      if (!isGa4MeasurementId(measurementId)) return;
-      const path = activePath();
-      if (path === null) {
-        if (gtag) {
-          host.setDisabled(measurementId, true);
-          lastPath = null;
-        }
-        return;
-      }
-      if (path === lastPath) return;
-      const send = ensureLoaded(measurementId);
-      const page = host.page();
-      const location = `${GA4_ORIGIN}${path}`;
-      // The first view in this document keeps the real referrer domain; later in-site views are internal.
-      const referrer = viewSent ? GA4_ORIGIN : referrerOrigin(page.referrer);
-      send('set', 'page_location', location);
-      send('set', 'page_referrer', referrer);
-      for (const [field, value] of Object.entries(campaignFields(page.search))) {
-        send('set', field, value);
-      }
-      send('event', 'page_view', { page_location: location, page_referrer: referrer });
-      lastPath = path;
-      viewSent = true;
-    },
-  };
+  return { sync };
 }
