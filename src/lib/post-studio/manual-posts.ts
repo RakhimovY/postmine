@@ -3,6 +3,8 @@ import 'server-only';
 
 
 
+import { isSelfHostOriginPair } from '@/lib/csp';
+import { generalAiReady } from '@/lib/selfhost-jobs';
 import { createHash } from 'node:crypto';
 import { readAiContext, resolveAiContextScope } from '@/lib/ai-context/context';
 import type { AiContext } from '@/lib/ai-context/types';
@@ -131,14 +133,20 @@ export const UNKNOWN_SAVE_MESSAGE = 'Could not confirm this post was saved. Chec
 export async function savePosts(scope: ManualScope, planFor: (index: number, context: AiContext) => ManualPlan, count: number): Promise<ManualResult> {
   const started = Date.now();
   const { userId, workspaceId, projectId, requestPrefix } = scope;
+  if (!generalAiReady()) throw new Error('model_unavailable');
+  const local = isSelfHostOriginPair();
+  const price = local ? 0 : POST_CREDITS;
   const admin = createAdminSupabase();
   const context = await readAiContext(await resolveAiContextScope(userId, workspaceId));
   const { today } = await resolveStudioDay({ userId, workspaceId, projectId });
-  const { policyVersion, snapshot } = await readAiAdmissionContext(admin, { accountId: userId });
-  const ai = snapshot.resources.ai;
-  const affordable = ai.kind === 'metered' ? Number(ai.availableUnits / POST_UNITS) : 0;
-  if (affordable === 0) throw new ManualCreditsRefused();
-  const generateCount = Math.min(count, affordable);
+  const admission = local ? null : await readAiAdmissionContext(admin, { accountId: userId });
+  let generateCount = count;
+  if (!local) {
+    const ai = admission!.snapshot.resources.ai;
+    const affordable = ai.kind === 'metered' ? Number(ai.availableUnits / POST_UNITS) : 0;
+    if (affordable === 0) throw new ManualCreditsRefused();
+    generateCount = Math.min(count, affordable);
+  }
 
   const inserted = await admin.from('studio_runs')
     .insert({ user_id: userId, kind: 'manual', writer_id: null, posts_target: count, status: 'running' }).select('id').single();
@@ -154,12 +162,16 @@ export async function savePosts(scope: ManualScope, planFor: (index: number, con
   const callSave = async (index: number, text: string): Promise<SaveAnswer> => {
     const plan = planFor(index, context);
     try {
-      const answer = await admin.rpc('studio_manual_post_commit', {
+      const args = {
         p_user: userId, p_workspace: workspaceId, p_run: runId, p_day: today, p_call: requestPrefix, p_index: index,
-        p_policy_version: policyVersion,
-        p_fingerprint: createHash('sha256').update(`${requestPrefix}:${index}\n${text}`).digest('hex'),
         p_post: { about: plan.about, about_label: plan.aboutLabel, shape: plan.storedShape, text },
-      });
+      };
+      const answer = local
+        ? await admin.rpc('selfhost_studio_manual_post_commit', args)
+        : await admin.rpc('studio_manual_post_commit', {
+          ...args, p_policy_version: admission!.policyVersion,
+          p_fingerprint: createHash('sha256').update(`${requestPrefix}:${index}\n${text}`).digest('hex'),
+        });
       return { data: answer.data as SaveAnswer['data'], error: answer.error ? { message: answer.error.message, code: answer.error.code } : null };
     } catch (error) {
       return { data: null, error: { message: error instanceof Error ? error.message : 'transport' } };
@@ -173,7 +185,7 @@ export async function savePosts(scope: ManualScope, planFor: (index: number, con
   const withPost = async (index: number, postId: string, generated: StudioPostResult): Promise<Commit> => {
     const plan = planFor(index, context);
     const requestId = `${requestPrefix}:${index}`;
-    await recordComposerProviderCalls({ accountId: userId, requestId, attempt: 1, telemetries: generated.telemetry, contributingTelemetryIndex: null })
+    if (!local) await recordComposerProviderCalls({ accountId: userId, requestId, attempt: 1, telemetries: generated.telemetry, contributingTelemetryIndex: null })
       .catch(() => logWarn('post-studio', 'manual_provider_record_failed', { requestId }));
     return { kind: 'saved', post: { id: postId, text: generated.text, about: plan.about, aboutLabel: plan.aboutLabel, shape: plan.storedShape, localDay: today } };
   };
@@ -187,6 +199,12 @@ export async function savePosts(scope: ManualScope, planFor: (index: number, con
     }
     if (isTransport(answer)) {
       // Not confirmed: no stored row, or the lookup itself failed. The post may or may not exist, so nothing is claimed about it.
+      if (local) {
+        const stored = await admin.from('studio_manual_saves').select('post_id, studio_posts!inner(id)')
+          .eq('user_id', userId).eq('request_id', requestPrefix).eq('post_index', index)
+          .eq('studio_posts.run_id', runId).maybeSingle().then((read) => read, () => null);
+        return stored?.data ? withPost(index, String(stored.data.post_id), generated) : { kind: 'unknown' };
+      }
       const stored = await admin.from('studio_manual_saves').select('post_id').eq('user_id', userId)
         .eq('request_id', requestPrefix).eq('post_index', index).maybeSingle().then((read) => read, () => null);
       if (stored?.data) return withPost(index, String(stored.data.post_id), generated);
@@ -233,7 +251,7 @@ export async function savePosts(scope: ManualScope, planFor: (index: number, con
       else failed++;
     }
   } catch (error) {
-    await closeRun({ status: 'failed', error_code: 'run_error', posts_done: posts.length, credits: posts.length * POST_CREDITS });
+    await closeRun({ status: 'failed', error_code: 'run_error', posts_done: posts.length, credits: posts.length * price });
     throw error;
   }
   const saved = posts.length;
@@ -241,11 +259,11 @@ export async function savePosts(scope: ManualScope, planFor: (index: number, con
   const creditsRanOut = refused || generateCount < count;
   await closeRun({
     status: 'done', error_code: creditsRanOut ? 'insufficient_credits' : unknown > 0 ? 'save_unconfirmed' : failed > 0 ? 'post_failed' : null,
-    posts_done: saved, credits: saved * POST_CREDITS,
+    posts_done: saved, credits: saved * price,
   });
   logEvent('post-studio', 'manual_posts', { requested: count, saved, failed, unknown, notSaved, creditsRanOut, durationMs: Date.now() - started });
   return {
-    requested: count, saved, failed, unknown, notSaved, creditsRanOut, creditsSpent: saved * POST_CREDITS, posts,
+    requested: count, saved, failed, unknown, notSaved, creditsRanOut, creditsSpent: saved * price, posts,
     message: unknown > 0 ? UNKNOWN_SAVE_MESSAGE : timedOut ? TIMEOUT_MESSAGE : null,
   };
 }

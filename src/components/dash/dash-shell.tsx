@@ -1,6 +1,7 @@
 
 
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { getTranslations } from 'next-intl/server';
 import { displayedBillingTier, type BillingSnapshot } from '@/components/billing/billing-state';
 import { DashAppShell } from './dash-app-shell';
@@ -51,7 +52,7 @@ export async function DashShell({
   // Client-safe tier line for the sidebar profile row. The destination itself carries billing
   // status detail; this compact chrome follows the accepted `Pro · My product` anatomy.
   const tier = displayedBillingTier(billing);
-  const planStatusLabel = tier === 'free' ? tDash('info.free') : tBilling(`planName.${tier}`);
+  const planStatusLabel = isSelfHostOriginPair() ? 'Self-hosted' : tier === 'free' ? tDash('info.free') : tBilling(`planName.${tier}`);
    
   // Subscription actions now live in the single AI credits and plans surface.
   const shell = (

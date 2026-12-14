@@ -249,7 +249,7 @@ export async function runWriterRun(run: StudioRunRow, writer: RunWriter): Promis
       xAccountId = readId;
     }
     // The first run is free: the claim marks this run free in the same transaction (studio_first_run_claim).
-    let free = run.free;
+    let free = isSelfHostOriginPair() || run.free;
     if (!free && run.posts_done === 0 && await claimFirstRun({ userId, workspaceId, runId: run.id })) free = true;
     const policyVersion = free ? null : (await readAiAdmissionContext(admin, { accountId: userId })).policyVersion;
     // Niche hits: one keyword per run, round robin over this writer's runs (stable for a run's life: a writer runs one at a time).

@@ -1,5 +1,6 @@
 'use client';
 
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { Ellipsis } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { X_LIMIT_FREE, X_LIMIT_PREMIUM } from '@/lib/platforms/types';
@@ -153,8 +154,11 @@ type DashNavigationSnapshot = Readonly<{
  * first client snapshot are the same object, so hydration sees no change and the first paint is the addressed page.
  */
 function createDashNavigationState(seed: InitialNavigation) {
+  const local = isSelfHostOriginPair();
   const initial: DashNavigationSnapshot = {
-    tab: seed.tab, sourceSection: seed.sourceSection, sourceSelectionRevision: 0, accountPane: seed.accountPane,
+    tab: local && seed.tab === 'plans' ? 'profile' : seed.tab,
+    sourceSection: seed.sourceSection, sourceSelectionRevision: 0,
+    accountPane: local && seed.accountPane === 'billing' ? 'general' : seed.accountPane,
   };
   let snapshot = initial;
   const listeners = new Set<() => void>();
@@ -170,11 +174,13 @@ function createDashNavigationState(seed: InitialNavigation) {
       return () => { listeners.delete(listener); };
     },
     selectTab(tab: DashTab) {
+      if (local && tab === 'plans') tab = 'profile';
       if (snapshot.tab === tab) return;
       // Leaving Account resets its pane, so the next visit to Account starts on General.
       publish({ ...snapshot, tab, accountPane: tab === 'profile' ? snapshot.accountPane : 'general' });
     },
     selectAccountPane(accountPane: AccountPane) {
+      if (local && accountPane === 'billing') accountPane = 'general';
       if (snapshot.accountPane !== accountPane) publish({ ...snapshot, accountPane });
     },
     selectSourceSection(sourceSection: DashSourceSection) {
@@ -958,10 +964,12 @@ function DashAppShellFrame({
           </div>
 
           <div className="dash-sidebar-foot">
-            <Hint label={nav.upgrade} side="right" disabled={!collapsed}>
-              <UpgradeEntry label={nav.upgrade} onClick={openUpgrade} />
-            </Hint>
-            <CreditsRow collapsed={collapsed} identity={identity} labels={nav} onUpgrade={openUpgrade} onHowCreditsWork={openCredits} />
+            {!isSelfHostOriginPair() && <>
+              <Hint label={nav.upgrade} side="right" disabled={!collapsed}>
+                <UpgradeEntry label={nav.upgrade} onClick={openUpgrade} />
+              </Hint>
+              <CreditsRow collapsed={collapsed} identity={identity} labels={nav} onUpgrade={openUpgrade} onHowCreditsWork={openCredits} />
+            </>}
             <ProfileMenu
               displayName={displayName}
               handle={handle}

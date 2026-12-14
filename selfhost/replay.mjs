@@ -8,7 +8,8 @@ const excluded = new Set(['0035', '0036', '0052', '20261007110000', '20261007140
 const budgetDigest = '4b72dda0596729840f959aaddc17abd926198ce34521c8f13695bdba5871a5ad';
 const accountingDigest = '0b644896b37087ba233994c5ce26e63c337ec70bce36371389ded55f932e8c22';
 const boundsDigest = '7d07aa355cf08f473bf42c4fed2c89711bbd11c8f15580fbad42e730d55ca1cd';
-const digest = '2adf30c4009b9c366e471ee8d2a8c21cb5506d9d826b977f4234a5ce21fcd5a1';
+const digest = 'b324a642e9fb20a407970cf71e6610c0d3095d13573c9d2ea5eb346bcb93e27d';
+const bindingDigest = '2adf30c4009b9c366e471ee8d2a8c21cb5506d9d826b977f4234a5ce21fcd5a1';
 
 // Measured with verify.sql on the pinned images at each supported migration boundary.
 const budgetFingerprint = {
@@ -44,13 +45,18 @@ const boundsFingerprint = {
   indexes: '427:40aae0745195d42fac96222801e42a42',
   relations: '619:7e07c17711bd4b4453451b6acc4905b3',
 };
-export const currentFingerprint = {
+const bindingFingerprint = {
   ...boundsFingerprint,
   columns: '2017:b83b61a8428742ba09d6d91e72aa7880',
   constraints: '1173:672c69110b0d1bca06bdee5ace397db4',
   functions: '508:0eed38ac74e43ac5d19c2e11885ce23a',
   indexes: '429:a48b5bab60e63a9a51cf812d2b359823',
   relations: '622:6d6587bfefa69f439dbad8a822e3d7ad',
+};
+
+export const currentFingerprint = {
+  ...bindingFingerprint,
+  functions: '509:c64c2aa5c69d65fec85880f28b20a46e',
 };
 
 // The pinned Postgres image already has auth.users. Storage creates its tables on start.
@@ -63,6 +69,7 @@ const installed = pin => `obj_description(to_regnamespace('private'), 'pg_namesp
 export const preflightSql = `
 select case
   when ${installed(digest)} then 'installed'
+  when ${installed(bindingDigest)} then 'previous'
   when ${installed(boundsDigest)} then 'previous'
   when ${installed(accountingDigest)} then 'previous'
   when ${installed(budgetDigest)} then 'previous'
@@ -76,14 +83,16 @@ function reviewedMigrations(directory) {
     .filter(file => file.endsWith('.sql') && !excluded.has(file.split('_')[0]));
   const parts = files.map(file => `-- ${file}\n${readFileSync(join(directory, file), 'utf8').replaceAll('\r\n', '\n')}`);
   const hash = sources => createHash('sha256').update(sources.join('\n')).digest('hex');
+  const studio = readFileSync(new URL('./studio.sql', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   if (files.at(-3) !== '20261213100000_x_daily_accounting.sql' ||
       files.at(-2) !== '20261213110000_x_official_read_usd_bounds.sql' ||
       files.at(-1) !== '20261213120000_studio_draft_binding.sql' ||
       hash(parts.slice(0, -3)) !== budgetDigest || hash(parts.slice(0, -2)) !== accountingDigest ||
-      hash(parts.slice(0, -1)) !== boundsDigest || hash(parts) !== digest) {
+      hash(parts.slice(0, -1)) !== boundsDigest || hash(parts) !== bindingDigest ||
+      createHash('sha256').update(bindingDigest).update(studio).digest('hex') !== digest) {
     throw new Error('Unrecognized local migration set. Review the bootstrap exclusions and pin before starting.');
   }
-  return parts;
+  return { parts, studio };
 }
 
 // These exact files have 55 transaction pairs. Each command owns its outer transaction.
@@ -91,7 +100,8 @@ const stripTransactions = sql => sql.replace(/^ *(begin|commit);$/gm, '');
 
 export function bootstrapSql(directory = 'supabase/migrations') {
   // Omit the obsolete worker permits (the pool job is read-only).
-  const replay = stripTransactions(reviewedMigrations(directory).join('\n'))
+  const { parts, studio } = reviewedMigrations(directory);
+  const replay = stripTransactions(parts.join('\n'))
     .replace('insert into private.onboarding_pool_permits(slot) select generate_series(1,6);', '');
 
   return String.raw`
@@ -105,6 +115,7 @@ begin;
 -- Check policy FKs before subsequent files change their table in this transaction.
 set constraints all immediate;
 ${replay}
+${studio}
 comment on schema private is 'postmine:${digest}';
 commit;
 \elif :installed
@@ -133,15 +144,17 @@ end $verify$;`;
 }
 
 export function upgradeSql() {
-  const parts = reviewedMigrations('supabase/migrations');
+  const { parts, studio } = reviewedMigrations('supabase/migrations');
   return String.raw`
 \set VERBOSITY terse
 begin;
 select pg_advisory_xact_lock(hashtextextended('postmine:selfhost:upgrade', 0));
-select budget, budget or accounting as needs_bounds, budget or accounting or bounds as previous, installed
+select budget, budget or accounting as needs_bounds, budget or accounting or bounds as needs_binding,
+       budget or accounting or bounds or binding as previous, installed
 from (select ${installed(budgetDigest)} as budget,
              ${installed(accountingDigest)} as accounting,
              ${installed(boundsDigest)} as bounds,
+             ${installed(bindingDigest)} as binding,
              ${installed(digest)} as installed) markers
 \gset
 \if :previous
@@ -159,8 +172,12 @@ ${stripTransactions(parts.at(-3))}
 ${verify(accountingFingerprint)}
 ${stripTransactions(parts.at(-2))}
 \endif
+\if :needs_binding
 ${verify(boundsFingerprint)}
 ${stripTransactions(parts.at(-1))}
+\endif
+${verify(bindingFingerprint)}
+${studio}
 \elif :installed
 \echo Local schema already installed. Checking fingerprint.
 \else

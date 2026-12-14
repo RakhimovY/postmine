@@ -1,3 +1,4 @@
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeProvider, useAppTheme } from '../../../src/components/app/theme-provider';
 import { ProfileMenu } from '../../../src/components/dash/account/profile-menu';
@@ -39,7 +40,7 @@ export function AccountMenu({ identity, theme, onTheme, onAccount, onBilling, on
     <ProfileMenu displayName={identity.name} handle={identity.handle} avatarUrl={identity.avatarUrl} initials={initials}
       labels={{ accountSettings: en.dashboard.navigation.accountSettings, logOut: en.dashboard.navigation.logOut }}
       open={open} onOpenChange={setOpen} onAccount={onAccount} onSettings={onAccount} onLogOut={onLogOut} side="bottom" align="end"
-      billing={{ label: en.dashboard.account.billing, upgrade: en.dashboard.navigation.upgrade, onBilling, onUpgrade }}
+      billing={isSelfHostOriginPair() ? undefined : { label: en.dashboard.account.billing, upgrade: en.dashboard.navigation.upgrade, onBilling, onUpgrade }}
       trigger={<Button type="button" variant="icon" iconOnly aria-label={`${en.dashboard.navigation.accountMenu}: ${identity.name}`}>
         <ProfileAvatar avatarUrl={identity.avatarUrl} fallback={initials} className="extension-avatar" />
       </Button>} />

@@ -297,7 +297,7 @@ function Setup({ selfHost }: { selfHost: boolean }) {
         <ul>
           {(t.raw('capabilities') as string[]).map((item) => <li key={item}>{item}</li>)}
           <li>{t(selfHost ? 'localQueueCapability' : 'queueCapability')}</li>
-          <li>{t('accountCapability')}</li>
+          {!selfHost && <li>{t('accountCapability')}</li>}
         </ul>
       </section>
       <section className={`${styles.card} ${styles.inset} ${styles.stack}`}>

@@ -1,3 +1,4 @@
+import { isSelfHostOriginPair } from '@/lib/csp';
 import { z } from 'zod';
 import { AiContextUnavailableError, type AiContext } from '@/lib/ai-context/types';
 import { AI_ACTION_PRICES } from '@/lib/ai-credits/quote';
@@ -14,7 +15,7 @@ import { DeadlineError, withDeadline } from '@/lib/services/deadline';
 
 
 const MY_CONTEXT = 'my_context';
-const POST_PRICE = AI_ACTION_PRICES.postGenerate;
+
 
 const requestKey = z.string().min(1).max(100)
 /** The language the posts are written in: the language of the user's message (the chat fills it when the model does not). */
@@ -59,9 +60,10 @@ function outcomeOf(result: ManualResult): 'ok' | 'partial' | 'error' {
 const SOURCE_READ_MS = 20_000;
 
 export function mcpStudioCreateTools(call: McpCall): McpToolRegistration[] {
+  const local = isSelfHostOriginPair();
   return [
     writeTool(call, 'studio_posts_create',
-      `Write 1 to ${MANUAL_POST_MAX} posts in your voice and save them to Review, like Post Studio posts. Call it once per request, with count set to the number of posts asked for. Write from a topic, or send ${MY_CONTEXT} to write from your PostMine Context. Each saved post costs ${POST_PRICE} AI credits; a post that fails is not charged. When credits run out, the posts already saved are kept and creditsRanOut is true. Send a new idempotencyKey for each new request: a retry with the same key returns the first result and charges nothing again.`,
+      `Write 1 to ${MANUAL_POST_MAX} posts in your voice and save them to Review, like Post Studio posts. Call it once per request, with count set to the number of posts asked for. Write from a topic, or send ${MY_CONTEXT} to write from your PostMine Context. ${local ? 'Uses your configured provider.' : `Each saved post costs ${AI_ACTION_PRICES.postGenerate} AI credits; a post that fails is not charged. When credits run out, the posts already saved are kept and creditsRanOut is true.`} Send a new idempotencyKey for each new request: a retry with the same key returns the first result and charges nothing again.`,
       {
         count: z.number().int().min(1).max(MANUAL_POST_MAX).default(1).describe(`Posts to write, 1 to ${MANUAL_POST_MAX} (default 1).`),
         language: LANGUAGE_ARG,
@@ -78,7 +80,7 @@ export function mcpStudioCreateTools(call: McpCall): McpToolRegistration[] {
       }),
 
     writeTool(call, 'post_remix',
-      `Write a new post that keeps the structure of one of your own posts (a composer or Post Studio post, by the id post_get returns) with new content from a brief, and save it to Review like a Post Studio post. It costs ${POST_PRICE} AI credits when saved; a failed post is not charged. Send a new idempotencyKey for each new request.`,
+      `Write a new post that keeps the structure of one of your own posts (a composer or Post Studio post, by the id post_get returns) with new content from a brief, and save it to Review like a Post Studio post. ${local ? 'Uses your configured provider.' : `It costs ${AI_ACTION_PRICES.postGenerate} AI credits when saved; a failed post is not charged.`} Send a new idempotencyKey for each new request.`,
       {
         id: z.string().min(1).max(64).describe('Post id from posts_list, post_get or mentions_list: one of your own posts (composer, Post Studio, or a published X post of yours).'),
         brief: z.string().trim().min(1).max(2000).describe('What the new post is about.'),
