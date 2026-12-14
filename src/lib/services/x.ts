@@ -259,7 +259,7 @@ export async function deleteXPost(creds: XCredentials, remoteId: string, scope: 
   if (process.env.ADAPTERS_FAKE === '1') {
     return;
   }
-  if (!mayCreateXContent()) {
+  if (process.env.VERCEL_ENV !== 'production' || !mayCreateXContent()) {
     if (!isSimulatedXPostId(remoteId)) {
       throw new PublishError('permanent', 'x_delete_disabled_outside_production', 'Deleting a real X post is disabled outside production.');
     }

@@ -30,12 +30,12 @@ const toolGroups = (selfHost: boolean) => [
   },
   {
     title: 'directTitle', body: 'directBody',
-    names: ['draft_create', 'thread_create', ...(selfHost ? [] : ['schedule_one']), 'studio_posts_create', 'post_remix', 'feeds_refresh',
+    names: ['draft_create', 'thread_create', 'schedule_one', 'studio_posts_create', 'post_remix', 'feeds_refresh',
       'mentions_sync', ...CHAT_CONFIRMED_ACTIONS],
   },
   { title: 'previewTitle', body: selfHost ? 'localPreviewBody' : 'previewBody', names: Object.keys(CHAT_CONFIRM_TOOL_OF) },
   { title: 'confirmTitle', body: selfHost ? 'localConfirmBody' : 'confirmBody',
-    names: CHAT_CONFIRM_TOOLS.filter((name) => !selfHost || name !== 'schedule_confirm') },
+    names: CHAT_CONFIRM_TOOLS },
 ] as const;
 
 export default async function AgentsDocsPage({ params }: Props) {

@@ -110,6 +110,7 @@ export type ComposerListResponse = {
 // ─── requests ─────────────────────────────────────────────────────────────────
 
 export const createEntryRequestSchema = z.object({
+  forPublish: z.boolean().optional(),
   parts: z.array(composerPartSchema).min(1),
   title: z.string().optional(),
   scratchpad: z.string().optional(),

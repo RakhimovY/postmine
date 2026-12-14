@@ -25,7 +25,7 @@ export type ComposerEditableFields = {
   scratchpad?: string;
   threadOptions?: ComposerThreadOptions;
 };
-type ComposerCreateFields = ComposerEditableFields & { parts: ComposerPart[] } & (
+type ComposerCreateFields = ComposerEditableFields & { parts: ComposerPart[]; forPublish?: boolean } & (
   | { homeDraftRefId?: string; studioPostId?: never }
   | { studioPostId: string; homeDraftRefId?: never }
 );

@@ -7,6 +7,7 @@ import {
 export const envPath = '.env.selfhost.local';
 export const providerFields = {
   official: ['SELFHOST_X_DAILY_USD_CAP'],
+  publish: ['SELFHOST_X_PUBLISH_ENABLED'],
   x: ['X_CLIENT_ID', 'X_CLIENT_SECRET'],
   openai: ['SELFHOST_CHAT_OPENAI_KEY'],
   google: ['SELFHOST_CHAT_GOOGLE_KEY'],
@@ -83,6 +84,9 @@ export function parseEnv(text, source = envPath) {
         !fields.every(key => /^[A-Za-z0-9._~+/=-]+$/.test(env[key] ?? ''))) {
       fail(source, `Supply ${fields.join(' and ')} using letters, digits or ._~+/=- only.`);
     }
+  }
+  if (env.SELFHOST_X_PUBLISH_ENABLED !== undefined && env.SELFHOST_X_PUBLISH_ENABLED !== '1') {
+    fail('SELFHOST_X_PUBLISH_ENABLED', 'Enter 1 to enable sending or run pnpm selfhost:configure publish --remove.');
   }
   const usd = env.SELFHOST_X_DAILY_USD_CAP;
   if (usd !== undefined && (!/^(?:\d+\.?\d*|\.\d+)$/.test(usd) || !Number.isFinite(Number(usd)) || Number(usd) <= 0)) {

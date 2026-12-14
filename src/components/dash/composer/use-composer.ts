@@ -7,7 +7,6 @@ import { X_POST_LIMIT } from './composer-model';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { formatInTimeZone } from 'date-fns-tz';
-import { isSelfHostOriginPair } from '@/lib/csp';
 import { notify } from '@/lib/toast';
 import { useConnections } from '@/components/connections/use-connections';
 import { missionsStore } from '../home/missions/missions-store';
@@ -1034,13 +1033,9 @@ export function useComposer({ client, detector, displayTimeZone, charLimit = X_P
 
   /** A Post Studio post published as its own composer entry: the editor and its draft stay untouched. */
   const preparePublishPost = useCallback(async (parts: ComposerPart[]): Promise<{ entryId: string; preview: PublishPreview } | null> => {
-    if (isSelfHostOriginPair()) {
-      notify({ type: 'error', title: t('toast.xSendDisabled') });
-      return null;
-    }
     try {
       return await serialWrite(async () => {
-        const entry = await client.create({ parts });
+        const entry = await client.create({ parts, forPublish: true });
         missionsStore.refreshAfter('create_post');
         acknowledgeData();
         upsertListEntry(entry);
@@ -1051,7 +1046,7 @@ export function useComposer({ client, detector, displayTimeZone, charLimit = X_P
       sendFailure(error, 'preview');
       return null;
     }
-  }, [acknowledgeData, client, moveCount, sendFailure, serialWrite, t, upsertListEntry]);
+  }, [acknowledgeData, client, moveCount, sendFailure, serialWrite, upsertListEntry]);
 
   const publish = useCallback(async (entryId: string, previewId: string): Promise<PublishOutcome> => {
     setBusy('publish');

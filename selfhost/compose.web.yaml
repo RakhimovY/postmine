@@ -19,6 +19,7 @@ services:
       # Bare keys remain unset when omitted from the private file.
       X_CLIENT_ID:
       X_CLIENT_SECRET:
+      SELFHOST_X_PUBLISH_ENABLED:
       SELFHOST_X_DAILY_USD_CAP:
       SELFHOST_CHAT_OPENAI_KEY:
       SELFHOST_CHAT_GOOGLE_KEY:
