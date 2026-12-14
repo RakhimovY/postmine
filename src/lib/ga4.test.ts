@@ -397,3 +397,86 @@ describe('click events', () => {
     expect(pageViews()).toHaveLength(2);
   });
 });
+
+describe('blog articles share one sanitized location but stay distinct navigations', () => {
+  const ARTICLE_A = 'launch-notes-2026';
+  const ARTICLE_B = 'how-to-grow-quietly';
+  const go = (state: { page: Ga4Page }, pathname: string, search = '') => {
+    state.page = { ...state.page, pathname, search };
+  };
+
+  it('reports index -> article A -> B -> A -> index as five navigations, all as /en/blog', () => {
+    const { ga4, state, pageViews, gtag } = fixture({ pathname: '/en/blog' });
+    ga4.sync();
+    for (const pathname of [`/en/blog/${ARTICLE_A}`, `/en/blog/${ARTICLE_B}`, `/en/blog/${ARTICLE_A}`, '/en/blog']) {
+      go(state, pathname);
+      ga4.sync();
+    }
+    expect(pageViews()).toHaveLength(5);
+    for (const [, , params] of pageViews()) {
+      expect(params).toMatchObject({ page_location: 'https://postmine.tech/en/blog' });
+    }
+    const sent = JSON.stringify(gtag.mock.calls);
+    expect(sent).not.toContain(ARTICLE_A);
+    expect(sent).not.toContain(ARTICLE_B);
+  });
+
+  it('sends nothing for a repeated sync on the same article', () => {
+    const { ga4, state, pageViews } = fixture({ pathname: `/en/blog/${ARTICLE_A}` });
+    ga4.sync();
+    ga4.sync();
+    go(state, `/en/blog/${ARTICLE_A}/`);
+    ga4.sync();
+    expect(pageViews()).toHaveLength(1);
+  });
+
+  it('sends nothing when only the query changes on the same page', () => {
+    const { ga4, state, pageViews } = fixture({ pathname: `/en/blog/${ARTICLE_A}` });
+    ga4.sync();
+    go(state, `/en/blog/${ARTICLE_A}`, '?utm_source=x&email=someone@example.com');
+    ga4.sync();
+    expect(pageViews()).toHaveLength(1);
+  });
+
+  it('fires clicks without a repeated page view, and a click after navigation sends that view first', () => {
+    const { ga4, state, click, events, pageViews } = fixture({ pathname: `/en/blog/${ARTICLE_A}` });
+    ga4.sync();
+    click('https://postmine.tech/en/login');
+    click(SELF_HOST_URL);
+    expect(events('login_intent')).toHaveLength(1);
+    expect(events('self_host_click')).toHaveLength(1);
+    expect(pageViews()).toHaveLength(1);
+
+    go(state, `/en/blog/${ARTICLE_B}`);
+    click(SELF_HOST_URL);
+    expect(pageViews()).toHaveLength(2);
+    expect(events('self_host_click')).toHaveLength(2);
+  });
+
+  it('turns off on revocation, and a new accept reports the current article once', () => {
+    const { ga4, state, host, click, events, pageViews } = fixture({ pathname: `/en/blog/${ARTICLE_A}` });
+    ga4.sync();
+    state.accepted = false;
+    ga4.sync();
+    expect(host.setDisabled).toHaveBeenLastCalledWith(ID, true);
+    click('https://postmine.tech/en/login');
+    expect(events('login_intent')).toEqual([]);
+
+    state.accepted = true;
+    ga4.sync();
+    ga4.sync();
+    expect(pageViews()).toHaveLength(2);
+    expect(host.setDisabled).toHaveBeenLastCalledWith(ID, false);
+  });
+
+  it('never passes an article slug to gtag, in any call', () => {
+    const { ga4, state, click, gtag } = fixture({ pathname: `/en/blog/${ARTICLE_A}`, referrer: `https://x.com/${ARTICLE_B}` });
+    ga4.sync();
+    go(state, `/en/blog/${ARTICLE_B}`);
+    ga4.sync();
+    click(SELF_HOST_URL);
+    const sent = JSON.stringify(gtag.mock.calls);
+    expect(sent).not.toContain(ARTICLE_A);
+    expect(sent).not.toContain(ARTICLE_B);
+  });
+});
