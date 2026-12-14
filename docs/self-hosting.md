@@ -25,9 +25,9 @@ No Vercel account, provider key or environment export is needed.
 
 * Keep **`.env.selfhost.local`** in a separate encrypted store from the data backup.
   It contains the only copy of the generated secrets. Keep it out of images, build contexts, logs and support requests.
-* **`extension/config.local.json`** supplies the unpacked extension with just `websiteOrigin`, `supabaseOrigin`
-  and `anonKey`. The extension build reads it directly. It needs no server environment.
-* Both startup commands check these files on every start. Existing files stay byte-for-byte intact.
+* **`extension/config.local.json`** supplies the unpacked extension with `websiteOrigin`, `supabaseOrigin`,
+  `anonKey` and optional public `klipyApiKey`. The extension build reads it directly. It needs no server environment.
+* Both startup commands check these files on every start. Setup refreshes the extension file only when the public GIF key changes.
 
 ## Optional local X app
 
@@ -334,7 +334,7 @@ read credits. A page opened after the redirect can issue a separate request that
   and retry, topic feed discovery and Authors writers need both. The primary topic
   embedding model uses the same general key.
 
-Standard Compose supplies no general model key for these jobs. The checks establish
+Configure [general AI](#general-ai-and-gif-search) separately. The checks establish
 configuration only. They neither validate a key with the provider nor confirm funds.
 A blocked start uses no attempt, first free run or refresh unit. After the first choice, saved profiles, cards
 and cached reads remain available. Blocked voice and onboarding work can appear
@@ -759,8 +759,8 @@ print expanded Compose configuration, or distribute a running container's filesy
 
 | Consumer | Required inputs and routing |
 | --- | --- |
-| Browser | `NEXT_PUBLIC_ORIGIN` is `http://localhost:3004` for both pages and `/api`. `NEXT_PUBLIC_SUPABASE_URL` is `http://localhost:54364`. The [image](../selfhost/Dockerfile) builds with those fixed addresses and a placeholder. [Startup](../selfhost/start.mjs) fills it with the installation's public `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the container. |
-| Web server | The three browser inputs plus `SUPABASE_SERVICE_ROLE_KEY`, `CREDENTIALS_ENCRYPTION_KEY` and `CRON_SECRET` reach the server at runtime. Web and Auth receive the [optional X app pair](#optional-local-x-app). Only web receives the optional [Chat keys](#chat-with-your-own-provider), [Soniox key](#dictation-with-soniox) and [X data key and limit](#optional-x-data-key). `PORT=3004` inside the container matches the host. Only web publishes ports, both on `127.0.0.1`. |
+| Browser | `NEXT_PUBLIC_ORIGIN` is `http://localhost:3004` for both pages and `/api`. `NEXT_PUBLIC_SUPABASE_URL` is `http://localhost:54364`. The [image](../selfhost/Dockerfile) builds with those fixed addresses and placeholders. [Startup](../selfhost/start.mjs) fills them with the public `NEXT_PUBLIC_SUPABASE_ANON_KEY` and optional `NEXT_PUBLIC_KLIPY_API_KEY` in the container. |
+| Web server | The browser inputs plus `SUPABASE_SERVICE_ROLE_KEY`, `CREDENTIALS_ENCRYPTION_KEY` and `CRON_SECRET` reach the server at runtime. Web and Auth receive the [optional X app pair](#optional-local-x-app). Only web receives the optional [general AI keys](#general-ai-and-gif-search), [Chat keys](#chat-with-your-own-provider), [Soniox key](#dictation-with-soniox) and [X data key and limit](#optional-x-data-key). `PORT=3004` inside the container matches the host. Only web publishes ports, both on `127.0.0.1`. |
 | API gateway | Share the web network namespace (`network_mode: service:web` on the gateway). Listen on 54364 and publish that port on loopback through `web`. This lets the server, browser and extension all reach the exact same public Supabase address. Route `/auth/v1`, `/rest/v1` and `/storage/v1` to their private services. Accept the generated anon and service role keys. |
 | Private callers | `SUPABASE_INTERNAL_URL` is `http://web:54364`. `POSTMINE_INTERNAL_URL` is `http://web:3004`. Jobs use the latter with `CRON_SECRET` as a bearer credential. Keep both internal addresses out of redirects, tokens and browser bundles. |
 | Database | Use `POSTGRES_HOST` (`db`), `POSTGRES_PORT` (`5432`) and `POSTGRES_PASSWORD` for local service connections. Keep the database private. Reuse the original password with its volume. |
@@ -833,6 +833,38 @@ gateway has no shared request pacing, author analysis lacks its 12-hour cache an
 My Replies can only use cached parent posts. Shared Post Audit provider limits, Redis locks and job
 flags also remain unavailable. The X account lease below uses Postgres independently.
 
+### General AI and GIF search
+
+After `pnpm selfhost:setup`, choose the features you want. Each command prompts
+without echoing the value and updates only its own field in `.env.selfhost.local`.
+
+| Command | Field | Use |
+| --- | --- | --- |
+| `pnpm selfhost:configure ai-openai` | `OPENAI_API_KEY` | General AI and embeddings, server only |
+| `pnpm selfhost:configure ai-google` | `GOOGLE_GENERATIVE_AI_API_KEY` | Optional generation fallback, server only |
+| `pnpm selfhost:configure klipy` | `NEXT_PUBLIC_KLIPY_API_KEY` | Public browser key for GIF search on web and in Chrome |
+
+Append `--file PATH` for a private mode 0600 file containing one unquoted
+`NAME=value` line, or `--remove` to clear that entry. Stop jobs before changes.
+Build the current image once with `pnpm selfhost:compose build web`. Run
+`pnpm selfhost:up` after each change. [Chat](#chat-with-your-own-provider)
+uses separate keys. The Account AI indicators cover Chat only.
+
+**Automatic calls can spend provider credits even with jobs stopped.** Set provider
+budgets before enabling AI. Opening Home, completing onboarding, preparing daily
+Studio drafts, learning tone and discovering feeds can send profile or post data
+to providers. Composer rewrites and manual writers can also incur charges. Existing
+[read permissions](#when-initial-work-can-start) and credit checks still apply.
+Without the primary key, local writers leave due slots and expired leases untouched.
+After restoring it, [`pnpm selfhost:jobs --writers`](local-jobs.md) can pick them up.
+Review due posts first if X publishing is enabled.
+
+Use only a dedicated **public** KLIPY key. Opening the picker sends requests
+and search terms directly to KLIPY. Without the key, search makes no request.
+After adding, changing or removing it, bypass the website cache and rebuild with
+`pnpm --dir extension build`, then reload the unpacked extension. For an extension
+build without starting web, run `pnpm selfhost:setup` first to refresh its public config.
+
 ### Chat with your own provider
 
 After `pnpm selfhost:setup`, choose either or both providers for text Chat. Run the
@@ -870,7 +902,7 @@ always lists all five models. If the selected key is missing, the server returns
 
 Only the [web server](../selfhost/compose.web.yaml) receives these keys at runtime.
 Only a Chat turn on the exact localhost pair uses the selected provider's key.
-Compose leaves the general AI keys unset. Chat keys do not enable background AI,
+Chat keys do not enable background AI,
 tools' own model calls, rewrites, embeddings, DM assistance or voice input.
 
 **What leaves your machine.** The selected provider receives your message, recent
@@ -1010,7 +1042,7 @@ when invoked, including readers that can call an external service without a key.
 | `REPLIES_PROVIDER_RUN_CREDIT_CAP`, `REPLIES_PROVIDER_DAILY_CREDIT_CAP`, `REPLIES_PROVIDER_MAX_INFLIGHT` | X reads. `x-gateway/ledger.ts` applies optional run and account caps. `replies/provider-sync.ts` controls concurrency. |
 | `THREADS_APP_SECRET` | Server requests. Retained deauthorization and deletion callbacks only. |
 | `SELFHOST_CHAT_OPENAI_KEY`, `SELFHOST_CHAT_GOOGLE_KEY` | Optional server keys for [local text Chat](#chat-with-your-own-provider). Only `chat/models.ts` reads the selected key. |
-| `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | Hosted Chat and general AI requests in `services/openai.ts` and `services/google.ts`. Local Compose passes neither key. |
+| `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | Hosted Chat and general AI requests in `services/openai.ts` and `services/google.ts`. Local Compose passes configured [general AI keys](#general-ai-and-gif-search) only to web at runtime. |
 | `SELFHOST_DICTATION_SONIOX_KEY` | Optional [local dictation](#dictation-with-soniox) key for web only. Account reports its presence. The session route uses it to request a temporary key. |
 | `SONIOX_API_KEY` | Hosted dictation only. `dictation/service.ts` mints a short-lived key for the browser. Local Compose leaves this unset. |
 | `TYPESAFE_API_KEY` | Post Audit evaluator. Live Post Audit requires unscoped X reads, which the local key cannot authorize. The local production build keeps Post Audit unavailable. |

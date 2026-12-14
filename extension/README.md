@@ -21,7 +21,7 @@ A missing or invalid input fails the build and names the field; the value is nev
 
 - Use **Chrome 141 or newer**.
 - Follow the [local setup guide](../docs/self-hosting.md) for the website and Supabase. If setup already generated `extension/config.local.json`, run just the last command.
-  Keep it out of Git. Use only the generated public `anonKey` and keep server credentials out of the extension.
+  Keep it out of Git. For [optional GIF search](../docs/self-hosting.md#general-ai-and-gif-search), run `pnpm selfhost:configure klipy` with a public browser key and rerun setup before building. Keep server credentials out of the extension.
 - `pnpm install --frozen-lockfile`
 - `pnpm selfhost:setup`
 - `pnpm --dir extension build`

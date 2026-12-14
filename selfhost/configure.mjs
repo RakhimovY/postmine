@@ -35,8 +35,9 @@ async function configure([provider, ...args]) {
   const text = readPrivate(envPath);
   if (text === null) fail(envPath, 'Restore the installation backup or run pnpm selfhost:setup for a new installation.');
   const without = keys => text.replace(new RegExp(`^(?:${keys.join('|')})=.*(?:\\r?\\n|$)`, 'gm'), '');
-  // Recovery may discard a broken cap. Still validate the key and every unrelated setting.
-  loadConfig(remove && (provider === 'official' || provider === 'publish') ? without(fields) : reads && remove ? without([creditCapField]) : text);
+  // Recovery may discard a broken cap, switch or browser key. Still validate unrelated settings.
+  const recover = remove && ['official', 'publish', 'klipy', 'ai-openai', 'ai-google'].includes(provider);
+  loadConfig(recover ? without(fields) : reads && remove ? without([creditCapField]) : text);
   let updated = without(fields);
   if (reads) updated = updated.replace(new RegExp(`^${readMarker}(?:\\r?\\n|$)`, 'gm'), '');
   let cap;
@@ -45,6 +46,8 @@ async function configure([provider, ...args]) {
       console.error('Choose a UTC daily limit for estimated X read credits across all accounts. Your provider may charge more.');
       console.error('A saved owner choice survives removal. Re-adding a key lets eligible requests spend again after pnpm selfhost:up.');
     }
+    if (provider === 'klipy') console.error('Use a public KLIPY browser key only. Both the website and extension expose it.');
+    if (provider === 'ai-openai' || provider === 'ai-google') console.error('Automatic work can spend provider credits when you open PostMine or run jobs. See docs/self-hosting.md.');
     if (provider === 'publish') console.error('Enter 1 to allow real X posts and replies. Stop jobs and review older due posts first. The next publish tick can send them and X may charge you.');
     if (provider === 'official') console.error('Set a shared UTC daily USD limit for estimated X API author analysis charges. X may bill more. Restoring this limit can resume saved choices.');
     const input = fromFile ? readPrivate(path, source) : await prompt(fields, source);
@@ -61,6 +64,7 @@ async function configure([provider, ...args]) {
     }
   }
 
+  if (!remove) loadConfig(updated);
   // Keep the temporary file under the same .env*.local ignore rule as the destination.
   const temp = `.env.selfhost.${randomUUID()}.local`;
   const fd = openSync(temp, 'wx', 0o600);
@@ -78,6 +82,8 @@ async function configure([provider, ...args]) {
       : `Local X data key saved with a limit of ${cap} estimated provider credits per UTC day.`);
     console.log('Run pnpm selfhost:up to apply the change. Startup makes no paid X reads.');
     if (!remove) console.log('Owners without a saved choice must confirm the read source in PostMine. After confirmation, opening PostMine can spend credits. See docs/self-hosting.md.');
+  } else if (provider === 'klipy') {
+    console.log('Run pnpm selfhost:up for web, then pnpm --dir extension build and reload the extension.');
   } else {
     console.log(`Local ${provider.toUpperCase()} configuration saved. Run pnpm selfhost:up to apply it.`);
   }

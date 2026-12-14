@@ -2,6 +2,7 @@ import { cronAuth } from '@/lib/cron/auth';
 import { logError, logEvent } from '@/lib/log';
 import { claimDueWriterRuns, finishRun } from '@/lib/post-studio/repo';
 import { RUN_WRITER_COLUMNS, runWriterRun, type RunWriter } from '@/lib/post-studio/runner';
+import { generalAiReady } from '@/lib/selfhost-jobs';
 import { createAdminSupabase } from '@/lib/services/supabase';
 
 export const runtime = 'nodejs';
@@ -13,6 +14,7 @@ const CLAIM_LIMIT = 5;
 export async function GET(request: Request): Promise<Response> {
   const denied = cronAuth(request);
   if (denied) return denied;
+  if (!generalAiReady()) return Response.json({ claimed: 0 });
   const started = Date.now();
   const runs = await claimDueWriterRuns({ now: new Date(), limit: CLAIM_LIMIT });
   if (runs.length === 0) return Response.json({ claimed: 0 });

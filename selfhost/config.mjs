@@ -11,6 +11,9 @@ export const providerFields = {
   x: ['X_CLIENT_ID', 'X_CLIENT_SECRET'],
   openai: ['SELFHOST_CHAT_OPENAI_KEY'],
   google: ['SELFHOST_CHAT_GOOGLE_KEY'],
+  'ai-openai': ['OPENAI_API_KEY'],
+  'ai-google': ['GOOGLE_GENERATIVE_AI_API_KEY'],
+  klipy: ['NEXT_PUBLIC_KLIPY_API_KEY'],
   twitterapi: ['SELFHOST_TWITTERAPI_KEY'],
   soniox: ['SELFHOST_DICTATION_SONIOX_KEY'],
 };
@@ -114,6 +117,10 @@ export function loadConfig(text) {
   }
 
   const env = parseEnv(text);
+  const browserKey = env.NEXT_PUBLIC_KLIPY_API_KEY;
+  if (browserKey && Object.entries(env).some(([name, value]) => name !== 'NEXT_PUBLIC_KLIPY_API_KEY' && value === browserKey)) {
+    fail('NEXT_PUBLIC_KLIPY_API_KEY', 'Use a separate public browser key.');
+  }
   for (const [key, value] of Object.entries(addresses)) {
     if (env[key] !== value) fail(key, 'Restore the local address from docs/self-hosting.md.');
   }

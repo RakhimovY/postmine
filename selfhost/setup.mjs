@@ -1,4 +1,4 @@
-import { lstatSync } from 'node:fs';
+import { constants, lstatSync, writeFileSync } from 'node:fs';
 import { ConfigError, createPrivate, envPath, fail, loadConfig, readPrivate } from './config.mjs';
 
 const extensionPath = 'extension/config.local.json';
@@ -16,8 +16,10 @@ function setup() {
     supabaseOrigin: env.NEXT_PUBLIC_SUPABASE_URL,
     anonKey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   };
+  const klipyApiKey = env.NEXT_PUBLIC_KLIPY_API_KEY;
+  const output = JSON.stringify({ ...config, klipyApiKey }, null, 2) + '\n';
   if (existing === null) {
-    createPrivate(extensionPath, JSON.stringify(config, null, 2) + '\n');
+    createPrivate(extensionPath, output);
   } else {
     const fix = `Move ${extensionPath} aside to recreate it from ${envPath}.`;
     let parsed;
@@ -25,7 +27,10 @@ function setup() {
     for (const [key, value] of Object.entries(config)) {
       if (parsed?.[key] !== value) fail(`${extensionPath} ${key}`, fix);
     }
-    if (Object.keys(parsed).some((key) => !Object.hasOwn(config, key))) fail(extensionPath, fix);
+    if (Object.keys(parsed).some((key) => key !== 'klipyApiKey' && !Object.hasOwn(config, key))) fail(extensionPath, fix);
+    if (parsed.klipyApiKey !== klipyApiKey) {
+      writeFileSync(extensionPath, output, { flag: constants.O_WRONLY | constants.O_TRUNC | constants.O_NOFOLLOW });
+    }
   }
 }
 
