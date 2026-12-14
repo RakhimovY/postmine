@@ -78,7 +78,11 @@
   text-decoration: none;
   transition: background var(--t-fast);
 }
-.selfHost:hover { background: color-mix(in srgb, var(--public-inverse-bg) 86%, var(--public-inverse-text)); }
+/* Beats the global a:hover green (0,2,0 over 0,1,1): text and the SVG stay on the inverse foreground. */
+.selfHost:hover {
+  color: var(--public-inverse-text);
+  background: color-mix(in srgb, var(--public-inverse-bg) 90%, var(--public-inverse-text));
+}
 .selfHost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .window {
