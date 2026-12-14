@@ -467,6 +467,11 @@
       "scrollLabel": "Feature comparison table, scroll sideways to see other tools",
       "featureColumn": "Feature",
       "chooseCompetitor": "Choose a competitor",
+      "oss": {
+        "title": "Open source. Free to self-host.",
+        "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
+        "link": "Self-host guide"
+      },
       "products": [
         "PostMine",
         "SuperX",
@@ -486,7 +491,7 @@
           "feature": "Price",
           "hint": "Monthly plans",
           "cells": [
-            { "note": "Free plan · paid from $29/mo" },
+            { "note": "Cloud: free plan · paid from $29/mo" },
             { "note": "$49/mo Pro" },
             { "note": "$29/mo Discover" },
             { "note": "Creator $99/yr ≈$8.25/mo" },
