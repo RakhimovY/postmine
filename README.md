@@ -130,8 +130,10 @@ Choose **Sign out** if you do not want to enable paid reads. The [operator guide
 covers provider setup and limits.
 
 After you can access the workspace, choose **Create a post**, write in **Compose**, then choose
-**Draft**. Edits autosave to **Drafts**, where you can reopen the draft. Local PostMine cannot
-publish posts or send replies and Compose runs no scheduler. To continue editing in Chrome, use
+**Draft**. Edits autosave to **Drafts**, where you can reopen the draft. Local X publishing is off by default.
+[Enable real posts, replies and scheduling](docs/self-hosting.md#publishing-to-x)
+with your own X app. Review older due posts first. The next `pnpm selfhost:jobs`
+publish tick can send them immediately. To continue editing in Chrome, use
 the [extension guide](extension/README.md#build-and-load).
 
 Once you can open the local workspace, go to **Account > MCP**, choose **Create key**, enter a **Key name** and leave **Allow write access** off. Create the key and copy it while it is visible. In an MCP client on the same computer, set the HTTP endpoint to `http://localhost:3004/api/mcp` and the header to `Authorization: Bearer <key>`. Replace `<key>` privately in the client. Keep the key out of chat and Git.

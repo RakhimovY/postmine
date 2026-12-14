@@ -277,6 +277,7 @@ export async function createEntry(scope: ComposerScope, request: CreateEntryRequ
 
 /** Only the winning Studio create emits compose_post. A replay returns the original entry. */
 export async function createEntryResult(scope: ComposerScope, request: CreateEntryRequest): Promise<{ entry: ComposerEntry; created: boolean }> {
+  if (request.forPublish) requireComposerSend();
   const studio = request.studioPostId !== undefined;
   if (studio && request.homeDraftRefId !== undefined) throw new ComposerDraftError('invalid_body', 400);
   // Photo references use PostgreSQL UUID spelling, while part IDs live in JSON.

@@ -12,7 +12,7 @@ export class ReplySendError extends Error {
 
 /** Uses the existing private Post-image allocator/upload/finalizer for this target's binding. */
 export async function uploadReplyImage(projectId: string, targetPostId: string, blob: Blob): Promise<string> {
-  const response = await fetch('/api/composer/conversations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, replyTargetPostId: targetPostId }) });
+  const response = await fetch('/api/composer/conversations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectId, replyTargetPostId: targetPostId, forPublish: true }) });
   const identity = await response.json();
   if (!response.ok || typeof identity.conversationId !== 'string') throw new ReplySendError(identity.error ?? 'reply_send_unavailable');
   const conversationId: string = identity.conversationId;

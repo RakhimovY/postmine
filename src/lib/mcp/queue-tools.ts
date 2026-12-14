@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { isXSendDisabled, X_SEND_REMEDY } from '@/lib/services/x-publish-mode';
 import { getKey } from '@/lib/crypto';
 import { readXConnectionView } from '@/lib/connections/x-connection-view';
 import { resolveComposerXLength } from '@/lib/composer/x-length';
@@ -86,6 +87,10 @@ const COMPOSER_ERRORS: Record<string, McpToolError> = {
 /** Every failure of this module reaches the agent as one McpToolError: a stable code, a message and a remedy. */
 function queueErrorOf(error: unknown): McpToolError {
   if (error instanceof McpToolError) return error;
+  if ((error instanceof ComposerDraftError && error.code === 'x_send_disabled') ||
+      (error instanceof ScheduleError && error.code === 'X_SEND_DISABLED')) {
+    return new McpToolError('x_send_disabled', 'Local X publishing is disabled.', X_SEND_REMEDY);
+  }
   if (error instanceof ComposerDraftError) {
     return COMPOSER_ERRORS[error.code] ?? new McpToolError(error.code, 'PostMine did not complete this change.', 'Check the post with posts_list, then retry.');
   }
@@ -401,8 +406,9 @@ function queueWrite<S extends z.ZodRawShape>(call: McpCall, name: string, descri
 
 export function mcpQueueWriteTools(call: McpCall): McpToolRegistration[] {
   const selfHost = isSelfHostOriginPair();
-  const unavailable = 'Unavailable on local PostMine. Scheduling and rescheduling posts are disabled. Do not call this tool.';
-  const localSlots = 'Requires write access and a connected X account with publish permission. Nothing is sent locally.';
+  const disabled = isXSendDisabled();
+  const unavailable = 'Scheduling is disabled. ' + X_SEND_REMEDY;
+  const localSlots = 'Requires write access and a connected X account with publish permission.' + (disabled ? ' Nothing is sent locally.' : '');
   return [
     queueWrite(call, 'draft_create', 'Create a draft post from text. It is saved as a draft and is not scheduled.',
       { text: z.string().min(1).max(25000).describe('The post text.') },
@@ -474,7 +480,7 @@ export function mcpQueueWriteTools(call: McpCall): McpToolRegistration[] {
         return { response: { post_id: body.post_id, status: moved.status }, targetIds: [body.post_id] };
       }, () => [], true),
 
-    executeTool(queueWrite(call, 'schedule_one', selfHost ? unavailable
+    executeTool(queueWrite(call, 'schedule_one', disabled ? unavailable
       : 'Schedule or move one draft or scheduled post now: to a local time or an ISO time with an offset, or to "next_slot" (the next free Queue slot). A local time is read in the timeZone you pass (an IANA zone such as America/New_York), else in your Queue time zone. Posts go out only through PostMine\'s own publisher at that time.',
       { post_id: z.uuid().describe('Post id from posts_list.'), at: z.union([z.literal('next_slot'), timeText]).describe('"next_slot", or a time.'), timeZone: timeZoneShape },
       async ({ post_id, at, timeZone }) => {
@@ -492,7 +498,7 @@ export function mcpQueueWriteTools(call: McpCall): McpToolRegistration[] {
       ({ post_id }) => [post_id])),
 
     previewTool(call, 'schedule_preview', selfHost
-      ? `Preview only. Show proposed Queue times for up to 50 posts using times, every or next_slots. ${LOCAL_SLOT_TIME_HINT} Direct scheduling, rescheduling and sending are disabled locally. Do not offer to confirm this preview.`
+      ? `Preview only. Show proposed Queue times for up to 50 posts using times, every or next_slots. ${LOCAL_SLOT_TIME_HINT}${disabled ? ' Direct scheduling, rescheduling and sending are disabled locally. Do not offer to confirm this preview.' : ' Show the preview and use schedule_confirm only after approval.'}`
       : 'Preview a Queue batch of up to 50 posts: plan "times" (one time per post), "every" (N minutes from a start time) or "next_slots" (the next free Queue slots). Local times are read in the timeZone you pass (an IANA zone such as America/New_York), else in your Queue time zone. Lists each post with its time and returns a token valid for 10 minutes. Nothing is scheduled. Show the list to the user; schedule only after they approve it, with schedule_confirm.',
       { post_ids: postIdsShape, plan: planSchema, timeZone: timeZoneShape },
       async ({ post_ids, plan, timeZone }) => {
@@ -502,14 +508,14 @@ export function mcpQueueWriteTools(call: McpCall): McpToolRegistration[] {
         }
         const ctx = await queueContext(call, timeZone);
         const placement = await planPlacement(ctx, post_ids, plan);
-        const sealed = placement.passing.length > 0 ? sealFor(call, 'schedule', {
+        const sealed = !disabled && placement.passing.length > 0 ? sealFor(call, 'schedule', {
           timeZone: ctx.timeZone,
           items: placement.passing.map((item) => ({ postId: item.postId, ms: item.ms, revision: item.revision, planRevision: item.planRevision, digest: item.digest })),
         }) : null;
         return { timeZone: ctx.timeZone, items: placement.items, token: sealed?.token ?? null, expiresAt: sealed?.expiresAt ?? null };
       }),
 
-    queueWrite(call, 'schedule_confirm', selfHost ? unavailable
+    queueWrite(call, 'schedule_confirm', disabled ? unavailable
       : 'Schedule exactly the posts that a schedule_preview token listed, and only after the user approved the preview. Each post is checked again: its text, its time and every rule. Partial success is allowed; the result gives one answer per post. A token confirms once: a repeat returns the first answer and changes nothing.',
       { token: z.string().min(1).max(CONFIRM_TOKEN_MAX_LENGTH).describe('The token from schedule_preview.') },
       async ({ token }) => {

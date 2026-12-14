@@ -59,6 +59,8 @@ pnpm selfhost:configure x --file /private/path/to/x.env
 
 To remove both entries, run `pnpm selfhost:configure x --remove`. This edits only
 `.env.selfhost.local` and leaves existing account connections and the original input file alone.
+Removing the pair pauses publishing but keeps the opt-in. Before restoring the pair,
+[review due posts](#publishing-to-x) or remove the opt-in first.
 Setup, configuration and startup reject partial, empty or duplicate entries and
 [Compose interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)
 in assignments. Restore a valid private file before retrying.
@@ -115,22 +117,38 @@ requires confirmation or sign out.
 
 ## Publishing to X
 
-On the standard local setup (`http://localhost:3004` with Supabase at
-`http://localhost:54364`), you cannot schedule or reschedule posts directly,
-publish to X or send native replies. Connecting X or choosing a paid read
-source does not enable sending. The local publisher skips queued work and
-never simulates a successful send.
+Local X publishing is **off by default** on new installs and upgrades.
+Connecting X or selecting a paid read source does not enable sending. While off,
+you can save drafts, preview times and unschedule posts. PostMine skips queued
+work and refuses sends, retries and direct scheduling without simulating success.
+Replies you write in an X window are separate.
 
-You can still write and edit drafts, preview times and unschedule posts.
-A preview does not reserve a slot. If you try to publish, retry a send,
-or directly schedule or reschedule a post, PostMine tells you that sending is disabled.
-The editor keeps your text. Save a draft before leaving if you want to keep it.
-A reply you write in an X window is separate from sending through PostMine.
+**Stop jobs and check Scheduled before enabling or restoring publishing.**
+The next publish tick can send older due posts immediately, including restored
+posts. Compare them with X and unschedule anything already sent or uncertain.
+Never retry an uncertain send. X may charge your app for real requests.
+
+Configure [your X app](#optional-local-x-app), connect the intended account
+and check its publish permission. In the project root run
+`pnpm selfhost:configure publish` and enter `1` at the hidden prompt.
+This saves `SELFHOST_X_PUBLISH_ENABLED=1` in the private `.env.selfhost.local`.
+For unattended setup, use `--file PATH` with just that assignment in a regular
+`0600` file. Run `pnpm selfhost:up` to apply the change.
+
+The web server can now send real posts, threads, media and native replies,
+retry failed sends, and schedule or reschedule posts. The local extension uses
+the same server. MCP with write access can use `schedule_one` directly.
+MCP and Chat can confirm a batch after preview. For scheduled delivery, run
+[local jobs](local-jobs.md) with `pnpm selfhost:jobs`. The runner uses the
+same web setting automatically. Compose alone starts no timer.
+
+To disable sending, stop jobs, run `pnpm selfhost:configure publish --remove`
+and then `pnpm selfhost:up`. This leaves scheduled posts in place.
 
 **Changing weekly Queue slots can move scheduled posts to new times**, including
 posts restored from a backup. Only unclaimed posts in the current project that
 are still scheduled and linked to a slot more than two minutes in the future
-on the old schedule can move. Nothing is sent locally. After a restore, keep
+on the old schedule can move. After a restore, keep
 jobs off and complete the [restore checks](#restore-or-roll-back) **before
 editing any slots**.
 
@@ -144,7 +162,7 @@ editing any slots**.
 
 For suggested times from `queue_get`, display `localAt` and its label as given,
 including seconds. Never pass `localAt` to `times`. For `schedule_preview`, use
-`next_slots` or specify a time on a whole minute. This preview cannot schedule a post.
+`next_slots` or specify a time on a whole minute. The preview alone does not reserve a slot.
 
 ## Optional X data key
 
@@ -766,25 +784,26 @@ background jobs are outside this local baseline.
 
 ### Local cron jobs
 
-Compose runs no scheduler. The [hosted schedule](../vercel.json) is shown for reference.
-The four eligible jobs use only the local database. The selector checks the current
-UTC minute and skips jobs already running. It never calls a route, retries a failure
-or replays missed minutes. It excludes paid work and [publishing](#publishing-to-x).
+Compose starts no scheduler. Run `pnpm selfhost:jobs` separately and see
+[local jobs](local-jobs.md) for options and the [hosted schedule](../vercel.json)
+for comparison. Review [publishing to X](#publishing-to-x) first.
+The optional `--analytics` flag needs the TwitterAPI key and credit cap.
+The optional `--writers` flag needs `OPENAI_API_KEY` on web. Both can incur charges.
 
 All ten GET routes require the server's `CRON_SECRET` as a bearer token.
 A missing or incorrect token returns HTTP 401. An unset server secret returns HTTP 500.
 
 | Route | Hosted time (UTC) | Local status | Effect of a failed or missed call |
 | --- | --- | --- | --- |
-| `/api/cron/publish` | Every minute | Disabled | Queued posts stay unsent. |
+| `/api/cron/publish` | Every minute | With local X publishing enabled | Due posts can go out on a later tick. |
 | `/api/cron/token-health` | Daily 06:00 | Eligible | No scan count. Account status stays unchanged. |
 | `/api/cron/x-circle-shares-purge` | Daily 04:00 | Eligible | Expired shares remain until a successful purge or save. |
-| `/api/cron/x-analytics` | Hourly at minute 00 | Excluded, may cost money | No hourly purge or refresh. |
+| `/api/cron/x-analytics` | Hourly at minute 00 | `--analytics`, may cost money | No hourly purge or refresh. |
 | `/api/cron/billing-reconcile` | Every 10 minutes | Excluded | No payment reconciliation. |
 | `/api/cron/spend-rollup` | Daily 01:30 | Eligible | A later successful call covers all pending complete UTC days. |
 | `/api/cron/post-library-refresh` | Monday 04:00 | Excluded | No weekly library update. |
 | `/api/cron/product-updates` | Daily 05:00 | Disabled | No daily website refresh. |
-| `/api/cron/post-studio-writers` | Every 5 minutes | Excluded, may cost money | No automatic draft generation. |
+| `/api/cron/post-studio-writers` | Every 5 minutes | `--writers`, may cost money | No automatic draft generation. |
 | `/api/cron/post-studio-retention` | Daily 03:15 | Eligible | Any remaining expired posts await cleanup. |
 
 ### Local rate limits
@@ -985,6 +1004,7 @@ when invoked, including readers that can call an external service without a key.
 | `SPEND_ADMIN_USER_IDS`, `PRODUCT_LINK_ENABLED` | Server requests. Admin spend and library access default to nobody. The product link switch in `dashboard-flags.ts` defaults off. |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Optional server-only pair from `pnpm selfhost:configure x`. In website mode it enables Supabase Auth's X provider and supplies direct X connection and token operations in `connections/x.ts` and `x-gateway/official.ts`. |
 | `TWITTERAPI_IO_KEY` | Hosted X reads only. Ignored on the local origin pair. |
+| `SELFHOST_X_PUBLISH_ENABLED` | Web only. Set to `1` for [real X publishing](#publishing-to-x). Absent by default. |
 | `SELFHOST_X_DAILY_USD_CAP` | Optional positive daily USD limit for [X API author analysis](#server-prerequisite-for-paid-reads). Web only, shared by all accounts, no default. |
 | `SELFHOST_TWITTERAPI_KEY`, `X_API_DAILY_CREDIT_CAP` | [Configure both](#optional-x-data-key) for web only. Local paid reads require owner confirmation and a daily limit on estimated credits. The global cap remains optional on hosted deployments. |
 | `REPLIES_PROVIDER_RUN_CREDIT_CAP`, `REPLIES_PROVIDER_DAILY_CREDIT_CAP`, `REPLIES_PROVIDER_MAX_INFLIGHT` | X reads. `x-gateway/ledger.ts` applies optional run and account caps. `replies/provider-sync.ts` controls concurrency. |

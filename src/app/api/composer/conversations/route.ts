@@ -1,3 +1,4 @@
+import { isXSendDisabled } from '@/lib/services/x-publish-mode';
 import { z } from 'zod';
 import { resolveExtensionRequestAuth } from '@/lib/auth/extension-server-auth';
 import { resolveProject, ProjectNotFoundError } from '@/lib/projects/resolve';
@@ -6,6 +7,7 @@ import { ensureReplyConversation, ensureComposerConversation, saveComposerInput 
 import { composerInputStateSchema } from '@/lib/composer/conversation-identity';
 
 const identitySchema = z.object({
+  forPublish: z.boolean().optional(),
   projectId: z.string().uuid(),
   conversationId: z.string().uuid().optional(),
   /** Opening Reply atomically resumes or creates the server-owned account/target binding. */
@@ -20,6 +22,7 @@ async function handle(request: Request, save: boolean): Promise<Response> {
   const body = await request.json().catch(() => null);
   const parsed = (save ? saveSchema : identitySchema).safeParse(body);
   if (!parsed.success) return Response.json({ error: 'invalid_body' }, { status: 400 });
+  if (parsed.data.forPublish && isXSendDisabled()) return Response.json({ error: 'x_send_disabled' }, { status: 409 });
   try {
     const project = await resolveProject(user.id, parsed.data.projectId);
     const scope = { ...project, userId: user.id, verifiedUser: user };
