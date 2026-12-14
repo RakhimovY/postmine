@@ -15,7 +15,6 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { AuditNavProvider } from '@/components/twitter-roast/audit-nav';
 import { BASE, ogLocale, seoAlternates } from '@/lib/seo-alternates';
 import {
-  brandedTitle,
   extensionApplicationSchema,
   faqPageSchema,
   jsonLdGraph,
@@ -35,9 +34,8 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'landing.seo' });
-  // The homepage title is the tagline plus the brand, set absolute so the layout template
-   
-  const title = brandedTitle(t('title'));
+  // The homepage title carries the brand already ("PostMine | ..."), so it is set absolute and the layout template does not add a second suffix.
+  const title = t('title');
   const description = t('description');
   const alternates = seoAlternates('/');
   // Inherit the layout's static OG image (/og-postmine.jpg) - a shallow openGraph

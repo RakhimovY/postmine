@@ -18,7 +18,7 @@
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Logo } from '@/components/brand/logo';
-import { SOCIALS } from './socials';
+import { SELF_HOST_URL, SOCIALS } from './socials';
 import { useAuditNavHref, useCircleNavHref } from '@/components/twitter-roast/audit-nav';
 
 
@@ -114,6 +114,7 @@ export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNo
               <a href={`/${locale}/docs`}>{t('links.docs')}</a>
               <a href={`/${locale}/changelog`}>{t('links.changelog')}</a>
               <a href={`/${locale}/blog`}>{tNav('blog')}</a>
+              <a href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">{t('links.selfHost')}</a>
             </div>
           </div>
 

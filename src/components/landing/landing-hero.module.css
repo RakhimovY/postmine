@@ -26,15 +26,21 @@
   font-size: calc(var(--rbp-section-lead-size) * 1.125);
   color: var(--muted);
 }
+.note {
+  max-width: 34em;
+  margin: var(--space-field) auto 0;
+  font: var(--type-body);
+  color: var(--muted);
+}
 .cta { margin-top: var(--space-modal-action-x); }
-.localActions {
+.ctaActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-field);
 }
-.localActions :global(.hero-url-form) { width: auto; max-width: 100%; margin: 0; }
+.ctaActions :global(.hero-url-form) { width: auto; max-width: 100%; margin: 0; }
 
 .window {
   margin-top: var(--rbp-section-content-gap);

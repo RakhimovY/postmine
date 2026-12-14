@@ -2731,7 +2731,6 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 .lfq-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .lfq-dot { align-self: center; flex: none; width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--border-strong); transition: background 0.3s ease; }
 .lfq-item.is-open .lfq-dot { background: var(--accent); }
-.lfq-num { flex: none; min-width: 26px; font-size: 11px; color: var(--muted-2); }
 .lfq-qt { flex: 1; font-size: 16.5px; font-weight: 550; line-height: 1.4; }
 .lfq-toggle { position: relative; align-self: center; flex: none; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); transition: border-color var(--t-fast), background var(--t-fast); }
 .lfq-q:hover .lfq-toggle { border-color: var(--border-strong); background: var(--surface-2); }

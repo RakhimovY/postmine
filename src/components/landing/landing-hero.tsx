@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { preload } from 'react-dom';
 import { Link, useRouter } from '@/i18n/navigation';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { SELF_HOST_URL } from '@/components/public/socials';
 import { HERO_SHOT, variantSrc, variantSrcSet, type PublicImageVariant } from '@/lib/public-image-variants';
 import { LandingCta } from './landing-cta';
 import { useLandingCtaState } from './landing-cta-state';
@@ -29,12 +30,25 @@ function HeroBadge() {
   return <LandingBadge icon={<IconXLogo size={16} />} label={t('badge')} />;
 }
 
+/** Hosted first screen: the primary CTA plus the free self-host action on the repository. */
+function HostedActions() {
+  const t = useTranslations('landing.hero');
+  return (
+    <div className={s.ctaActions}>
+      <LandingCta align="center" shimmer />
+      <Button variant="secondary" asChild>
+        <a href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">{t('selfHost')}</a>
+      </Button>
+    </div>
+  );
+}
+
 function SelfHostActions() {
   const t = useTranslations('landing.hero');
   const state = useLandingCtaState();
   const router = useRouter();
   return (
-    <div className={s.localActions}>
+    <div className={s.ctaActions}>
       {state?.status === 'authenticated' || state?.status === 'unavailable' ? (
         <LandingCta align="center" shimmer />
       ) : (
@@ -157,8 +171,9 @@ export function LandingHero() {
             {t('titleLead')} <IconXLogo className={s.xLogo} /> <MorphPhrase />
           </div>
           <p className={s.sub}>{t('sub')}</p>
+          <p className={s.note}>{t('selfHostNote')}</p>
           <div className={s.cta}>
-            {isSelfHostOriginPair() ? <SelfHostActions /> : <LandingCta align="center" shimmer />}
+            {isSelfHostOriginPair() ? <SelfHostActions /> : <HostedActions />}
           </div>
         </div>
         <HeroHome />

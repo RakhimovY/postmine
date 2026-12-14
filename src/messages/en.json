@@ -295,7 +295,8 @@
       "login": "Log in",
       "cta": "Start free",
       "ctaShort": "Start free",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "github": "GitHub"
     },
     "phBadge": {
       "alt": "PostMine on Product Hunt",
@@ -319,8 +320,8 @@
       "aiToolzAlt": "Featured on AI Toolz Dir"
     },
     "hero": {
-      "badge": "Your X growth workspace",
-      "title": "Grow your X faster",
+      "badge": "Open source",
+      "title": "Grow your audience on X",
       "titleLead": "Grow your",
       "sub": "AI-assisted X writing, reply discovery and drafting, scheduling and analytics in one workspace. Build your following without spending your whole day on X.",
       "screenshotAlt": "PostMine Home with first steps, analytics and today's signals",
@@ -334,6 +335,8 @@
       "cta": "Get started for free",
       "connectX": "Connect X",
       "tryHosted": "Try without API keys",
+      "selfHost": "Self-host for free",
+      "selfHostNote": "No PostMine subscription. Bring your own X app and paid data source.",
       "openDashboard": "Open dashboard",
       "liveSub": "Turn your ideas, experience and saved inspiration into posts and replies in your voice. Plan what comes next and keep the conversation going.",
       "typing": [
@@ -764,6 +767,10 @@
         {
           "q": "Can I use PostMine on my phone?",
           "a": "Yes. Open PostMine in your browser on mobile or desktop and work on your posts and conversations wherever you are."
+        },
+        {
+          "q": "Is PostMine open source, and can I self-host it for free?",
+          "a": "Yes. PostMine is open source on GitHub. Self-hosting runs the same code with Docker on your own machine, with no PostMine subscription. You need your own X app and a paid data source. AI features use your own model keys. Providers may charge for usage. X publishing and the scheduler stay off until you turn them on. Hosted PostMine is the quickest way to start, and self-hosting suits people who want to run their own setup."
         }
       ]
     },
@@ -799,7 +806,8 @@
         "docs": "Docs",
         "audit": "Jev Post Audit",
         "auditFree": "Free",
-        "circle": "X Circle"
+        "circle": "X Circle",
+        "selfHost": "Self-host guide"
       },
       "legal": {
         "privacy": "Privacy",
@@ -811,8 +819,8 @@
       "rights": "© 2026 PostMine"
     },
     "seo": {
-      "title": "Grow your X faster",
-      "description": "Write X posts in your voice, schedule them, reply in Feeds and Mentions, and track what grows your account. Start free."
+      "title": "PostMine | Open-source publishing for X",
+      "description": "Open source X workspace to write posts in your voice, schedule and publish them, reply in Feeds and Mentions, and track growth. Self-host for free or start on PostMine."
     },
     "pricingSeo": {
       "title": "Pricing",

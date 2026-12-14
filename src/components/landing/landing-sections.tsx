@@ -100,9 +100,6 @@ export function FaqRows({ items, reveal = true }: { items: Array<{ q: string; a:
               onClick={() => setOpen(open === i ? -1 : i)}
             >
               <span className="lfq-dot" aria-hidden="true" />
-              <span className="lfq-num mono" aria-hidden="true">
-                Q{i + 1}
-              </span>
               <span className="lfq-qt">{item.q}</span>
               <span className="lfq-toggle" aria-hidden="true" />
             </button>
