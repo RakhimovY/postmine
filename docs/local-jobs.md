@@ -44,8 +44,8 @@ pnpm selfhost:jobs --writers
 * Analytics requires the web server's configured `SELFHOST_TWITTERAPI_KEY`
   and positive `X_API_DAILY_CREDIT_CAP`. The existing account choice and
   spend checks still apply. Skipping analytics also skips its purge.
-* Writers require `OPENAI_API_KEY` in web. Standard Compose does not supply
-  this general model key. A dedicated Chat key cannot enable writers.
+* Writers require [general AI](self-hosting.md#general-ai-and-gif-search) in web.
+  Run `pnpm selfhost:configure ai-openai` and `pnpm selfhost:up` before starting them. A dedicated Chat key cannot enable writers.
   Authors writers also need authorized X reads. Existing route checks apply.
 
 If a requested mode lacks required configuration, the command exits before

@@ -138,6 +138,8 @@ the [extension guide](extension/README.md#build-and-load).
 
 Once you can open the local workspace, go to **Account > MCP**, choose **Create key**, enter a **Key name** and leave **Allow write access** off. Create the key and copy it while it is visible. In an MCP client on the same computer, set the HTTP endpoint to `http://localhost:3004/api/mcp` and the header to `Authorization: Bearer <key>`. Replace `<key>` privately in the client. Keep the key out of chat and Git.
 
+For [general AI and GIF search](docs/self-hosting.md#general-ai-and-gif-search), configure separate server model keys and a public KLIPY browser key. Opening Home or preparing drafts can spend provider credits even without [local jobs](docs/local-jobs.md).
+
 Optional [Chat](docs/self-hosting.md#chat-with-your-own-provider)
 and [Soniox dictation](docs/self-hosting.md#dictation-with-soniox) need their own provider keys.
 X queries and public IDs go to the separate data provider, Chat prompts go to the selected model
