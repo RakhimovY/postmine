@@ -13,7 +13,7 @@ This file explains how to work in this repository, for people and coding agents.
 ## Branches and pull requests
 
 - Branch every task from `preview`, and open its pull request into `preview`. This includes fixes to a task that is already open.
-- `main` changes only through a separate pull request from `preview` into `main`, after the changes have been reviewed on `preview`.
+- `main` changes only through a separate pull request from `preview` into `main`. That pull request needs its own independent review, and every check on its exact head commit must pass before it merges.
 - Keep one change per pull request. Say what changed and why in the title and body.
 - Do not commit secrets, `.env*.local` files or local configuration such as `extension/config.local.json`. [.gitignore](.gitignore) covers some of them; check `git status` before you commit.
 
@@ -26,14 +26,12 @@ The public repository does not track GitHub Actions workflows. The checks you se
 
 [vercel.json](vercel.json) turns on Git deployments for the `preview` and `main` branches and turns them off for all other branches.
 
-Branch protection is not enabled on `preview` or `main`, so GitHub does not require any check to pass before a merge. Read the check list yourself before you merge.
-
 A check that is missing, pending or failing is not a pass. If a pull request has no `Vercel` status, report that. Do not assume it succeeded.
 
-Watch the checks on a pull request with:
+From the pull request branch, watch its checks with:
 
 ```sh
-gh pr checks <number> --watch
+gh pr checks --watch --fail-fast
 ```
 
 ## Local commands
