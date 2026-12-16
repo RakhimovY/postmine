@@ -2,7 +2,7 @@
 
 
 import 'server-only';
-import { Polar } from '@polar-sh/sdk';
+import { HTTPClient, Polar } from '@polar-sh/sdk';
 import type { Order as PolarOrder } from '@polar-sh/sdk/models/components/order.js';
 import type { Subscription as PolarSubscription } from '@polar-sh/sdk/models/components/subscription.js';
 import type { Customer as PolarCustomer } from '@polar-sh/sdk/models/components/customer.js';
@@ -30,17 +30,25 @@ export function tierForProduct(productId: string, rows: readonly BillingCatalogR
 
 let cachedPolar: Polar | null = null;
 
+/** Pinned Polar API version. Without the header Polar serves its moving default, so a new default would change billing payloads silently. */
+const POLAR_API_VERSION = '2026-10';
+
 /**
  * Lazy Polar client singleton.
  * server defaults to 'sandbox' when NEXT_PUBLIC_POLAR_SERVER is unset/blank.
+ * Every request carries the Polar-Version header through a beforeRequest hook (SDK 0.48.1 has no version option).
  */
 export function getPolar(): Polar {
   if (!cachedPolar) {
+    const httpClient = new HTTPClient().addHook('beforeRequest', (req) => {
+      req.headers.set('Polar-Version', POLAR_API_VERSION);
+    });
     cachedPolar = new Polar({
       accessToken: process.env.POLAR_ACCESS_TOKEN,
       server: (process.env.NEXT_PUBLIC_POLAR_SERVER?.trim() || 'sandbox') as
         | 'sandbox'
         | 'production',
+      httpClient,
     });
   }
   return cachedPolar;
