@@ -4,14 +4,14 @@ let warnedMissingEnv = false;
 let loggedWriterActive = false;
 
 function hasMetricEnv(): boolean {
-  return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() && process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
+  return Boolean(process.env.SUPABASE_SECRET_KEY?.trim() && process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
 }
 
 export async function insertLlmCallMetricRow(metric: MetricRow, logPrefix: string): Promise<void> {
   if (!hasMetricEnv()) {
     if (!warnedMissingEnv) {
       warnedMissingEnv = true;
-      console.warn('[metrics] llm_call_metrics disabled: missing SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL');
+      console.warn('[metrics] llm_call_metrics disabled: missing SUPABASE_SECRET_KEY or NEXT_PUBLIC_SUPABASE_URL');
     }
     return;
   }
