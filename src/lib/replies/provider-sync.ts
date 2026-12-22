@@ -1076,19 +1076,15 @@ async function runProviderWalk(
     // Termination: envelope end, empty rows, or missing cursor; a page fully older than
     // the window start ends a bounded walk (client-side window bound); a repeated cursor
      
-    // own-posts timeline is newest-first, so its walk ends on the FIRST page that reaches
-    // any non-pinned post older than the window start (a pinned post sits out of order).
     const nextCursor = page.nextCursor;
     const repeatedCursor = nextCursor !== null && nextCursor === cursor;
     const olderThanWindow = (post: { createdAt: string | null }) =>
       post.createdAt !== null && Date.parse(post.createdAt) < plan.window.startMs;
-    let pastWindow: boolean;
-    if (plan.kind === 'own_posts') {
-      const pinned = pinnedIds(page.tweets);
-      pastWindow = normalized.posts.some((post) => !pinned.has(post.xPostId) && olderThanWindow(post));
-    } else {
-      pastWindow = normalized.posts.length > 0 && normalized.posts.every(olderThanWindow);
-    }
+    // The own-posts timeline is not strictly newest-first (a pinned post and thread replies sit out
+    // of order), so one old row ends nothing.
+    const pinned = pinnedIds(page.tweets);
+    const dated = normalized.posts.filter((post) => !pinned.has(post.xPostId));
+    const pastWindow = dated.length > 0 && dated.every(olderThanWindow);
     if (!page.hasMore || page.tweets.length === 0 || nextCursor === null || pastWindow) {
       // COMMIT: the bounded interval is fully read - only now does coverage advance, and
       // the checkpoint write that advances it also clears the pending cursor (and any

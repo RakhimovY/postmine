@@ -26,7 +26,7 @@ export const PUBLIC_AUDIT_READER_DEFAULTS = {
   maxPages: 4,
   maxTimelineCalls: 4,
   maxProfileAttempts: 2,
-  creditCap: 1236,
+  creditCap: 300,
 } as const;
 
 export interface PublicAuditReaderOptions {
@@ -170,7 +170,7 @@ const TIMELINE_UNREADABLE_FAILURE: PublicAuditFailure = {
   reason: 'provider_error',
   httpStatus: 200,
   retriable: false,
-  message: 'twitterapi.io timeline returned no rows for an account with posts',
+  message: 'tweetapi.com timeline returned no rows for an account with posts',
   vendorDetail: TWITTERAPI_NO_VENDOR_DETAIL,
 };
 
