@@ -9,7 +9,7 @@ export const pinnedSupabaseOrigin = 'http://localhost:54364';
 export const devExtensionId = 'caiabaojkkhomegfbadljienmekinpch';
 export const storeExtensionId = 'ggbgajdcpikdpfngfbkobdhbjoalhppm';
 export const storeWebsiteOrigin = 'https://postmine.tech';
-export const storeVersion = '1.0.15';
+export const storeVersion = '1.0.16';
 // The content script that answers the website's extension-presence ping; its matches are the only website origin it carries.
 export const presenceScript = 'presence.js';
 

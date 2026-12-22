@@ -9,7 +9,7 @@ COPY . .
 # Never send an installation's keys to the builder. Next inlines public values.
 RUN NEXT_PUBLIC_ORIGIN=http://localhost:3004 NEXT_PUBLIC_SUPABASE_URL=http://localhost:54364 \
     NEXT_PUBLIC_KLIPY_API_KEY=POSTMINE_LOCAL_KLIPY_PLACEHOLDER \
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=POSTMINE_LOCAL_ANON_PLACEHOLDER pnpm build && \
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=POSTMINE_LOCAL_ANON_PLACEHOLDER pnpm build && \
     rm -rf .next/cache && grep -rlF --include='*.js' -e POSTMINE_LOCAL_ANON_PLACEHOLDER -e POSTMINE_LOCAL_KLIPY_PLACEHOLDER .next/static .next/server > public-files
 RUN rm -rf node_modules && pnpm install --prod --offline --frozen-lockfile --ignore-scripts
 
