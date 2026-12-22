@@ -787,7 +787,7 @@ background jobs are outside this local baseline.
 Compose starts no scheduler. Run `pnpm selfhost:jobs` separately and see
 [local jobs](local-jobs.md) for options and the [hosted schedule](../vercel.json)
 for comparison. Review [publishing to X](#publishing-to-x) first.
-The optional `--analytics` flag needs the TwitterAPI key and credit cap.
+The optional `--analytics` flag needs the TweetAPI key and credit cap.
 The optional `--writers` flag needs `OPENAI_API_KEY` on web. Both can incur charges.
 
 All ten GET routes require the server's `CRON_SECRET` as a bearer token.
