@@ -68,7 +68,7 @@ test('local publishing requires explicit consent and a real web runtime', async 
   await assert.rejects(deleteXPost(credentials, '123', scope), { code: 'x_delete_disabled_outside_production' });
   assert.equal(create.mock.callCount(), 2);
 
-  process.env = { ...local, SUPABASE_SERVICE_ROLE_KEY: 'fixture' };
+  process.env = { ...local, SUPABASE_SECRET_KEY: 'fixture' };
   const target = { id: 'target', status: 'failed' };
   globalThis.fetch.mock.mockImplementation(async () => Response.json([{ post_targets: [target] }]));
   const retry = t.mock.fn(async () => ({ targets: [{ ...target, status: 'published' }] }));

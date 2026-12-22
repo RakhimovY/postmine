@@ -23,7 +23,7 @@ test('writers keep due slots and expired leases until general AI returns', async
   t.after(() => { process.env = original; });
   process.env = {
     NEXT_PUBLIC_ORIGIN: 'http://localhost:3004', NEXT_PUBLIC_SUPABASE_URL: 'http://localhost:54364',
-    SUPABASE_SERVICE_ROLE_KEY: 'fixture', CRON_SECRET: 'fixture', SELFHOST_CHAT_OPENAI_KEY: 'chat',
+    SUPABASE_SECRET_KEY: 'fixture', CRON_SECRET: 'fixture', SELFHOST_CHAT_OPENAI_KEY: 'chat',
     GOOGLE_GENERATIVE_AI_API_KEY: 'fallback', OPENAI_API_KEY: ' ',
   };
   const calls = t.mock.method(globalThis, 'fetch', async url => {
