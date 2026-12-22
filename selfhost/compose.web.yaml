@@ -12,7 +12,7 @@ services:
     environment:
       NEXT_PUBLIC_ORIGIN: ${NEXT_PUBLIC_ORIGIN:?}
       NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?}
       SUPABASE_SECRET_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?}
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?}
       CRON_SECRET: ${CRON_SECRET:?}
@@ -36,7 +36,7 @@ services:
           (async () => {
             const site = await fetch('http://127.0.0.1:3004/api/health', { method: 'HEAD', redirect: 'error' });
             const api = await fetch('http://web:54364/rest/v1/workspaces?select=id&limit=0', {
-              method: 'HEAD', redirect: 'error', headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+              method: 'HEAD', redirect: 'error', headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
             });
             if (!site.ok || !api.ok) process.exit(1);
           })().catch(() => process.exit(1));
