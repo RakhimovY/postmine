@@ -12,6 +12,7 @@ import type { NormalizedXPostUrlEntity } from '@/lib/replies/normalize';
 import { optionalString, parseRetryAfterMs, X_WIRE_TIMEOUT_MS } from '@/lib/x-gateway/types';
 import { logWarn } from '@/lib/log';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { decodeHtmlEntitiesOnce } from './html-text';
 import type {
   TwitterApiRawAuthor, TwitterApiRawTweet,
   TwitterApiFailureReason, TwitterApiVendorUnavailable, TwitterApiVendorDetail,
@@ -441,21 +442,58 @@ function toRawMedia(item: Record<string, unknown>) {
   };
 }
 
-function toRawTweet(tweet: Record<string, unknown>): TwitterApiRawTweet {
-  const replyTo = record(tweet.replyTo);
+/**
+ * `fullText` and `text` arrive HTML-escaped, with code-point indices into the escaped string; `noteTweet` (the whole
+ * text of a long post) arrives plain, with its own entities. Either way the row carries plain text and indices into it.
+ */
+function readPostText(tweet: Record<string, unknown>): {
+  text: unknown; displayTextRange: unknown; hashtags: unknown; symbols: unknown;
+  urls: Record<string, unknown>[]; mentions: Record<string, unknown>[];
+} {
   const note = record(tweet.noteTweet);
   const entities = record(tweet.entities);
+  const noteText = optionalString(note.text);
+  if (noteText) {
+    const own = record(note.entities);
+    const ownMentions = records(own.userMentions);
+    // The reply's leading @mentions are not part of the long text: they stay, without a position in it.
+    const start = Array.isArray(tweet.displayTextRange) ? Number(tweet.displayTextRange[0]) : 0;
+    const prefix = records(entities.userMentions)
+      .filter((mention) => Array.isArray(mention.indices) && Number(mention.indices[1]) <= start
+        && !ownMentions.some((other) => other.id === mention.id))
+      .map((mention): Record<string, unknown> => ({ ...mention, indices: null }));
+    return {
+      text: noteText, displayTextRange: [0, Array.from(noteText).length],
+      urls: records(own.urls), mentions: [...prefix, ...ownMentions], hashtags: own.hashtags, symbols: own.symbols,
+    };
+  }
+  const escaped = tweet.fullText ?? tweet.text;
+  const points = Array.from(typeof escaped === 'string' ? escaped : '');
+  const moved = (indices: unknown) => (Array.isArray(indices)
+    ? indices.map((index) => Array.from(decodeHtmlEntitiesOnce(points.slice(0, Number(index)).join(''))).length)
+    : indices);
+  const shifted = (list: unknown): Record<string, unknown>[] => records(list).map((entity) => ({ ...entity, indices: moved(entity.indices) }));
+  return {
+    text: typeof escaped === 'string' ? decodeHtmlEntitiesOnce(escaped) : escaped,
+    displayTextRange: moved(tweet.displayTextRange),
+    urls: shifted(entities.urls), mentions: shifted(entities.userMentions),
+    hashtags: shifted(entities.hashtags), symbols: shifted(entities.symbols),
+  };
+}
+
+function toRawTweet(tweet: Record<string, unknown>): TwitterApiRawTweet {
+  const replyTo = record(tweet.replyTo);
+  const post = readPostText(tweet);
   return {
     id: tweet.id,
     url: tweet.url,
-    // `fullText` keeps the t.co links the entities describe, but cuts a long post: that one is whole in `noteTweet`.
-    text: optionalString(note.text) ?? tweet.fullText ?? tweet.text,
+    text: post.text,
     createdAt: tweet.createdAt,
     conversationId: tweet.conversationId,
     inReplyToId: replyTo.tweetId,
     inReplyToUserId: replyTo.userId,
     inReplyToUsername: replyTo.username,
-    displayTextRange: tweet.displayTextRange,
+    displayTextRange: post.displayTextRange,
     isReply: tweet.isReply,
     isRetweet: tweet.isRetweet,
     isPinned: tweet.isPinned,
@@ -464,12 +502,12 @@ function toRawTweet(tweet: Record<string, unknown>): TwitterApiRawTweet {
     promoted: tweet.isPromoted,
     author: isRecord(tweet.author) ? toRawAuthor(tweet.author) : null,
     entities: {
-      urls: records(optionalString(note.text) ? record(note.entities).urls : entities.urls).map(toUrlEntity),
-      user_mentions: records(entities.userMentions).map((mention) => ({
+      urls: post.urls.map(toUrlEntity),
+      user_mentions: post.mentions.map((mention) => ({
         id_str: mention.id, screen_name: mention.username, name: mention.name, indices: mention.indices,
       })),
-      hashtags: entities.hashtags,
-      symbols: entities.symbols,
+      hashtags: post.hashtags,
+      symbols: post.symbols,
     },
     extendedEntities: { media: records(tweet.media).map(toRawMedia) },
     quoted_tweet: isRecord(tweet.quotedTweet) ? toRawTweet(tweet.quotedTweet) : null,

@@ -81,6 +81,13 @@ function feedPostOf(raw: Obj): ChatPost | null {
   };
 }
 
+/** A ranked post with its author's name and avatar from `author`: the ranked rows carry the handle only. A value `author` does not have stays null. */
+function withAuthorOf(post: ChatPost, author: Obj | undefined): ChatPost {
+  return post.author
+    ? { ...post, author: { ...post.author, name: displayNameOf(author?.name, post.author.handle), avatarUrl: textOf(author?.avatarUrl) } }
+    : post;
+}
+
 /** An author analysis or banger search post: its handle, its link, its time and its views and likes. */
 function rankedPostOf(raw: Obj): ChatPost | null {
   const id = textOf(raw.id);
@@ -157,12 +164,12 @@ export function chatPostsOf(tool: string, result: unknown): ChatPost[] | null {
       });
       break;
     case 'bangers_search':
-      posts = listOf(raw.posts).flatMap((post) => rankedPostOf(post) ?? []);
+      posts = listOf(raw.posts).flatMap((post) => rankedPostOf(post) ?? [])
+        .map((post) => withAuthorOf(post, listOf(raw.authors).find((author) => author.handle === post.author?.handle)));
       break;
     case 'author_analysis':
-      // The author's name and avatar are the analysis's own (the banger rows carry the handle only); a value the analysis does not have stays null.
       posts = uniqueById([...listOf(raw.bangers), ...listOf(raw.topPosts)].flatMap((post) => rankedPostOf(post) ?? []))
-        .map((post) => (post.author ? { ...post, author: { ...post.author, name: displayNameOf(raw.name, post.author.handle), avatarUrl: textOf(raw.avatarUrl) } } : post));
+        .map((post) => withAuthorOf(post, raw));
       break;
     case 'analytics_posts':
       posts = listOf(raw.posts).flatMap((post) => ownAnalyticsPostOf(post) ?? []);
