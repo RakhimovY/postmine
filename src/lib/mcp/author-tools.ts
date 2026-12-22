@@ -55,7 +55,7 @@ export function mcpAuthorTools(call: McpCall): McpToolRegistration[] {
       for (const handle of handles) reads.push(await readOne(call, account, handle, 'bangers_search'));
       const now = new Date();
       return { posts: bangerSearch(reads, now, args.days),
-        authors: reads.map((read) => ({ handle: read.handle, fromCache: read.fromCache, readAt: read.readAt, daysRead: daysReadOf(read, now) })),
+        authors: reads.map((read) => ({ handle: read.handle, name: read.name, avatarUrl: read.avatarUrl, fromCache: read.fromCache, readAt: read.readAt, daysRead: daysReadOf(read, now) })),
         numbersCover: 'Each post\'s strength uses its author\'s median of measured views over the days read (authors[].daysRead, 30 at most).',
         dailyLimit: await xRefreshDailyLeft('authors', call.userId) };
     }),
