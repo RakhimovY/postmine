@@ -137,8 +137,8 @@ export async function loadMemberSnapshot(
   const read = (cursor: string | undefined): Promise<XResult<TwitterApiUserPage>> => {
     if ('listId' in source) return deps.graph.listMembers({ listId: source.listId, cursor, scope: wireScope });
     return source.key === 'followers'
-      ? deps.graph.followers({ userName: source.userName, cursor, scope: wireScope })
-      : deps.graph.followings({ userName: source.userName, cursor, scope: wireScope });
+      ? deps.graph.followers({ userId: scope.xAccountId, cursor, scope: wireScope })
+      : deps.graph.followings({ userId: scope.xAccountId, cursor, scope: wireScope });
   };
 
   const fetched: FeedMember[] = [];

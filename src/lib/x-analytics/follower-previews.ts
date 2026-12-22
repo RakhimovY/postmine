@@ -52,7 +52,7 @@ export async function refreshFollowerPreview(input: {
     },
   };
   const gateway = input.gateway ?? createXGateway({ admin });
-  const result = await gateway.followersPreview({ userName: handle, scope: wireScope });
+  const result = await gateway.followersPreview({ userId: scope.xUserId, scope: wireScope });
   if (!result.ok) return suspended ? 'suspended' : 'failed';
 
   const { error } = await admin.from('x_follower_previews').upsert({

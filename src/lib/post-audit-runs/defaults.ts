@@ -4,7 +4,7 @@
  * All numeric limits are CANDIDATES (spec v0.2 section 11 pattern): documented,
  * conservative, never presented as agreed product limits until the founder sets them.
  * The reader credit cap mirrors PUBLIC_AUDIT_READER_DEFAULTS.creditCap so the run-level
- * reservation always covers the reader's own worst case (1236 documented credits).
+ * reservation always covers the reader's own worst case (6 calls x 50 credits).
  */
 
 import {
@@ -71,7 +71,7 @@ export const POST_AUDIT_RUN_DEFAULTS = {
   /** Upper bound accepted for /recover's limit parameter. */
   recoverLimitMax: 20,
   /** Reader-phase reservation: the reader's own documented worst case (CANDIDATE). */
-  readerCreditCap: 1236,
+  readerCreditCap: 300,
   /** Run-level evaluator input-token ceiling (CANDIDATE; ~40 posts x ~3k tokens). */
   evaluatorInputTokenCap: 120_000,
   /** Conservative per-evaluation reservation persisted BEFORE the provider call (CANDIDATE). */

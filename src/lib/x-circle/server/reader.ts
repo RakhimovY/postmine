@@ -21,20 +21,15 @@ import {
 
 export const X_CIRCLE_WINDOW_MS = 120 * 24 * 60 * 60 * 1000;
 export const X_CIRCLE_TIMELINE_MAX_PAGES = 10;
-
-
-export const X_CIRCLE_MENTION_WINDOWS_DAYS: readonly (readonly [number, number])[] = [[0, 3], [3, 10], [10, 30], [30, 60], [60, 120]];
-export const X_CIRCLE_MENTIONS_MAX_CALLS = 8;
-/** Documented page size of /twitter/user/mentions: a page this full may have more behind it. */
-const MENTIONS_PAGE_SIZE = 20;
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** TweetAPI allows 10 searches a minute per account. */
+export const X_CIRCLE_MENTIONS_MAX_PAGES = 5;
 /**
  * Request-wide provider budget inside the route's 60 s maxDuration: every provider call's
  * timeout is min(pinned per-call timeout, time left), so the reader always settles a typed
  * result with ~10 s to spare for the response.
  */
 export const X_CIRCLE_DEADLINE_MS = 50_000;
-/** In `all`, the mention windows leave this much of the budget for the one batch lookup. */
+/** In `all`, the mention walk leaves this much of the budget for the one batch lookup. */
 export const X_CIRCLE_BATCH_RESERVE_MS = 8_000;
 /** Below this much time left a provider call is not started. */
 const MIN_CALL_MS = 1_000;
@@ -64,28 +59,30 @@ export type XCircleReadResult =
   | { ok: false; error: XCircleReadError };
 
 /**
- * Walk one paged endpoint newest-first until `untilMs`. Returns the in-window trimmed rows,
- * or null when any page failed or the time ran out before the walk ended (a partial walk is
- * not reported as complete). The age stop reads the RAW createdAt, so a row too old for the
- * window ends the walk even when it is too malformed to be returned.
+ * Walk one paged read until `untilMs`. Returns the in-window trimmed rows. When a page fails
+ * or the time runs out before the walk ends, returns null, or with `keepPartial` the rows of
+ * the pages already read (null only if there are none). The age stop reads the RAW createdAt,
+ * so rows too old for the window end the walk even when they are too malformed to be returned.
  */
 async function walkPages(
   fetchPage: (cursor: string | undefined, budget: CallBudget) => Promise<XResult<TwitterApiPage>>,
   maxPages: number,
   cutoffMs: number,
   untilMs: number,
+  keepPartial = false,
 ): Promise<XCircleTweet[] | null> {
   const rows: XCircleTweet[] = [];
   const seenCursors = new Set<string>();
   let cursor: string | undefined;
   for (let pageIndex = 0; pageIndex < maxPages; pageIndex += 1) {
     const budget = callBudget(untilMs);
-    if (budget === null) return null;
-    const page = await fetchPage(cursor, budget);
-    if (!page.ok) return null;
+    const page = budget && await fetchPage(cursor, budget);
+    if (!page?.ok) return keepPartial && pageIndex > 0 ? rows : null;
     if (page.tweets.length === 0) break;
-    const reachedWindowEnd = page.tweets.some(
-      (raw) => typeof raw?.createdAt === 'string' && Date.parse(raw.createdAt) < cutoffMs,
+    // Rows are not strictly newest-first (pinned posts, thread replies): the walk ends on a page that is old throughout.
+    const dated = page.tweets.filter((raw) => raw.isPinned !== true);
+    const reachedWindowEnd = dated.length > 0 && dated.every(
+      (raw) => typeof raw.createdAt === 'string' && Date.parse(raw.createdAt) < cutoffMs,
     );
     rows.push(...trimTweets(page.tweets).filter((tweet) => Date.parse(tweet.createdAt) >= cutoffMs));
     if (reachedWindowEnd || !page.hasMore || page.nextCursor === null || seenCursors.has(page.nextCursor)) break;
@@ -101,52 +98,24 @@ interface XCircleRead {
   scopeId: string;
 }
 
-/** Gateway scope of one provider call: anonymous (no user/workspace), exactly one attempt, no cache, bounded by its budget. */
+/** Gateway scope of one provider call: anonymous (no user/workspace), one attempt, no cache, bounded by its budget. */
 function scopeFor(read: XCircleRead, budget: CallBudget): XScope {
   return { feature: 'x_circle', scopeId: read.scopeId, userId: null, workspaceId: null, deadlineAtMs: budget.deadlineAtMs, maxAttempts: 1, boundedWaits: true };
 }
 
 /**
- * Every mention window's first page concurrently, then further pages of the windows whose
- * page came back full, round by round (recent windows first) until the call cap. Rows are
- * merged newest window first and de-duplicated by id. Null when any call failed or had no
- * time left (the same "partial is not complete" rule as a walk).
+ * One Latest search over the whole window, newest first, one page at a time: TweetAPI refuses
+ * parallel searches. A refused page gets the gateway's one retry anywhere before `untilMs`.
  */
-async function readMentionWindows(read: XCircleRead, userName: string, nowMs: number, untilMs: number): Promise<XCircleTweet[] | null> {
-  const windows = X_CIRCLE_MENTION_WINDOWS_DAYS.map(([fromDays, toDays]) => ({
-    sinceTime: (nowMs - toDays * DAY_MS) / 1000,
-    untilTime: (nowMs - fromDays * DAY_MS) / 1000,
-    pages: [] as TwitterApiPage[],
-    cursor: undefined as string | undefined,
-    more: true,
-  }));
-  let calls = 0;
-  for (;;) {
-    const due = windows.filter((window) => window.more).slice(0, X_CIRCLE_MENTIONS_MAX_CALLS - calls);
-    if (due.length === 0) break;
-    calls += due.length;
-    const pages = await Promise.all(due.map((window) => {
-      const budget = callBudget(untilMs);
-      if (budget === null) return null;
-      return read.gateway.userMentions({ userName, sinceTime: window.sinceTime, untilTime: window.untilTime, cursor: window.cursor, timeoutMs: budget.timeoutMs, scope: scopeFor(read, budget) });
-    }));
-    for (const [index, page] of pages.entries()) {
-      if (!page?.ok) return null;
-      const window = due[index];
-      window.pages.push(page);
-      window.more = page.tweets.length >= MENTIONS_PAGE_SIZE && page.hasMore && page.nextCursor !== null && page.nextCursor !== window.cursor;
-      window.cursor = page.nextCursor ?? undefined;
-    }
-  }
+function readMentions(read: XCircleRead, userName: string, nowMs: number, untilMs: number): Promise<XCircleTweet[] | null> {
   const cutoffMs = nowMs - X_CIRCLE_WINDOW_MS;
-  const seen = new Set<string>();
-  const rows: XCircleTweet[] = [];
-  for (const tweet of windows.flatMap((window) => window.pages.flatMap((page) => trimTweets(page.tweets)))) {
-    if (Date.parse(tweet.createdAt) < cutoffMs || seen.has(tweet.id)) continue;
-    seen.add(tweet.id);
-    rows.push(tweet);
-  }
-  return rows;
+  return walkPages(
+    (cursor, budget) => read.gateway.userMentions({ userName, sinceTime: cutoffMs / 1000, untilTime: nowMs / 1000, cursor, timeoutMs: budget.timeoutMs, scope: { ...scopeFor(read, budget), deadlineAtMs: untilMs, maxAttempts: 2 } }),
+    X_CIRCLE_MENTIONS_MAX_PAGES,
+    cutoffMs,
+    untilMs,
+    true,
+  );
 }
 
 /**
@@ -179,7 +148,7 @@ export async function readXCircle(input: {
   const read: XCircleRead = { gateway, scopeId: randomUUID() };
   const deadlineMs = input.nowMs + X_CIRCLE_DEADLINE_MS;
   if (input.part === 'mentions') {
-    const mentions = await readMentionWindows(read, input.handle, input.nowMs, deadlineMs);
+    const mentions = await readMentions(read, input.handle, input.nowMs, deadlineMs);
     if (mentions === null) return { ok: false, error: 'unavailable' };
     return { ok: true, body: { part: 'mentions', owner: null, timeline: [], mentions, mentionsOk: true, users: [] } };
   }
@@ -194,7 +163,7 @@ export async function readXCircle(input: {
   if (profile.availability !== 'available') return { ok: false, error: profile.availability };
 
   // The two walks are independent cursor chains, so they run side by side: at most two
-  // TwitterAPI.io calls in flight per request, far under the documented 200 QPS per client.
+  // TweetAPI timeline and mention calls in flight per request; the account's plan sets the rate limits.
   const cutoffMs = input.nowMs - X_CIRCLE_WINDOW_MS;
   const [timeline, mentions] = await Promise.all([
     walkPages(
@@ -203,7 +172,7 @@ export async function readXCircle(input: {
       cutoffMs,
       deadlineMs,
     ),
-    readMentionWindows(read, profile.username, input.nowMs, deadlineMs - X_CIRCLE_BATCH_RESERVE_MS),
+    readMentions(read, profile.username, input.nowMs, deadlineMs - X_CIRCLE_BATCH_RESERVE_MS),
   ]);
   if (timeline === null) return { ok: false, error: 'unavailable' };
 

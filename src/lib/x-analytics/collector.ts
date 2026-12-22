@@ -127,7 +127,7 @@ function mapRow(raw: TwitterApiRawTweet, xUserId: string, source: ScanSpec['sour
       kind,
       createdAt: new Date(createdMs).toISOString(),
       text: typeof raw.text === 'string' ? raw.text : '',
-      // TwitterAPI.io gives no long-post completeness signal: never asserted.
+      // TweetAPI gives no long-post completeness signal: never asserted.
       textComplete: null,
       quotedPostId,
       quotedAuthorId: quoted?.author ? idOf(quoted.author.id) : null,

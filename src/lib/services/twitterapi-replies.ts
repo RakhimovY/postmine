@@ -1,7 +1,8 @@
 /**
- * Internal TwitterAPI.io wire transport. The gateway owns admission, retries and logging.
- * X Circle's grandfathered readers retain their signatures and transport behavior.
- * Provenance: 2026-09-20 paid pilot and vendor endpoint schemas; 2026-10-07 batch probe.
+ * Internal TweetAPI (tweetapi.com) wire transport. The gateway owns admission, retries and logging.
+ * The `twitterapi` names are the internal provider id and stay. Rows are mapped here into the raw
+ * tweet and author shapes every reader already consumes.
+ * Provenance: https://tweetapi.com/openapi-v2.json and probes on 2026-12-22.
  */
 
 import 'server-only';
@@ -11,6 +12,7 @@ import type { NormalizedXPostUrlEntity } from '@/lib/replies/normalize';
 import { optionalString, parseRetryAfterMs, X_WIRE_TIMEOUT_MS } from '@/lib/x-gateway/types';
 import { logWarn } from '@/lib/log';
 import { isSelfHostOriginPair } from '@/lib/csp';
+import { decodeHtmlEntitiesOnce } from './html-text';
 import type {
   TwitterApiRawAuthor, TwitterApiRawTweet,
   TwitterApiFailureReason, TwitterApiVendorUnavailable, TwitterApiVendorDetail,
@@ -20,43 +22,34 @@ import type {
 } from '@/lib/x-gateway/types';
 export type { TwitterApiFailure, TwitterApiPage } from '@/lib/x-gateway/types';
 
-// ─── pinned contract (typed constants; changing these means re-running the pilot first) ───
+// ─── pinned contract ───
 
-const TWITTERAPI_BASE_URL = 'https://api.twitterapi.io';
+const TWITTERAPI_BASE_URL = 'https://api.tweetapi.com/tw-v2';
 
 /**
  * Server-side env var carrying the provider key. Documented in .env.example (AGENTS rule).
  * The deployment environment supplies the value; it is never committed, logged, or returned
  * in errors. Read from process.env at call time, never at module load.
  */
-export const TWITTERAPI_API_KEY_ENV = 'TWITTERAPI_IO_KEY';
+export const TWITTERAPI_API_KEY_ENV = 'TWEETAPI_KEY';
+
+/** One call is 1 API unit ($0.0005 pay as you go), whatever the number of rows: 50 credits of $0.00001. */
+export const TWITTERAPI_CALL_CREDITS = 50;
 
 export const TWITTERAPI_ENDPOINTS = {
-  /** Inbox account search. The documented default queryType is Top; the pilot ran Latest. */
-  advancedSearch: { path: '/twitter/tweet/advanced_search', queryType: 'Latest', rowsPerPage: 20 },
-  /** Replies of one own post. The documented default queryType is Relevance; Latest REQUIRED. */
-  tweetReplies: { path: '/twitter/tweet/replies/v2', queryType: 'Latest', rowsPerPage: 20 },
-  /** Live probe 2026-10-07: 50 accepted; 100 rejected with max 50 tweet_ids. */
-  tweetsByIds: { path: '/twitter/tweets', batchLimit: 50 },
-  
-
-  userMentions: { path: '/twitter/user/mentions', rowsPerPage: 20 },
-  
-
-  userTweetTimeline: { path: '/twitter/user/tweet_timeline', rowsPerPage: 20 },
-   
-  userInfo: { path: '/twitter/user/info' },
-   
-  userSearch: { path: '/twitter/user/search' },
-  
-
-  usersByIds: { path: '/twitter/user/batch_info_by_ids', batchLimit: 50 },
-  
-
-  userFollowers: { path: '/twitter/user/followers', pageSize: 200 },
-  userFollowings: { path: '/twitter/user/followings', pageSize: 200 },
-   
-  listMembers: { path: '/twitter/list/members', rowsPerPage: 20 },
+  advancedSearch: { path: '/search', queryType: 'Latest' },
+  /** A post with its conversation replies; the default sort is Relevance, Recency REQUIRED. */
+  tweetReplies: { path: '/tweet/details', sortBy: 'Recency' },
+  tweetsByIds: { path: '/tweet/details-by-ids', batchLimit: 50 },
+  /** There is no mentions endpoint: mentions are a Latest search. */
+  userMentions: { path: '/search' },
+  userTweetTimeline: { path: '/user/posts', withRepliesPath: '/user/tweets-and-replies' },
+  userInfo: { path: '/user/by-username' },
+  userSearch: { path: '/search' },
+  usersByIds: { path: '/user/by-ids', batchLimit: 50 },
+  userFollowers: { path: '/user/followers-list', pageSize: 200 },
+  userFollowings: { path: '/user/following-list', pageSize: 200 },
+  listMembers: { path: '/list/members' },
 } as const;
 
 
@@ -67,82 +60,24 @@ export function withTwitterApiWire<T>(controls: TwitterApiWireControls, call: ()
   return wireContext.run(controls, call);
 }
 
-// INTEGRATION.md:7 (2026-09-20 pilot): sampled tweet reads matched 15 credits per returned
-// tweet with embedded author - row-priced, explicitly not extrapolated to other billing.
-const PILOT_CREDITS_PER_ROW = 15;
-// docs.twitterapi.io api-reference/endpoint/get_user_by_username (+ batch_info_by_ids):
-// the user-profile family is priced 18 credits per user.
-const USER_INFO_CREDITS_PER_USER = 18;
-const PILOT_ROW_BASIS_REF = '/tmp/twitterapi-replies-pilot/INTEGRATION.md:7';
-const USER_INFO_BASIS_REF =
-  'https://docs.twitterapi.io/api-reference/endpoint/get_user_by_username';
-// INTEGRATION.md:48: record estimates separately from balance reconciliation; failed/timeout
-// calls retain uncertain reservations until reconciled; no assumed free errors ("at least 15
-// for empty-capable reads"). The failed-call floor is that reservation, never a claimed price.
-const RESERVATION_BASIS_REF = '/tmp/twitterapi-replies-pilot/INTEGRATION.md:48';
-// docs get_user_followers / get_user_followings "Tiered pricing (per follower returned)": 200
-// returned = 1 credit each, 100..199 = 2, 20..99 = 3, minimum charge 60 credits per call.
-const GRAPH_BASIS_REF = 'https://docs.twitterapi.io/api-reference/endpoint/get_user_followings';
-const GRAPH_MIN_CREDITS = 60;
-// List members carry no own price: the user-profile rate (18 credits/profile) per returned
-// member plus the per-call list premium the pricing page announces from 2026-10-01
-// ($0.0015 = 150 credits), both charged (the conservative reading of the design doc).
-const LIST_CALL_PREMIUM_CREDITS = 150;
-const LIST_BASIS_REF = 'https://twitterapi.io/pricing (profiles 18 credits each + list call premium from 2026-10-01)';
+const PRICING_REF = 'https://tweetapi.com/pricing';
 
-/** Documented graph price for `rows` returned profiles (tier by returned count, 60-credit floor). */
-function graphPageCredits(rows: number): number {
-  const perProfile = rows >= 200 ? 1 : rows >= 100 ? 2 : 3;
-  return Math.max(GRAPH_MIN_CREDITS, perProfile * rows);
-}
+/** Failed calls TweetAPI does not bill; 404 is billed. */
+const UNBILLED_STATUSES: readonly number[] = [400, 401, 403, 409, 422, 429];
 
-/** List members call: 18 credits per returned member (one-member floor) plus the list-call premium. */
-function listMembersCredits(rows: number): number {
-  return Math.max(USER_INFO_CREDITS_PER_USER, USER_INFO_CREDITS_PER_USER * rows) + LIST_CALL_PREMIUM_CREDITS;
-}
-
-/** Successful-call estimate: the op's own documented/observed rate for what came back. */
-function okEstimate(
-  op: TwitterApiOperation,
-  rowsReturned: number,
+/** A timeout or an unreadable answer keeps an uncertain reservation, never a claimed price. */
+function usageEstimate(
+  outcome: 'ok' | 'failed',
+  httpStatus: number | null,
 ): Pick<ProviderUsageEntry, 'estimatedCredits' | 'estimateBasis' | 'basisRef'> {
-  if (op === 'user_search') {
-    return {
-      estimatedCredits: Math.max(USER_INFO_CREDITS_PER_USER, USER_INFO_CREDITS_PER_USER * rowsReturned),
-      estimateBasis: 'unknown',
-      basisRef: 'https://docs.twitterapi.io/api-reference/endpoint/search_user.md (profile-rate estimate, not billed price)',
-    };
-  }
-  if (op === 'user_info' || op === 'users_by_ids') {
-    // user_info maps exactly one profile or fails; a batch is priced per returned user and
-    // keeps the one-user floor so a successful call is never a 0-credit entry.
-    return {
-      estimatedCredits: Math.max(USER_INFO_CREDITS_PER_USER, USER_INFO_CREDITS_PER_USER * rowsReturned),
-      estimateBasis: 'documented',
-      basisRef: USER_INFO_BASIS_REF,
-    };
-  }
-  if (op === 'user_followers' || op === 'user_followers_preview' || op === 'user_followings') {
-    return { estimatedCredits: graphPageCredits(rowsReturned), estimateBasis: 'documented', basisRef: GRAPH_BASIS_REF };
-  }
-  if (op === 'list_members') {
-    return { estimatedCredits: listMembersCredits(rowsReturned), estimateBasis: 'documented', basisRef: LIST_BASIS_REF };
-  }
-  // Row-priced endpoints reserve the floor for an empty (but successful) page.
+  const unbilled = outcome === 'failed' && httpStatus !== null && (UNBILLED_STATUSES.includes(httpStatus) || httpStatus >= 500);
+  const uncertain = outcome === 'failed' && !unbilled && httpStatus !== 404;
   return {
-    estimatedCredits: Math.max(PILOT_CREDITS_PER_ROW, PILOT_CREDITS_PER_ROW * rowsReturned),
-    estimateBasis: 'pilot_observed',
-    basisRef: PILOT_ROW_BASIS_REF,
+    estimatedCredits: unbilled ? 0 : TWITTERAPI_CALL_CREDITS,
+    estimateBasis: uncertain ? 'unknown' : 'documented',
+    basisRef: PRICING_REF,
   };
 }
-
-/** Failed-call estimate: an uncertain reservation - never 0 credits, never a claimed price. */
-const FAILED_ESTIMATE: Pick<ProviderUsageEntry, 'estimatedCredits' | 'estimateBasis' | 'basisRef'> =
-  {
-    estimatedCredits: PILOT_CREDITS_PER_ROW,
-    estimateBasis: 'unknown',
-    basisRef: RESERVATION_BASIS_REF,
-  };
 
 // ─── client operations (one per consumed operation; key read at call time) ────────────────
 
@@ -152,7 +87,12 @@ const VENDOR_BODY_MAX_BYTES = 8192;
 
 
 
-const TWITTERAPI_KNOWN_VENDOR_CODES: readonly string[] = [];
+const TWITTERAPI_KNOWN_VENDOR_CODES: readonly string[] = [
+  'RATE_LIMITED', 'QUOTA_EXHAUSTED', 'SUBSCRIPTION_INACTIVE', 'SEARCH_BUSY', 'SEARCH_UNAVAILABLE',
+  'API_KEY_RATE_LIMITED', 'API_KEY_QUOTA_EXHAUSTED',
+];
+/** These 429s do not clear by waiting. */
+const EXHAUSTED_CODES: readonly string[] = ['QUOTA_EXHAUSTED', 'SUBSCRIPTION_INACTIVE', 'API_KEY_QUOTA_EXHAUSTED'];
 
 /** Keys a vendor may put an error identifier under. `type` is deliberately absent - see above. */
 const VENDOR_CODE_KEYS = ['code', 'error_code', 'errorCode'] as const;
@@ -334,9 +274,9 @@ async function callTwitterApi(
   const controls = wireContext.getStore();
   const key = controls?.apiKey ?? (isSelfHostOriginPair() ? undefined : process.env[TWITTERAPI_API_KEY_ENV]);
   if (optionalString(key) === null) {
-    return twitterApiFailure('missing_key', null, 'twitterapi.io provider key is not configured', false);
+    return twitterApiFailure('missing_key', null, 'tweetapi.com provider key is not configured', false);
   }
-  const url = new URL(path, TWITTERAPI_BASE_URL);
+  const url = new URL(`${TWITTERAPI_BASE_URL}${path}`);
   url.search = params.toString();
   let res: Response;
   try {
@@ -354,22 +294,23 @@ async function callTwitterApi(
     return twitterApiFailure(
       'network_error',
       null,
-      'twitterapi.io request failed before a response arrived',
+      'tweetapi.com request failed before a response arrived',
       true,
       unavailableDetail('no_response'),
     );
   }
   if (!res.ok) {
-    const retriable = res.status === 429 || res.status >= 500;
-     
+    const vendorDetail = await readVendorDetail(res);
+    const retriable = (res.status === 429 || res.status >= 500)
+      && !(vendorDetail.code !== null && EXHAUSTED_CODES.includes(vendorDetail.code));
     // status line on purpose - the diagnosis lives in the typed, reduced detail, not in a
     // string a caller might log wholesale.
     const failure = twitterApiFailure(
       'http_error',
       res.status,
-      `twitterapi.io responded HTTP ${res.status}`,
+      `tweetapi.com responded HTTP ${res.status}`,
       retriable,
-      await readVendorDetail(res),
+      vendorDetail,
     );
     const retryAfterMs = retriable ? parseRetryAfterMs(res.headers.get('retry-after'), Date.now()) : null;
     return retryAfterMs === null ? failure : { ...failure, retryAfterMs };
@@ -384,7 +325,7 @@ async function callTwitterApi(
   try {
     text = await res.text();
   } catch {
-    return twitterApiFailure('network_error', res.status, 'twitterapi.io response body read failed', true, unavailableDetail('no_body'));
+    return twitterApiFailure('network_error', res.status, 'tweetapi.com response body read failed', true, unavailableDetail('no_body'));
   }
   let json: unknown;
   try {
@@ -394,7 +335,7 @@ async function callTwitterApi(
     return twitterApiFailure(
       'invalid_envelope',
       res.status,
-      'twitterapi.io body was not parseable JSON',
+      'tweetapi.com body was not parseable JSON',
       true,
       unavailableDetail(text.length === 0 ? 'no_body' : 'unparseable_body'),
     );
@@ -437,85 +378,183 @@ async function callAndAccount<R extends { ok: true } | TwitterApiProfileFailure>
   const result = call.ok ? parse(call) : call;
   if (usage && !(call.ok === false && call.reason === 'missing_key')) {
     const rowsReturned = result.ok ? countRows(result as Extract<R, { ok: true }>) : 0;
-    const estimate = result.ok ? okEstimate(op, rowsReturned) : FAILED_ESTIMATE;
-    usage.record({
-      op,
-      outcome: result.ok ? 'ok' : 'failed',
-      httpStatus: call.ok ? call.status : call.httpStatus,
-      rowsReturned,
-      ...estimate,
-    });
+    const outcome = result.ok ? 'ok' : 'failed';
+    const httpStatus = call.ok ? call.status : call.httpStatus;
+    usage.record({ op, outcome, httpStatus, rowsReturned, ...usageEstimate(outcome, httpStatus) });
   }
   return result;
 }
 
 
 
-function http200ProviderError(json: Record<string, unknown>): TwitterApiFailure | null {
-  const status = json.status;
-  if (typeof status !== 'string' || status === 'success') return null;
-   
-  // bounded but UNREDUCED vendor sentence on the object every trace, outcome and checkpoint
-  // row consumes. A free-text message is by definition not identifier-shaped, so the same
-  // rule that governs codes and parameter names governs it: dropped whole, not truncated.
-  // The message is client-made and categorical; everything a reader may act on comes from
-  // the reduced `vendorDetail` beside it.
-  return twitterApiFailure(
-    'provider_error',
-    200,
-    'twitterapi.io provider error',
-    false,
-    vendorDetailFrom(json),
-  );
+// ─── TweetAPI rows -> the raw tweet and author shapes ───
+
+function record(value: unknown): Record<string, unknown> {
+  return isRecord(value) ? value : {};
 }
 
-function readPageEnvelope(
-  httpStatus: number,
-  json: unknown,
-): TwitterApiPage | TwitterApiFailure {
-  if (!isRecord(json)) {
-    return twitterApiFailure('invalid_envelope', httpStatus, 'twitterapi.io page envelope was not an object', false, vendorDetailFrom(json));
-  }
-  const providerError = http200ProviderError(json);
-  if (providerError) return providerError;
-   
-  // ({status, code, msg, data: {pin_tweet, tweets[]}, has_next_page, next_cursor} - the
-  // pinned last_tweets canary fixture twitterapi-replies-last-tweets-live-envelope.json) while the documented
-  // page shape keeps `tweets` at the top level. Both parse; pagination stays top-level in
-  // both; `pin_tweet` is ignored; a body with neither array is still invalid_envelope.
-  const data = isRecord(json.data) ? json.data : null;
-  const tweets = Array.isArray(json.tweets)
-    ? json.tweets
-    : Array.isArray(data?.tweets) ? data.tweets : null;
-  if (tweets === null) {
-    return twitterApiFailure('invalid_envelope', httpStatus, 'twitterapi.io page envelope is missing a tweets array', false, vendorDetailFrom(json));
-  }
-  // has_next_page can false-positive per the provider docs; the sync lane must still stop on
-  // empty rows/missing cursor. Surface it faithfully; absent/invalid degrades to stop (false).
-  const hasMore = typeof json.has_next_page === 'boolean' ? json.has_next_page : false;
-  const nextCursor = optionalString(json.next_cursor);
-  return { ok: true, tweets: tweets as TwitterApiRawTweet[], hasMore, nextCursor };
+function records(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
+function toUrlEntity(url: Record<string, unknown>) {
+  return { url: url.url, expanded_url: url.expandedUrl, display_url: url.displayUrl, indices: url.indices };
+}
 
+/**
+ * `sparse` marks the account lists (by-ids, People search, list members), where X sends no counts
+ * and TweetAPI fills 0: those are unknown, never 0.
+ */
+function toRawAuthor(user: Record<string, unknown>, sparse = false): TwitterApiRawAuthor {
+  const bio = optionalString(user.bio);
+  const count = (value: unknown) => (sparse ? null : value);
+  return {
+    id: user.id,
+    userName: user.username,
+    name: user.name,
+    profilePicture: user.avatar,
+    coverPicture: user.banner,
+    description: bio,
+    profile_bio: { description: bio, entities: { description: { urls: records(user.bioUrls).map(toUrlEntity) } } },
+    location: user.location,
+    createdAt: user.createdAt,
+    followers: count(user.followerCount),
+    following: count(user.followingCount),
+    statusesCount: count(user.tweetCount),
+    isBlueVerified: user.isBlueVerified,
+    isVerified: user.verified,
+    isAutomated: user.isAutomated,
+    possiblySensitive: user.possiblySensitive,
+    protected: user.isProtected,
+    unavailable: user.isUnavailable,
+    unavailableReason: user.unavailableReason,
+    pinnedTweetIds: user.pinnedTweetIds,
+  };
+}
+
+function toRawMedia(item: Record<string, unknown>) {
+  return {
+    type: item.type,
+    media_key: item.key,
+    // A video's display image is its poster frame.
+    media_url_https: item.type === 'photo' ? item.url : item.thumbnailUrl,
+    ext_alt_text: item.altText,
+  };
+}
+
+/**
+ * `fullText` and `text` arrive HTML-escaped, with code-point indices into the escaped string; `noteTweet` (the whole
+ * text of a long post) arrives plain, with its own entities. Either way the row carries plain text and indices into it.
+ */
+function readPostText(tweet: Record<string, unknown>): {
+  text: unknown; displayTextRange: unknown; hashtags: unknown; symbols: unknown;
+  urls: Record<string, unknown>[]; mentions: Record<string, unknown>[];
+} {
+  const note = record(tweet.noteTweet);
+  const entities = record(tweet.entities);
+  const noteText = optionalString(note.text);
+  if (noteText) {
+    const own = record(note.entities);
+    const ownMentions = records(own.userMentions);
+    // The reply's leading @mentions are not part of the long text: they stay, without a position in it.
+    const start = Array.isArray(tweet.displayTextRange) ? Number(tweet.displayTextRange[0]) : 0;
+    const prefix = records(entities.userMentions)
+      .filter((mention) => Array.isArray(mention.indices) && Number(mention.indices[1]) <= start
+        && !ownMentions.some((other) => other.id === mention.id))
+      .map((mention): Record<string, unknown> => ({ ...mention, indices: null }));
+    return {
+      text: noteText, displayTextRange: [0, Array.from(noteText).length],
+      urls: records(own.urls), mentions: [...prefix, ...ownMentions], hashtags: own.hashtags, symbols: own.symbols,
+    };
+  }
+  const escaped = tweet.fullText ?? tweet.text;
+  const points = Array.from(typeof escaped === 'string' ? escaped : '');
+  const moved = (indices: unknown) => (Array.isArray(indices)
+    ? indices.map((index) => Array.from(decodeHtmlEntitiesOnce(points.slice(0, Number(index)).join(''))).length)
+    : indices);
+  const shifted = (list: unknown): Record<string, unknown>[] => records(list).map((entity) => ({ ...entity, indices: moved(entity.indices) }));
+  return {
+    text: typeof escaped === 'string' ? decodeHtmlEntitiesOnce(escaped) : escaped,
+    displayTextRange: moved(tweet.displayTextRange),
+    urls: shifted(entities.urls), mentions: shifted(entities.userMentions),
+    hashtags: shifted(entities.hashtags), symbols: shifted(entities.symbols),
+  };
+}
+
+function toRawTweet(tweet: Record<string, unknown>): TwitterApiRawTweet {
+  const replyTo = record(tweet.replyTo);
+  const post = readPostText(tweet);
+  return {
+    id: tweet.id,
+    url: tweet.url,
+    text: post.text,
+    createdAt: tweet.createdAt,
+    conversationId: tweet.conversationId,
+    inReplyToId: replyTo.tweetId,
+    inReplyToUserId: replyTo.userId,
+    inReplyToUsername: replyTo.username,
+    displayTextRange: post.displayTextRange,
+    isReply: tweet.isReply,
+    isRetweet: tweet.isRetweet,
+    isPinned: tweet.isPinned,
+    lang: tweet.lang,
+    possiblySensitive: tweet.possiblySensitive,
+    promoted: tweet.isPromoted,
+    author: isRecord(tweet.author) ? toRawAuthor(tweet.author) : null,
+    entities: {
+      urls: post.urls.map(toUrlEntity),
+      user_mentions: post.mentions.map((mention) => ({
+        id_str: mention.id, screen_name: mention.username, name: mention.name, indices: mention.indices,
+      })),
+      hashtags: post.hashtags,
+      symbols: post.symbols,
+    },
+    extendedEntities: { media: records(tweet.media).map(toRawMedia) },
+    quoted_tweet: isRecord(tweet.quotedTweet) ? toRawTweet(tweet.quotedTweet) : null,
+    retweeted_tweet: isRecord(tweet.retweetedTweet) ? toRawTweet(tweet.retweetedTweet) : null,
+    viewCount: tweet.viewCount,
+    likeCount: tweet.likeCount,
+    replyCount: tweet.replyCount,
+    quoteCount: tweet.quoteCount,
+    retweetCount: tweet.retweetCount,
+    bookmarkCount: tweet.bookmarkCount,
+  };
+}
+
+// ─── envelopes ───
+
+function missingArray(httpStatus: number, json: unknown, what: string): TwitterApiFailure {
+  return twitterApiFailure('invalid_envelope', httpStatus, `tweetapi.com ${what} envelope is missing its rows`, false, vendorDetailFrom(json));
+}
+
+/** Search, timelines, followers and list members: `{ data: [], pagination: { nextCursor } }`. */
+function readRows(httpStatus: number, json: unknown, what: string):
+  { ok: true; rows: Record<string, unknown>[]; hasMore: boolean; nextCursor: string | null } | TwitterApiFailure {
+  const body = record(json);
+  if (!Array.isArray(body.data)) return missingArray(httpStatus, json, what);
+  const nextCursor = optionalString(record(body.pagination).nextCursor);
+  return { ok: true, rows: records(body.data), hasMore: nextCursor !== null, nextCursor };
+}
+
+function readTweetPage(call: { status: number; json: unknown }): TwitterApiPage | TwitterApiFailure {
+  const page = readRows(call.status, call.json, 'post page');
+  return page.ok ? { ok: true, tweets: page.rows.map(toRawTweet), hasMore: page.hasMore, nextCursor: page.nextCursor } : page;
+}
+
+function readUserPage(call: { status: number; json: unknown }, sparse = false): TwitterApiUserPage | TwitterApiFailure {
+  const page = readRows(call.status, call.json, 'user page');
+  return page.ok
+    ? { ok: true, users: page.rows.map((user) => toRawAuthor(user, sparse)), hasMore: page.hasMore, nextCursor: page.nextCursor }
+    : page;
+}
 
 const TWITTERAPI_REQUEST_PARAMETER_NAMES: readonly string[] = [
-  'cursor',
-  'includeParentTweet',
-  'includeReplies',
-  'list_id',
-  'pageSize',
-  'query',
-  'queryType',
-  'sinceTime',
-  'tweetId',
-  'tweet_ids',
-  'userId',
-  'userIds',
-  'userName',
+  'count', 'cursor', 'ids', 'listId', 'query', 'sortBy', 'tweetId', 'type', 'userId', 'userIds', 'username',
 ];
 
-
+function pageParams(values: Record<string, string>, cursor: string | undefined): URLSearchParams {
+  return new URLSearchParams(cursor ? { ...values, cursor } : values);
+}
 
 export async function fetchTwitterApiSearchPage(input: {
   query: string;
@@ -523,70 +562,67 @@ export async function fetchTwitterApiSearchPage(input: {
   queryType?: 'Latest' | 'Top';
   usage?: ProviderUsageSink;
 }): Promise<TwitterApiPage | TwitterApiFailure> {
-  const params = new URLSearchParams({
-    query: input.query,
-    queryType: input.queryType ?? TWITTERAPI_ENDPOINTS.advancedSearch.queryType,
-    cursor: input.cursor ?? '',
-  });
+  const type = input.queryType ?? TWITTERAPI_ENDPOINTS.advancedSearch.queryType;
   return callAndAccount(
     'advanced_search',
     input.usage,
     TWITTERAPI_ENDPOINTS.advancedSearch.path,
-    params,
-    (call) => readPageEnvelope(call.status, call.json),
+    pageParams({ query: input.query, type }, input.cursor),
+    (call) => {
+      if (type !== 'Top') return readTweetPage(call);
+      // Top answers `{ type, content }` items; only the posts are rows here.
+      const page = readRows(call.status, call.json, 'post page');
+      if (!page.ok) return page;
+      const tweets = page.rows.flatMap((item) => (item.type === 'tweet' && isRecord(item.content) ? [toRawTweet(item.content)] : []));
+      return { ok: true, tweets, hasMore: page.hasMore, nextCursor: page.nextCursor };
+    },
     (page) => page.tweets.length,
   );
 }
 
-/** Replies of ONE own post (queryType=Latest REQUIRED: the documented default is Relevance). */
+/** Replies of ONE own post, newest first. */
 export async function fetchTwitterApiTweetRepliesPage(input: {
   tweetId: string;
   cursor?: string;
   usage?: ProviderUsageSink;
 }): Promise<TwitterApiPage | TwitterApiFailure> {
-  const params = new URLSearchParams({
-    tweetId: input.tweetId,
-    queryType: TWITTERAPI_ENDPOINTS.tweetReplies.queryType,
-    cursor: input.cursor ?? '',
-  });
   return callAndAccount(
     'tweet_replies',
     input.usage,
     TWITTERAPI_ENDPOINTS.tweetReplies.path,
-    params,
-    (call) => readPageEnvelope(call.status, call.json),
+    pageParams({ tweetId: input.tweetId, sortBy: TWITTERAPI_ENDPOINTS.tweetReplies.sortBy }, input.cursor),
+    (call) => {
+      const data = record(record(call.json).data);
+      if (!Array.isArray(data.replies)) return missingArray(call.status, call.json, 'reply page');
+      const nextCursor = optionalString(data.nextCursor);
+      return { ok: true, tweets: records(data.replies).map(toRawTweet), hasMore: nextCursor !== null, nextCursor };
+    },
     (page) => page.tweets.length,
   );
 }
-
-
 
 export async function fetchTwitterApiUserTweetTimelinePage(input: {
   userId: string;
   cursor?: string;
   includeReplies?: boolean;
   usage?: ProviderUsageSink;
-   
   timeoutMs?: number;
 }): Promise<TwitterApiPage | TwitterApiFailure> {
-  const params = new URLSearchParams({
-    userId: input.userId,
-    includeReplies: input.includeReplies === true ? 'true' : 'false',
-    includeParentTweet: 'false',
-  });
-  if (input.cursor) params.set('cursor', input.cursor);
+  const endpoint = TWITTERAPI_ENDPOINTS.userTweetTimeline;
   return callAndAccount(
     'user_tweet_timeline',
     input.usage,
-    TWITTERAPI_ENDPOINTS.userTweetTimeline.path,
-    params,
-    (call) => readPageEnvelope(call.status, call.json),
+    input.includeReplies === true ? endpoint.withRepliesPath : endpoint.path,
+    pageParams({ userId: input.userId }, input.cursor),
+    (call) => {
+      const page = readTweetPage(call);
+      // The replies view also carries the posts being replied to: only the user's own rows are the timeline.
+      return page.ok ? { ...page, tweets: page.tweets.filter((tweet) => tweet.author?.id === input.userId) } : page;
+    },
     (page) => page.tweets.length,
     input.timeoutMs,
   );
 }
-
-
 
 export async function fetchTwitterApiUserMentionsPage(input: {
   userName: string;
@@ -597,16 +633,17 @@ export async function fetchTwitterApiUserMentionsPage(input: {
   /** Shortens the per-call timeout (never lengthens it). */
   timeoutMs?: number;
 }): Promise<TwitterApiPage | TwitterApiFailure> {
-  const params = new URLSearchParams({ userName: input.userName });
-  if (input.sinceTime !== undefined) params.set('sinceTime', String(Math.floor(input.sinceTime)));
-  if (input.untilTime !== undefined) params.set('untilTime', String(Math.floor(input.untilTime)));
-  if (input.cursor) params.set('cursor', input.cursor);
+  const query = [
+    `@${input.userName}`,
+    input.sinceTime === undefined ? '' : `since_time:${Math.floor(input.sinceTime)}`,
+    input.untilTime === undefined ? '' : `until_time:${Math.floor(input.untilTime)}`,
+  ].filter(Boolean).join(' ');
   return callAndAccount(
     'user_mentions',
     input.usage,
     TWITTERAPI_ENDPOINTS.userMentions.path,
-    params,
-    (call) => readPageEnvelope(call.status, call.json),
+    pageParams({ query, type: 'Latest' }, input.cursor),
+    readTweetPage,
     (page) => page.tweets.length,
     input.timeoutMs,
   );
@@ -623,37 +660,23 @@ export async function fetchTwitterApiTweetsByIds(
     return twitterApiFailure(
       'invalid_request',
       null,
-      `twitterapi.io lookup accepts 1..${TWITTERAPI_ENDPOINTS.tweetsByIds.batchLimit} unique tweet ids`,
+      `tweetapi.com lookup accepts 1..${TWITTERAPI_ENDPOINTS.tweetsByIds.batchLimit} unique tweet ids`,
       false,
     );
   }
-  const params = new URLSearchParams({ tweet_ids: unique.join(',') });
   return callAndAccount(
     'tweets_by_ids',
     usage,
     TWITTERAPI_ENDPOINTS.tweetsByIds.path,
-    params,
+    new URLSearchParams({ ids: unique.join(',') }),
     (call) => {
-      if (!isRecord(call.json)) {
-        return twitterApiFailure('invalid_envelope', call.status, 'twitterapi.io lookup envelope was not an object', false, vendorDetailFrom(call.json));
-      }
-      const providerError = http200ProviderError(call.json);
-      if (providerError) return providerError;
-      if (typeof call.json.code === 'number' && call.json.code !== 0) {
-        return twitterApiFailure('provider_error', call.status, 'twitterapi.io lookup returned a nonzero code', false, vendorDetailFrom(call.json));
-      }
-      const tweets = call.json.tweets;
-      if (!Array.isArray(tweets)) {
-        return twitterApiFailure('invalid_envelope', call.status, 'twitterapi.io lookup envelope is missing a tweets array', false, vendorDetailFrom(call.json));
-      }
-      return { ok: true, tweets: tweets as TwitterApiRawTweet[] };
+      const tweets = record(record(call.json).data).tweets;
+      // A null slot is a post X no longer shows: it is simply absent from the set.
+      return Array.isArray(tweets) ? { ok: true, tweets: records(tweets).map(toRawTweet) } : missingArray(call.status, call.json, 'lookup');
     },
     (set) => set.tweets.length,
   );
 }
-
-
-
 
 export async function fetchTwitterApiUsersByIds(
   userIds: readonly string[],
@@ -666,121 +689,72 @@ export async function fetchTwitterApiUsersByIds(
     return twitterApiFailure(
       'invalid_request',
       null,
-      `twitterapi.io user lookup accepts 1..${TWITTERAPI_ENDPOINTS.usersByIds.batchLimit} unique user ids`,
+      `tweetapi.com user lookup accepts 1..${TWITTERAPI_ENDPOINTS.usersByIds.batchLimit} unique user ids`,
       false,
     );
   }
-  const params = new URLSearchParams({ userIds: unique.join(',') });
   return callAndAccount(
     'users_by_ids',
     usage,
     TWITTERAPI_ENDPOINTS.usersByIds.path,
-    params,
+    new URLSearchParams({ userIds: unique.join(',') }),
     (call) => {
-      if (!isRecord(call.json)) {
-        return twitterApiFailure('invalid_envelope', call.status, 'twitterapi.io user lookup envelope was not an object', false, vendorDetailFrom(call.json));
-      }
-      const providerError = http200ProviderError(call.json);
-      if (providerError) return providerError;
-      const users = call.json.users;
-      if (!Array.isArray(users)) {
-        return twitterApiFailure('invalid_envelope', call.status, 'twitterapi.io user lookup envelope is missing a users array', false, vendorDetailFrom(call.json));
-      }
-      return { ok: true, users: users.filter(isRecord) as TwitterApiRawAuthor[] };
+      const users = record(call.json).data;
+      return Array.isArray(users)
+        ? { ok: true, users: records(users).map((user) => toRawAuthor(user, true)) }
+        : missingArray(call.status, call.json, 'user lookup');
     },
     (set) => set.users.length,
     options?.timeoutMs,
   );
 }
 
-
-/** Graph/list page envelope: `key` is the documented array (`followers`, `followings`, `members`). */
-function readUserPageEnvelope(
-  httpStatus: number,
-  json: unknown,
-  key: 'followers' | 'followings' | 'members',
-): TwitterApiUserPage | TwitterApiFailure {
-  if (!isRecord(json)) {
-    return twitterApiFailure('invalid_envelope', httpStatus, 'twitterapi.io user page envelope was not an object', false, vendorDetailFrom(json));
-  }
-  const providerError = http200ProviderError(json);
-  if (providerError) return providerError;
-  const users = json[key];
-  if (!Array.isArray(users)) {
-    return twitterApiFailure('invalid_envelope', httpStatus, `twitterapi.io user page envelope is missing a ${key} array`, false, vendorDetailFrom(json));
-  }
-  return {
-    ok: true,
-    users: users.filter(isRecord) as TwitterApiRawAuthor[],
-    hasMore: typeof json.has_next_page === 'boolean' ? json.has_next_page : false,
-    nextCursor: optionalString(json.next_cursor),
-  };
-}
-
- 
 const FOLLOWERS_PREVIEW_PAGE_SIZE = 20;
 
 async function fetchGraphPage(
   op: 'user_followers' | 'user_followers_preview' | 'user_followings',
-  input: { userName: string; cursor?: string; usage?: ProviderUsageSink },
+  input: { userId: string; cursor?: string; usage?: ProviderUsageSink },
 ): Promise<TwitterApiUserPage | TwitterApiFailure> {
-  const userName = input.userName.trim();
-  if (!/^[A-Za-z0-9_]{1,15}$/.test(userName)) {
+  if (!/^\d{1,20}$/.test(input.userId)) {
     // Refused before any fetch: the provider never saw a request, so no usage entry.
-    return twitterApiFailure('invalid_request', null, 'twitterapi.io graph read needs an X handle', false);
+    return twitterApiFailure('invalid_request', null, 'tweetapi.com graph read needs a numeric user id', false);
   }
   const endpoint = op === 'user_followings' ? TWITTERAPI_ENDPOINTS.userFollowings : TWITTERAPI_ENDPOINTS.userFollowers;
-  const params = new URLSearchParams({
-    userName,
-    cursor: input.cursor ?? '',
-    pageSize: String(op === 'user_followers_preview' ? FOLLOWERS_PREVIEW_PAGE_SIZE : endpoint.pageSize),
-  });
+  const count = String(op === 'user_followers_preview' ? FOLLOWERS_PREVIEW_PAGE_SIZE : endpoint.pageSize);
   return callAndAccount(
     op,
     input.usage,
     endpoint.path,
-    params,
-    (call) => readUserPageEnvelope(call.status, call.json, op === 'user_followings' ? 'followings' : 'followers'),
+    pageParams({ userId: input.userId, count }, input.cursor),
+    (call) => readUserPage(call),
     (page) => page.users.length,
   );
 }
 
- 
 export async function fetchTwitterApiUserFollowersPage(input: {
-  userName: string;
+  userId: string;
   cursor?: string;
   usage?: ProviderUsageSink;
 }): Promise<TwitterApiUserPage | TwitterApiFailure> {
   return fetchGraphPage('user_followers', input);
 }
 
- 
 export async function fetchTwitterApiUserFollowingsPage(input: {
-  userName: string;
+  userId: string;
   cursor?: string;
   usage?: ProviderUsageSink;
 }): Promise<TwitterApiUserPage | TwitterApiFailure> {
   return fetchGraphPage('user_followings', input);
 }
 
- 
 export async function fetchTwitterApiFollowersPreview(input: {
-  userName: string;
+  userId: string;
   usage?: ProviderUsageSink;
 }): Promise<TwitterApiUserPage | TwitterApiFailure> {
   return fetchGraphPage('user_followers_preview', input);
 }
 
- 
-function searchUserAuthor(user: Record<string, unknown>): TwitterApiRawAuthor {
-  return {
-    ...user,
-    userName: user.userName ?? user.screen_name ?? user.username,
-    profilePicture: user.profilePicture ?? user.profile_image_url_https,
-  };
-}
-
-/** Literal Unicode keyword lookup. One documented page; HTTP-200 errors are failures. */
+/** Literal Unicode keyword lookup. One page of People results. */
 export async function fetchTwitterApiUserSearchPage(input: {
   query: string;
   usage?: ProviderUsageSink;
@@ -790,67 +764,43 @@ export async function fetchTwitterApiUserSearchPage(input: {
   if (!query) return twitterApiFailure('invalid_request', null, 'user search needs a keyword', false);
   return callAndAccount(
     'user_search', input.usage, TWITTERAPI_ENDPOINTS.userSearch.path,
-    new URLSearchParams({ query, cursor: '' }),
-    (call) => {
-      const json = call.json;
-      if (!isRecord(json) || (json.status !== undefined && json.status !== 'success') || !Array.isArray(json.users)) {
-        return twitterApiFailure('provider_error', call.status, 'user search unavailable', false);
-      }
-      return {
-        ok: true,
-        users: json.users.filter(isRecord).map(searchUserAuthor),
-        hasMore: json.has_next_page === true,
-        nextCursor: optionalString(json.next_cursor),
-      };
-    },
+    new URLSearchParams({ query, type: 'People' }),
+    (call) => readUserPage(call, true),
     (page) => page.users.length,
     input.timeoutMs,
   );
 }
 
- 
 export async function fetchTwitterApiListMembersPage(input: {
   listId: string;
   cursor?: string;
   usage?: ProviderUsageSink;
 }): Promise<TwitterApiUserPage | TwitterApiFailure> {
   if (!/^\d{1,20}$/.test(input.listId)) {
-    return twitterApiFailure('invalid_request', null, 'twitterapi.io list read needs a numeric list id', false);
+    return twitterApiFailure('invalid_request', null, 'tweetapi.com list read needs a numeric list id', false);
   }
-  const params = new URLSearchParams({ list_id: input.listId, cursor: input.cursor ?? '' });
   return callAndAccount(
     'list_members',
     input.usage,
     TWITTERAPI_ENDPOINTS.listMembers.path,
-    params,
-    (call) => readUserPageEnvelope(call.status, call.json, 'members'),
+    pageParams({ listId: input.listId }, input.cursor),
+    (call) => readUserPage(call, true),
     (page) => page.users.length,
   );
 }
 
- 
-
 /**
  * Profile availability branches. `not_found` is not an availability: there is no profile to
- * carry, so the probed not-found body (2026-09-24) maps to a TwitterApiFailure with reason
- * `not_found`, like a suspended account the provider returns without an identity.
+ * carry, so a missing user maps to a TwitterApiFailure with reason `not_found`, like a
+ * suspended account the provider returns without an identity.
  */
 
-
-
 function bioUrlEntitiesOf(data: Record<string, unknown>): NormalizedXPostUrlEntity[] | undefined {
-  const bio = data.profile_bio;
-  if (!isRecord(bio)) return undefined;
-  const entities = isRecord(bio.entities) ? bio.entities : null;
-  const description = entities && isRecord(entities.description) ? entities.description : null;
-  const urls = description?.urls;
-  if (!Array.isArray(urls)) return undefined;
   const out: NormalizedXPostUrlEntity[] = [];
-  for (const entry of urls) {
-    if (!isRecord(entry)) continue;
+  for (const entry of records(data.bioUrls)) {
     const url = optionalString(entry.url);
-    const expandedUrl = optionalString(entry.expanded_url);
-    const displayUrl = optionalString(entry.display_url);
+    const expandedUrl = optionalString(entry.expandedUrl);
+    const displayUrl = optionalString(entry.displayUrl);
     if (!url || !expandedUrl || !displayUrl) continue;
     out.push({ url, expandedUrl, displayUrl });
   }
@@ -874,85 +824,59 @@ function profileFromData(
     id,
     username,
     name: optionalString(data.name),
-    avatarUrl: optionalString(data.profilePicture),
-    coverUrl: optionalString(data.coverPicture),
-    bio: optionalString(data.description),
+    avatarUrl: optionalString(data.avatar),
+    coverUrl: optionalString(data.banner),
+    bio: optionalString(data.bio),
     bioUrlEntities: bioUrlEntitiesOf(data),
     location: optionalString(data.location),
     joinedAt: optionalString(data.createdAt),
     verified: typeof data.isBlueVerified === 'boolean' ? data.isBlueVerified : null,
-    followers: optionalNumber(data.followers),
-    following: optionalNumber(data.following),
-    tweets: optionalNumber(data.statusesCount),
+    followers: optionalNumber(data.followerCount),
+    following: optionalNumber(data.followingCount),
+    tweets: optionalNumber(data.tweetCount),
     availability,
   };
 }
-
-
 
 function readProfileEnvelope(
   httpStatus: number,
   json: unknown,
 ): TwitterApiUserProfile | TwitterApiProfileFailure {
-  if (!isRecord(json)) {
-    return twitterApiFailure('invalid_envelope', httpStatus, 'twitterapi.io profile envelope was not an object', false, vendorDetailFrom(json));
-  }
-   
-  // msg:"user not found", data:null}. Only that exact account message (case-insensitive)
-  // classifies: "API key not found" or "endpoint not found" are provider failures, not a
-  // missing account. The vendor sentence is READ to classify and never kept: the failure
-  // message is client-made. Any other status:"error" body stays provider_error.
-  if (
-    json.status === 'error' &&
-    json.data === null &&
-    typeof json.msg === 'string' &&
-    json.msg.toLowerCase() === 'user not found'
-  ) {
-    return { ok: false, reason: 'not_found', httpStatus, message: 'twitterapi.io profile not found', retriable: false, vendorDetail: vendorDetailFrom(json) };
-  }
-  const providerError = http200ProviderError(json);
-  if (providerError) return providerError;
-  const data = json.data;
+  const data = record(json).data;
   if (!isRecord(data)) {
-    return twitterApiFailure('invalid_envelope', httpStatus, 'twitterapi.io profile envelope is missing a user object', false, vendorDetailFrom(json));
+    return twitterApiFailure('invalid_envelope', httpStatus, 'tweetapi.com profile envelope is missing a user object', false, vendorDetailFrom(json));
   }
   const id = optionalString(data.id);
-  const username = optionalString(data.userName);
-  if (data.unavailable === true) {
-    const reason = optionalString(data.unavailableReason);
-    if (reason?.toLowerCase() !== 'suspended') {
-      return twitterApiFailure('provider_error', httpStatus, 'twitterapi.io profile unavailable for an undocumented reason', false, vendorDetailFrom(json));
+  const username = optionalString(data.username);
+  if (data.isUnavailable === true) {
+    if (optionalString(data.unavailableReason)?.toLowerCase() !== 'suspended') {
+      return twitterApiFailure('provider_error', httpStatus, 'tweetapi.com profile unavailable for an undocumented reason', false, vendorDetailFrom(json));
     }
     if (id === null || username === null) {
-      return { ok: false, reason: 'suspended', httpStatus, message: 'twitterapi.io profile is suspended', retriable: false, vendorDetail: vendorDetailFrom(json) };
+      return { ok: false, reason: 'suspended', httpStatus, message: 'tweetapi.com profile is suspended', retriable: false, vendorDetail: vendorDetailFrom(json) };
     }
     return profileFromData(data, id, username, 'suspended');
   }
   if (id === null || username === null) {
-    return twitterApiFailure('invalid_envelope', httpStatus, 'twitterapi.io profile envelope is missing a user id or userName', false, vendorDetailFrom(json));
+    return twitterApiFailure('invalid_envelope', httpStatus, 'tweetapi.com profile envelope is missing a user id or username', false, vendorDetailFrom(json));
   }
-  if (data.protected === true) {
-    return profileFromData(data, id, username, 'protected');
-  }
-  return profileFromData(data, id, username, 'available');
+  return profileFromData(data, id, username, data.isProtected === true ? 'protected' : 'available');
 }
 
-/** Username -> profile read (docs: api-reference/endpoint/get_user_by_username). */
+/** Username -> profile read. A missing user is HTTP 404. */
 export async function fetchTwitterApiUserProfile(input: {
   username: string;
   usage?: ProviderUsageSink;
-   
   timeoutMs?: number;
 }): Promise<TwitterApiUserProfile | TwitterApiProfileFailure> {
-  const params = new URLSearchParams({ userName: input.username });
-  return callAndAccount(
+  const result = await callAndAccount(
     'user_info',
     input.usage,
     TWITTERAPI_ENDPOINTS.userInfo.path,
-    params,
+    new URLSearchParams({ username: input.username }),
     (call) => readProfileEnvelope(call.status, call.json),
     () => 1,
     input.timeoutMs,
   );
+  return !result.ok && result.httpStatus === 404 ? { ...result, reason: 'not_found' } : result;
 }
-

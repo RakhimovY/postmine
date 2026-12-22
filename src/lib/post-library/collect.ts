@@ -23,8 +23,8 @@ const OUTLIER_MIN = 3;
 const SEED_AUTHORS_PER_NICHE = 8;
 const PAGES_PER_AUTHOR = 2;
 const MAX_X_CALLS_PER_NICHE = 8;
-/** Run cap in X credits: 60 advanced_search calls at the 300-credit estimate (x-gateway/operations.ts). Enforced by the gateway per run id. */
-const X_CREDITS_PER_RUN = 60 * 300;
+/** Run cap in X credits: 60 advanced_search calls at the 50-credit estimate (x-gateway/operations.ts). Enforced by the gateway per run id. */
+const X_CREDITS_PER_RUN = 60 * 50;
 const MAX_CANDIDATES_PER_NICHE = 30;
 const LABEL_BATCH = 10;
 const DIRECTIONS = ['expertise', 'trends_opinions', 'cases', 'build_in_public', 'audience_pains', 'product'] as const;

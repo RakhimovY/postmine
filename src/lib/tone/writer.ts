@@ -494,7 +494,7 @@ export async function prepareToneProfileFromX(
         return await generateFrom(sent.posts, sent.replies);
       }
        
-      // bound every billed wire attempt, retries included, to 1500 credits per operation.
+      // bound every billed wire attempt, retries included, to one 50-credit call per page.
       usage.queryCount = 1;
       const result = await (deps.gateway ?? xGateway).searchPosts({
         query: { from: handle, excludeRetweets: true, excludeReplies: true },

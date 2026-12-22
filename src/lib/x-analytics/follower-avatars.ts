@@ -35,12 +35,7 @@ export function parseFollowerAvatars(value: unknown): FollowerAvatar[] {
 
 /** Provider authors (newest follow first) to the stored shape, through the same validation. */
 export function followerAvatarsFromUsers(users: readonly TwitterApiRawAuthor[]): FollowerAvatar[] {
-  // The followers endpoint returns the picture as `profile_image_url_https` (snake_case, measured 2026-10-13: no
-  // `profilePicture` on any of 20 users); `profilePicture` stays first for the other TwitterAPI.io shapes.
-  return parseFollowerAvatars(users.map((user) => {
-    const raw = user as TwitterApiRawAuthor & { profile_image_url_https?: unknown };
-    return { id: user.id, userName: user.userName, name: user.name, avatarUrl: user.profilePicture ?? raw.profile_image_url_https };
-  }));
+  return parseFollowerAvatars(users.map((user) => ({ id: user.id, userName: user.userName, name: user.name, avatarUrl: user.profilePicture })));
 }
 
 /**

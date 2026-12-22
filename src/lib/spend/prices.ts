@@ -39,12 +39,12 @@ const GEMINI_DOUBLED_FROM = '2027-01-01T00:00:00.000Z';
 const OPENAI_REF: PriceRef = { url: 'https://developers.openai.com/api/docs/models/gpt-6-luna', readDate: READ_DATE };
 const OPENAI_PRICING_REF: PriceRef = { url: 'https://developers.openai.com/api/docs/pricing', readDate: READ_DATE };
 const GOOGLE_REF: PriceRef = { url: 'https://ai.google.dev/gemini-api/docs/pricing', readDate: READ_DATE };
-const TWITTERAPI_REF: PriceRef = { url: 'https://twitterapi.io/pricing', readDate: READ_DATE };
+const TWITTERAPI_REF: PriceRef = { url: 'https://tweetapi.com/pricing', readDate: '2026-12-22' };
 const X_REF: PriceRef = { url: 'https://docs.x.com/x-api/getting-started/pricing', readDate: READ_DATE };
 
 const X_READ_REF: PriceRef = { url: X_REF.url, readDate: '2026-12-13' };
 
-/** TwitterAPI.io operations metered in credits (every X op of that provider). */
+/** TweetAPI operations metered in credits (every X op of that provider). */
 const TWITTERAPI_OPERATIONS = [
   'advanced_search', 'tweet_replies', 'tweets_by_ids', 'users_by_ids', 'user_info', 'user_search',
   'user_tweet_timeline', 'user_followers', 'user_followers_preview', 'user_followings', 'list_members', 'user_mentions',
@@ -138,7 +138,7 @@ export function priceLlmCall(modelId: string, tokens: LlmTokens, at: Date): { co
   return { costUsd, priceRef: priceRefText(input) };
 }
 
-/** The USD value of one TwitterAPI.io credit at `at` (the table's only credit price). */
+/** The USD value of one TweetAPI credit at `at` (the table's only credit price). */
 export function twitterApiCreditUsd(at: Date = new Date()): number {
   const entry = lookupPrice('twitterapi', 'advanced_search', 'credit', at);
   if (!entry) throw new Error('twitterapi credit price missing from PRICE_TABLE');
