@@ -12,7 +12,7 @@ For extension development, run the website and Supabase on the origins required 
 Inputs come from the environment, never from the repository:
 
 - `EXTENSION_STORE_SUPABASE_URL`: the production Supabase project URL, exactly `https://<20 lowercase letters/digits>.supabase.co` (no port, path, query, trailing dot or other host). Every localhost and loopback alias is refused by this shape.
-- `EXTENSION_STORE_ANON_KEY`: the production public anon key. A service-role or secret key is refused.
+- `EXTENSION_STORE_ANON_KEY`: the production publishable key (`sb_publishable_...`). A service-role or secret key is refused.
 - `EXTENSION_STORE_KLIPY_API_KEY`: the public KLIPY key the website ships, so the composer GIF picker works in the store package. Required for the store build; the stand build keeps it optional.
 
 A missing or invalid input fails the build and names the field; the value is never printed. Run `pnpm build:store` in `extension/`. The package needs the `zip` command.

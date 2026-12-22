@@ -28,7 +28,7 @@ export async function uploadPostImageObject(
   hooks.onRequest?.(xhr);
   xhr.open('POST', `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${encodeURIComponent(target.bucket)}/${target.path.split('/').map(encodeURIComponent).join('/')}`);
   xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
-  xhr.setRequestHeader('apikey', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  xhr.setRequestHeader('apikey', process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
   xhr.setRequestHeader('Content-Type', file.type);
   xhr.setRequestHeader('x-upsert', 'false');
   xhr.upload.onprogress = (event) => { if (event.lengthComputable) hooks.onProgress?.(Math.round(event.loaded / event.total * 100)); };
