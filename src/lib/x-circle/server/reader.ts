@@ -25,8 +25,6 @@ export const X_CIRCLE_TIMELINE_MAX_PAGES = 10;
 
 export const X_CIRCLE_MENTION_WINDOWS_DAYS: readonly (readonly [number, number])[] = [[0, 3], [3, 10], [10, 30], [30, 60], [60, 120]];
 export const X_CIRCLE_MENTIONS_MAX_CALLS = 8;
-/** Observed page size of the mention search: a page this full may have more behind it. */
-const MENTIONS_PAGE_SIZE = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * Request-wide provider budget inside the route's 60 s maxDuration: every provider call's
@@ -110,9 +108,9 @@ function scopeFor(read: XCircleRead, budget: CallBudget): XScope {
 
 /**
  * Every mention window's first page concurrently, then further pages of the windows whose
- * page came back full, round by round (recent windows first) until the call cap. Rows are
- * merged newest window first and de-duplicated by id. Null when any call failed or had no
- * time left (the same "partial is not complete" rule as a walk).
+ * search has more (a short page is not the end), round by round (recent windows first) until
+ * the call cap. Rows are merged newest window first and de-duplicated by id. Null when any
+ * call failed or had no time left (the same "partial is not complete" rule as a walk).
  */
 async function readMentionWindows(read: XCircleRead, userName: string, nowMs: number, untilMs: number): Promise<XCircleTweet[] | null> {
   const windows = X_CIRCLE_MENTION_WINDOWS_DAYS.map(([fromDays, toDays]) => ({
@@ -136,7 +134,7 @@ async function readMentionWindows(read: XCircleRead, userName: string, nowMs: nu
       if (!page?.ok) return null;
       const window = due[index];
       window.pages.push(page);
-      window.more = page.tweets.length >= MENTIONS_PAGE_SIZE && page.hasMore && page.nextCursor !== null && page.nextCursor !== window.cursor;
+      window.more = page.tweets.length > 0 && page.hasMore && page.nextCursor !== null && page.nextCursor !== window.cursor;
       window.cursor = page.nextCursor ?? undefined;
     }
   }
