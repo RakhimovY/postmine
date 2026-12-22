@@ -184,7 +184,7 @@ one per line, in either order.
 
 | Name | Value |
 | --- | --- |
-| `SELFHOST_TWITTERAPI_KEY` | Your X data provider key. Use letters, digits and `._~+/=-` only. |
+| `SELFHOST_TWITTERAPI_KEY` | Your [TweetAPI](https://tweetapi.com) key. TweetAPI bills per call, $0.0005 on pay as you go. PostMine counts that as 50 credits. Use letters, digits and `._~+/=-` only. |
 | `X_API_DAILY_CREDIT_CAP` | A whole number from 1 to 9007199254740991. Surrounding spaces and leading zeros are accepted. Signs, fractions and exponents are refused. |
 
 Keep the key out of command arguments, logs and the browser. Configuration rejects
@@ -1035,7 +1035,7 @@ when invoked, including readers that can call an external service without a key.
 | `NEXT_PUBLIC_EXTENSION_URL` | Public build input for the optional store install prompt in `extension-availability.ts`. The unpacked build uses its own JSON. |
 | `SPEND_ADMIN_USER_IDS`, `PRODUCT_LINK_ENABLED` | Server requests. Admin spend and library access default to nobody. The product link switch in `dashboard-flags.ts` defaults off. |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Optional server-only pair from `pnpm selfhost:configure x`. In website mode it enables Supabase Auth's X provider and supplies direct X connection and token operations in `connections/x.ts` and `x-gateway/official.ts`. |
-| `TWITTERAPI_IO_KEY` | Hosted X reads only. Ignored on the local origin pair. |
+| `TWEETAPI_KEY` | Hosted X reads only. Ignored on the local origin pair. |
 | `SELFHOST_X_PUBLISH_ENABLED` | Web only. Set to `1` for [real X publishing](#publishing-to-x). Absent by default. |
 | `SELFHOST_X_DAILY_USD_CAP` | Optional positive daily USD limit for [X API author analysis](#server-prerequisite-for-paid-reads). Web only, shared by all accounts, no default. |
 | `SELFHOST_TWITTERAPI_KEY`, `X_API_DAILY_CREDIT_CAP` | [Configure both](#optional-x-data-key) for web only. Local paid reads require owner confirmation and a daily limit on estimated credits. The global cap remains optional on hosted deployments. |

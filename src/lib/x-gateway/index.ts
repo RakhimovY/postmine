@@ -7,7 +7,7 @@ import { createOfficialGateway, officialSdkCall, type OfficialResult } from './o
 import { officialRead, type OfficialReadInput } from './official-reads';
 import { localOfficialReadIdentity } from './read-choice';
 import { REPLIES_FEATURES, type WireUsage, type XScope } from './ledger';
-import { X_CREDIT_ESTIMATE_USD, X_OPERATIONS } from './operations';
+import { X_CREDIT_ESTIMATE_USD } from './operations';
 import { buildXQuery, X_HANDLE, type XQueryInput } from './query';
 import { twitterApiPosts, twitterApiMediaToRaw, twitterApiTweetToRawX, twitterApiAuthorToRawX, optionalString, X_PROFILE_CACHE_TTL_SECONDS } from './types';
 import type { XBatchTweets, XSearchPosts, TwitterApiRawTweet, TwitterApiRawAuthor, TwitterApiUserProfile, TwitterApiProfileFailure, TwitterApiPage, TwitterApiUserPage, XPost, XRepliesPostsLookupPage, XRepliesUsersPage, XRepliesRawTweet, XRepliesRawMedia, XRepliesRawUser, XProfile, XOwnProfile, XTokenResponse, XSearchPlanResult } from './types';
@@ -33,9 +33,9 @@ export interface XGateway {
   userMentions(input: { userName: string; sinceTime?: number; untilTime?: number; cursor?: string; timeoutMs?: number; scope: XScope }): Promise<XResult<TwitterApiPage>>;
   tweetReplies(input: { tweetId: string; cursor?: string; scope: XScope }): Promise<XResult<TwitterApiPage>>;
   userSearch(input: { query: string; timeoutMs?: number; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
-  followers(input: { userName: string; cursor?: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
-  followersPreview(input: { userName: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
-  followings(input: { userName: string; cursor?: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
+  followers(input: { userId: string; cursor?: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
+  followersPreview(input: { userId: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
+  followings(input: { userId: string; cursor?: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
   listMembers(input: { listId: string; cursor?: string; scope: XScope }): Promise<XResult<TwitterApiUserPage>>;
   lookupPosts(input: { ids: readonly string[]; scope: XScope }): Promise<XRepliesPostsLookupPage>;
   lookupUsers(input: { ids: readonly string[]; scope: XScope }): Promise<XRepliesUsersPage>;
@@ -63,7 +63,7 @@ export function createXGateway(deps: GatewayDeps = {}): XGateway {
     for (let offset = 0; offset < ids.length; offset += 50) {
       const chunk = ids.slice(offset, offset + 50);
       const result = await execute('tweets_by_ids', input.scope,
-        (usage) => wire.fetchTwitterApiTweetsByIds(chunk, usage), chunk.length * 15, (usage) => {
+        (usage) => wire.fetchTwitterApiTweetsByIds(chunk, usage), undefined, (usage) => {
           estimatedCredits += usage.estimatedCredits; reads += usage.rowsReturned; wireCalls++;
         });
       if (!result.ok) return { ...result, estimatedCredits, reads, wireCalls };
@@ -76,7 +76,7 @@ export function createXGateway(deps: GatewayDeps = {}): XGateway {
     const users: TwitterApiRawAuthor[] = [];
     for (let offset = 0; offset < ids.length; offset += 50) {
       const chunk = ids.slice(offset, offset + 50);
-      const result = await execute('users_by_ids', input.scope, (usage) => wire.fetchTwitterApiUsersByIds(chunk, usage, { timeoutMs: input.timeoutMs }), chunk.length * 18);
+      const result = await execute('users_by_ids', input.scope, (usage) => wire.fetchTwitterApiUsersByIds(chunk, usage, { timeoutMs: input.timeoutMs }));
       if (!result.ok) return result;
       users.push(...result.users);
     }
@@ -141,17 +141,15 @@ export function createXGateway(deps: GatewayDeps = {}): XGateway {
     userSearch(input: { query: string; timeoutMs?: number; scope: XScope }) {
       return execute('user_search', input.scope, (usage) => wire.fetchTwitterApiUserSearchPage({ ...input, usage }));
     },
-    followers(input: { userName: string; cursor?: string; scope: XScope }) {
+    followers(input: { userId: string; cursor?: string; scope: XScope }) {
       return execute('user_followers', input.scope, (usage) => wire.fetchTwitterApiUserFollowersPage({ ...input, usage }));
     },
     // The usage table's operation check (20261008280000) lists `user_followers`, not the preview operation, so the
-    // 20-row page is reserved under it at the preview's documented 60-credit contract. The feature `x_analytics_followers`
-    // identifies the call; the wire still records the page at 60 credits for 20 rows.
-    followersPreview(input: { userName: string; scope: XScope }) {
-      return execute('user_followers', input.scope, (usage) => wire.fetchTwitterApiFollowersPreview({ userName: input.userName, usage }),
-        X_OPERATIONS.user_followers_preview.credits);
+    // 20-row page is reserved under it. The feature `x_analytics_followers` identifies the call.
+    followersPreview(input: { userId: string; scope: XScope }) {
+      return execute('user_followers', input.scope, (usage) => wire.fetchTwitterApiFollowersPreview({ userId: input.userId, usage }));
     },
-    followings(input: { userName: string; cursor?: string; scope: XScope }) {
+    followings(input: { userId: string; cursor?: string; scope: XScope }) {
       return execute('user_followings', input.scope, (usage) => wire.fetchTwitterApiUserFollowingsPage({ ...input, usage }));
     },
     listMembers(input: { listId: string; cursor?: string; scope: XScope }) {

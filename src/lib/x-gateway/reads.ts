@@ -204,8 +204,10 @@ export function createReadExecutor(deps: GatewayDeps) {
       if (choiceRefused) result = gatewayFailure('missing_key');
       const recorded = entry as ProviderUsageEntry | null;
       const rows = recorded?.rowsReturned ?? 0;
-      // Unknown failed charges retain the full reservation, not a fabricated free attempt.
-      const actual = !dispatched ? 0 : result.ok ? Math.min(recorded?.estimatedCredits ?? contract.credits, credits ?? contract.credits) : credits ?? contract.credits;
+      // Unbilled failures settle at zero and unknown ones retain the reservation. An admitted Home receipt keeps its
+      // charge on any failure: the database retries the niche only for a failed call with credits above zero.
+      const reserved = credits ?? contract.credits;
+      const actual = !dispatched ? 0 : !result.ok && scope.admission ? reserved : Math.min(recorded?.estimatedCredits ?? reserved, reserved);
       const finalizing = finalizeXCall(admin, reservation.id, {
         op, outcome: result.ok ? 'ok' : 'failed', httpStatus: recorded?.httpStatus ?? (!result.ok ? result.httpStatus : 200),
         rowsReturned: rows, estimatedCredits: actual,

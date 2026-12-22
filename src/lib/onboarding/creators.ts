@@ -86,7 +86,7 @@ async function readFollowingEvidence(job: JobRpc, scope: Scope, deadline: number
     let followings: Creator[] = [];
     if (context.profile.following !== 0) {
       const budget = await remainingBudget(job, deadline, 30_000);
-      const result = await deps.providers.followings({ userName: scope.username,
+      const result = await deps.providers.followings({ userId: scope.xUserId,
         scope: onboardingXScope(scope, 'onboarding_candidates', scopeId, Date.now() + budget) });
       if (!result.ok) throw new OnboardingError('provider_unavailable');
       followings = result.users.slice(0, 200).flatMap((raw) => {

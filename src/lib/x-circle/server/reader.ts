@@ -25,7 +25,7 @@ export const X_CIRCLE_TIMELINE_MAX_PAGES = 10;
 
 export const X_CIRCLE_MENTION_WINDOWS_DAYS: readonly (readonly [number, number])[] = [[0, 3], [3, 10], [10, 30], [30, 60], [60, 120]];
 export const X_CIRCLE_MENTIONS_MAX_CALLS = 8;
-/** Documented page size of /twitter/user/mentions: a page this full may have more behind it. */
+/** Observed page size of the mention search: a page this full may have more behind it. */
 const MENTIONS_PAGE_SIZE = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /**
@@ -64,10 +64,10 @@ export type XCircleReadResult =
   | { ok: false; error: XCircleReadError };
 
 /**
- * Walk one paged endpoint newest-first until `untilMs`. Returns the in-window trimmed rows,
+ * Walk one paged timeline until `untilMs`. Returns the in-window trimmed rows,
  * or null when any page failed or the time ran out before the walk ended (a partial walk is
- * not reported as complete). The age stop reads the RAW createdAt, so a row too old for the
- * window ends the walk even when it is too malformed to be returned.
+ * not reported as complete). The age stop reads the RAW createdAt, so rows too old for the
+ * window end the walk even when they are too malformed to be returned.
  */
 async function walkPages(
   fetchPage: (cursor: string | undefined, budget: CallBudget) => Promise<XResult<TwitterApiPage>>,
@@ -84,8 +84,10 @@ async function walkPages(
     const page = await fetchPage(cursor, budget);
     if (!page.ok) return null;
     if (page.tweets.length === 0) break;
-    const reachedWindowEnd = page.tweets.some(
-      (raw) => typeof raw?.createdAt === 'string' && Date.parse(raw.createdAt) < cutoffMs,
+    // Rows are not strictly newest-first (pinned posts, thread replies): the walk ends on a page that is old throughout.
+    const dated = page.tweets.filter((raw) => raw.isPinned !== true);
+    const reachedWindowEnd = dated.length > 0 && dated.every(
+      (raw) => typeof raw.createdAt === 'string' && Date.parse(raw.createdAt) < cutoffMs,
     );
     rows.push(...trimTweets(page.tweets).filter((tweet) => Date.parse(tweet.createdAt) >= cutoffMs));
     if (reachedWindowEnd || !page.hasMore || page.nextCursor === null || seenCursors.has(page.nextCursor)) break;
@@ -194,7 +196,7 @@ export async function readXCircle(input: {
   if (profile.availability !== 'available') return { ok: false, error: profile.availability };
 
   // The two walks are independent cursor chains, so they run side by side: at most two
-  // TwitterAPI.io calls in flight per request, far under the documented 200 QPS per client.
+  // TweetAPI timeline and mention calls in flight per request; the account's plan sets the rate limits.
   const cutoffMs = input.nowMs - X_CIRCLE_WINDOW_MS;
   const [timeline, mentions] = await Promise.all([
     walkPages(
