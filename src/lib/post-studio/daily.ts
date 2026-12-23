@@ -3,13 +3,14 @@ import 'server-only';
 import { readAiContext } from '@/lib/ai-context/context';
 import { loadProfile } from '@/lib/agents/feed-store';
 import { logError, logEvent } from '@/lib/log';
-import { isOnboardingComplete } from '@/lib/onboarding/completion';
+import { onboardingCompletedAt } from '@/lib/onboarding/completion';
 import { POST_LIBRARY_NICHES, type PostLibraryNiche } from '@/lib/post-library/niches';
 import { pickSamples } from '@/lib/post-library/pick';
 import { compactWhitespace } from '@/lib/services/html-text';
 import { createAdminSupabase } from '@/lib/services/supabase';
 import { generalAiReady } from '@/lib/selfhost-jobs';
 import { readVoiceStateRow } from '@/lib/tone/voice-state';
+import { OWN_POST_WINDOW_WAIT_MS, TONE_LOOKUP_DEADLINE_MS, TONE_MODEL_DEADLINE_MS } from '@/lib/tone/writer';
 import type { DailyEnsureResponse } from './contract';
 import { resolveStudioDay } from './day';
 import { generateStudioPost, StudioPostError } from './generate';
@@ -19,6 +20,8 @@ import { mainProductOf, type StudioScope } from './writers';
 const DAILY_POSTS = 4;
 /** With a main product: two product posts, then two about the account. Without one: four about the account. */
 const DAILY_PRODUCT_POSTS = 2;
+/** The voice job's own maximum: a voice still pending this long after completion is not coming, so the batch writes in the neutral tone. */
+const VOICE_WAIT_MS = OWN_POST_WINDOW_WAIT_MS + TONE_LOOKUP_DEADLINE_MS + TONE_MODEL_DEADLINE_MS;
 
 export type DailyRun = { scope: StudioScope; localDay: string; runId: string; leaseToken: string };
 export type DailyStart = { response: DailyEnsureResponse; run: DailyRun | null };
@@ -29,13 +32,16 @@ const isPostLibraryNiche = (value: string): value is PostLibraryNiche => (POST_L
 export async function startDailyBatch(scope: StudioScope, zoneHint: string | null, now = new Date()): Promise<DailyStart> {
   const { today } = await resolveStudioDay({ ...scope, zoneHint });
   const waiting = (reason: NonNullable<DailyEnsureResponse['reason']>): DailyStart => ({ response: { state: 'waiting', reason, today }, run: null });
-  if (!(await isOnboardingComplete(scope.userId))) return waiting('onboarding_incomplete');
+  const completedAt = await onboardingCompletedAt(scope.userId);
+  if (!completedAt) return waiting('onboarding_incomplete');
   const profile = await loadProfile(scope.workspaceId, scope.projectId);
   if (!profile?.aboutMe?.trim()) return waiting('about_missing');
   if (!generalAiReady()) return waiting('generation_failed');
   const voice = await readVoiceStateRow(createAdminSupabase(), scope);
   if (voice.error) throw new Error(`studio daily voice read failed: ${voice.error.message}`);
-  if (voice.voiceState === 'pending') return waiting('voice_pending');
+  if (voice.voiceState === 'pending' && now.getTime() - Date.parse(completedAt) < VOICE_WAIT_MS) {
+    return { response: { state: 'preparing', reason: 'voice_pending', today }, run: null };
+  }
   const claim = await claimDaily({ userId: scope.userId, localDay: today, now });
   if (!claim.claimed) {
     return { response: { state: claim.state, reason: claim.state === 'failed' ? 'attempts_exhausted' : null, today }, run: null };
@@ -52,7 +58,9 @@ export async function runDailyBatch(run: DailyRun): Promise<void> {
   const started = Date.now();
   const spend = { feature: 'post_studio' as const, userId: scope.userId, workspaceId: scope.workspaceId };
   try {
-    const [context, main] = await Promise.all([readAiContext(scope), mainProductOf(scope.projectId)]);
+    const [context, product] = await Promise.all([readAiContext(scope), mainProductOf(scope.projectId)]);
+    // A site that is not read yet says nothing about the product: its slots go to the person.
+    const main = product?.read_status === 'ready' ? product : null;
     const productLabel = main ? (main.name ?? main.host) : '';
     const slots = Array.from({ length: DAILY_POSTS }, (_, index) => (main && index < DAILY_PRODUCT_POSTS
       ? { about: 'product' as const, label: productLabel }

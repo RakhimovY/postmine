@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { useTranslations } from 'next-intl';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/brand/logo';
-import { LinkPendingSpinner } from '@/components/public/link-pending';
 import { useProducts } from '@/components/context/products/product-model';
-import { Link } from '@/i18n/navigation';
 import styles from './onboarding.module.css';
 
 
@@ -40,6 +38,18 @@ export function CompletionScreen({ productIds }: { productIds: string[] }) {
   const typed = reduced ? note.length : typedChars;
   const typing = typed < note.length;
   const released = reduced || ctaTimerDone;
+  // Both dashboard links are full page loads: a client navigation could replay a stored redirect back to onboarding.
+  const dashboard = `/${useLocale()}/dashboard`;
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const press = (id: string) => (event: MouseEvent) => {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) setLeaving(id);
+  };
+  // Back can restore this page from the browser cache: clear the pressed state.
+  useEffect(() => {
+    const restore = () => setLeaving(null);
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
+  }, []);
   // One product line per product this onboarding added: reading until its read finishes, then the read or the failure line.
   const products = useProducts();
   const productLines = productIds.flatMap((id) => {
@@ -64,7 +74,7 @@ export function CompletionScreen({ productIds }: { productIds: string[] }) {
     <h1 className="pm-appear" style={reveal(REVEAL.title)}>{t('completeTitle')}</h1>
     <div className={styles.completionList}>{['picks', 'creators', 'context'].map((item, index) => <div key={item} className={`${styles.completionItem} pm-appear`} style={reveal(REVEAL.items[index])}><span><Check size={14} aria-hidden="true" /></span>{t(`completeItems.${item}`)}</div>)}</div>
     {productLines.map((line) => <p key={line.id} className={`${styles.completionProduct} pm-appear`} style={reveal(REVEAL.items[2])}>
-      <Link href={{ pathname: '/dashboard', query: { view: 'website' }, hash: 'products' }}>{line.text}</Link>
+      <a href={`${dashboard}?view=website#products`} aria-busy={leaving === line.id || undefined} onClick={press(line.id)}>{line.text}</a>
     </p>)}
     <p className={styles.completionNote}><span className={`${styles.noteDot} pm-appear`} style={reveal(REVEAL.noteStart)} />
       <span className={styles.noteBody}>
@@ -73,7 +83,7 @@ export function CompletionScreen({ productIds }: { productIds: string[] }) {
       </span>
     </p>
     <div className={`${styles.ctaGate} pm-appear`} style={reveal(REVEAL.cta)} inert={!released}>
-      <Button asChild className={styles.completeCta}><Link href="/dashboard"><span>{t('goDashboard')}</span><ArrowRight aria-hidden="true" /><LinkPendingSpinner /></Link></Button>
+      <Button asChild loading={leaving === 'cta'} className={styles.completeCta}><a href={dashboard} onClick={press('cta')}><span>{t('goDashboard')}</span><ArrowRight aria-hidden="true" /></a></Button>
     </div>
   </main>;
 }

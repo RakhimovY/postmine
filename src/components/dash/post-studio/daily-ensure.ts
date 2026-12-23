@@ -58,6 +58,11 @@ async function ask(): Promise<void> {
     if (owned !== generation) return;
     if (failures === 0) track('post_studio_daily', { state: 'error' });
     failures += 1;
+    // Out of retries with nothing to show yet: settle as failed (tracked above), so no skeleton stays forever.
+    if (failures > RETRY_MS.length && (view.state === 'idle' || view.state === 'preparing')) {
+      view = { state: 'failed', reason: null, today: view.today ?? '' };
+      for (const listener of listeners) listener();
+    }
   }
 }
 
@@ -67,6 +72,14 @@ function ensureDailyPosts(): Promise<void> {
     inflight = request;
   }
   return inflight;
+}
+
+/** About me was saved: a batch that was waiting for it starts now. */
+export function resumeWaitingDaily(): void {
+  // A request in flight may have read About me before the save: ask only after it settles.
+  const resume = () => { if (view.state === 'waiting') void ensureDailyPosts(); };
+  if (inflight) void inflight.then(resume);
+  else resume();
 }
 
 function resetDailyBatch(): void {
@@ -104,7 +117,7 @@ export function useDailyEnsure(owner: string | null): void {
     const tick = () => {
       if (document.visibilityState !== 'visible') return;
       const retryDue = failures > 0 && failures <= RETRY_MS.length && Date.now() - lastAskAt >= RETRY_MS[failures - 1]!;
-      if (view.state === 'preparing' || retryDue) void ensureDailyPosts();
+      if (failures > 0 ? retryDue : view.state === 'preparing') void ensureDailyPosts();
     };
     const id = window.setInterval(tick, TICK_MS);
     const onVisible = () => {

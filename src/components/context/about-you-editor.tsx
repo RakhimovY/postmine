@@ -6,6 +6,7 @@ import { readProjectAboutMe } from './about-me-profile-source';
 import { readConfirmAboutMePending } from './confirm-about-me-mission';
 import { notify } from '@/lib/toast';
 import { missionsStore } from '@/components/dash/home/missions/missions-store';
+import { resumeWaitingDaily } from '@/components/dash/post-studio/daily-ensure';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -86,6 +87,7 @@ export function AboutYouEditor({ activeProjectId, onSettled }: { activeProjectId
       memory?.invalidateKey('context');
       memory?.invalidateKey('context', ['about', activeProjectId]);
       missionsStore.refreshAfter('confirm_about_me');
+      resumeWaitingDaily();
       if (!mounted.current) return;
       const stored = confirming ? trimmed : text;
       setDraft(stored);
