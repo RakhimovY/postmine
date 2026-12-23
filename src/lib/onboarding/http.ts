@@ -4,10 +4,10 @@ import { generalAiReady } from '@/lib/selfhost-jobs';
 import { FactOperationFailure } from '@/lib/facts/operations';
 import { WorkspaceNotFoundError } from '@/lib/projects/mutations';
 import { ProjectNotFoundError } from '@/lib/projects/resolve';
-import { authenticatedScope, completeOnboarding, resolveOnboardingScope, saveProfile, selectCreators, startOnboarding } from './server';
+import { authenticatedScope, completeOnboarding, resolveOnboardingScope, saveProfile, startOnboarding } from './server';
 import { mutate, readStatus } from './store';
 import { searchCreators, suggestions } from './creators';
-import { OnboardingError, profileSchema, selectionSchema, startSchema, swipeSchema } from './types';
+import { OnboardingError, profileSchema, startSchema, swipeSchema } from './types';
 import { requireExtensionRequestUser } from '@/lib/auth/extension-server-auth';
 import { isOnboardingGateError } from './completion';
 import { after } from 'next/server';
@@ -18,7 +18,7 @@ export type Endpoint = 'status' | 'start' | 'swipes' | 'profile' | 'creators' | 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 /** Context names its active project on the creator reads; onboarding's own calls keep the default project. */
 function activeProjectId(endpoint: Endpoint, request?: Request) {
-  if (!request || request.method === 'POST' || (endpoint !== 'creators' && endpoint !== 'creator-search')) return undefined;
+  if (!request || (endpoint !== 'creators' && endpoint !== 'creator-search')) return undefined;
   return new URL(request.url).searchParams.get('projectId') ?? undefined;
 }
 /** Shared mapping for cookie and bearer callers; the bearer caller alone adds no-store. */
@@ -48,7 +48,7 @@ export async function onboardingRequest(endpoint: Endpoint, request?: Request) {
     });
     const admin = createAdminSupabase();
     if (endpoint === 'status') return Response.json(await readStatus(admin, scope));
-    if (endpoint === 'creators' && request?.method !== 'POST') return Response.json(await suggestions(admin, scope, await readStatus(admin, scope)));
+    if (endpoint === 'creators') return Response.json(await suggestions(admin, scope, await readStatus(admin, scope)));
     if (endpoint === 'creator-search') {
       const query = new URL(request!.url).searchParams.get('q')?.normalize('NFKC').trim();
       if (!query) return Response.json({ error: 'invalid_query' }, { status: 400 });
@@ -80,14 +80,9 @@ export async function onboardingRequest(endpoint: Endpoint, request?: Request) {
       await mutate(admin, scope, 'swipe', parsed.data);
       return Response.json(await readStatus(admin, scope));
     }
-    if (endpoint === 'profile') {
-      const parsed = profileSchema.safeParse(body);
-      if (!parsed.success) return Response.json({ error: 'invalid_profile' }, { status: 400 });
-      return Response.json(await saveProfile(admin, scope, parsed.data));
-    }
-    const parsed = selectionSchema.safeParse(body);
-    if (!parsed.success) return Response.json({ error: 'invalid_body' }, { status: 400 });
-    return Response.json(await selectCreators(admin, scope, parsed.data.creatorIds));
+    const parsed = profileSchema.safeParse(body);
+    if (!parsed.success) return Response.json({ error: 'invalid_profile' }, { status: 400 });
+    return Response.json(await saveProfile(admin, scope, parsed.data));
   } catch (error) {
     return failure(error);
   }

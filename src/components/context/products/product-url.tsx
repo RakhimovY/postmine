@@ -32,21 +32,19 @@ export function useProductUrl(): ProductUrlState {
   };
 }
 
-/** The one URL field of Context and onboarding: Enter submits, the hint sits under the field when it is rejected. */
-export function ProductUrlInput({ url, onSubmit, onBlur, disabled = false, chooser = false, search = false }: {
+/** The one URL field of Context: Enter submits, the hint sits under the field when it is rejected. */
+export function ProductUrlInput({ url, onSubmit, onBlur, disabled = false, chooser = false }: {
   url: ProductUrlState;
   onSubmit: () => void;
   onBlur?: () => void;
   disabled?: boolean;
   /** The empty state's centred chooser field (Input size L) instead of the row field. */
   chooser?: boolean;
-  /** The onboarding Creators-style search field: no size class, so the Creators field rules set its height and inset. */
-  search?: boolean;
 }) {
   const t = useTranslations('dashboard.context.products');
   const hintId = 'product-url-hint';
   return <div className={styles.urlField}>
-    <Input size={search ? undefined : chooser ? 'L' : 'S'} type="url" inputMode="url" autoComplete="off" spellCheck={false} aria-label={t('urlLabel')} placeholder={t('urlPlaceholder')}
+    <Input size={chooser ? 'L' : 'S'} type="url" inputMode="url" autoComplete="off" spellCheck={false} aria-label={t('urlLabel')} placeholder={t('urlPlaceholder')}
       value={url.value} disabled={disabled} aria-invalid={url.invalid || undefined} aria-describedby={url.invalid ? hintId : undefined}
       onChange={(event) => url.change(event.target.value)} onBlur={onBlur}
       onKeyDown={(event) => { if (event.key === 'Enter') onSubmit(); }} />

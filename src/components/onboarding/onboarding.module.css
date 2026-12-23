@@ -46,10 +46,8 @@
 .loadingDna svg, .saving svg { width: 28px; height: 28px; color: var(--accent); }
 .profilePanel, .creatorsPanel { padding: 32px; }
 .profilePanel label { display: block; margin-bottom: 8px; font-size: 14px; }
-.profileField { position: relative; }
 .profilePanel textarea { display: block; width: 100%; height: 180px; min-height: 180px; resize: none; background: light-dark(var(--surface), var(--surface-2)); padding: 16px; color: var(--text); font-size: 16px; line-height: 24px; }
 .profilePanel textarea:focus, .searchControl input:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.profileLoading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .counter { text-align: right; color: var(--muted); font-size: 14px; margin-top: 12px; }
 .creatorsPanel { display: flex; flex-direction: column; gap: 16px; }
 .searchWrap { position: relative; z-index: 2; }
@@ -66,9 +64,6 @@
   .searchControl input { padding-right: 44px; }
   :is(.root, .creatorScope) .searchControl > button { min-width: 36px; padding: 0; }
 }
-/* The product step's field: the same field as Creators, with its Add button. On phones the globe stays visible, so its inset is kept. */
-.searchControl.productSearch > svg { display: block; }
-.searchControl.productSearch input { padding-left: calc(var(--space-panel-x) * 2 + var(--space-field)); }
 .hint { font-size: 12px; line-height: 18px; color: var(--muted); margin: 0; }
 .groupLabel { font-size: 14px; line-height: 20px; margin-bottom: 12px; }
 .suggestions { display: flex; flex-direction: column; gap: 16px; }
@@ -86,8 +81,6 @@
 .emptyVoice { height: 60px; display: grid; place-items: center; border: 2px dashed var(--border); border-radius: 8px; color: var(--muted-2); font-size: 14px; }
 .emptyVoice[role="button"] { cursor: pointer; }
 .emptyVoice[role="button"]:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
-.why { margin: 24px 0 0; color: var(--muted); font-size: 14px; line-height: 20px; }
-.why strong { color: var(--text); }
 .results { position: absolute; top: calc(100% + 7px); left: 0; right: 0; max-height: 192px; overflow: auto; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-pop); }
 .result { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 9px; padding: 4px 8px; background: none; color: var(--text); border: 0; border-radius: 7px; text-align: left; cursor: pointer; }
 .result:hover, .current { background: var(--accent-dim); }
@@ -135,10 +128,6 @@ html:has([data-app-scope][data-app-theme="light"]) .extensionShot .shotLight { d
 .completionItem > span { width: 21px; height: 21px; display: grid; place-items: center; color: var(--accent); border: 1px solid var(--accent); border-radius: 50%; }
 .completionNote { max-width: 384px; display: flex; align-items: flex-start; gap: 12px; text-align: left; color: var(--muted); font-size: 14px; line-height: 20px; margin: 24px 0 38px; }
  
-.completionProduct { max-width: 24em; margin: 0 0 var(--space-block); color: var(--muted); font: var(--type-body); text-align: left; }
-.completionProduct a { color: var(--accent); }
-/* The products added on this step: each its own container, the list grows downward, 16px below the field. */
-.productList { display: grid; gap: var(--space-gap); min-width: 0; margin-top: var(--space-panel-x); }
 .noteDot { width: 8px; height: 8px; margin-top: 6px; background: var(--accent); border-radius: 50%; flex: none; }
 .root .completeCta { height: 48px; padding: 0 20px; border-radius: 12px; }
 .noteBody { position: relative; min-width: 0; }
@@ -161,7 +150,6 @@ html:has([data-app-scope][data-app-theme="light"]) .extensionShot .shotLight { d
   .dnaStage .intro { margin-bottom: 56px; }
   .dnaStage .intro p { margin-top: 6px; line-height: 20px; }
   .profileStage .intro { margin-bottom: 6px; }
-  .creatorsStage .intro { margin-bottom: 12px; }
   .cardSlot { max-width: 340px; height: 245px; }
   .postCard { padding: 16px; }
   .postCopy { font-size: 14px; line-height: 23px; }
@@ -176,7 +164,6 @@ html:has([data-app-scope][data-app-theme="light"]) .extensionShot .shotLight { d
   .creatorsPanel { gap: 12px; }
   .creatorsPanel .suggestedGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .selectedGrid { grid-template-columns: 1fr; }
-  .why { margin-top: 12px; font-size: 12px; line-height: 16px; }
   .footer { min-height: 69px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
   .footerInner:not(.dnaFooter) { grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-gap); }
   .footerMiddle { min-width: 0; justify-self: stretch; }

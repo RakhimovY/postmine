@@ -37,7 +37,7 @@
 .readingLine { margin: 0; color: var(--muted); font: var(--type-meta); }
 .readFailedLine { margin: 0; color: var(--error); font: var(--type-meta); }
 .hint { margin: 0; color: var(--muted-2); font: var(--type-caption); }
-/* The delete X (Context product header and onboarding list): red glyph, the ghost hover background (btn-ghost), a slight scale-up on hover. */
+/* The delete X (Context product header): red glyph, the ghost hover background (btn-ghost), a slight scale-up on hover. */
 .removeIcon { color: var(--error); }
 .removeButton { cursor: pointer; transition: transform 160ms var(--ease-out); }
 .removeButton:hover:not(:disabled) { transform: scale(1.08); }

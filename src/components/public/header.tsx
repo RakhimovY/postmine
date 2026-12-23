@@ -24,9 +24,9 @@
  * - a signed-in visitor sees one "Dashboard" CTA instead of "Log in".
  * - the "Dashboard" CTA (+ the authed logo + mobile-menu link) navigate through the i18n
  *   router `<Link>` (locale-LESS href, it self-prefixes; a `/${locale}` href through this router
- *   double-prefixes and is a lint error) so the transition is a prefetched client navigation that
- *   paints the dashboard loading.tsx instantly; the primary CTA also shows a press-pending spinner
- *   (useLinkStatus) for feedback within ~100ms.
+ *   double-prefixes and is a lint error). They never prefetch: a prefetch by an unfinished user
+ *   stores the "go to onboarding" redirect, which the browser replays after completion. The primary
+ *   CTA shows a press-pending spinner (useLinkStatus) for feedback within ~100ms.
  */
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -139,7 +139,7 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
   });
 
   const authedCta = !authed ? null : (
-    <Link className="btn btn-primary" href="/dashboard">
+    <Link className="btn btn-primary" href="/dashboard" prefetch={false}>
       {t('dashboard')}
       <LinkPendingSpinner />
     </Link>
@@ -149,7 +149,7 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
     <header className={`land-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="lh-pill">
         {authed ? (
-          <Link className="logo" href="/dashboard" aria-label="PostMine dashboard">
+          <Link className="logo" href="/dashboard" prefetch={false} aria-label="PostMine dashboard">
             <Logo />
           </Link>
         ) : (
@@ -202,7 +202,7 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
           ))}
           <div className="lh-menu-foot">
             {authed ? (
-              <Link className="lh-menu-item" href="/dashboard">{t('dashboard')}</Link>
+              <Link className="lh-menu-item" href="/dashboard" prefetch={false}>{t('dashboard')}</Link>
             ) : (loginHref && (
               <a className="lh-menu-item" href={loginHref} onClick={() => setOpen(false)}>{t('login')}</a>
             ))}

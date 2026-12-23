@@ -225,7 +225,7 @@ export function retryProducts() {
   void load();
 }
 
-/** Sets the project the list belongs to. The dashboard calls it with the active project; onboarding with null (default). */
+/** Sets the project the list belongs to. The dashboard calls it with the active project; null is the default project. */
 export function useProductsScope(projectId: string | null) {
   const t = useTranslations('dashboard.context.products');
   useEffect(() => {

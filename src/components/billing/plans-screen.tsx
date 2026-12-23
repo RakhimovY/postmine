@@ -42,7 +42,7 @@ function MarketingCta({ plan, interval, signedIn, className }: { plan: CatalogPl
   const href = signedIn ? '/dashboard?view=plans' : loginThenCheckoutHref(plan, interval);
   return (
     <Button asChild variant="plan" className={className}>
-      <Link href={href}>
+      <Link href={href} prefetch={false}>
         {signedIn ? t('cta.openPlans') : t('cta.buy', { plan: t(`plans.${plan}`) })}
         <span aria-hidden="true"> →</span>
       </Link>
@@ -149,7 +149,7 @@ function FreeCard({ marketing, signedIn, current, endsOn }: {
   if (marketing) {
     action = (
       <Button asChild variant="planQuiet">
-        <Link href={signedIn ? '/dashboard' : '/login'}>{signedIn ? t('free.openDashboard') : t('free.create')}</Link>
+        <Link href={signedIn ? '/dashboard' : '/login'} prefetch={false}>{signedIn ? t('free.openDashboard') : t('free.create')}</Link>
       </Button>
     );
   }

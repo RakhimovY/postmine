@@ -25,7 +25,8 @@ export type AnalyticsFeature =
   | 'onboarding'
   | 'post_studio'
   | 'publish'
-  | 'workspace';
+  | 'workspace'
+  | 'x_circle';
 
 /** AI actions the server counts, one per generation route (`ai_action.feature`). */
 export type AiActionFeature = 'rewrite' | 'remix' | 'reply_generate' | 'reply_improve' | 'dictation';
@@ -50,7 +51,7 @@ export type AnalyticsCommonProps = {
 };
 
 /** Onboarding steps the tracker names. `complete` is the completion screen (never viewed). */
-export type OnboardingStepId = 'writing_dna' | 'profile' | 'product' | 'creators' | 'extension' | 'complete';
+export type OnboardingStepId = 'writing_dna' | 'profile' | 'extension' | 'complete';
 
 /**
  * The single source of truth for the event taxonomy: event name → own prop shape.
@@ -75,6 +76,16 @@ export type AnalyticsEventMap = {
   };
   /** Daily batch state (client). */
   post_studio_daily: { state: 'skeleton' | 'shown' | 'empty' | 'error' };
+
+  // ── X Circle (public page). Never a handle or name. ─────────────────────────
+  /** A circle run started (client). */
+  circle_started: NoOwnProps;
+  /** A run ended (client), once; a superseded run sends none. */
+  circle_finished: { result: 'ok' | 'fail'; error_code?: string; duration_ms: number };
+  /** The picture was copied, downloaded or taken to an X post (client). */
+  circle_shared: { action: 'copy' | 'download' | 'post' };
+  /** A sign-in link on the page was clicked (client, intent). */
+  cta_clicked: { surface: 'x_circle'; action: 'finished' | 'shared' | 'bottom' };
 
   // ── Auth ────────────────────────────────────────────────────────────────────
   /** User clicked a sign-in button (client, intent). */
@@ -147,10 +158,8 @@ export type AnalyticsEventMap = {
   onboarding_completed: { creator_count: number };
   /** Onboarding step shown (client). Once per entry; `resumed` when the step came from saved progress at load. */
   onboarding_step_viewed: { step_id: OnboardingStepId; resumed?: boolean };
-  /** Onboarding step finished (client). Counts are the step's selections. */
-  onboarding_step_completed: { step_id: OnboardingStepId; product_count?: number; creator_count?: number };
-  /** Onboarding step skipped via its Skip action, or moved past with nothing chosen (client). */
-  onboarding_step_skipped: { step_id: OnboardingStepId };
+  /** Onboarding step finished (client). */
+  onboarding_step_completed: { step_id: OnboardingStepId };
   /** Back pressed on an onboarding step (client). */
   onboarding_step_back: { step_id: OnboardingStepId; to_step_id: OnboardingStepId };
   /** An onboarding request failed (client); error_code is the server's safe code. */

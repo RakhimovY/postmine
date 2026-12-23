@@ -14,7 +14,7 @@ import { useTabMemory } from '@/components/dash/tab-memory';
 
 const MAX_CREATORS = 3;
 
-/** Mock "Inspiration from creators": onboarding step-3 search and slots, opened by "+ Add creator" or an empty slot, at most three. */
+/** Mock "Inspiration from creators": the shared creator search and slots, opened by "+ Add creator" or an empty slot, at most three. */
 export function ContextCreators({ activeProjectId, creators, onChanged }: {
   activeProjectId: string; creators: ContextCreator[]; onChanged: () => void;
 }) {
