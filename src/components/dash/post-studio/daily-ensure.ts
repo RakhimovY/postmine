@@ -76,7 +76,10 @@ function ensureDailyPosts(): Promise<void> {
 
 /** About me was saved: a batch that was waiting for it starts now. */
 export function resumeWaitingDaily(): void {
-  if (view.state === 'waiting') void ensureDailyPosts();
+  // A request in flight may have read About me before the save: ask only after it settles.
+  const resume = () => { if (view.state === 'waiting') void ensureDailyPosts(); };
+  if (inflight) void inflight.then(resume);
+  else resume();
 }
 
 function resetDailyBatch(): void {
