@@ -4204,11 +4204,18 @@
   },
   "xCircle": {
     "seo": {
-      "title": "Twitter Interaction Circle Generator (Free)",
+      "title": "X Circle Generator: Twitter Interaction Circle (Free)",
       "appName": "PostMine X Circle",
       "description": "Generate a free X (Twitter) interaction circle from public conversations. See who you talk with most and share the picture. No sign-up.",
       "sharedTitle": "@{handle}'s X circle",
       "sharedDescription": "See who @{handle} talks with most on X - and draw your own circle. Free."
+    },
+    "cta": {
+      "title": "Keep these conversations going",
+      "body": "Get posts in your voice and conversations to reply to. Free to start. Nothing is posted without your click.",
+      "drawOwn": "Draw your own circle",
+      "signIn": "Sign in with X",
+      "dashboard": "Open dashboard"
     },
     "hero": {
       "title": "X Circle: your <em>Twitter</em> interaction circle"

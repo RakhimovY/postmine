@@ -321,6 +321,16 @@ describe('click events', () => {
     expect(gtag).toHaveBeenLastCalledWith('event', 'login_intent');
   });
 
+  it('fires login_intent for the X Circle sign-in link and no other next value', () => {
+    const { ga4, click, events } = fixture({ pathname: '/en/x-circle' });
+    ga4.sync();
+    click('https://postmine.tech/en/login?next=%2Fen%2Fdashboard%3Ffrom%3Dx-circle');
+    click('https://postmine.tech/en/login?next=%2Fen%2Fdashboard%3Ffrom%3Dother');
+    click('https://postmine.tech/en/login?next=%2Fen%2Fdashboard%3Ffrom%3Dx-circle&extra=1');
+    click('https://postmine.tech/en/login?next=%2Fen%2Fdashboard%3Ffrom%3Dx-circle#top');
+    expect(events('login_intent')).toEqual([['event', 'login_intent']]);
+  });
+
   it('fires self_host_click once for the exact quick-start URL', () => {
     const { ga4, click, events } = fixture({ pathname: '/en/pricing' });
     ga4.sync();

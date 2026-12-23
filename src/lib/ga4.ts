@@ -10,6 +10,8 @@
  * Anything else makes the gtag opt-out flag true, so no hit is sent.
  */
 
+import { X_CIRCLE_LOGIN_PATH } from './x-circle/sign-in';
+
 export const GA4_ORIGIN = 'https://postmine.tech';
 export const GA4_SCRIPT_URL = 'https://www.googletagmanager.com/gtag/js';
 export const SELF_HOST_URL = 'https://github.com/RakhimovY/postmine#quick-start';
@@ -58,14 +60,14 @@ export function marketingPath(pathname: string): string | null {
 }
 
 /**
- * The event for a clicked link, or null. Only the sign-in link on the site (exactly /en/login, no
- * query or hash) and the exact self-host quick-start URL count. Other links, including the plain repo URL, do not.
+ * The event for a clicked link, or null. Only the sign-in links on the site (exactly /en/login with no
+ * query, or the X Circle one; never a hash) and the exact self-host quick-start URL count. Other links, including the plain repo URL, do not.
  */
 export function clickEventName(href: string): 'login_intent' | 'self_host_click' | null {
   if (href === SELF_HOST_URL) return 'self_host_click';
   try {
     const url = new URL(href, GA4_ORIGIN);
-    if (url.origin === GA4_ORIGIN && url.pathname === '/en/login' && !url.search && !url.hash) {
+    if (url.origin === GA4_ORIGIN && ['/en/login', X_CIRCLE_LOGIN_PATH].includes(`${url.pathname}${url.search}`) && !url.hash) {
       return 'login_intent';
     }
   } catch {
@@ -84,7 +86,7 @@ const UTM_ALLOWLIST: Readonly<Record<string, { field: string; values: readonly s
     values: ['x', 'twitter', 'reddit', 'hackernews', 'github', 'linkedin', 'producthunt', 'newsletter', 'google', 'bing', 'duckduckgo'],
   },
   utm_medium: { field: 'campaign_medium', values: ['social', 'referral', 'organic', 'cpc', 'email'] },
-  utm_campaign: { field: 'campaign_name', values: ['selfhost_queue'] },
+  utm_campaign: { field: 'campaign_name', values: ['selfhost_queue', 'x_circle_share'] },
 };
 
 /** Campaign fields from the allowlisted utm_source, utm_medium and utm_campaign values only. Anything else is dropped. */

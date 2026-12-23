@@ -95,7 +95,16 @@ export function RoastHero({
 }
 
  
-export function RoastGrowthBlock({ sectionRef }: { sectionRef?: Ref<HTMLElement> }) {
+export function RoastGrowthBlock({
+  sectionRef,
+  href,
+  onCtaClick,
+}: {
+  sectionRef?: Ref<HTMLElement>;
+  /** Sign-in link; the plain locale login page when absent. */
+  href?: string;
+  onCtaClick?: () => void;
+}) {
   const t = useTranslations('postAudit');
   const locale = useLocale();
   return (
@@ -112,7 +121,7 @@ export function RoastGrowthBlock({ sectionRef }: { sectionRef?: Ref<HTMLElement>
         <div className={styles.comebackCta}>
           <div className="hero-url-form is-cta is-start">
             <div className="hero-url-pill is-collapsed">
-              <a className="btn btn-primary hero-url-go hero-url-go--shimmer" href={`/${locale}/login`}>
+              <a className="btn btn-primary hero-url-go hero-url-go--shimmer" href={href ?? `/${locale}/login`} onClick={onCtaClick}>
                 {t('growth.cta')}
                 <IconArrowR size={16} />
               </a>
