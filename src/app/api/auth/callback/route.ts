@@ -20,6 +20,7 @@ import { resolveServerAuth } from '@/lib/services/supabase-server';
 import { trackServer } from '@/lib/analytics-server';
 import { syncConsentCookieToStore } from '@/lib/analytics-consent';
 import { sanitizePostLoginNext } from '@/lib/auth/safe-next';
+import { X_CIRCLE_NEXT } from '@/lib/x-circle/sign-in';
 import { pkceVerifierCookieNames, staleAuthCookieNames } from '@/lib/auth/supabase-cookies';
 import type { AuthAnalyticsProvider } from '@/lib/analytics-events';
 import { logEvent, logWarn } from '@/lib/log';
@@ -431,7 +432,7 @@ async function handleCallback(
     : null;
   const xReconnectRequired = storedView?.reconnectRequired === true;
   if (userId && isNewAccount) {
-    void trackServer('sign_up', { userId, props: { provider } });
+    void trackServer('sign_up', { userId, props: { provider, ...(redirectTo === X_CIRCLE_NEXT ? { surface: 'x_circle' } : {}) } });
   }
   void trackServer('login', { userId, props: { provider } });
 

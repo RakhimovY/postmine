@@ -9,18 +9,21 @@ import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
 import roastSharedStyles from '@/components/twitter-roast/roast-shared.module.css';
 import shareStyles from '@/components/twitter-roast/roast-share-controls.module.css';
+import { track } from '@/lib/analytics';
 import { BASE } from '@/lib/seo-alternates';
 import { buildCircle } from '@/lib/x-circle/build-circle';
 import { layoutCircle } from '@/lib/x-circle/layout';
 import { circlePostText, postIntentUrl } from '@/lib/x-circle/post-text';
 import { CIRCLE_PNG_SIZE, renderCirclePng, type CircleBird } from '@/lib/x-circle/render-png';
 import type { SavedCircle } from '@/lib/x-circle/server/shares';
+import { X_CIRCLE_LOGIN_PATH } from '@/lib/x-circle/sign-in';
 import { CircleError, type CircleErrorCode, type Member, type Person } from '@/lib/x-circle/types';
 import { joinedLabelOf } from '@/lib/twitter-roast/api-client';
 import { copyShareResult, saveImageBlob, supportsImageClipboard } from '@/lib/twitter-roast/share-result';
 import type { RoastProfile } from '@/lib/twitter-roast/types';
 import { dismissToast, notify } from '@/lib/toast';
 import { LiveCircle } from './live-circle';
+import { trackXCircleCta, XCircleCta } from './x-circle-cta';
 import { Button } from '@/components/ui/button';
 import styles from './x-circle.module.css';
 
@@ -271,6 +274,14 @@ export function XCircleExperience({
       setRun((current) => (current.phase === 'running' && current.handle === handle ? change(current) : current));
     };
     setRun({ phase: 'running', handle, owner: null, live: null, postsComplete: false });
+    track('circle_started', { feature: 'x_circle' });
+    const startedAt = performance.now();
+    const finished = (error_code?: CircleErrorCode) => track('circle_finished', {
+      feature: 'x_circle',
+      result: error_code ? 'fail' : 'ok',
+      error_code,
+      duration_ms: Math.round(performance.now() - startedAt),
+    });
     try {
       const circle = await buildCircle(handle, {
         signal: controller.signal,
@@ -288,6 +299,7 @@ export function XCircleExperience({
       currentRef.current = null;
       releaseImages(picture.url);
       setRun({ phase: 'done', drawn, picture, savedId: null, link: undefined });
+      finished();
       // The one save of this build, from its final picture; Post on X waits for it.
       void saveLink(drawn).then((link) => {
         setRun((current) => (current.phase === 'done' && current.drawn === drawn ? { ...current, link } : current));
@@ -297,6 +309,7 @@ export function XCircleExperience({
       currentRef.current = null;
       const code = error instanceof CircleError ? error.code : 'unavailable';
       if (code === 'aborted') return;
+      finished(code);
       const message = t(`errors.${ERROR_COPY_KEY[code]}`, { handle });
       // Content already on screen stays: the profile and the partial circle, with a Retry.
       setRun((current) => (current.phase === 'running' && (current.owner || current.live)
@@ -325,10 +338,13 @@ export function XCircleExperience({
           ? t('remarks.done')
           : t('remarks.idle');
 
+  const trackShared = (action: 'copy' | 'download' | 'post') => track('circle_shared', { feature: 'x_circle', action });
+
   /** Puts the PNG on the clipboard and reports the outcome, unless a new submit superseded it. */
   const copyImage = async (blob: Promise<Blob>, runId: number) => {
     try {
       const outcome = await copyShareResult(() => blob);
+      if (outcome === 'image') trackShared('copy');
       if (runIdRef.current !== runId) return;
       notify(outcome === 'image'
         ? { type: 'success', id: SHARE_TOAST_ID, title: t('actions.copied') }
@@ -371,7 +387,12 @@ export function XCircleExperience({
       tab?.close();
       return;
     }
-    const link = `${BASE}/${locale}/x-circle${id ? `?c=${id}` : ''}`;
+    const url = new URL(`${BASE}/${locale}/x-circle`);
+    if (id) url.searchParams.set('c', id);
+    url.searchParams.set('utm_source', 'x');
+    url.searchParams.set('utm_medium', 'social');
+    url.searchParams.set('utm_campaign', 'x_circle_share');
+    const link = url.href;
     const intent = postIntentUrl(circlePostText(shown.members, { link, sharer }));
     if (id === null) {
       notify({ type: 'error', id: SHARE_TOAST_ID, title: t('actions.linkFailed'), description: t(tab ? 'actions.linkFailedBody' : 'actions.linkFailedOpenXBody') });
@@ -384,6 +405,7 @@ export function XCircleExperience({
     } else {
       setPostLink(intent);
     }
+    trackShared('post');
   };
 
   const share = async (action: 'copy' | 'download' | 'post') => {
@@ -396,6 +418,7 @@ export function XCircleExperience({
       if (action === 'download') {
         try {
           saveImageBlob(await blob, `x-circle-${shown.owner.handle}.png`);
+          trackShared('download');
           if (runIdRef.current === runId) notify({ type: 'success', id: SHARE_TOAST_ID, title: t('actions.saved') });
         } catch {
           if (runIdRef.current === runId) notify({ type: 'error', id: SHARE_TOAST_ID, title: t('actions.downloadFailed') });
@@ -508,6 +531,7 @@ export function XCircleExperience({
                 <i />
               </div>
             )}
+            {done && <XCircleCta shared={viewingSaved} onDrawOwn={() => inputRef.current?.focus()} />}
           </div>
         </aside>
         <div className={styles.birdCell}>
@@ -526,7 +550,7 @@ export function XCircleExperience({
         <FeatureSections density="compact" />
       </div>
 
-      <RoastGrowthBlock />
+      <RoastGrowthBlock href={X_CIRCLE_LOGIN_PATH} onCtaClick={() => trackXCircleCta('bottom')} />
     </main>
   );
 }
