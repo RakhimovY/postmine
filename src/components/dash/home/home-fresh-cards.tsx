@@ -6,11 +6,13 @@ import { QuillWrite01Icon } from '@/components/ui/quill-write-01-icon';
 import { MotionItem, usePresentItems } from '@/components/ui/use-presence';
 import { useProducts } from '@/components/context/products/product-model';
 import { PostCardHeader } from '../engage/engage-post-card';
+import { Button } from '@/components/ui/button';
+import { useOptionalDashNavigation } from '../dash-navigation';
 import { EngagePostCardSkeleton } from '../engage/engage-post-card-skeleton';
 import type { FeedViewer } from '../engage/reply-block';
 import type { ComposerController } from '../composer/use-composer';
 import { useReviewPosts } from '../post-studio/studio-lists';
-import { useDailySettled } from '../post-studio/daily-ensure';
+import { useDailyBatch, useDailySettled } from '../post-studio/daily-ensure';
 import { DraftFooter, GeneratedPostCard, PostSettingsMeta } from '../post-studio/generated-post-card';
 import styles from '../post-studio/post-studio.module.css';
 
@@ -28,6 +30,8 @@ export function useHomeFreshCards({ composer, viewer, connected }: {
   const tErrors = useTranslations('dashboard.postStudio.errors');
   const review = useReviewPosts(connected, tErrors('loadFailed'));
   const dailySettled = useDailySettled();
+  const aboutMissing = useDailyBatch().reason === 'about_missing';
+  const navigation = useOptionalDashNavigation();
   const reviewSettled = review.status === 'ready' || review.status === 'error';
   const ready = !connected || (dailySettled && reviewSettled);
   const [now] = useState(() => Date.now());
@@ -45,14 +49,19 @@ export function useHomeFreshCards({ composer, viewer, connected }: {
   if (!ready) {
     return { count: DAILY_HOME_SLOTS, elements: [0, 1].map((index) => <EngagePostCardSkeleton key={`daily-${index}`} reply />) };
   }
+  const aboutLine = aboutMissing ? (
+    <p key="daily-about-missing" className={styles.muted} data-daily-about-missing>
+      {t('aboutMissing')} <Button type="button" variant="inline" onClick={() => navigation?.selectNavItem('context')}>{t('aboutLink')}</Button>
+    </p>
+  ) : null;
   return {
-    count: shown.length,
-    elements: presented.map(({ key, item: post, state, order, exited }) => (
+    count: shown.length + (aboutMissing ? 1 : 0),
+    elements: [aboutLine, ...presented.map(({ key, item: post, state, order, exited }) => (
       <MotionItem key={key} state={state} order={order} exited={exited} leave="scale">
         <GeneratedPostCard id={post.id} text={post.text} now={now} author={author}
           header={<PostCardHeader icon={<QuillWrite01Icon size={14} />}><span className={styles.metaLine}><b>{t('title')}</b><PostSettingsMeta post={post} /></span></PostCardHeader>}
           footer={<DraftFooter post={post} composer={composer} />} />
       </MotionItem>
-    )),
+    ))],
   };
 }

@@ -12,12 +12,12 @@ export function isOnboardingGateError(error: unknown): boolean {
 }
 
 /** Same completion field readStatus returns as completedAt, for the same resolved scope. */
-export async function isOnboardingComplete(userId: string): Promise<boolean> {
+export async function onboardingCompletedAt(userId: string): Promise<string | null> {
   let scope;
   try {
     scope = await resolveOnboardingScope(userId);
   } catch (error) {
-    if (isOnboardingGateError(error)) return false;
+    if (isOnboardingGateError(error)) return null;
     throw error;
   }
   const { data, error } = await createAdminSupabase()
@@ -27,6 +27,10 @@ export async function isOnboardingComplete(userId: string): Promise<boolean> {
     .eq('x_user_id', scope.xUserId)
     .eq('project_id', scope.projectId)
     .maybeSingle();
-  if (error) throw new Error(`isOnboardingComplete(${userId}) signals read: ${error.message}`);
-  return data?.completed_at != null;
+  if (error) throw new Error(`onboardingCompletedAt(${userId}) signals read: ${error.message}`);
+  return data?.completed_at ?? null;
+}
+
+export async function isOnboardingComplete(userId: string): Promise<boolean> {
+  return (await onboardingCompletedAt(userId)) !== null;
 }

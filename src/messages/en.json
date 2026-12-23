@@ -10,7 +10,15 @@
     "profile": {
       "title": "We drafted this from your posts",
       "description": "Give it a quick edit if anything is off. This description steers what PostMine writes about.",
-      "label": "Tell us a bit about you"
+      "label": "Tell us a bit about you",
+      "drafting": {
+        "title": "Drafting your profile",
+        "description": "We're writing a draft from your posts. You can type your own now."
+      },
+      "empty": {
+        "title": "Tell us about you",
+        "description": "Write one line about you. Your first posts start from it."
+      }
     },
     "product": {
       "title": "Add your product ({count}/{limit})",
@@ -55,7 +63,6 @@
     "remove": "Remove @{handle}",
     "cardsProgress": "{count} of 6 picked",
     "continue": "Continue",
-    "continueWithoutAbout": "Continue without About",
     "back": "Back",
     "skip": "Skip this step",
     "retry": "Retry",
@@ -3355,6 +3362,8 @@
       },
       "fresh": {
         "title": "Daily posts",
+        "aboutMissing": "No daily posts yet: add a line about you and they start.",
+        "aboutLink": "Fill in About You",
         "edit": "Edit",
         "draft": "Draft",
         "schedule": "Schedule",

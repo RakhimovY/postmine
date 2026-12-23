@@ -53,7 +53,7 @@ export function OnboardingFlow({ initialStatus, extensionUrl }: { initialStatus:
   const added = products.filter((product) => addedIds.includes(product.id));
   const full = products.length >= PRODUCT_LIMIT;
   const picked = status?.votes.length ?? 0;
-  const continueBlocked = step === 'writing_dna' && picked < 6;
+  const continueBlocked = (step === 'writing_dna' && picked < 6) || (step === 'profile' && !flow.profile.trim());
   // Adds the typed site; the read runs in the background. Returns true only when the product was saved: an invalid site or a refused add keeps the step.
   const addOnboardingProduct = async (): Promise<boolean> => {
     const site = productUrl.check();
@@ -84,7 +84,7 @@ export function OnboardingFlow({ initialStatus, extensionUrl }: { initialStatus:
   };
   const continueButton = <Button notAllowed={continueBlocked} disabled={!!busy || continueBlocked || (step === 'profile' && flow.profile.trim().length > 500)} aria-busy={busy === 'profile' || busy === 'creators' || busy === 'complete' || undefined}
     onClick={() => step === 'profile' ? void flow.saveProfile() : step === 'product' ? void continueProduct() : step === 'creators' ? void flow.saveCreators() : void flow.complete()}>
-    <span>{step === 'profile' && !flow.profile.trim() ? t('continueWithoutAbout') : step === 'extension' ? t('extension.haveIt') : t('continue')}</span><ArrowRight aria-hidden="true" />
+    <span>{step === 'extension' ? t('extension.haveIt') : t('continue')}</span><ArrowRight aria-hidden="true" />
   </Button>;
   const steps = ['writing_dna', 'profile', 'product', 'creators', ...(extensionUrl ? ['extension'] : [])];
   const index = steps.indexOf(step);
@@ -94,7 +94,9 @@ export function OnboardingFlow({ initialStatus, extensionUrl }: { initialStatus:
   const Icon = step === 'writing_dna' ? Pencil : step === 'profile' ? UserRound : step === 'product' ? Package : step === 'creators' ? UsersRound : Globe;
   const finalVote = busy === 'vote' && status?.votes.length === 5;
   const profilePending = status?.profile.state === 'pending' && ['pending', 'active'].includes(status.profile.draft.status);
-  const profileGenerating = profilePending && !flow.profile;
+  const hasDraft = status?.profile.draft.status === 'ready' && Boolean(status.profile.draft.text);
+  // The About me intro says what the field holds: a draft on its way, a ready draft, or nothing to start from.
+  const introKey = step !== 'profile' || hasDraft ? step : profilePending ? 'profile.drafting' : 'profile.empty';
 
   if (step === 'complete') return <CompletionScreen productIds={addedIds} />;
 
@@ -104,7 +106,7 @@ export function OnboardingFlow({ initialStatus, extensionUrl }: { initialStatus:
       <span className={styles.stepDot}>{itemIndex < index ? <Check size={8} aria-hidden="true" /> : null}</span><span>{t(`steps.${item}`)}</span>
     </li>)}</ol></header>
     <main className={styles.main} data-scrollbar="visible"><section className={`${styles.stage} ${step === 'writing_dna' ? styles.dnaStage : ''} ${step === 'profile' ? styles.profileStage : ''} ${step === 'creators' || step === 'product' ? styles.creatorsStage : ''}`}>
-      <div className={styles.intro}><div className={styles.introIcon}><Icon size={24} aria-hidden="true" /></div><h1 id="onboarding-stage-title">{t(`${step}.title`, { count: products.length, limit: PRODUCT_LIMIT })}</h1><p>{t(`${step}.description`)}</p></div>
+      <div className={styles.intro}><div className={styles.introIcon}><Icon size={24} aria-hidden="true" /></div><h1 id="onboarding-stage-title">{t(`${introKey}.title`, { count: products.length, limit: PRODUCT_LIMIT })}</h1><p role={step === 'profile' ? 'status' : undefined}>{t(`${introKey}.description`)}</p></div>
       {step === 'writing_dna' ? card ? <div className={styles.dnaContent}>
         <WritingDnaCard key={card.postId} card={card} busy={!!busy} onVote={flow.vote} />
         {finalVote ? <div className={styles.saving} role="status"><Spinner aria-hidden="true" />{t('savingPicks')}</div> : null}
@@ -113,11 +115,8 @@ export function OnboardingFlow({ initialStatus, extensionUrl }: { initialStatus:
         : <div className={styles.loadingDna} role="status"><Spinner aria-hidden="true" />{t('loadingPosts')}</div>}</div> : null}
       {step === 'profile' ? <div className={`${styles.panel} ${styles.profilePanel}`}>
         <label htmlFor="onboarding-about">{t('profile.label')}</label>
-        <div className={styles.profileField}>
-          <Textarea id="onboarding-about" value={flow.profile} maxLength={500} aria-describedby="onboarding-count" aria-invalid={flow.profile.trim().length > 500 || undefined}
-            disabled={busy === 'profile' || profileGenerating} onChange={(event) => flow.editProfile(event.target.value)} />
-          {profileGenerating ? <div className={styles.profileLoading} role="status"><Spinner aria-label={t('loading')} /></div> : null}
-        </div>
+        <Textarea id="onboarding-about" value={flow.profile} maxLength={500} aria-describedby="onboarding-count" aria-invalid={flow.profile.trim().length > 500 || undefined}
+          disabled={busy === 'profile'} onChange={(event) => flow.editProfile(event.target.value)} />
         <div className={styles.counter} id="onboarding-count">{flow.profile.length}/500</div>
       </div> : null}
       {step === 'product' ? <>
@@ -150,7 +149,7 @@ export function OnboardingFlow({ initialStatus, extensionUrl }: { initialStatus:
     <footer className={styles.footer}><div className={`${styles.footerInner} ${step === 'writing_dna' ? styles.dnaFooter : ''}`}>
       <div className={styles.footerLeft}>{step === 'creators' || step === 'extension' || step === 'product' ? <Button variant="ghost" iconOnly="phone" disabled={!!busy} onClick={flow.back} aria-label={t('back')}><ArrowLeft aria-hidden="true" /><span>{t('back')}</span></Button> : null}</div>
       <div className={styles.footerMiddle}>{step === 'writing_dna' ? <div className={styles.dnaCounter}><div className={styles.progress}><span>{t('cardsProgress', { count: picked })}</span><div className={styles.progressTrack}><div style={{ width: `${picked / 6 * 100}%` }} /></div></div></div> : step === 'creators' || step === 'product' ? <Button variant="ghost" size="S" disabled={!!busy} onClick={() => (step === 'product' ? skipProduct() : void flow.saveCreators(true))}><span>{t('skip')}</span></Button> : null}</div>
-      <div className={styles.footerRight}>{continueBlocked ? <Hint label={t('writing_dna.continueHint')}><span className={styles.continueWrap}>{continueButton}</span></Hint> : continueButton}</div>
+      <div className={styles.footerRight}>{continueBlocked && step === 'writing_dna' ? <Hint label={t('writing_dna.continueHint')}><span className={styles.continueWrap}>{continueButton}</span></Hint> : continueButton}</div>
     </div></footer>
   </div>;
 }

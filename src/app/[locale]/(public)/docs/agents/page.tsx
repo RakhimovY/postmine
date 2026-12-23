@@ -71,7 +71,7 @@ export default async function AgentsDocsPage({ params }: Props) {
           <section className="doc-sec">
             <h2>{t('keyTitle')}</h2>
             <p>{t.rich('keyBody', {
-              account: (label) => <Link href={`/${locale}/dashboard?view=profile&pane=mcp`}>{label}</Link>,
+              account: (label) => <Link href={`/${locale}/dashboard?view=profile&pane=mcp`} prefetch={false}>{label}</Link>,
             })}</p>
             <p>{t(selfHost ? 'localKeyScope' : 'keyScope')}</p>
             <p>{t('keyCopy')}</p>

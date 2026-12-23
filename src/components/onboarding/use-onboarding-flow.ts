@@ -288,11 +288,10 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
   });
   const saveProfile = () => action('profile', async () => {
     const text = profile.trim();
-    if (text.length > 500) return;
-    const next = await mutate('/profile', text ? { aboutMe: text } : { skip: true }, true);
+    if (!text || text.length > 500) return;
+    const next = await mutate('/profile', { aboutMe: text }, true);
     if (!next) return;
-    if (text) track('onboarding_step_completed', { feature: 'onboarding', step_id: 'profile', result: 'ok' });
-    else track('onboarding_step_skipped', { feature: 'onboarding', step_id: 'profile' });
+    track('onboarding_step_completed', { feature: 'onboarding', step_id: 'profile', result: 'ok' });
     setProfile(next.profile.state === 'confirmed' ? next.profile.aboutMe : '');
     setStep('product');
   });
