@@ -98,18 +98,19 @@ function trigrams(words: readonly string[]): Set<string> {
   return grams;
 }
 
+/** A source text ready to compare: its normalized form, and its word 3-grams (null under NEAR_DUPLICATE_MIN_WORDS words). */
+function sourceShape(text: string): { normalized: string; grams: Set<string> | null } {
+  const normalized = normalizeSourceText(text);
+  const words = normalized.split(' ');
+  return { normalized, grams: words.length < NEAR_DUPLICATE_MIN_WORDS ? null : trigrams(words) };
+}
+
 /** Near-duplicate texts: word 3-gram Jaccard >= NEAR_DUPLICATE_JACCARD; a text under NEAR_DUPLICATE_MIN_WORDS words only matches exactly. */
-export function isNearDuplicate(a: string, b: string): boolean {
-  const first = normalizeSourceText(a);
-  const second = normalizeSourceText(b);
-  const firstWords = first.split(' ');
-  const secondWords = second.split(' ');
-  if (firstWords.length < NEAR_DUPLICATE_MIN_WORDS || secondWords.length < NEAR_DUPLICATE_MIN_WORDS) return first === second;
-  const grams = trigrams(firstWords);
-  const other = trigrams(secondWords);
+function isNearDuplicate(a: ReturnType<typeof sourceShape>, b: ReturnType<typeof sourceShape>): boolean {
+  if (a.grams === null || b.grams === null) return a.normalized === b.normalized;
   let shared = 0;
-  for (const gram of grams) if (other.has(gram)) shared++;
-  return shared / (grams.size + other.size - shared) >= NEAR_DUPLICATE_JACCARD;
+  for (const gram of a.grams) if (b.grams.has(gram)) shared++;
+  return shared / (a.grams.size + b.grams.size - shared) >= NEAR_DUPLICATE_JACCARD;
 }
 
 /** Ordering tier: above the author's usual, then below it, then zero strength (the very last fill). */
@@ -125,7 +126,8 @@ export function sourceCandidates(input: { rows: readonly PoolRow[]; authors: rea
   { candidates: Candidate[]; skipped: Array<{ userId: string; why: StudioAuthorSkipWhy }> } {
   const now = input.now.getTime();
   const windowStart = now - AUTHOR_WINDOW_DAYS * DAY_MS;
-  const usedRecently = input.rows.filter((row) => row.usedAt !== null && row.usedAt.getTime() >= windowStart);
+  const usedRecently = input.rows.filter((row) => row.usedAt !== null && row.usedAt.getTime() >= windowStart)
+    .map((row) => sourceShape(row.text));
   const candidates: Candidate[] = [];
   const skipped: Array<{ userId: string; why: StudioAuthorSkipWhy }> = [];
   for (const author of input.authors) {
@@ -133,7 +135,10 @@ export function sourceCandidates(input: { rows: readonly PoolRow[]; authors: rea
       && row.postedAt.getTime() <= now);
     const usual = usualViews(windowed.map((row) => row.views ?? 0));
     const eligible = windowed.filter((row) => row.usedAt === null && row.rejectedAt === null
-      && row.postedAt.getTime() <= now - MIN_SOURCE_AGE_MS && !usedRecently.some((used) => isNearDuplicate(used.text, row.text)));
+      && row.postedAt.getTime() <= now - MIN_SOURCE_AGE_MS).filter((row) => {
+      const shape = sourceShape(row.text);
+      return !usedRecently.some((used) => isNearDuplicate(used, shape));
+    });
     if (eligible.length === 0) {
       const why = author.status === 'unavailable' ? 'unavailable' : windowed.some((row) => (row.views ?? 0) > 0) ? 'no_banger' : 'no_views';
       skipped.push({ userId: author.userId, why });
