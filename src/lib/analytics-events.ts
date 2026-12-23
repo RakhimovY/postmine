@@ -25,7 +25,8 @@ export type AnalyticsFeature =
   | 'onboarding'
   | 'post_studio'
   | 'publish'
-  | 'workspace';
+  | 'workspace'
+  | 'x_circle';
 
 /** AI actions the server counts, one per generation route (`ai_action.feature`). */
 export type AiActionFeature = 'rewrite' | 'remix' | 'reply_generate' | 'reply_improve' | 'dictation';
@@ -75,6 +76,16 @@ export type AnalyticsEventMap = {
   };
   /** Daily batch state (client). */
   post_studio_daily: { state: 'skeleton' | 'shown' | 'empty' | 'error' };
+
+  // ── X Circle (public page). Never a handle or name. ─────────────────────────
+  /** A circle run started (client). */
+  circle_started: NoOwnProps;
+  /** A run ended (client), once; a superseded run sends none. */
+  circle_finished: { result: 'ok' | 'fail'; error_code?: string; duration_ms: number };
+  /** The picture was copied, downloaded or taken to an X post (client). */
+  circle_shared: { action: 'copy' | 'download' | 'post' };
+  /** A sign-in link on the page was clicked (client, intent). */
+  cta_clicked: { surface: 'x_circle'; action: 'finished' | 'shared' | 'bottom' };
 
   // ── Auth ────────────────────────────────────────────────────────────────────
   /** User clicked a sign-in button (client, intent). */
