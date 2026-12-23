@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { createAdminSupabase } from '@/lib/services/supabase';
+import { readAllPages } from '@/lib/post-library/pick';
 import { compactWhitespace } from '@/lib/services/html-text';
 import type { StudioAbout, StudioAuthor, StudioAuthorSkip, StudioPostStatus, StudioRunStatus, StudioShape, StudioTargetStatus } from './contract';
 import type { PoolRow } from './authors';
@@ -182,11 +183,12 @@ export async function readAuthorPool(
   admin: SupabaseClient = createAdminSupabase(),
 ): Promise<PoolRow[]> {
   const since = input.since.toISOString();
-  const { data, error } = await admin.from('studio_author_posts')
+  const rows = await readAllPages((from, to) => admin.from('studio_author_posts')
     .select('author_id, post_id, text, views, posted_at, is_thread, used_at, rejected_at, kept_at')
-    .eq('writer_id', input.writerId).or(`posted_at.gte.${since},used_at.gte.${since}`);
-  if (error) throw new Error(`studio author pool read failed: ${error.message}`);
-  return (data ?? []).map((row) => ({
+    .eq('writer_id', input.writerId).or(`posted_at.gte.${since},used_at.gte.${since}`)
+    .order('post_id').range(from, to))
+    .catch((error: Error) => { throw new Error(`studio author pool read failed: ${error.message}`); });
+  return rows.map((row) => ({
     authorId: row.author_id as string, postId: row.post_id as string, text: row.text as string, views: row.views as number | null,
     postedAt: new Date(row.posted_at as string), isThread: row.is_thread as boolean,
     usedAt: row.used_at ? new Date(row.used_at as string) : null, rejectedAt: row.rejected_at ? new Date(row.rejected_at as string) : null,
