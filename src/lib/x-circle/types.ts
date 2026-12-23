@@ -1,7 +1,7 @@
 export type CircleErrorCode = 'bad_handle' | 'not_found' | 'private' | 'suspended' | 'empty' | 'no_one' | 'rate_limited' | 'unavailable' | 'aborted';
 
 export class CircleError extends Error {
-  constructor(public readonly code: CircleErrorCode) {
+  constructor(public readonly code: CircleErrorCode, public readonly timedOut = false) {
     super(code);
     this.name = 'CircleError';
   }
