@@ -189,10 +189,9 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
     ownerFound(user);
     snapshot();
   }, async (error: unknown) => {
-    const code = error instanceof CircleError ? error.code : null;
-    if (code === 'private') privateProfile.reject(error);
+    if (error instanceof CircleError && error.code === 'private') privateProfile.reject(error);
     // Any other failure counts only when the own stream ends without an own post.
-    if (code !== 'private' && code !== 'not_found') await postsRead.catch(() => {});
+    else await postsRead.catch(() => {});
     ownerRead.reject(error);
   });
   const ownStreamStarted = Promise.race([firstPage.promise, postsRead]);
