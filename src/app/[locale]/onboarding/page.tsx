@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { userAgent } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { resolveServerAuth } from '@/lib/services/supabase-server';
@@ -55,5 +57,8 @@ export default async function OnboardingPage({ params }: { params: Promise<{ loc
     return null;
   }
   const status = persisted.deck.cards.length === 0 ? await dealFirstDeck(admin, scope, persisted) : persisted;
-  return <OnboardingFlow initialStatus={status} extensionUrl={extensionInstallUrl()} />;
+  // The Chrome extension cannot be installed on a phone or tablet, so they get no install step.
+  const device = userAgent({ headers: await headers() }).device.type;
+  const extensionUrl = device === 'mobile' || device === 'tablet' ? null : extensionInstallUrl();
+  return <OnboardingFlow initialStatus={status} extensionUrl={extensionUrl} />;
 }
