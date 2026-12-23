@@ -478,7 +478,7 @@ async function handleCallback(
 
   const conversionPath = completedLinkProvider
     ? withConnectedMarker(redirectTo, 'x_link')
-    : startsOnboarding && redirectTo === FALLBACK_PATH ? ONBOARDING_PATH : redirectTo;
+    : startsOnboarding && (redirectTo === FALLBACK_PATH || redirectTo === X_CIRCLE_NEXT) ? ONBOARDING_PATH : redirectTo;
   operation.finish(!exchangeTokenVerified ? 'partial' : 'completed', !exchangeTokenVerified ? 'x_verification_deferred' : 'authenticated', {
     ...(userId ? { user_id: userId } : {}),
     provider,
