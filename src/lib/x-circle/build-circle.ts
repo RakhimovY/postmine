@@ -126,8 +126,10 @@ type MentionsOutcome =
 /**
  * Profile, own stream and FxTwitter search start together. The owner is known from the profile
  * or from the author of their own post, whichever comes first; after that a slow or failed
- * profile no longer matters, except that a `private` answer still ends the run. When the search
- * fails (a 404 is final), the paid `mentions` fallback starts as soon as the owner is known and
+ * profile no longer matters, except that a `private` answer still ends the run. A request that
+ * hangs is given up after 5 s and not repeated: on the own stream's first page the paid `all`
+ * fallback starts without waiting for a pending profile, on a later page the pages already read
+ * stand. When the search fails (a 404 is final), the paid `mentions` fallback starts as soon as the owner is known and
  * the own stream has delivered its first page - while the rest of the own stream is still being
  * read - so the paid `all` fallback and `mentions` are never both spent on one circle. Along the
  * way the owner is reported once known and a scored live circle after every own page and when
@@ -169,6 +171,7 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
     options.onProfile?.(liveOwner);
     ownerRead.resolve(user);
   };
+  let profileFailed = false;
   const postsRead = readFxStream('posts', handle, {
     signal,
     onPage: (_count, entries) => {
@@ -183,12 +186,16 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
     postsComplete = true;
     liveTimeline = stream.entries;
     snapshot();
-  }, () => {});
+  }, (error: unknown) => {
+    // A hanging first page goes to the paid read at once, without waiting for a profile still pending.
+    if (error instanceof CircleError && error.timedOut && !profileFailed) ownerRead.reject(error);
+  });
   readFxProfile(handle, signal).then((user) => {
     if (liveOwner) return;
     ownerFound(user);
     snapshot();
   }, async (error: unknown) => {
+    profileFailed = true;
     if (error instanceof CircleError && error.code === 'private') privateProfile.reject(error);
     // Any other failure counts only when the own stream ends without an own post.
     else await postsRead.catch(() => {});

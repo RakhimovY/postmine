@@ -1,7 +1,7 @@
 import { CircleError, type FxPerson, type FxTweet, type Interaction, type Member } from './types';
 
 const BASE = 'https://api.fxtwitter.com/2';
-const PAGE_TIMEOUT_MS = 15_000;
+const PAGE_TIMEOUT_MS = 5_000;
 const MAX_PAGES = 10;
 const WINDOW_SECONDS = 120 * 86_400;
 
@@ -46,7 +46,7 @@ async function request(url: string, signal?: AbortSignal): Promise<unknown> {
   } catch (error) {
     if (signal?.aborted) throw new CircleError('aborted');
     if (error instanceof CircleError) throw error;
-    throw new CircleError('unavailable');
+    throw new CircleError('unavailable', timeout.signal.aborted);
   } finally {
     clearTimeout(timer);
   }
@@ -77,7 +77,7 @@ export async function readFxStream(kind: 'posts' | 'mentions', handle: string, o
     const url = kind === 'posts'
       ? `${BASE}/profile/${encodeURIComponent(handle)}/statuses?with_replies=true&count=100&cursor=${encodeURIComponent(cursor)}`
       : `${BASE}/search?q=%40${encodeURIComponent(handle)}&feed=latest&count=100&cursor=${encodeURIComponent(cursor)}`;
-    // One request per page; a second attempt only after a failure that is not a final 404.
+    // One request per page; a second attempt only after a quick failure that is not a final 404.
     let best: FxPage | null = null;
     let failure: CircleError = new CircleError('unavailable');
     for (let attempt = 0; attempt < 2 && !best; attempt++) {
@@ -88,7 +88,7 @@ export async function readFxStream(kind: 'posts' | 'mentions', handle: string, o
       } catch (error) {
         if (error instanceof CircleError && error.code === 'aborted') throw error;
         if (error instanceof CircleError) failure = error;
-        if (failure.code === 'not_found') break;
+        if (failure.code === 'not_found' || failure.timedOut) break;
       }
     }
     if (options.signal?.aborted) throw new CircleError('aborted');
