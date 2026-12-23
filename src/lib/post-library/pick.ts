@@ -19,7 +19,7 @@ type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null
 /** PostgREST returns at most one page of rows per request; pages are read until a short page ends it. */
 const PAGE = 1000;
 
-async function readAllPages<T>(page: (from: number, to: number) => Page<T>): Promise<T[]> {
+export async function readAllPages<T>(page: (from: number, to: number) => Page<T>): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await page(from, from + PAGE - 1);
