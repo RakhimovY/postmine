@@ -15,7 +15,7 @@ import { ProductCard } from './product-card';
 import styles from './products.module.css';
 
 /** One read-failure toast per product and failure: the toast is the error, the card line keeps the state. */
-export function useReadFailureToast(id: string, status: ReadStatus) {
+function useReadFailureToast(id: string, status: ReadStatus) {
   const t = useTranslations('dashboard.context.products');
   useEffect(() => {
     if (status === 'failed') notify({ type: 'error', title: t('readFailedToast'), id: `product-read-${id}` });

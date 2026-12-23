@@ -1,6 +1,6 @@
 {
   "onboarding": {
-    "steps": { "writing_dna": "Your voice", "profile": "Profile", "product": "Your product", "creators": "Creators", "extension": "Extension" },
+    "steps": { "writing_dna": "Your voice", "profile": "Profile", "extension": "Extension" },
     "progress": "Onboarding progress",
     "writing_dna": {
       "title": "Like or pass on six example posts",
@@ -19,19 +19,6 @@
         "title": "Tell us about you",
         "description": "Write one line about you. Your first posts start from it."
       }
-    },
-    "product": {
-      "title": "Add your product ({count}/{limit})",
-      "description": "Paste your site link. PostMine reads the site and fills in what your product does, who it's for and the problem it solves, so your posts and replies can mention it where it fits. You can edit it later in Context.",
-      "label": "Your site",
-      "add": "Add",
-      "remove": "Remove product"
-    },
-    "creators": {
-      "title": "Your favorite creators",
-      "description": "Choose up to 3 creators to inspire your writing voice.\nYour topics stay yours.",
-      "whyTitle": "Why this matters:",
-      "why": "We'll study how these accounts write to shape your examples and inspiration. Your voice comes from your own posts."
     },
     "extension": {
       "title": "Chrome extension included",
@@ -58,21 +45,16 @@
     "searchHint": "Type at least 3 characters to see suggestions, or press Enter/Search to find users",
     "searchEmpty": "No users found. Try another username.",
     "suggested": "Suggested based on posts you liked",
-    "selected": "Selected voices ({count}/3)",
     "searchToAdd": "Search to add",
     "remove": "Remove @{handle}",
     "cardsProgress": "{count} of 6 picked",
     "continue": "Continue",
     "back": "Back",
-    "skip": "Skip this step",
     "retry": "Retry",
     "error": "Couldn't save or load onboarding. Try again.",
     "completeTitle": "You're all set",
-    "completeItems": { "picks": "Your inspiration picks", "creators": "Your creators", "context": "Your context" },
+    "completeItems": { "picks": "Your inspiration picks", "context": "Your context" },
     "completeNote": "Now finding conversations in your network. Drafts will be written in your voice, learned from your own posts.",
-    "completeProduct": "We read {host}. Check it in Context",
-    "completeProductReading": "Reading {host}. Check it in Context",
-    "completeProductFailed": "Couldn't read {host}. Fill it in yourself in Context",
     "goDashboard": "Take me to PostMine"
   },
   "ui": {
@@ -939,11 +921,11 @@
       "h": "2 · Write in the composer",
       "body": "Press Create a post to open the composer beside any page. Write a post or a thread, keep it as a draft, schedule it for your next free slot or a time you pick, or publish it after review.",
       "items": [
-        "After sign-in, a new account goes through onboarding before the dashboard: Writing DNA, Profile, Creators and, when the Chrome extension step is offered, Extension.",
-        "Writing DNA: vote on sample posts until you have six picks. Your picks shape your inspiration and the examples PostMine draws from.",
-        "Profile: check the description PostMine drafted from your posts and edit it if anything is off. This description steers what PostMine writes about. Continue without About is available if you skip it.",
-        "Creators: choose up to three creators to inspire your writing voice. Continue saves them.",
-        "Extension (only when offered): install the Chrome extension, or complete onboarding without it. You're all set lists your picks, creators and context.",
+        "After sign-in, a new account goes through onboarding before the dashboard: Writing DNA, Profile and, when the Chrome extension step is offered, Extension.",
+        "Writing DNA: tap Like or Pass on six example posts. Your picks shape your inspiration and the examples PostMine draws from.",
+        "Profile: check the About me description PostMine drafted from your posts and edit it if anything is off. This description steers what PostMine writes about.",
+        "Extension (only when offered): install the Chrome extension, or complete onboarding without it. You're all set lists your picks and context.",
+        "Products and creators are added in Context: add your product site, and choose up to three creators to inspire your writing voice.",
         "Take me to PostMine opens the dashboard.",
         "Create a post, the button above the sidebar groups, opens the composer beside the page. Write a post or a thread; every edit saves to Drafts automatically, and each thread part shows its own X character count. Each part takes up to four photos, or one GIF from KLIPY search. Improve writing with AI rewrites a part or a selection as a diff you accept or reject. Publish opens a review of every part, and you confirm with Publish now.",
         "Home, the first item in the sidebar, shows your first steps, the replies worth answering in your mentions, the conversations in your niche worth joining early, your own posts that outperform with follow-up drafts, and My queue for today.",
@@ -2052,7 +2034,7 @@
               "Chat turns saved by earlier composer and Mentions chat versions, including the message text, role, conversation and project, and attachment references or snapshots. When a referenced public donor post or reply opportunity is removed from live discovery, we keep the minimum public source-card content and reply context needed to keep that conversation readable: public post text, author name, handle and avatar, link, publication time and public counts, donor direction, and the reply draft and target. These turns and snapshots stay with the project until your account is deleted. No screen in this release starts a new chat turn.",
               "Your Context: the About You text and the Style Guide, built from your recent public X posts or written by you, plus your PostMine Rules and your interests. Edits you save are stored with your workspace until you change them or your account is deleted.",
               "Public pages of your product's site are read when you add or refresh a product, and a short summary of them is stored: name, subtitle, description, audience, problem and recent updates.",
-              "Onboarding: your Writing DNA votes on sample posts, the creators you choose (up to three), and the analyses PostMine derives from those creators' public posts. These are stored with your workspace until your account is deleted.",
+              "Onboarding and Context: your Writing DNA votes on sample posts during onboarding, the creators you choose in Context (up to three), and the analyses PostMine derives from those creators' public posts. These are stored with your workspace until your account is deleted.",
               "Your author memory: a first-person summary of your own public X posts and replies, kept for each connected X account (up to 4,000 characters). Once a day, in the X analytics scheduler, when there are new posts or replies since the last update, PostMine sends the current memory and the texts of those new posts to the AI model providers (OpenAI, with Google Gemini as the fallback) to write the updated memory. Reusing posts already stored adds no new X request. The memory is included as context in AI generation requests. It is deleted with your workspace. If you disconnect an X account, its memory is deleted 90 days later unless you reconnect the same X account within that time.",
               "Your AI reply settings, stored with your workspace: your custom instructions and whether to include the author's first name. For each successful Feeds Generate or Improve action, we retain only the validated reply text in the AI credit request record's reply_text field so the result and its credit charge commit together. These settings and successful reply texts stay until your account is deleted. This reply AI flow does not store the source post, quoted post, author fields, your thoughts or rejected model outputs.",
               "Your analytics-consent choice, stored server-side as a single row: your user id, whether you accepted, and when. We keep it only so your choice is honoured even for events that arrive without the consent cookie, such as a subscription renewal, and never to track you.",
@@ -2086,13 +2068,13 @@
               "AI model providers (OpenAI, and Google Gemini as the fallback when an OpenAI request fails, times out or returns unusable output) to adapt your text per platform, to draft and improve replies, to write your Style Guide and author memory, to suggest onboarding topics and analyze creators, and to rank Feeds posts by relevance. The inputs are sent only to provide these features; neither OpenAI nor Google uses this text or data to train their models. When Feeds searches, your Feeds keywords and the text of each public post found are sent to these providers to compute text embeddings that decide which posts are relevant enough to show.",
               "Style Guide preparation: from the public X posts PostMine collects from your connected account, PostMine sends up to 100 of your recent posts and quote posts and up to 300 of your recent replies, newest first and within a fixed prompt size limit, to the AI model providers above to infer your writing style and build your Style Guide.",
               "For Feeds and Mentions reply generation and improvement, the model providers above receive the target post, any quoted post, the posts it replies to (the root and ancestor posts) with their authors' names and handles, your optional thoughts, the reply text you ask to improve, your AI reply custom instructions and your saved writing-style guidance, as the action requires. The result is returned for you to edit. A reply is sent to X only when you click Reply, as described under Publishing and accounts in the Terms.",
-              "During onboarding, the model providers receive your X bio, your own posts and the profiles of the accounts you follow to infer topics; your X bio, your own original posts and up to 100 of your most recent replies to draft your About me text; and the public posts of the creators you choose so they can analyze how those creators write. These steps run only for your account.",
+              "During onboarding, the model providers receive your X bio, your own posts and the profiles of the accounts you follow to infer topics; and your X bio, your own original posts and up to 100 of your most recent replies to draft your About me text. When you choose creators in Context, the model providers receive the public posts of those creators so they can analyze how those creators write. These steps run only for your account.",
               "X (the official X API) for OAuth sign-in and account connection, token refresh or revocation, connection identity and subscription status, and publishing. For publishing we use the encrypted credentials of the account you connect to publish posts, replies and threads, upload their images or GIFs and media descriptions, and delete published content, only through your explicit actions or schedules. A reply from Mentions or Feeds goes through this API only when you click Reply and the target is native-eligible.",
               "A third-party provider of public X data for public X reads: connected-account Mentions, own-post and own-reply sync, and reply-context lookups send the connected account's public user ID or handle, date windows, and public post or author IDs. Feeds sends your keywords or the people-feed handles to find public posts, and the public account audit sends the audited handle. Home and onboarding read public profiles and public niche searches the same way. Returned public posts and identities are cached as described under What we store. X analytics sends your public user ID and requested dates to read your own public posts, replies, quote posts and public counters. No private content and no OAuth credentials are sent.",
               "TypeSafe (an AI evaluation model) to evaluate the public account audit: we send it the text of each public post collected for the run, and each per-post decision comes with the probabilities the model assigned to its answer options; PostMine stores those probabilities, together with the provider-call metadata (call identifier, attempts and token counts), alongside the outcome. Those probabilities and call records exist only to check and calibrate the quality of the verdicts and to account for provider usage and cost - the verdict itself never reads them. PostMine computes the overall score from those decisions in your browser. TypeSafe also powers AI detection in the composer: when you run it on a part, we send that part's current text (which may be an unsaved draft), with links, mentions and hashtags removed, to estimate how much it reads like default AI writing, and PostMine caches the resulting score and reasons against a fingerprint of that text rather than the text itself.",
               "X Circle: the handle you enter is sent from your browser to a third-party public service to read public posts; if it is unavailable, our server reads the same public posts through a third-party provider of public X data. Profile photos load from X's image servers. When a circle is drawn, we save it for its share link: the public handles, display names and profile photo links of the people in the circle, saved for 90 days and deleted automatically within a day after that.",
               "KLIPY for GIFs in the composer: when you open the GIF picker, your browser requests trending GIFs and the search terms you type directly from KLIPY (api.klipy.com), and loads the GIF previews from KLIPY's media servers, so KLIPY receives those search terms and the usual network details of your browser, such as your IP address and user agent. When you choose a GIF, we store its KLIPY identifier, links and size with your draft. Only when that post is published to X does our server download the chosen GIF from KLIPY to upload it to X.",
-              "Web research and site-audit providers (Tavily, Exa, Serper and Google PageSpeed Insights) remain in code for retained services. No current screen calls them, so they receive no data from the current interface. Jina Reader and Firecrawl read only the public pages of a product site you add or refresh in Context or onboarding, and the text of those pages is sent to our AI model providers to write the product summary."
+              "Web research and site-audit providers (Tavily, Exa, Serper and Google PageSpeed Insights) remain in code for retained services. No current screen calls them, so they receive no data from the current interface. Jina Reader and Firecrawl read only the public pages of a product site you add or refresh in Context, and the text of those pages is sent to our AI model providers to write the product summary."
             ]
           },
           {

@@ -29,6 +29,7 @@ import { createOAuthTerminalOperation } from '@/lib/connections/oauth-operation'
 import { ensureWorkspace } from '@/lib/workspace';
 import { xUsernameFromIdentity } from '@/lib/tone/writer';
 import { activateToneFromX } from '@/lib/tone/activate-from-x';
+import { startConnectedAccountOnboarding } from '@/lib/onboarding/server';
 import { runPostConnectWindows } from '@/lib/x-analytics/post-connect';
 import { requestConnectWindows } from '@/lib/x-analytics/connect-windows';
 import {
@@ -41,12 +42,12 @@ import { readXConnectionView } from '@/lib/connections/x-connection-view';
 import type { XProfile } from '@/lib/x-gateway/types';
 import { afterTask } from '@/lib/telemetry/after-task';
 
-// The X tone activation continues after the redirect; after() shares this invocation budget:
-// own-post window wait 90s (OWN_POST_WINDOW_WAIT_MS) + X lookup 15s + model walk 60s = 165s, plus 15s margin.
-export const maxDuration = 180;
+/** Background onboarding keeps its existing bounded five-minute invocation budget, as in the X connect callback. */
+export const maxDuration = 300;
 
 const FALLBACK_LOCALE = 'en';
 const FALLBACK_PATH = `/${FALLBACK_LOCALE}/dashboard`;
+const ONBOARDING_PATH = `/${FALLBACK_LOCALE}/onboarding`;
 type AnalyticsAuthUser = {
   identities?: Array<{ provider?: unknown; last_sign_in_at?: unknown }> | null;
   app_metadata?: { providers?: unknown; provider?: unknown } | null;
@@ -459,6 +460,8 @@ async function handleCallback(
     const connection = xReadyConnection;
     after(afterTask('auth-callback', 'post_connect_failed', () => runPostConnectWindows(connection)));
   }
+  const startsOnboarding = isNewAccount && xReadyConnection !== null && !xReconnectRequired;
+  if (startsOnboarding) after(afterTask('auth-callback', 'onboarding_start_failed', () => startConnectedAccountOnboarding(userId)));
 
    
   // with the same local sign-out, and lands on login with the notice. Login waits for the user; it never redirects.
@@ -475,7 +478,7 @@ async function handleCallback(
 
   const conversionPath = completedLinkProvider
     ? withConnectedMarker(redirectTo, 'x_link')
-    : redirectTo;
+    : startsOnboarding && (redirectTo === FALLBACK_PATH || redirectTo === X_CIRCLE_NEXT) ? ONBOARDING_PATH : redirectTo;
   operation.finish(!exchangeTokenVerified ? 'partial' : 'completed', !exchangeTokenVerified ? 'x_verification_deferred' : 'authenticated', {
     ...(userId ? { user_id: userId } : {}),
     provider,

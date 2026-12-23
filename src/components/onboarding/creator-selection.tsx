@@ -70,13 +70,13 @@ export function CreatorSlots({ selected, onRemove, disabled = false, onEmptyClic
 
 type SearchProps = {
   candidates: Creator[]; selected: Array<Pick<CreatorProfile, 'id'>>; loading: boolean; disabled: boolean;
-  onChoose: (creator: Creator) => void; onInteract?: (interacting: boolean) => void; projectId?: string; max?: number; density?: 'compact';
+  onChoose: (creator: Creator) => void; projectId?: string; max?: number; density?: 'compact';
   /** The search field, when the caller focuses it (an empty slot of the picker does). Default: the panel's own. */
   inputRef?: RefObject<HTMLInputElement | null>;
 };
 
-/** Search combobox and suggestions: the one add surface for onboarding step 3, Context and the Authors picker (`max` slots). */
-export function CreatorSearchPanel({ candidates, selected, loading, disabled, onChoose, onInteract = () => {}, projectId, max = 3, density, inputRef }: SearchProps) {
+/** Search combobox and suggestions: the one add surface for Context and the Authors picker (`max` slots). */
+export function CreatorSearchPanel({ candidates, selected, loading, disabled, onChoose, projectId, max = 3, density, inputRef }: SearchProps) {
   const t = useTranslations('onboarding');
   const listId = useId();
   const [query, setQuery] = useState('');
@@ -156,8 +156,7 @@ export function CreatorSearchPanel({ candidates, selected, loading, disabled, on
           : <div className={styles.searchEmpty}>{t('searchEmpty')}</div>}
       </div> : null}
     </div>
-    {!full ? <div className={styles.suggestions} onPointerEnter={() => onInteract(true)} onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) onInteract(false); }}
-      onFocus={() => onInteract(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) onInteract(false); }}>
+    {!full ? <div className={styles.suggestions}>
       <p className={density ? styles.compactHint : styles.hint}>{t('searchHint')}</p>
       {suggestions.length ? <div><div className={styles.groupLabel}>{t('suggested')}</div><div className={styles.suggestedGrid}>{suggestions.map((creator) => <Button key={creator.id} type="button" variant="ghost" className={styles.suggested} disabled={disabled} onClick={() => choose(creator, 'suggestion')}><CreatorIdentity creator={creator} /></Button>)}</div></div> : null}
       {loading ? <div className={styles.loadingRow}><Spinner aria-hidden="true" />{t('loadingCreators')}</div> : null}
@@ -182,15 +181,4 @@ export function useCreatorRemove(creators: Array<{ id: string; handle: string }>
     armed.current = { id, timer: window.setTimeout(() => { armed.current = null; }, REMOVE_CONFIRM_MS) };
     notify({ type: 'info', title: confirm(creator.handle.replace(/^@/, '')) });
   };
-}
-
-type Props = Omit<SearchProps, 'selected'> & { selected: Creator[]; onRemove: (id: string) => void };
-
-export function CreatorSelection({ candidates, selected, loading, disabled, onChoose, onRemove, onInteract }: Props) {
-  const t = useTranslations('onboarding');
-  const searchRef = useRef<HTMLInputElement>(null);
-  return <div className={`${styles.panel} ${styles.creatorsPanel}`}>
-    <CreatorSearchPanel candidates={candidates} selected={selected} loading={loading} disabled={disabled} onChoose={onChoose} onInteract={onInteract} inputRef={searchRef} />
-    <div><div className={styles.groupLabel}>{t('selected', { count: selected.length })}</div><CreatorSlots selected={selected} onRemove={onRemove} disabled={disabled} onEmptyClick={() => searchRef.current?.focus()} /></div>
-  </div>;
 }

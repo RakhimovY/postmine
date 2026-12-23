@@ -52,4 +52,3 @@ export class OnboardingError extends Error {
 export const startSchema = z.object({ retry: z.boolean().optional() }).strict();
 export const swipeSchema = z.object({ postId: z.string().min(1), liked: z.boolean() }).strict();
 export const profileSchema = z.union([z.object({ aboutMe: z.string().trim().min(1).max(500) }).strict(), z.object({ skip: z.literal(true) }).strict()]);
-export const selectionSchema = z.object({ creatorIds: z.array(z.string().min(1)).max(3).refine((ids) => new Set(ids).size === ids.length) }).strict();

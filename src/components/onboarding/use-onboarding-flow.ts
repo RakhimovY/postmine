@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { notify } from '@/lib/toast';
-import type { Creator, Status } from '@/lib/onboarding/types';
+import type { Status } from '@/lib/onboarding/types';
 import { detectExtension } from '@/lib/extension-presence';
 import { zoneOffsetMinutes } from '@/lib/posts/schedule-time';
 import { timeZoneHintSchema } from '@/lib/home/contract';
@@ -43,26 +43,20 @@ function homeEntryReady(status: Status | null): boolean {
     && ['complete', 'partial', 'unavailable'].includes(status.corpus.status));
 }
 
-/** Preserve an interacting row's position and lifetime until focus leaves the group. */
-export function reconcileCandidates(previous: Creator[], next: Creator[], interacting: boolean): Creator[] {
-  if (!interacting) return next;
-  const byId = new Map(next.map((creator) => [creator.id, creator]));
-  const seen = new Set(previous.map((creator) => creator.id));
-  return [...previous.map((creator) => byId.get(creator.id) ?? creator), ...next.filter((creator) => !seen.has(creator.id))];
-}
+type Step = Exclude<Status['step'], 'creators'> | 'extension';
+type Busy = 'vote' | 'profile' | 'complete' | null;
 
-type Step = Status['step'] | 'product' | 'extension';
-/** Back is local: the product step sits between Profile and Creators on the client only. */
-const BACK_STEP: Partial<Record<Step, Step>> = { extension: 'creators', creators: 'product', product: 'profile' };
-type Busy = 'vote' | 'profile' | 'creators' | 'complete' | null;
- 
-const CREATORS_POLL_MS = 5_000;
+const DECK_POLL_MS = 1_500;
+const POLL_MS = 5_000;
+const pollDelay = (status: Status | null) => (status?.deck.cards.length ?? 0) < 6 ? DECK_POLL_MS : POLL_MS;
 
 export function useOnboardingFlow(initial: Status | null, extensionUrl: string | null) {
   const t = useTranslations('onboarding');
+  // The server's 'creators' means votes and About me are saved: the install step is next when offered.
+  const toStep = useCallback((next: Status['step']): Step => next === 'creators' ? (extensionUrl ? 'extension' : 'profile') : next, [extensionUrl]);
   const [status, setStatus] = useState(initial);
   const statusRef = useRef(initial);
-  const [step, setStep] = useState<Step>(initial?.step ?? 'writing_dna');
+  const [step, setStep] = useState<Step>(() => toStep(initial?.step ?? 'writing_dna'));
   const [busy, setBusy] = useState<Busy>(null);
   const lock = useRef(false);
   const readEpoch = useRef(0);
@@ -81,13 +75,6 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
   const [retrying, setRetrying] = useState(false);
   const [profile, setProfile] = useState(() => profileValue(initial));
   const dirty = useRef(false);
-  const [selected, setSelected] = useState<Creator[]>(initial?.selectedCreators ?? []);
-  const selectedRef = useRef(initial?.selectedCreators ?? []);
-  const savedSelection = useRef<string | null>(null);
-  const [candidates, setCandidates] = useState<Creator[]>([]);
-  const latestCandidates = useRef<Creator[]>([]);
-  const interacting = useRef(false);
-  const [candidatesLoaded, setCandidatesLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const episodes = useRef(new Set<string>());
   const corpus = useRef(initial?.corpus.status);
@@ -110,10 +97,10 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     setStatus(next);
     setLoadFailed(false);
     if (!dirty.current) setProfile(profileValue(next));
-    if (navigate) setStep(next.step);
+    if (navigate) setStep(toStep(next.step));
     if (next.deck.status === 'unavailable') failure('deck');
     else episodes.current.delete('deck');
-  }, [failure]);
+  }, [failure, toStep]);
 
   const snapshot = useCallback(async (path: string, body?: object) => {
     const epoch = readEpoch.current;
@@ -123,8 +110,8 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     appliedBackgroundSequence.current = sequence;
     accept(next);
     // Back remains an intentional local view; background reads only advance DNA.
-    setStep((current) => current === 'writing_dna' ? next.step : current);
-  }, [accept]);
+    setStep((current) => current === 'writing_dna' ? toStep(next.step) : current);
+  }, [accept, toStep]);
 
    
   const stepRef = useRef(step);
@@ -139,15 +126,6 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     }
   }, [failure, snapshot]);
 
-  const loadCandidates = useCallback(async () => {
-    const result = await onboardingRequest<{ candidates: Creator[] }>('/creators');
-    if (!mounted.current) return;
-    latestCandidates.current = result.candidates;
-    setCandidates((previous) => reconcileCandidates(previous, result.candidates, interacting.current));
-    setCandidatesLoaded(true);
-    episodes.current.delete('candidates');
-  }, []);
-
   // Once per entry, never per re-render: a Back re-entry is a new entry. `resumed` marks the load's own step when saved progress put the user there.
   const viewed = useRef<Step | null>(null);
   const entries = useRef(0);
@@ -160,8 +138,6 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     trackOnce(`onboarding-viewed:${mountId}:${step}:${entries.current}`, 'onboarding_step_viewed',
       { feature: 'onboarding', step_id: step, ...(entries.current === 1 && resumedAtLoad.current ? { resumed: true } : {}) });
   }, [step, mountId]);
-  const wakePolling = useRef<(delay: number) => void>(() => {});
-  useEffect(() => { if (step === 'creators') wakePolling.current(0); }, [step]);
   // POST is the resume trigger. GET observes only; it never restarts an ended branch.
   useEffect(() => {
     mounted.current = true;
@@ -186,17 +162,16 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     };
     async function read() {
       window.clearTimeout(timer);
-      if (cancelled || !entryReady.current || statusRef.current?.completedAt || stepRef.current === 'extension' || stepRef.current === 'complete' || reading.current) return;
+      if (cancelled || !entryReady.current || statusRef.current?.completedAt || stepRef.current === 'complete' || reading.current) return;
       reading.current = true;
       try {
         await snapshot('');
-        if (!cancelled) await loadCandidates();
         episodes.current.delete('load');
       } catch {
         if (!cancelled) failure('load');
       } finally {
         reading.current = false;
-        schedule(CREATORS_POLL_MS);
+        schedule(pollDelay(statusRef.current));
       }
     }
     async function enter() {
@@ -207,8 +182,7 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     void enter();
     const onFocus = () => { void resumeStarts(); void read(); };
      
-    const onVisibility = () => schedule(CREATORS_POLL_MS);
-    wakePolling.current = schedule;
+    const onVisibility = () => schedule(pollDelay(statusRef.current));
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
@@ -216,7 +190,7 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [failure, loadCandidates, snapshot, start]);
+  }, [failure, snapshot, start]);
 
    
   const zoneSaved = useRef<Promise<void> | null>(null);
@@ -289,36 +263,29 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
   const saveProfile = () => action('profile', async () => {
     const text = profile.trim();
     if (!text || text.length > 500) return;
-    const next = await mutate('/profile', { aboutMe: text }, true);
+    const next = await mutate('/profile', { aboutMe: text });
     if (!next) return;
     track('onboarding_step_completed', { feature: 'onboarding', step_id: 'profile', result: 'ok' });
     setProfile(next.profile.state === 'confirmed' ? next.profile.aboutMe : '');
-    setStep('product');
+    // Store URL unset: no step and no detection. Installed (detected): the step is skipped.
+    if (!extensionUrl || await detectExtension()) await finish();
+    else setStep('extension');
   });
   const finish = async () => {
      
     await zoneSaved.current;
     return Boolean(await mutate('/complete', {}, true));
   };
-  const saveCreators = (skip = false) => action('creators', async () => {
-    const choices = skip ? [] : selectedRef.current;
-    const signature = JSON.stringify(choices.map((creator) => creator.id));
-    if (savedSelection.current !== signature) {
-      const next = await mutate('/creators', { creatorIds: choices.map((creator) => creator.id) });
-      if (!next) return;
-      selectedRef.current = next.selectedCreators;
-      setSelected(next.selectedCreators);
-      savedSelection.current = signature;
-    }
-    if (choices.length) track('onboarding_step_completed', { feature: 'onboarding', step_id: 'creators', result: 'ok', creator_count: choices.length });
-    else track('onboarding_step_skipped', { feature: 'onboarding', step_id: 'creators' });
-    // Store URL unset: no step and no detection. Installed (detected): the step is skipped.
-    if (!extensionUrl || await detectExtension()) await finish();
-    else setStep('extension');
+  // Votes and About me were already saved when the page loaded, and no install step is offered: only completion is left.
+  const finishOnLoad = useRef(initial?.step === 'creators' && !extensionUrl);
+  useEffect(() => {
+    if (!finishOnLoad.current) return;
+    finishOnLoad.current = false;
+    void action('complete', async () => { await finish(); });
   });
 
   return {
-    status, step, busy, retrying, profile, selected, candidates, candidatesLoaded, loadFailed, vote, saveProfile, saveCreators,
+    status, step, busy, retrying, profile, loadFailed, vote, saveProfile,
     complete: () => action('complete', async () => {
       if (await finish()) track('onboarding_step_completed', { feature: 'onboarding', step_id: 'extension', result: 'ok' });
     }),
@@ -330,23 +297,9 @@ export function useOnboardingFlow(initial: Status | null, extensionUrl: string |
     },
     back: () => {
       if (lock.current) return;
-      const to = BACK_STEP[step] ?? 'profile';
-      track('onboarding_step_back', { feature: 'onboarding', step_id: step, to_step_id: to });
-      setStep(to);
+      track('onboarding_step_back', { feature: 'onboarding', step_id: step, to_step_id: 'profile' });
+      setStep('profile');
     },
-    goCreators: () => setStep('creators'),
     editProfile: (value: string) => { dirty.current = true; setProfile(value); },
-    choose: (creator: Creator) => {
-      if (lock.current || selectedRef.current.length >= 3 || selectedRef.current.some((item) => item.id === creator.id)) return;
-      selectedRef.current = [...selectedRef.current, creator]; setSelected(selectedRef.current);
-    },
-    remove: (id: string) => {
-      if (lock.current) return;
-      selectedRef.current = selectedRef.current.filter((creator) => creator.id !== id); setSelected(selectedRef.current);
-    },
-    interact: (value: boolean) => {
-      interacting.current = value;
-      if (!value) setCandidates(latestCandidates.current);
-    },
   };
 }
