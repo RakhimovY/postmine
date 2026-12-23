@@ -1,6 +1,6 @@
 {
   "onboarding": {
-    "steps": { "writing_dna": "Your voice", "profile": "Profile", "product": "Your product", "creators": "Creators", "extension": "Extension" },
+    "steps": { "writing_dna": "Your voice", "profile": "Profile", "extension": "Extension" },
     "progress": "Onboarding progress",
     "writing_dna": {
       "title": "Like or pass on six example posts",
@@ -19,19 +19,6 @@
         "title": "Tell us about you",
         "description": "Write one line about you. Your first posts start from it."
       }
-    },
-    "product": {
-      "title": "Add your product ({count}/{limit})",
-      "description": "Paste your site link. PostMine reads the site and fills in what your product does, who it's for and the problem it solves, so your posts and replies can mention it where it fits. You can edit it later in Context.",
-      "label": "Your site",
-      "add": "Add",
-      "remove": "Remove product"
-    },
-    "creators": {
-      "title": "Your favorite creators",
-      "description": "Choose up to 3 creators to inspire your writing voice.\nYour topics stay yours.",
-      "whyTitle": "Why this matters:",
-      "why": "We'll study how these accounts write to shape your examples and inspiration. Your voice comes from your own posts."
     },
     "extension": {
       "title": "Chrome extension included",
@@ -58,21 +45,16 @@
     "searchHint": "Type at least 3 characters to see suggestions, or press Enter/Search to find users",
     "searchEmpty": "No users found. Try another username.",
     "suggested": "Suggested based on posts you liked",
-    "selected": "Selected voices ({count}/3)",
     "searchToAdd": "Search to add",
     "remove": "Remove @{handle}",
     "cardsProgress": "{count} of 6 picked",
     "continue": "Continue",
     "back": "Back",
-    "skip": "Skip this step",
     "retry": "Retry",
     "error": "Couldn't save or load onboarding. Try again.",
     "completeTitle": "You're all set",
-    "completeItems": { "picks": "Your inspiration picks", "creators": "Your creators", "context": "Your context" },
+    "completeItems": { "picks": "Your inspiration picks", "context": "Your context" },
     "completeNote": "Now finding conversations in your network. Drafts will be written in your voice, learned from your own posts.",
-    "completeProduct": "We read {host}. Check it in Context",
-    "completeProductReading": "Reading {host}. Check it in Context",
-    "completeProductFailed": "Couldn't read {host}. Fill it in yourself in Context",
     "goDashboard": "Take me to PostMine"
   },
   "ui": {

@@ -187,13 +187,6 @@ async function analyzeSelectedCreators(admin: Admin, scope: Scope, status: Statu
   if (claims.some(({ claim }) => claim.claimed)) after(afterAll('onboarding', 'creator_analysis_failed', claims.map(({ creator, claim }) =>
     () => runCreatorAnalysis(admin, scope, creator, status.selectionVersion!, claim, invocationDeadline))));
 }
-export async function selectCreators(admin: Admin, scope: Scope, creatorIds: string[]) {
-  // Cached candidates are provider-verified, not arbitrary client profile JSON. No paid analysis.
-  // Selection reads only the persisted provider-verified cache.
-  await mutate(admin, scope, 'selection', { creatorIds });
-  return readStatus(admin, scope);
-}
-
 
 export async function editContextCreators(admin: Admin, scope: Scope, change: { add: string } | { remove: string }) {
   const invocationDeadline = Date.now() + 290_000;
