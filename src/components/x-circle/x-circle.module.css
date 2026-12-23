@@ -327,7 +327,7 @@
 .cta {
   display: flex;
   flex-direction: column;
-  gap: var(--space-gap);
+  gap: var(--space-field);
   text-align: center;
 }
 
@@ -337,7 +337,8 @@
 }
 
 .cta > p {
-  margin: 0;
+  /* With the column gap: 16px between the text and the first button. */
+  margin: 0 0 var(--space-field);
   color: var(--muted);
   font: var(--type-body);
 }
