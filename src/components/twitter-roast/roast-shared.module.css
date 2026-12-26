@@ -719,6 +719,7 @@
     }
   .inputWrap input {
       padding-inline: 10px 8px;
+      font-size: var(--type-field-phone);
     }
   .roastForm.roastForm .roastCta :global(.hero-url-pill.hero-url-pill) {
       --hero-pill-collapsed-width: clamp(108px, 32vw, 124px);

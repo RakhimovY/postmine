@@ -155,7 +155,7 @@
 }
 
 /* Below 1024px the circle column is too short to leave the bird card room beside the profile:
- * one column in DOM order (profile, circle + share row, bird), like the Jev mobile stage. */
+ * one column, the circle + share row first, then the profile and the bird. */
 @media (max-width: 1023px) {
   .stage.stage {
     grid-template-columns: 1fr;
@@ -165,6 +165,10 @@
   .stage.stage.stage > * {
     grid-column: auto;
     grid-row: auto;
+  }
+
+  .stage > .squareColumn {
+    order: -1;
   }
 
   .stage > .birdCell {
