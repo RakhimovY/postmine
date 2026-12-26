@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { IconArrowR, IconXLogo } from '@/components/app/icons';
+import { IconArrowR } from '@/components/app/icons';
 import { useLandingCtaState } from '@/components/landing/landing-cta-state';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
@@ -27,8 +27,8 @@ export function XCircleCta({ action }: { action: 'finished' | 'shared' | 'bottom
           </a>
         ) : (
           <a href={X_CIRCLE_LOGIN_PATH} onClick={() => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action })}>
-            <IconXLogo size={13} />
             {t('signIn')}
+            <IconArrowR size={16} />
           </a>
         )}
       </Button>

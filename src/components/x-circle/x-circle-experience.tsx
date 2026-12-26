@@ -443,7 +443,7 @@ export function XCircleExperience({
   const imageAlt = owner ? t('square.imageAlt', { handle: owner.handle }) : '';
 
   return (
-    <main className={roastSharedStyles.roastMain}>
+    <main className={`${roastSharedStyles.roastMain} ${styles.page}`}>
       <RoastHero
         title={t.rich('hero.title', { em: (chunks) => <em>{chunks}</em> })}
         lead="See who you talk with most on X. Free, no sign-up."
