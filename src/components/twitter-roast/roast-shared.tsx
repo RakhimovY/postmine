@@ -1,14 +1,11 @@
 'use client';
 
 import { useState, type ReactNode, type Ref, type RefObject } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { IconArrowR } from '@/components/app/icons';
+import { useTranslations } from 'next-intl';
 import { normalizeHandleInput, toHandleFieldValue } from '@/lib/twitter-roast/handle';
 import { Button } from '@/components/ui/button';
 import styles from './roast-shared.module.css';
 import { BrandMark } from '@/components/brand/logo';
-import { ResponsiveShot } from '@/components/landing/responsive-shot';
-import { CANARY_EDITOR } from '@/lib/public-image-variants';
 
 
 
@@ -90,48 +87,6 @@ export function RoastHero({
         </div>
       </form>
       {children}
-    </section>
-  );
-}
-
- 
-export function RoastGrowthBlock({
-  sectionRef,
-  href,
-  onCtaClick,
-}: {
-  sectionRef?: Ref<HTMLElement>;
-  /** Sign-in link; the plain locale login page when absent. */
-  href?: string;
-  onCtaClick?: () => void;
-}) {
-  const t = useTranslations('postAudit');
-  const locale = useLocale();
-  return (
-    <section ref={sectionRef} className={styles.comeback}>
-      <div className={styles.comebackCopy}>
-        <h2>
-          {t('growth.titleLead')}
-          <br />
-          <em>{t('growth.titleAccent')}</em>
-        </h2>
-        <p>{t('growth.body')}</p>
-        {
-}
-        <div className={styles.comebackCta}>
-          <div className="hero-url-form is-cta is-start">
-            <div className="hero-url-pill is-collapsed">
-              <a className="btn btn-primary hero-url-go hero-url-go--shimmer" href={href ?? `/${locale}/login`} onClick={onCtaClick}>
-                {t('growth.cta')}
-                <IconArrowR size={16} />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className={styles.comebackArt} aria-hidden="true">
-        <ResponsiveShot image={CANARY_EDITOR} alt="" sizes="(max-width: 760px) 230px, 370px" pictureClassName={styles.comebackPicture} deferred />
-      </div>
     </section>
   );
 }

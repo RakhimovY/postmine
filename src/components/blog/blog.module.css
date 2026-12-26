@@ -1451,9 +1451,10 @@
   line-height: normal;
 }
 
-/* The end CTA keeps its top space from the article; its landing bottom padding would double the gap to related posts. */
+/* The end CTA is as wide as the article, one blog section below it; the related posts bring their own top space. */
 .endCta > section {
-  padding-bottom: 0;
+  max-width: none;
+  padding: var(--blog-section-gap) 0 0;
 }
 
 .related {
