@@ -496,10 +496,6 @@
   display: contents;
 }
 
-.comebackPicture {
-  display: block;
-}
-
 .bubble {
   position: absolute;
   top: 14px;
@@ -518,78 +514,10 @@
   max-width: none;
 }
 
-/* ---------- comeback CTA (copy left, bird right on desktop) ---------- */
-
-
-
-
-.comeback {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  gap: 48px;
-  align-items: center;
-  margin-top: 72px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--bg);
-  padding: 32px 52px 32px 24px;
-}
-
-.comebackCopy h2 {
-  font-size: 40px;
-  line-height: 1.13;
-  letter-spacing: -1.5px;
-  margin: 0 0 18px;
-  font-weight: 500;
-}
-
-.comebackCopy em {
-  font-style: normal;
-  color: var(--accent);
-}
-
-.comebackCopy p {
-  max-width: 340px;
-  margin: 0 0 28px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-
-
-
-.comebackCta {
-  display: flex;
-}
-
-.comebackCta :global(.hero-url-form) {
-  justify-content: flex-start;
-}
-
-.comebackCta :global(.hero-url-form .btn) {
-  height: 56px;
-  padding: 0 18px;
-  font-size: 14.5px;
-  border-radius: var(--r-pill);
-}
-
-@media (max-width: 639px) {
-  .comebackCta :global(.hero-url-form .btn) {
-      padding: 0 12px;
-      font-size: 12.5px;
-    }
-}
-
-.comebackArt {
-  min-width: 0;
-}
-
-.comebackArt img {
-  display: block;
-  width: 100%;
-  max-height: 370px;
-  object-fit: contain;
+/* The shared closing CTA, as wide as the page column. */
+.closing > :global(.lsec-cta) {
+  max-width: none;
+  padding: var(--space-feature-compact) 0 0;
 }
 
 /* ---------- mobile ---------- */
@@ -671,42 +599,6 @@
       left: 46%;
       right: 12px;
       top: 28px;
-    }
-  .comeback {
-      grid-template-columns: 1fr;
-      gap: 12px;
-      padding: 24px 24px 32px;
-    }
-  .comebackCopy {
-      display: contents;
-      text-align: center;
-    }
-  .comebackCopy h2 {
-      order: 1;
-      margin-bottom: 0;
-      font-size: 30px;
-      letter-spacing: -0.8px;
-    }
-  .comebackCopy p {
-      order: 2;
-      font-size: 14px;
-      margin: 0 auto 4px;
-    }
-  .comebackArt {
-      order: 3;
-    }
-  .comebackArt img {
-      height: 230px;
-    }
-  .comebackCta {
-      order: 4;
-      margin-top: 4px;
-    }
-  .comebackCta :global(.hero-url-form) {
-      width: 100%;
-    }
-  .comebackCta :global(.hero-url-form .hero-url-pill.is-collapsed.is-collapsed) {
-      --hero-pill-collapsed-width: 100%;
     }
 }
 

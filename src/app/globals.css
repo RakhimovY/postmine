@@ -2750,15 +2750,25 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 
  
 .lsec-cta { padding-block: 80px 96px; }
-.lcta-panel { position: relative; display: grid; grid-template-columns: 1fr; align-items: stretch; background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); }
+/* The shared closing CTA: a panel dark in both themes. The art fills it from the right and the text sits on its dark left part; the type shrinks with the panel so it keeps the art's 3:1 shape. */
+.lcta-panel { position: relative; display: grid; align-items: center; aspect-ratio: 3 / 1; overflow: clip; container-type: inline-size; color-scheme: dark; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
 .pxr-cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
-.lcta-body { display: flex; flex-direction: column; justify-content: center; padding: var(--space-block); align-items: center; text-align: center; min-width: 0; }
-.lcta-title { margin: 0; font-size: var(--rbp-final-title-size); line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
-.lcta-sub { color: var(--muted); font-size: var(--rbp-section-lead-size); line-height: 1.6; margin: var(--rbp-title-copy-gap) 0 26px; max-width: 480px; }
-.lcta-form { max-width: 520px; }
-@media (max-width: 860px) {
-  .lcta-panel { grid-template-columns: 1fr; gap: 0; padding: 10px; }
-  .lcta-body { padding: 26px 16px 20px; }
+.lcta-art { position: absolute; inset: 0; }
+.lcta-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right; }
+.lcta-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-width: 0; max-width: 44%; padding: var(--space-block) 0 var(--space-block) 4cqw; }
+.lcta-title { margin: 0; font-size: min(var(--rbp-final-title-size), 3.8cqw); line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+.lcta-sub { margin: var(--space-gap) 0 var(--space-block); color: var(--muted); font-size: min(var(--rbp-section-lead-size), 1.9cqw); line-height: 1.55; }
+.lcta-form { width: 100%; }
+.lcta-form .hero-url-form { justify-content: flex-start; margin: 0; }
+@media (max-width: 760px) {
+  .lcta-panel { display: flex; flex-direction: column; aspect-ratio: auto; }
+  .lcta-art { position: relative; display: block; aspect-ratio: 8 / 5; min-height: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, var(--text) 70%, transparent); mask-image: linear-gradient(to bottom, var(--text) 70%, transparent); }
+  .lcta-art img { position: absolute; inset: 0; }
+  .lcta-body { max-width: none; padding: var(--space-card); }
+  .lcta-title { font-size: var(--rbp-final-title-size); }
+  .lcta-sub { font-size: var(--rbp-section-lead-size); }
+  .lcta-form .hero-url-form .hero-url-pill.is-collapsed { --hero-pill-collapsed-width: 100%; }
+  .lcta-form .hero-url-form > .btn { width: 100%; }
 }
 
  
@@ -2766,7 +2776,6 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 .lsec-head { margin-bottom: 60px; }
 .lsec-faq { padding-top: 150px; padding-bottom: 150px; }
 .lsec-cta { padding-block: 120px 130px; }
-.lsec-cta .sec-sub { margin-bottom: 30px; }
 @media (max-width: 860px) {
   .lsec { padding-block: 68px; }
   .lsec-cta { padding-block: 84px; }
@@ -3023,7 +3032,6 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   .sec-title { font-size: 24px; }
   #pricing .pdeck-section-title { font-size: var(--rbp-section-title-size); }
   .lfq-heading { font-size: var(--rbp-section-title-size); }
-  .lcta-title { font-size: var(--rbp-final-title-size); }
   .lsec { padding-block: 56px; }
   .lsec-faq { padding-block: 72px; }
   .lsec-cta { padding-block: 64px; }

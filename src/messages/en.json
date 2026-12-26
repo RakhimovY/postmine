@@ -722,8 +722,8 @@
       ]
     },
     "finalCta": {
-      "title": "Build your following. <accent>Grow on X</accent>",
-      "sub": "Find ideas, write posts and join conversations, <accent>without spending your whole day on X.</accent> Everything you need in one workspace",
+      "title": "Free, open-source <accent>X growth tool</accent>",
+      "sub": "Find posts worth replying to and write in your own voice. PostMine is an open-source alternative to SuperX: start on the free plan or host it yourself",
       "cta": "Start free"
     },
     "preloader": {
@@ -4013,12 +4013,6 @@
       "stepPosts": "Posts",
       "stepRoast": "Roast"
     },
-    "growth": {
-      "titleLead": "Build your X presence",
-      "titleAccent": "with PostMine",
-      "body": "Write posts in your voice, keep up with replies, and find relevant conversations.",
-      "cta": "Grow on X for free"
-    },
     "floating": {
       "label": "Quick actions",
       "roast": "Roast me",
@@ -4163,12 +4157,6 @@
       "description": "Generate a free X (Twitter) interaction circle from public conversations. See who you talk with most and share the picture. No sign-up.",
       "sharedTitle": "@{handle}'s X circle",
       "sharedDescription": "See who @{handle} talks with most on X - and draw your own circle. Free."
-    },
-    "cta": {
-      "title": "Open-source X growth tool",
-      "body": "PostMine is a free alternative to SuperX.",
-      "signIn": "Start free",
-      "dashboard": "Open dashboard"
     },
     "hero": {
       "title": "X Circle: your <em>Twitter</em> interaction circle"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
+import { FinalCta } from '@/components/landing/final-cta';
 import { RoastHero } from '@/components/twitter-roast/roast-shared';
 import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
@@ -15,13 +16,13 @@ import { layoutCircle } from '@/lib/x-circle/layout';
 import { circlePostText, postIntentUrl } from '@/lib/x-circle/post-text';
 import { CIRCLE_PNG_SIZE, renderCirclePng, type CircleBird } from '@/lib/x-circle/render-png';
 import type { SavedCircle } from '@/lib/x-circle/server/shares';
+import { X_CIRCLE_LOGIN_PATH } from '@/lib/x-circle/sign-in';
 import { CircleError, type CircleErrorCode, type Member, type Person } from '@/lib/x-circle/types';
 import { joinedLabelOf } from '@/lib/twitter-roast/api-client';
 import { copyShareResult, saveImageBlob, supportsImageClipboard } from '@/lib/twitter-roast/share-result';
 import type { RoastProfile } from '@/lib/twitter-roast/types';
 import { dismissToast, notify } from '@/lib/toast';
 import { LiveCircle } from './live-circle';
-import { XCircleCta } from './x-circle-cta';
 import { Button } from '@/components/ui/button';
 import styles from './x-circle.module.css';
 
@@ -435,6 +436,7 @@ export function XCircleExperience({
   };
 
   const idle = run.phase === 'idle';
+  const ctaAction = viewingSaved ? 'shared' : done ? 'finished' : 'bottom';
   // A read that stopped before the profile arrived still has the owner of its partial circle.
   const cardOwner = owner ?? failed?.live?.owner ?? null;
   // Post on X links to the saved final circle: it waits until the build is final and saved.
@@ -545,7 +547,10 @@ export function XCircleExperience({
         </div>
       </section>
 
-      <XCircleCta action={viewingSaved ? 'shared' : done ? 'finished' : 'bottom'} />
+      <FinalCta
+        href={X_CIRCLE_LOGIN_PATH}
+        onClick={() => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action: ctaAction })}
+      />
 
       {faq}
     </main>

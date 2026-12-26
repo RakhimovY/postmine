@@ -331,52 +331,14 @@
 
 
 
-/* The page's one next step, under the stage. */
-.cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-field);
-  margin-top: var(--space-feature-compact);
-  text-align: center;
-}
-
-.cta > h2 {
-  margin: 0;
-  font-size: var(--rbp-section-title-size);
-  line-height: var(--rbp-section-title-leading);
-  letter-spacing: var(--rbp-section-title-tracking);
-}
-
-.cta > p {
-  /* With the column gap: 16px between the text and the button. */
-  margin: 0 0 var(--space-field);
-  color: var(--muted);
-  font: var(--type-lead);
-}
-
-/* One row: heading and text on the left, the button on the right. */
-@media (min-width: 640px) {
-  .cta {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-gap);
-    text-align: left;
-  }
-
-  .cta > p {
-    margin: 0;
-  }
-
-  .cta > a {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-}
-
 /* This page only: the FAQ and the footer follow at the same distance as the CTA follows the stage. */
 .page.page {
   padding-bottom: 0;
+}
+
+.page > :global(.lsec-cta) {
+  max-width: none;
+  padding: var(--space-feature-compact) 0 0;
 }
 
 .page > :global(.lsec-faq) {
@@ -385,10 +347,4 @@
 
 .page + :global(.footer) {
   margin-top: var(--space-feature-compact);
-}
-
-@media (max-width: 639px) {
-  .cta > a {
-    min-height: var(--touch-target);
-  }
 }

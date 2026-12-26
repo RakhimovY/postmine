@@ -5,7 +5,7 @@ import { ChevronRight, House } from 'lucide-react';
 import { PublicContainer } from '@/components/ui/public-container';
 import { headingId } from '@/lib/blog/headings';
 import type { BlogArticle, BlogPost } from '@/lib/blog/posts';
-import { FinalCta } from '@/components/landing/landing-sections';
+import { FinalCta } from '@/components/landing/final-cta';
 import { Cover, PostCard, formatDate, toBlogCard } from './post-card';
 import { FAQ } from './mdx-blocks';
 import { ScrambleLabel } from './motion/hypertext';
@@ -102,7 +102,7 @@ export function ArticleView({ post, related }: { post: BlogArticle; related: Blo
       </section>
 
       <div data-blog-block="end-cta" className={styles.endCta}>
-        <FinalCta title="Write the next reply in your own voice" sub="Draft in PostMine, add the one thing only you would say, then post." />
+        <FinalCta />
       </div>
 
       {related.length > 0 ? (
