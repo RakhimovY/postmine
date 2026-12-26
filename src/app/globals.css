@@ -37,25 +37,6 @@
   --accent-solid-hover: #166534;
   --on-accent-solid: #FFFFFF;
 
-  /* Public page palette */
-  --public-bg: light-dark(#D9E5DD, #000000);
-  --public-surface-2: light-dark(#ECF2EE, #1D1F23);
-  --public-surface-3: light-dark(#F2F6F3, #25282C);
-  --public-border: light-dark(#D5E0D9, #2F3336);
-  --public-border-strong: light-dark(#BECFC4, #3E4144);
-  --public-text: light-dark(#17241E, #E7E9EA);
-  --public-text-strong: light-dark(#101D16, #FFFFFF);
-  --public-muted: light-dark(#465A50, #A4A8AC);
-  --public-muted-2: light-dark(#566C60, #7D919F);
-  --public-accent: light-dark(#116446, #3FD68C);
-  --public-accent-hover: light-dark(#0A5037, #5FE0A2);
-  --public-accent-dim: light-dark(#E4F2E9, rgba(63, 214, 140, 0.14));
-  --public-accent-solid: light-dark(#116446, #15803D);
-  --public-accent-solid-hover: light-dark(#0A5037, #166534);
-  --public-canvas: light-dark(#E8F0EA, #16181C);
-  --public-auth-canvas: light-dark(#DCE9E0, #080808);
-  --public-inverse-bg: light-dark(#101D16, #FFFFFF);
-  --public-inverse-text: light-dark(#FFFFFF, #101D16);
 
   /* Publish and reply sends share X blue in both themes, independently of green CTAs. */
   --x-action: #1D9BF0;
@@ -195,6 +176,29 @@
   --z-phone-fab: 121;
   --z-phone-sidebar-scrim: 125;
   --z-phone-sidebar: 126;
+}
+
+/* .lcta-panel declares the pairs again so they resolve in its own dark scheme. */
+:root, .lcta-panel {
+  /* Public page palette */
+  --public-bg: light-dark(#D9E5DD, #000000);
+  --public-surface-2: light-dark(#ECF2EE, #1D1F23);
+  --public-surface-3: light-dark(#F2F6F3, #25282C);
+  --public-border: light-dark(#D5E0D9, #2F3336);
+  --public-border-strong: light-dark(#BECFC4, #3E4144);
+  --public-text: light-dark(#17241E, #E7E9EA);
+  --public-text-strong: light-dark(#101D16, #FFFFFF);
+  --public-muted: light-dark(#465A50, #A4A8AC);
+  --public-muted-2: light-dark(#566C60, #7D919F);
+  --public-accent: light-dark(#116446, #3FD68C);
+  --public-accent-hover: light-dark(#0A5037, #5FE0A2);
+  --public-accent-dim: light-dark(#E4F2E9, rgba(63, 214, 140, 0.14));
+  --public-accent-solid: light-dark(#116446, #15803D);
+  --public-accent-solid-hover: light-dark(#0A5037, #166534);
+  --public-canvas: light-dark(#E8F0EA, #16181C);
+  --public-auth-canvas: light-dark(#DCE9E0, #080808);
+  --public-inverse-bg: light-dark(#101D16, #FFFFFF);
+  --public-inverse-text: light-dark(#FFFFFF, #101D16);
 }
 
 /* Phone scale for the Home metric cards (below 640px): smaller values, labels and padding, from these tokens only. */
@@ -2751,21 +2755,21 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
  
 .lsec-cta { padding-block: 80px 96px; }
 /* The shared closing CTA: a panel dark in both themes. The art fills it from the right and the text sits on its dark left part; the type shrinks with the panel so it keeps the art's 3:1 shape. */
-.lcta-panel { position: relative; display: grid; align-items: center; aspect-ratio: 3 / 1; overflow: clip; container-type: inline-size; color-scheme: dark; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
+.lcta-panel { position: relative; display: grid; align-items: center; aspect-ratio: 3 / 1; overflow: clip; container-type: inline-size; color-scheme: dark; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
 .pxr-cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 .lcta-art { position: absolute; inset: 0; }
 .lcta-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right; }
-.lcta-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-width: 0; max-width: 44%; padding: var(--space-block) 0 var(--space-block) 4cqw; }
-.lcta-title { margin: 0; font-size: min(var(--rbp-final-title-size), 3.8cqw); line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
-.lcta-sub { margin: var(--space-gap) 0 var(--space-block); color: var(--muted); font-size: min(var(--rbp-section-lead-size), 1.9cqw); line-height: 1.55; }
+.lcta-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-width: 0; max-width: 44%; padding: var(--space-gap) 0 var(--space-gap) 4cqw; }
+.lcta-title { margin: 0; font-size: min(var(--rbp-section-title-size), 4.8cqw); line-height: var(--rbp-section-title-leading); letter-spacing: var(--rbp-section-title-tracking); text-wrap: balance; }
+.lcta-sub { margin: var(--rbp-title-copy-gap) 0 var(--space-block); color: var(--muted); font-size: min(var(--rbp-section-lead-size), 1.9cqw); line-height: 1.55; }
 .lcta-form { width: 100%; }
 .lcta-form .hero-url-form { justify-content: flex-start; margin: 0; }
 @media (max-width: 760px) {
-  .lcta-panel { display: flex; flex-direction: column; aspect-ratio: auto; }
+  .lcta-panel { display: flex; flex-direction: column; align-items: stretch; aspect-ratio: auto; }
   .lcta-art { position: relative; display: block; aspect-ratio: 8 / 5; min-height: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, var(--text) 70%, transparent); mask-image: linear-gradient(to bottom, var(--text) 70%, transparent); }
   .lcta-art img { position: absolute; inset: 0; }
   .lcta-body { max-width: none; padding: var(--space-card); }
-  .lcta-title { font-size: var(--rbp-final-title-size); }
+  .lcta-title { font-size: var(--rbp-section-title-size); }
   .lcta-sub { font-size: var(--rbp-section-lead-size); }
   .lcta-form .hero-url-form .hero-url-pill.is-collapsed { --hero-pill-collapsed-width: 100%; }
   .lcta-form .hero-url-form > .btn { width: 100%; }
@@ -3175,8 +3179,7 @@ html[data-pm-intro='seen'] .pm-preloader:not(.is-route) { display: none; }
    static visual state, not motion, so it is deliberately left in place. */
 
  
-.land-page {
-  --rbp-stage: min(1440px, calc(100vw - 20px));
+.land-page, .lcta-panel {
   /* Public light palette. Cards stay white over the tinted canvas. */
   --bg: var(--public-bg);
   --surface-2: var(--public-surface-2);
@@ -3194,12 +3197,14 @@ html[data-pm-intro='seen'] .pm-preloader:not(.is-route) { display: none; }
   --accent-solid-hover: var(--public-accent-solid-hover);
   --app-primary: var(--accent-solid);
   --app-primary-hover: var(--accent-solid-hover);
+}
+.land-page {
+  --rbp-stage: min(1440px, calc(100vw - 20px));
   --rbp-hero-title-size: clamp(40px, 4.8vw, 68px);
   --rbp-section-title-size: clamp(34px, 4.0625vw, 52px);
   --rbp-major-card-title-size: clamp(30px, 3.28125vw, 42px);
   --rbp-step-title-size: clamp(26px, 2.65625vw, 34px);
   --rbp-feature-card-title-size: clamp(22px, 2.1875vw, 28px);
-  --rbp-final-title-size: clamp(30px, 3.125vw, 40px);
   --rbp-section-lead-size: clamp(15px, 1.25vw, 16px);
   --rbp-card-body-size: 15px;
   --rbp-compact-body-size: 14px;
@@ -3952,7 +3957,6 @@ html[data-pm-intro='seen'] .pm-preloader:not(.is-route) { display: none; }
     --rbp-major-card-title-size: 30px;
     --rbp-step-title-size: 26px;
     --rbp-feature-card-title-size: 22px;
-    --rbp-final-title-size: 30px;
     --rbp-section-lead-size: 15px;
     --rbp-title-copy-gap: 14px;
     --rbp-section-content-gap: 32px;

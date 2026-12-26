@@ -514,10 +514,10 @@
   max-width: none;
 }
 
-/* The shared closing CTA, as wide as the page column. */
+/* The shared closing CTA, as wide as the page column; the guide above brings the gap. */
 .closing > :global(.lsec-cta) {
   max-width: none;
-  padding: var(--space-feature-compact) 0 0;
+  padding: 0;
 }
 
 /* ---------- mobile ---------- */
