@@ -145,7 +145,7 @@ export function RoastExperience({
   }, [state.phase, state.draining, reducedMotion, followingRef]);
 
   return (
-    <main className={sharedStyles.roastMain}>
+    <main className={`${sharedStyles.roastMain} ${sharedStyles.page}`}>
       <RoastHero
         title={<>Roast my <em>Twitter</em></>}
         lead={t('hero.lead')}

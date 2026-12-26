@@ -520,6 +520,19 @@
   padding: 0;
 }
 
+/* This page only: the FAQ and the footer sit the same distance from the CTA, as on X Circle. */
+.page.page {
+  padding-bottom: 0;
+}
+
+.page > :global(.lsec-faq) {
+  padding-bottom: var(--space-feature-compact);
+}
+
+.page + :global(.footer) {
+  margin-top: var(--space-feature-compact);
+}
+
 /* ---------- mobile ---------- */
 
 @media (max-width: 760px) {
