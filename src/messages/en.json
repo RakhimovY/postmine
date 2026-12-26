@@ -404,52 +404,6 @@
         }
       }
     },
-    "featureSections": {
-      "items": {
-        "home": {
-          "title": "Start each day with <accent>a plan</accent>",
-          "description": "Your first steps, the conversations worth joining and today's Queue on one page. Open PostMine, see what needs a reply and what to publish next, so your X routine stays steady without hunting through tabs"
-        },
-        "feeds": {
-          "title": "Find the conversations <accent>worth joining</accent>",
-          "description": "Fresh public posts for up to five keywords, your followers, the accounts you follow, repliers or an X list. Reply inline where the right people are already talking, which is how new readers find your account"
-        },
-        "mentions": {
-          "title": "Never miss <accent>a reply</accent>",
-          "description": "Replies and mentions of your account in one feed. Generate a reply in your voice, Improve it, and keep the conversation going. Answering the people who engage with you is the fastest way to turn readers into followers"
-        },
-        "myReplies": {
-          "title": "See how your replies <accent>perform</accent>",
-          "description": "Every reply you sent, listed under Engage with how each one performs. Spot the replies that start real conversations and do more of what works, instead of guessing"
-        },
-        "queue": {
-          "title": "Plan and <accent>schedule</accent> your posts",
-          "description": "Drafts, scheduled, posted and failed posts in a list or a calendar. Plan the week ahead to keep a steady rhythm on X, and see exactly what goes out and when"
-        },
-        "analytics": {
-          "title": "Know what <accent>grows your account</accent>",
-          "description": "Your X numbers by day, with an account overview CSV import, undo for the last import and a daily export. Compare what you posted with how it performed and repeat the posts that earn attention"
-        },
-        "composer": {
-          "title": "Write posts in <accent>your voice</accent>",
-          "description": "Turn an idea into a draft shaped by your Style Guide, refine it with Improve writing, then publish or schedule it. Post Studio writers draft batches for you to review on your schedule. Every post stays yours, and nothing goes out without your approval"
-        },
-        "voice": {
-          "title": "Just <accent>say it</accent>",
-          "description": "Press the mic in the composer, in a reply or on X and talk. Your words land as text in seconds, in whatever language you speak. Flip on Improve or Auto-translate and they arrive with clean grammar or in English. Up to 5 minutes per recording."
-        },
-        "products": {
-          "title": "Your <accent>product</accent> in every reply",
-          "description": "Add your site once. PostMine reads it, keeps your product's description and latest updates fresh, and mentions it in replies and posts only where it fits. Turn on Pitch my product and a reply becomes a natural recommendation"
-        },
-        "extension": {
-          "title": "PostMine, <accent>right on X</accent>",
-          "description": "The Chrome extension puts PostMine inside X: a side panel with Composer, Home, Post Studio, Analytics, Feeds, Mentions and Context, plus voice input and reply suggestions. Same account and credits, and no switching tabs.",
-          "alt": "PostMine side panel next to a post on X",
-          "cta": "Add to Chrome"
-        }
-      }
-    },
     "compare": {
       "title": "How PostMine <accent>compares</accent>",
       "sub": "See how PostMine stacks up against other tools for writing, replying and staying in control of what goes out",
@@ -4211,71 +4165,13 @@
       "sharedDescription": "See who @{handle} talks with most on X - and draw your own circle. Free."
     },
     "cta": {
-      "title": "Keep these conversations going",
-      "body": "Get posts in your voice and conversations to reply to. Free to start. Nothing is posted without your click.",
-      "drawOwn": "Draw your own circle",
-      "signIn": "Sign in with X",
+      "title": "Open-source X growth tool",
+      "body": "A free alternative to SuperX.",
+      "signIn": "Start free",
       "dashboard": "Open dashboard"
     },
     "hero": {
       "title": "X Circle: your <em>Twitter</em> interaction circle"
-    },
-    "guide": {
-      "label": "About X Circle",
-      "kicker": "Free X tool",
-      "title": "Your Twitter interaction circle, explained",
-      "lead": "X Circle is a free Twitter interaction circle generator by PostMine. It reads recent public conversations of an X account and draws the people it talks with most as one picture you can share.",
-      "how": {
-        "title": "How to make your circle",
-        "steps": [
-          "Enter an X handle or a profile link. You need no account and no login.",
-          "X Circle reads recent public posts: replies, quotes, mentions and reposts between that account and other people.",
-          "The circle fills in while the posts are read, ranked by how much you interact.",
-          "Copy the picture, download it as a PNG, or post it on X with a link that opens the same circle."
-        ]
-      },
-      "ranking": {
-        "title": "How people are ranked",
-        "items": [
-          "Each interaction has a weight: reply 3, quote 2.5, mention 1.5, repost 1.",
-          "Older interactions count less: a weight halves every 30 days.",
-          "Both directions count, and a two way conversation gets a boost: score = out + in + 2 × √(out × in), where out is what the account sent to a person and in is what that person sent back.",
-          "The up to 50 people with the highest scores make the circle."
-        ],
-        "exampleTitle": "Worked example",
-        "example": "You replied to Person A twice today (2 × 3 = 6 out), and A replied to you once 30 days ago (3 halved to 1.5 in). A scores 6 + 1.5 + 2 × √(6 × 1.5) = 7.5 + 6 = 13.5. Person B mentioned you four times today (4 × 1.5 = 6 in) and you never answered, so B scores 6 + 0 + 0 = 6. A ranks above B because the conversation goes both ways."
-      },
-      "example": {
-        "title": "Example circle",
-        "note": "Synthetic example: invented people, not real accounts.",
-        "imageAlt": "Example X Circle: the owner in the centre with eight invented people around it, ranked by interaction score",
-        "owner": "You",
-        "rankingTitle": "Ranking in this example"
-      },
-      "notShown": {
-        "title": "What it does not show",
-        "items": [
-          "Likes, follows, DMs and profile visitors: they are not public interactions in posts.",
-          "Your full history: it covers recent available public interactions, up to 120 days back, not complete coverage of those days.",
-          "Everything a very active account did: the reading is bounded and provider limits apply, so the most recent conversations weigh most."
-        ]
-      },
-      "oldCircle": {
-        "title": "Not the old Twitter Circle",
-        "body": "Twitter Circle was an X feature for sharing posts with a private audience. X Circle by PostMine is a different thing: a picture of who you talk with. It creates no private audience, changes nothing on your account and needs no login."
-      },
-      "data": {
-        "title": "Data and sharing",
-        "body": "Your browser reads public posts through a third-party public service; if it is unavailable, PostMine's server reads the same public posts through a third-party provider of public X data. When a circle is drawn, PostMine saves it for its share link: the public handles, display names and profile photo links of the people in the circle, not their scores. A saved circle is kept for 90 days and deleted automatically within a day after that. The <privacy>Privacy Policy</privacy> has the details."
-      },
-      "next": {
-        "title": "Keep conversations going",
-        "body": "A circle shows who you already talk with. In <home>PostMine</home>, Feeds finds public conversations worth joining and Mentions keeps the replies to you in one place, so you can answer in your own voice. The <docs>Quickstart</docs> shows the steps, and the <pricing>plans</pricing> start free."
-      },
-      "more": {
-        "title": "More free X tools",
-        "body": "<roast>Twitter Roast</roast> reviews up to 40 recent public posts of an X account and rates the AI slop. Free, no sign-up."
-      }
     },
     "faq": {
       "heading": "X Circle <accent>FAQ</accent>",
@@ -4283,7 +4179,11 @@
       "items": [
         {
           "q": "What is X Circle?",
-          "a": "A free tool that draws the people an X account talks with most, from recent public replies, quotes, mentions and reposts, as one picture you can share."
+          "a": "A free X circle generator (Twitter interaction circle). It draws the people an X account talks with most, from recent public replies, quotes, mentions and reposts, as one picture you can share."
+        },
+        {
+          "q": "How do I make my X circle?",
+          "a": "Enter any public X handle or profile link and press Draw my circle. Then copy the picture, download it as a PNG, or post it on X with a link that opens the same circle."
         },
         {
           "q": "Is it the old Twitter Circle?",
@@ -4294,28 +4194,8 @@
           "a": "It is free and needs no login or sign-up. When the free public source is unavailable, a server fallback reads the posts instead, and that fallback has a daily limit per visitor."
         },
         {
-          "q": "Can I use another person's handle?",
-          "a": "Yes, any public X account. The circle shows that account's recent public conversations."
-        },
-        {
-          "q": "How are interactions weighted?",
-          "a": "Reply 3, quote 2.5, mention 1.5, repost 1. A weight halves every 30 days, and a two way conversation gets a boost: score = out + in + 2 × √(out × in). Up to 50 people make the circle."
-        },
-        {
-          "q": "Why is someone missing?",
-          "a": "Only recent public interactions in posts count, only the top 50 people make the circle, and the reading is bounded by provider limits. Someone you mostly like, DM or talked with long ago may not appear."
-        },
-        {
-          "q": "Do likes, follows or DMs count?",
-          "a": "No. Only replies, quotes, mentions and reposts in public posts count."
-        },
-        {
-          "q": "Why does it change between runs?",
-          "a": "New posts arrive, older interactions lose weight every day, and the public source can return a different set of recent posts, so the ranking can shift."
-        },
-        {
-          "q": "Can I share or download it?",
-          "a": "Yes. Copy the picture, download it as a PNG, or post it on X with a share link that opens the same circle."
+          "q": "How are people ranked, and why is someone missing?",
+          "a": "Reply 3, quote 2.5, mention 1.5, repost 1. A weight halves every 30 days, and a two way conversation gets a boost. The top 50 people make the circle. Likes, follows and DMs do not count, and only recent public posts are read."
         },
         {
           "q": "What is saved?",
@@ -4323,21 +4203,12 @@
         }
       ]
     },
-    "profilePreview": {
-      "label": "Profile preview before a circle",
-      "tag": "Profile preview",
-      "title": "Your profile will appear here.",
-      "body": "Enter your X handle above to see who you talk with most.",
-      "stepProfile": "Profile",
-      "stepPosts": "Posts",
-      "stepRoast": "Circle"
-    },
     "remarks": {
       "idle": "Drop your handle - let's meet your people! 👋",
       "reading": "Looking for your favourite people…",
       "done": "Here's your crew! 🧡 Tag them and say thanks.",
       "adding": "Almost there, adding the people who reply to you… ✨",
-      "saved": "@{handle}'s circle! Want yours? 👇",
+      "saved": "@{handle}'s circle! Want yours? 👆",
       "stopped": "Oops, the read stopped early. Hit Retry and I'll try again 👉"
     },
     "square": {

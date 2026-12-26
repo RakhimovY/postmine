@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { FeatureSections } from '@/components/landing/feature-sections';
 import { RoastFloatingActions } from './roast-floating-actions';
 import { RoastMascot } from './roast-mascot';
 import { RoastPhone } from './roast-phone';
@@ -206,11 +205,6 @@ export function RoastExperience({
       </section>
 
       {guide}
-
-      { }
-      <div className={sharedStyles.features}>
-        <FeatureSections density="compact" />
-      </div>
 
       <RoastGrowthBlock sectionRef={growthRef} />
     </main>

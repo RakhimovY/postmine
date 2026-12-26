@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
-import { FeatureSections } from '@/components/landing/feature-sections';
-import { RoastGrowthBlock, RoastHero } from '@/components/twitter-roast/roast-shared';
+import { RoastHero } from '@/components/twitter-roast/roast-shared';
 import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
 import roastSharedStyles from '@/components/twitter-roast/roast-shared.module.css';
@@ -16,14 +15,13 @@ import { layoutCircle } from '@/lib/x-circle/layout';
 import { circlePostText, postIntentUrl } from '@/lib/x-circle/post-text';
 import { CIRCLE_PNG_SIZE, renderCirclePng, type CircleBird } from '@/lib/x-circle/render-png';
 import type { SavedCircle } from '@/lib/x-circle/server/shares';
-import { X_CIRCLE_LOGIN_PATH } from '@/lib/x-circle/sign-in';
 import { CircleError, type CircleErrorCode, type Member, type Person } from '@/lib/x-circle/types';
 import { joinedLabelOf } from '@/lib/twitter-roast/api-client';
 import { copyShareResult, saveImageBlob, supportsImageClipboard } from '@/lib/twitter-roast/share-result';
 import type { RoastProfile } from '@/lib/twitter-roast/types';
 import { dismissToast, notify } from '@/lib/toast';
 import { LiveCircle } from './live-circle';
-import { trackXCircleCta, XCircleCta } from './x-circle-cta';
+import { XCircleCta } from './x-circle-cta';
 import { Button } from '@/components/ui/button';
 import styles from './x-circle.module.css';
 
@@ -101,12 +99,12 @@ const plainName = (value: string) => value.replace(/[<>\p{Cc}]/gu, '').slice(0, 
 export function XCircleExperience({
   idleProfile,
   saved = null,
-  guide,
+  faq,
 }: {
   idleProfile: RoastProfile;
   saved?: SavedCircle | null;
-   
-  guide?: ReactNode;
+  /** The short FAQ, under the CTA. */
+  faq: ReactNode;
 }) {
   const t = useTranslations('xCircle');
   const locale = useLocale();
@@ -436,7 +434,9 @@ export function XCircleExperience({
     }
   };
 
-  const actionState = actionable ? 'done' : running ? 'loading' : 'idle';
+  const idle = run.phase === 'idle';
+  // A read that stopped before the profile arrived still has the owner of its partial circle.
+  const cardOwner = owner ?? failed?.live?.owner ?? null;
   // Post on X links to the saved final circle: it waits until the build is final and saved.
   const postReady = done !== null && done.link !== undefined;
   const preparingLink = actionable !== null && !postReady && !failed;
@@ -446,7 +446,7 @@ export function XCircleExperience({
     <main className={roastSharedStyles.roastMain}>
       <RoastHero
         title={t.rich('hero.title', { em: (chunks) => <em>{chunks}</em> })}
-        lead="Enter an X handle. We read recent public posts and draw the people you talk with most. Free, no sign-up needed"
+        lead="See who you talk with most on X. Free, no sign-up."
         cta="Draw my circle"
         busy={run.phase === 'running'}
         disabledWhileBusy={false}
@@ -454,15 +454,17 @@ export function XCircleExperience({
         onSubmit={(handle, raw) => void start(handle, raw)}
       />
 
-      <section className={`${roastSharedStyles.stage} ${styles.stage}`} id="circle">
-        <article className={roastSharedStyles.inspector}>
-          <XProfileCard
-            profile={owner ? ownerProfile(owner) : null}
-            idleProfile={idleProfile}
-            loading={run.phase === 'running'}
-            variant="circle"
-          />
-        </article>
+      <section className={`${roastSharedStyles.stage} ${styles.stage}`} id="circle" data-idle={idle || undefined}>
+        {!idle && (
+          <article className={roastSharedStyles.inspector}>
+            <XProfileCard
+              profile={cardOwner ? ownerProfile(cardOwner) : null}
+              idleProfile={idleProfile}
+              loading={run.phase === 'running'}
+              variant="circle"
+            />
+          </article>
+        )}
         <aside className={`${roastSharedStyles.feedColumn} ${styles.squareColumn}`}>
           <div className={styles.sticky}>
             <div ref={squareRef} className={styles.square} data-loading={(running && !drawn) || undefined}>
@@ -490,8 +492,8 @@ export function XCircleExperience({
                 </p>
               )}
             </div>
-            {/* One compact share row right under the circle; until it can act it is a skeleton
-                of the same height (static in idle, pulsing while reading). */}
+            {/* One compact share row right under the circle; from the start of a run until it can
+                act it is a skeleton of the same height (pulsing while reading). */}
             {actionable ? (
               <div className={`${shareStyles.shareActions} ${styles.actions} pm-appear`} role="group" aria-label={t('actions.label')}>
                 {/* The shared Button owns the busy treatment (centred spinner, same geometry) through `loading`. */}
@@ -519,11 +521,11 @@ export function XCircleExperience({
                   </p>
                 )}
               </div>
-            ) : (
+            ) : !idle && (
               <div
                 className={`${shareStyles.shareActions} ${styles.actions} ${styles.actionsSkeleton}`}
                 data-testid="x-circle-actions-skeleton"
-                data-state={actionState}
+                data-state={running ? 'loading' : 'idle'}
                 aria-hidden="true"
               >
                 <i />
@@ -531,7 +533,6 @@ export function XCircleExperience({
                 <i />
               </div>
             )}
-            {done && <XCircleCta shared={viewingSaved} onDrawOwn={() => inputRef.current?.focus()} />}
           </div>
         </aside>
         <div className={styles.birdCell}>
@@ -544,13 +545,9 @@ export function XCircleExperience({
         </div>
       </section>
 
-      {guide}
+      <XCircleCta action={viewingSaved ? 'shared' : done ? 'finished' : 'bottom'} />
 
-      <div className={roastSharedStyles.features}>
-        <FeatureSections density="compact" />
-      </div>
-
-      <RoastGrowthBlock href={X_CIRCLE_LOGIN_PATH} onCtaClick={() => trackXCircleCta('bottom')} />
+      {faq}
     </main>
   );
 }

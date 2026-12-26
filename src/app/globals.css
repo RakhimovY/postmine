@@ -249,15 +249,10 @@
   /* SuperX-style centred Modal title (titleAlign="center"): 24px bold on a 32px line. */
   --type-modal-title: 700 24px/32px var(--font-title);
   /* Landing feature blocks, plan-card CTA and their spacing (UXR-12): the approved sizes; phone values are in the phone block. */
-  --type-feature-title: 510 clamp(32px, 3.5714vw, 48px)/1 var(--font-subtitle);
   --type-feature-copy: 400 clamp(18px, 1.7857vw, 24px)/1.33 var(--font-ui);
-  --track-feature-title: -0.022em;
-  --measure-feature-copy: 566px;
   --measure-wide: min(1344px, 100vw - 48px);
-  --space-feature: 128px;
   --space-feature-head: 80px;
   --space-feature-compact: 72px;
-  --space-feature-inset: 7%;
   --plan-cta-min-h: 36px;
   --space-section-pad: 136px;
    
@@ -384,9 +379,7 @@
     --type-outline: 600 13px/16px var(--font-ui);
     --type-field-phone: 16px;
     --type-emoji-glyph: 18px;
-    --type-feature-title: 510 32px/1 var(--font-subtitle);
     --type-feature-copy: 400 18px/1.33 var(--font-ui);
-    --space-feature: 80px;
     --space-feature-head: 48px;
     --space-feature-compact: 40px;
     --space-section-pad: 78px;
@@ -4019,13 +4012,6 @@ html[data-pm-intro='seen'] .pm-preloader:not(.is-route) { display: none; }
   .hero-url-go--shimmer,
   .hero-url-go--shimmer:not(.is-loading):not([aria-busy="true"]):not(:has(.link-pending-spin.is-on))::before { animation: none; }
 }
-/* Landing feature sections, Linear-style: wide stage, feature section padding, thin top rule, two-column header, illustration dissolving into the page. */
-.rbp-feature-sections {
-  /* Mask fade distances: the illustration's edge geometry, not type or spacing; the phone values are in the phone block below. */
-  --rbp-feature-fade-y: 300px;
-  --rbp-feature-fade-x: 240px;
-  --rbp-feature-fade-top: 120px;
-}
 .rbp-section-head { max-width: 760px; margin: 0 auto var(--rbp-section-content-gap); text-align: center; }
 .rbp-section-head h2 {
   max-width: 15ch;
@@ -4043,57 +4029,6 @@ html[data-pm-intro='seen'] .pm-preloader:not(.is-route) { display: none; }
   font-size: var(--rbp-section-lead-size);
   line-height: 1.6;
   text-wrap: balance;
-}
-.rbp-feature { border-top: 1px solid var(--border); padding-block: var(--space-feature); }
-.rbp-feature__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--rbp-section-content-gap);
-  align-items: start;
-  padding-inline: var(--space-feature-inset);
-  padding-bottom: var(--space-feature-head);
-}
-.rbp-feature__title {
-  margin: 0;
-  max-width: 18ch;
-  color: var(--text-strong);
-  font: var(--type-feature-title);
-  letter-spacing: var(--track-feature-title);
-  text-wrap: balance;
-}
-.rbp-feature__copy {
-  margin: 0;
-  max-width: var(--measure-feature-copy);
-  color: var(--muted);
-  font: var(--type-feature-copy);
-  text-wrap: pretty;
-}
-/* Optional CTA slot of a feature head (the extension item only): placement in the copy column, under the description. */
-.rbp-feature__cta { grid-column: 2; }
-/* The illustration sits below the header with a clear gap (no overlap); it dissolves on all four sides and has no frame. */
-.rbp-feature__media {
-  margin: 0;
-  -webkit-mask-image: linear-gradient(to top, transparent 0, var(--text) var(--rbp-feature-fade-y)), linear-gradient(to bottom, transparent 0, var(--text) var(--rbp-feature-fade-top)), linear-gradient(to left, transparent 0, var(--text) var(--rbp-feature-fade-x)), linear-gradient(to right, transparent 0, var(--text) var(--rbp-feature-fade-x));
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to top, transparent 0, var(--text) var(--rbp-feature-fade-y)), linear-gradient(to bottom, transparent 0, var(--text) var(--rbp-feature-fade-top)), linear-gradient(to left, transparent 0, var(--text) var(--rbp-feature-fade-x)), linear-gradient(to right, transparent 0, var(--text) var(--rbp-feature-fade-x));
-  mask-composite: intersect;
-}
-.rbp-feature__media img { display: block; width: 100%; height: auto; }
-.rbp-feature__media picture { display: block; }
-/* Theme-aware demonstration: the active theme shows its own file. */
-.rbp-feature__media .rbp-feature__shot-light { display: none; }
-html:has([data-app-scope][data-app-theme="light"]) .rbp-feature__media .rbp-feature__shot-dark { display: none; }
-html:has([data-app-scope][data-app-theme="light"]) .rbp-feature__media .rbp-feature__shot-light { display: block; }
-@media (prefers-color-scheme: light) {
-  html:has([data-app-scope][data-app-theme="system"]) .rbp-feature__media .rbp-feature__shot-dark { display: none; }
-  html:has([data-app-scope][data-app-theme="system"]) .rbp-feature__media .rbp-feature__shot-light { display: block; }
-}
-/* Compact feature sections (twitter-roast and x-circle pages): the spacing those pages shipped with. */
-.rbp-feature-sections.rbp-feature-sections--compact { padding-top: var(--space-feature-compact); }
-@media (max-width: 639px) {
-  .rbp-feature-sections { --rbp-feature-fade-y: 24px; --rbp-feature-fade-top: 16px; --rbp-feature-fade-x: 12px; }
-  .rbp-feature__head { grid-template-columns: minmax(0, 1fr); gap: var(--rbp-title-copy-gap); }
-  .rbp-feature__cta { grid-column: auto; }
 }
 /* Landing comparison section padding (was shared with the removed bento). */
 .lcmp { padding-block: var(--space-section-pad); }

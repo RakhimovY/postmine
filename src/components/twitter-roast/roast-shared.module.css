@@ -144,20 +144,6 @@
   min-width: 0;
 }
 
- 
-
-.features {
-  min-width: 0;
-}
-
-.features :global(.rbp-feature-bento) {
-  max-width: none;
-  padding: 72px 0 0;
-}
-
-
-
-
 .inspector {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -633,9 +619,6 @@
     }
   .roastForm .roastCta :global(.hero-url-pill.hero-url-pill) {
       --hero-pill-collapsed-width: 150px;
-    }
-  .features :global(.rbp-feature-bento) {
-      padding-top: 40px;
     }
   .stage {
       grid-template-columns: 1fr;

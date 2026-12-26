@@ -16,6 +16,11 @@
   contain: size;
 }
 
+/* Before a run there is no profile card: the bird takes the whole left column. */
+.stage[data-idle] > .birdCell {
+  grid-row: 1 / span 2;
+}
+
 .birdCell.birdCell > * {
   flex: 1;
   height: auto;
@@ -300,34 +305,13 @@
 
 
 
-.example {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-feature-compact);
-  align-items: start;
-  margin-top: var(--space-gap);
-}
-
-.exampleSquare {
-  max-width: 420px;
-}
-
-@media (max-width: 639px) {
-  .example {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-block);
-  }
-
-  .exampleSquare {
-    max-width: none;
-  }
-}
-
-/* The next step under the share row. */
+/* The page's one next step, under the stage. */
 .cta {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-field);
+  margin-top: var(--space-feature-compact);
   text-align: center;
 }
 
@@ -337,15 +321,14 @@
 }
 
 .cta > p {
-  /* With the column gap: 16px between the text and the first button. */
+  /* With the column gap: 16px between the text and the button. */
   margin: 0 0 var(--space-field);
   color: var(--muted);
   font: var(--type-body);
 }
 
 @media (max-width: 639px) {
-  .cta > a,
-  .cta > button {
+  .cta > a {
     min-height: var(--touch-target);
   }
 }

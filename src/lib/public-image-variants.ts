@@ -38,9 +38,7 @@ export const HERO_SHOT = {
   light: variant('landing/hero-home-desktop-light.png', '/landing/hero-home-desktop-light', HERO_WIDTHS, { width: 1600, height: 900 }),
 } as const;
 
-/** Feature screenshots; the slugs match `SHOT_SLUG` in feature-sections.tsx (the voice item has none). */
-export const FEATURE_SHOT_SLUGS = ['home', 'feeds', 'mentions', 'my-replies', 'queue', 'analytics', 'context', 'voice', 'products', 'extension'] as const;
-
+/** Feature screenshots of the landing features. */
 export function featureShot(slug: string, theme: 'dark' | 'light'): PublicImageVariant {
   return variant(`landing/features/${slug}-${theme}.png`, `/landing/features/${slug}-${theme}`, FEATURE_WIDTHS, { width: 1500, height: 750 });
 }
@@ -58,7 +56,8 @@ export const BRAND_MARK_SMALL = variant('brand/tunnel-light/mark-512.png', '/bra
 export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
   HERO_SHOT.dark,
   HERO_SHOT.light,
-  ...FEATURE_SHOT_SLUGS.flatMap((slug) => [featureShot(slug, 'dark'), featureShot(slug, 'light')]),
+  featureShot('extension', 'dark'),
+  featureShot('extension', 'light'),
   CANARY_MASCOT,
   CANARY_EDITOR,
   BRAND_MARK_SMALL,
