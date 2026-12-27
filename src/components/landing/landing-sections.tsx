@@ -1,14 +1,12 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { LandingCta } from './landing-cta';
-import { PixelReveal } from './pixel-reveal';
+import { renderCopyAccent } from './final-cta';
 import { useLandingCtaState } from './landing-cta-state';
 import { PlansScreen } from '@/components/billing/plans-screen';
 import { PublicContainer } from '@/components/ui/public-container';
 
-const renderCopyAccent = (chunks: ReactNode) => <span className="rbp-copy-accent">{chunks}</span>;
 
 
 /**
@@ -112,27 +110,5 @@ export function FaqRows({ items, reveal = true }: { items: Array<{ q: string; a:
         </div>
       ))}
     </div>
-  );
-}
-
-export function FinalCta({ title, sub }: { title?: string; sub?: string } = {}) {
-  const t = useTranslations('landing.finalCta');
-  return (
-    <section className="wrap lsec lsec-cta">
-      <div className="lcta-panel">
-        <div className="lcta-body">
-          <h2 className="lcta-title">
-            {title ?? t.rich('title', { accent: renderCopyAccent })}
-          </h2>
-          <p className="lcta-sub">
-            {sub ?? t.rich('sub', { accent: renderCopyAccent })}
-          </p>
-          <div className="lcta-form">
-            <LandingCta cta={t('cta')} />
-          </div>
-        </div>
-        <PixelReveal />
-      </div>
-    </section>
   );
 }

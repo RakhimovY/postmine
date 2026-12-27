@@ -24,18 +24,17 @@ export function brandedTitle(pageName: string): string {
 }
 
 /**
- * Shipped features named in SoftwareApplication.featureList, by landing.featureSections key.
- * An explicit allow-list: a new landing item (a coming-soon one included) never reaches
- * structured data until it is added here.
+ * Shipped features named in /llms.txt. An explicit allow-list: a coming-soon feature never
+ * appears until it is added here.
  */
-export const FEATURE_LIST_KEYS = ['composer', 'queue', 'feeds', 'mentions', 'myReplies', 'analytics'] as const;
-
-/** featureList from the landing feature titles (raw messages; `<accent>` tags stripped). */
-export function featureListFrom(
-  items: Record<(typeof FEATURE_LIST_KEYS)[number], { title: string }>,
-): string[] {
-  return FEATURE_LIST_KEYS.map((key) => items[key].title.replace(/<\/?accent>/g, ''));
-}
+export const FEATURE_LIST = [
+  'Write posts in your voice',
+  'Plan and schedule your posts',
+  'Find the conversations worth joining',
+  'Never miss a reply',
+  'See how your replies perform',
+  'Know what grows your account',
+] as const;
 
 /** A render-ready schema.org node (has `@context`). */
 type JsonLdObject = Record<string, unknown>;
@@ -116,7 +115,7 @@ export type SchemaOffer = {
  */
 export function softwareApplicationSchema(input: {
   offers: SchemaOffer[];
-  /** Shipped feature names, from featureListFrom(). */
+  /** Shipped feature names. */
   featureList: string[];
   /** Absolute URL of the representative English OG image. */
   image?: string;

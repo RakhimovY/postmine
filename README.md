@@ -42,7 +42,7 @@ pnpm install --frozen-lockfile && pnpm selfhost:setup && pnpm selfhost:compose b
 
 When `web` is healthy, open [localhost:3004](http://localhost:3004). The containers start without provider keys, and two things work right away:
 
-- The [X Circle example](http://localhost:3004/en/x-circle) shows invented accounts. Scroll to **Example circle**. It is read-only and saves no draft.
+- [X Circle](http://localhost:3004/en/x-circle) draws who a public X account talks with most. Your browser reads the public posts.
 - **Try without API keys** on the homepage opens [hosted PostMine](https://postmine.tech) in the same tab, in a separate workspace.
 
 If you give this to an AI agent, limit it to the install command. The agent should not open configuration files, ask for credentials, sign in or approve spending.

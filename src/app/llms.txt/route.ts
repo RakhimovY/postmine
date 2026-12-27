@@ -1,15 +1,13 @@
 
 
-import en from '@/messages/en.json';
 import { seoAlternates } from '@/lib/seo-alternates';
-import { PRODUCT_DESCRIPTION, featureListFrom } from '@/lib/seo-schema';
+import { FEATURE_LIST, PRODUCT_DESCRIPTION } from '@/lib/seo-schema';
 
 export const dynamic = 'force-static';
 
 const url = (route: string) => seoAlternates(route).canonical;
 
 function llmsText(): string {
-  const features = featureListFrom(en.landing.featureSections.items);
   return [
     '# PostMine',
     '',
@@ -29,7 +27,7 @@ function llmsText(): string {
     '',
     '## Shipped features',
     '',
-    ...features.map((feature) => `- ${feature}`),
+    ...FEATURE_LIST.map((feature) => `- ${feature}`),
     '',
   ].join('\n');
 }

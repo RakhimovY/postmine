@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { FeatureSections } from '@/components/landing/feature-sections';
 import { RoastFloatingActions } from './roast-floating-actions';
 import { RoastMascot } from './roast-mascot';
 import { RoastPhone } from './roast-phone';
@@ -10,7 +9,8 @@ import { RoastScore } from './roast-score';
 import { XProfileCard } from './x-profile-card';
 import { useReducedMotion } from './use-reduced-motion';
 import { returnsToInput, useRoastRun, type RoastRunSource } from './use-roast-run';
-import { RoastGrowthBlock, RoastHero } from './roast-shared';
+import { FinalCta } from '@/components/landing/final-cta';
+import { RoastHero } from './roast-shared';
 import { IDLE_REMARK } from '@/lib/twitter-roast/remarks';
 import { ROAST_RESULT_ATTR } from '@/lib/twitter-roast/share-result';
 import type { RoastProfile, RoastRefusal, RoastRunFailure } from '@/lib/twitter-roast/types';
@@ -68,7 +68,7 @@ export function RoastExperience({
   const scoreRef = useRef<HTMLDivElement | null>(null);
   const heroButtonRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const growthRef = useRef<HTMLElement | null>(null);
+  const growthRef = useRef<HTMLDivElement | null>(null);
    
   const busy = active || state.retrying;
   const prevPhaseRef = useRef(state.phase);
@@ -145,7 +145,7 @@ export function RoastExperience({
   }, [state.phase, state.draining, reducedMotion, followingRef]);
 
   return (
-    <main className={sharedStyles.roastMain}>
+    <main className={`${sharedStyles.roastMain} ${sharedStyles.page}`}>
       <RoastHero
         title={<>Roast my <em>Twitter</em></>}
         lead={t('hero.lead')}
@@ -207,12 +207,9 @@ export function RoastExperience({
 
       {guide}
 
-      { }
-      <div className={sharedStyles.features}>
-        <FeatureSections density="compact" />
+      <div ref={growthRef} className={sharedStyles.closing}>
+        <FinalCta />
       </div>
-
-      <RoastGrowthBlock sectionRef={growthRef} />
     </main>
   );
 }

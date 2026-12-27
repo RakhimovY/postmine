@@ -22,7 +22,7 @@ export function XProfileCard({
   loading?: boolean;
   variant?: 'audit' | 'circle';
 }) {
-  if (!profile && !loading) return <IdleProfilePreview namespace={variant === 'circle' ? 'xCircle.profilePreview' : 'postAudit.profilePreview'} />;
+  if (!profile && !loading) return <IdleProfilePreview />;
   const display: XCardProfile = profile ?? idleProfile;
   // X Circle hides what the source did not provide; the loading sample keeps full geometry.
   const sparse = variant === 'circle' && profile !== null;
@@ -127,8 +127,8 @@ export function XProfileCard({
 }
 
 /** The pre-run explainer (idle mock): what this card will show once a handle is entered. */
-function IdleProfilePreview({ namespace }: { namespace: 'postAudit.profilePreview' | 'xCircle.profilePreview' }) {
-  const t = useTranslations(namespace);
+function IdleProfilePreview() {
+  const t = useTranslations('postAudit.profilePreview');
   return (
     <div className={styles.idleProfile} role="group" aria-label={t('label')}>
       <div className={styles.idleCover} aria-hidden="true" />
