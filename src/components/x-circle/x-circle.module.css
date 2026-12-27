@@ -16,6 +16,33 @@
   contain: size;
 }
 
+/* Before a run there is no profile card: the bird takes the whole left column. */
+.stage[data-idle] > .birdCell {
+  grid-row: 1 / span 2;
+}
+
+/* Desktop idle: the bubble and a larger bird are one group in the centre of the tall card. */
+@media (min-width: 1024px) {
+  .stage[data-idle] > .birdCell > * {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-field);
+    padding: var(--space-gap);
+  }
+
+  .stage[data-idle] > .birdCell > * > [role='status'] {
+    position: static;
+    flex: none;
+    max-width: 100%;
+  }
+
+  .stage[data-idle] > .birdCell img {
+    height: 280px;
+    min-height: 0;
+    max-width: 100%;
+  }
+}
+
 .birdCell.birdCell > * {
   flex: 1;
   height: auto;
@@ -128,7 +155,7 @@
 }
 
 /* Below 1024px the circle column is too short to leave the bird card room beside the profile:
- * one column in DOM order (profile, circle + share row, bird), like the Jev mobile stage. */
+ * one column, the circle + share row first, then the profile and the bird. */
 @media (max-width: 1023px) {
   .stage.stage {
     grid-template-columns: 1fr;
@@ -138,6 +165,10 @@
   .stage.stage.stage > * {
     grid-column: auto;
     grid-row: auto;
+  }
+
+  .stage > .squareColumn {
+    order: -1;
   }
 
   .stage > .birdCell {
@@ -300,52 +331,20 @@
 
 
 
-.example {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-feature-compact);
-  align-items: start;
-  margin-top: var(--space-gap);
+/* This page only: the FAQ and the footer follow at the same distance as the CTA follows the stage. */
+.page.page {
+  padding-bottom: 0;
 }
 
-.exampleSquare {
-  max-width: 420px;
+.page > :global(.lsec-cta) {
+  max-width: none;
+  padding: var(--space-feature-compact) 0 0;
 }
 
-@media (max-width: 639px) {
-  .example {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-block);
-  }
-
-  .exampleSquare {
-    max-width: none;
-  }
+.page > :global(.lsec-faq) {
+  padding-block: var(--space-feature-compact) 0;
 }
 
-/* The next step under the share row. */
-.cta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-field);
-  text-align: center;
-}
-
-.cta > h2 {
-  margin: 0;
-  font: var(--type-card);
-}
-
-.cta > p {
-  /* With the column gap: 16px between the text and the first button. */
-  margin: 0 0 var(--space-field);
-  color: var(--muted);
-  font: var(--type-body);
-}
-
-@media (max-width: 639px) {
-  .cta > a,
-  .cta > button {
-    min-height: var(--touch-target);
-  }
+.page + :global(.footer) {
+  margin-top: var(--space-feature-compact);
 }

@@ -12,8 +12,4 @@
   .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td) { padding-block: var(--space-gap); }
   .main :global(.lfq-grid) { gap: var(--space-block); }
   .main :global(.lfq-q) { padding-block: var(--space-panel-x); }
-  .main :global(.lcta-panel) { padding: var(--space-gap); }
-  .main :global(.lcta-body) { padding: var(--space-block) var(--space-gap) var(--space-gap); }
-  .main :global(.lcta-sub) { margin-block-end: var(--space-block); }
-  .main :global(.lcta-form .hero-url-form) { margin-block-start: 0; }
 }

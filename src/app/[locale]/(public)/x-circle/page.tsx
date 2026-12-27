@@ -2,13 +2,12 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PublicFrame } from '@/components/public/public-frame';
-import { ProductHuntBadge } from '@/components/landing/product-hunt-badge';
+import { FaqAccordion } from '@/components/landing/landing-sections';
 import { AuditNavProvider } from '@/components/twitter-roast/audit-nav';
 import { BreadcrumbJsonLd } from '@/components/seo/breadcrumb-json-ld';
 import { JsonLd } from '@/components/seo/json-ld';
 import { XCircleExperience } from '@/components/x-circle/x-circle-experience';
-import { XCircleLandingContent } from '@/components/x-circle/x-circle-landing-content';
-import { xCircleFaqItems } from '@/components/x-circle/x-circle-faq';
+import { X_CIRCLE_FAQ_NAMESPACE, xCircleFaqItems } from '@/components/x-circle/x-circle-faq';
 import { DEMO_SAMPLE_PROFILE } from '@/lib/twitter-roast/fixtures';
 import { savedCircleFromParam } from '@/lib/x-circle/server/shares';
 import { ogLocale, seoAlternates } from '@/lib/seo-alternates';
@@ -72,7 +71,6 @@ export default async function XCirclePage({ params, searchParams }: Props) {
   const saved = await savedCircle(c);
   const t = await getTranslations({ locale, namespace: 'xCircle.seo' });
 
-   
   // plus the FAQPage built from the SAME items the visible FAQ renders.
   const schema = jsonLdGraph(
     webApplicationSchema({ name: t('appName'), route: '/x-circle', description: t('description') }),
@@ -83,8 +81,12 @@ export default async function XCirclePage({ params, searchParams }: Props) {
     <AuditNavProvider href={`/${locale}/twitter-roast`} circleHref={`/${locale}/x-circle`}>
       <JsonLd schema={schema} />
       <BreadcrumbJsonLd locale={locale} page="xCircle" />
-      <PublicFrame label="X Circle" home={`/${locale}`} bottom={<ProductHuntBadge />}>
-        <XCircleExperience idleProfile={DEMO_SAMPLE_PROFILE} saved={saved} guide={<XCircleLandingContent />} />
+      <PublicFrame label="X Circle" home={`/${locale}`}>
+        <XCircleExperience
+          idleProfile={DEMO_SAMPLE_PROFILE}
+          saved={saved}
+          faq={<FaqAccordion namespace={X_CIRCLE_FAQ_NAMESPACE} id="faq" width="flush" />}
+        />
       </PublicFrame>
     </AuditNavProvider>
   );

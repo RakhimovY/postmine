@@ -15,11 +15,16 @@ export function LandingCta({
   cta,
   align = 'start',
   shimmer = false,
+  href,
+  onClick,
 }: {
   cta?: string;
   align?: 'start' | 'center';
   /** Hero-only perimeter shimmer; the final CTA stays visually quiet. */
   shimmer?: boolean;
+  /** A sign-in link other than the plain login page, locale included. */
+  href?: string;
+  onClick?: () => void;
 }) {
   const t = useTranslations('landing.hero');
   const landingCtaState = useLandingCtaState();
@@ -33,18 +38,27 @@ export function LandingCta({
     );
   }
 
-  // The i18n router prefixes the locale itself; keep this path locale-less.
+  const className = `btn btn-primary hero-url-go${shimmer ? ' hero-url-go--shimmer' : ''}`;
+  const label = (
+    <>
+      {cta ?? t('cta')}
+      <IconArrowR size={16} />
+    </>
+  );
   return (
     <div className={`hero-url-form is-cta is-${align}`}>
       <div className="hero-url-pill is-collapsed">
-        <Link
-          className={`btn btn-primary hero-url-go${shimmer ? ' hero-url-go--shimmer' : ''}`}
-          href="/login"
-        >
-          {cta ?? t('cta')}
-          <IconArrowR size={16} />
-          <LinkPendingSpinner />
-        </Link>
+        {href ? (
+          <a className={className} href={href} onClick={onClick}>
+            {label}
+          </a>
+        ) : (
+          // The i18n router prefixes the locale itself; keep this path locale-less.
+          <Link className={className} href="/login">
+            {label}
+            <LinkPendingSpinner />
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -7,7 +7,8 @@ import { LandingHero } from './landing-hero';
 import { ProductHuntBadge } from './product-hunt-badge';
 import { FeaturesBento } from './feature-variants/feature-variants';
 import { CompetitorCompare } from './competitor-compare';
-import { Pricing, Faq, FinalCta } from './landing-sections';
+import { Pricing, Faq } from './landing-sections';
+import { FinalCta } from './final-cta';
 import s from './landing-page.module.css';
 
 
