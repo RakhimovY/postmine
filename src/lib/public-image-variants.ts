@@ -142,6 +142,9 @@ const productPage = (theme: 'light' | 'dark') => variant(`landing/product-page-$
 /** The landing's own first screen (its left 800px at a 1200px window), small, as the product's page in the flow block: one capture per theme. */
 export const PRODUCT_PAGE = { light: productPage('light'), dark: productPage('dark') } as const;
 
+/** A frame of the tour film: the poster of the video card on phones. */
+export const TOUR_POSTER = variant('landing/tour/poster.png', '/landing/tour/poster', [640, 1280], { width: 1920, height: 1080 });
+
 /** The mark of buildwithyerke.com (its apple-touch-icon) for the footer link. */
 export const FOUNDER_SITE_MARK = variant('brand/links/buildwithyerke.png', '/brand/links/buildwithyerke', [64], { width: 180, height: 180 }, ['webp']);
 
@@ -156,6 +159,7 @@ export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
   BRAND_MARK_SMALL,
   ...Object.values(FACES),
   ...Object.values(PRODUCT_PAGE),
+  TOUR_POSTER,
   FOUNDER_SITE_MARK,
 ];
 
