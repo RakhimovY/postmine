@@ -2724,8 +2724,7 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 .lfq-head { position: sticky; top: 110px; }
 .lfq-heading { font-size: var(--rbp-section-title-size); line-height: 1.08; letter-spacing: -0.035em; margin: 0 0 var(--rbp-title-copy-gap); text-wrap: balance; }
 .lfq-sub { color: var(--muted); font-size: var(--rbp-section-lead-size); line-height: 1.6; max-width: 380px; }
-/* The vertical padding only widens what a thumb can hit: an inline link takes no extra room. */
-.lfq-mail { padding-block: 11px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.lfq-mail { color: inherit; }
 .lfq-mail:hover { color: var(--accent); }
 .lfq-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 .lfq-item { border-bottom: 1px solid var(--border); }

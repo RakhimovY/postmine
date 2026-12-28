@@ -40,8 +40,12 @@
 /* No in-between weight: the questions use the page's medium. A one-line question stands level with its dot and its plus. */
 .main :global(.lfq-qt) { font-weight: 500; }
 .main :global(.lfq-q) { align-items: center; }
+/* "Write to us" is underlined here; the vertical padding only widens what a thumb can hit, an inline link takes no extra room. */
+.main :global(.lfq-mail) { padding-block: 11px; text-decoration: underline; text-underline-offset: 3px; }
 /* A plan's feature never leaves one word alone on a line. */
 .main :global(#pricing) [class*="__featureText"] { text-wrap: balance; }
+/* A credits label stands centred under its dot: the stop is zero wide, so the label takes its own width and half of it is the shift. */
+.main :global(#pricing [data-slider]) > :last-child > span > span { width: max-content; }
 
 @media (max-width: 639px) {
   .main h2:not(:global([id^="plans-"])) { font-size: 2.25rem; }
