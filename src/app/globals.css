@@ -3638,6 +3638,8 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   .lcmp-mobile-one .lcmp-feature { font-size: 12px; }
   .lcmp-mobile-one .lcmp-note { font-size: 11px; }
 }
+/* The line that picks one plan is the landing's, on a phone: everywhere else the four cards stand side by side. */
+.rbp-plan-switch.seg-toggle { display: none; }
 /* A phone: the competitor is picked in one line that stays under the header, and every feature is a line with its two answers under it. */
 @media (max-width: 639px) {
   .lcmp { display: flex; flex-direction: column; }

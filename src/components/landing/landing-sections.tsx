@@ -8,7 +8,6 @@ import { PlansScreen } from '@/components/billing/plans-screen';
 import { PublicContainer } from '@/components/ui/public-container';
 import { SegmentedToggle } from '@/components/ui/segmented-toggle';
 import { CONTACT_EMAIL } from '@/lib/config';
-import styles from './landing-page.module.css';
 
 
 
@@ -36,7 +35,7 @@ export function Pricing() {
         })}
       </h2>
       <SegmentedToggle<PlanFamily>
-        className={styles.plans}
+        className="rbp-plan-switch"
         ariaLabel={t('sectionLabel')}
         options={[
           { value: 'free', label: names('free.name') },
