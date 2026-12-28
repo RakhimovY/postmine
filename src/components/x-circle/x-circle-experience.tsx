@@ -112,8 +112,9 @@ export function XCircleExperience({
   const [initialSaved] = useState(() => (saved ? savedDrawn(saved) : null));
   const [run, setRun] = useState<Run>(() => (saved && initialSaved ? { phase: 'done', drawn: initialSaved, picture: null, savedId: saved.id, link: saved.id } : { phase: 'idle' }));
   const [sharing, setSharing] = useState<'copy' | 'download' | 'post' | null>(null);
-  // Intent URL offered as a visible link when the browser blocked the Post on X tab.
-  const [postLink, setPostLink] = useState<string | null>(null);
+  // The visible "Open X to post" link under the share row: the intent URL of a Post on X whose tab
+  // the browser blocked, or 'ready' after Download / Copy (that URL is built at render).
+  const [postLink, setPostLink] = useState<{ blocked: string } | 'ready' | null>(null);
   const currentRef = useRef<AbortController | null>(null);
   // Blob URLs of on-page pictures; released when replaced by a newer circle or on unmount
   // (not in a render effect, whose StrictMode replay would revoke the URL the <img> still shows).
@@ -246,6 +247,7 @@ export function XCircleExperience({
     savesRef.current.set(key, saving);
     void saving.then((id) => {
       if (id === null) savesRef.current.delete(key);
+      setRun((current) => (current.phase === 'done' && current.drawn === drawn ? { ...current, link: id } : current));
     });
     return saving;
   };
@@ -300,9 +302,7 @@ export function XCircleExperience({
       setRun({ phase: 'done', drawn, picture, savedId: null, link: undefined });
       finished();
       // The one save of this build, from its final picture; Post on X waits for it.
-      void saveLink(drawn).then((link) => {
-        setRun((current) => (current.phase === 'done' && current.drawn === drawn ? { ...current, link } : current));
-      });
+      void saveLink(drawn);
     } catch (error) {
       if (currentRef.current !== controller) return;
       currentRef.current = null;
@@ -337,6 +337,17 @@ export function XCircleExperience({
           ? t('remarks.done')
           : t('remarks.idle');
 
+  /** The X Circle link a post carries, with this circle's `?c=` id when it has one. */
+  const shareLink = (id: string | null | undefined, content?: 'download') => {
+    const url = new URL(`${BASE}/${locale}/x-circle`);
+    if (id) url.searchParams.set('c', id);
+    url.searchParams.set('utm_source', 'x');
+    url.searchParams.set('utm_medium', 'social');
+    url.searchParams.set('utm_campaign', 'x_circle_share');
+    if (content) url.searchParams.set('utm_content', content);
+    return url.href;
+  };
+
   const trackShared = (action: 'copy' | 'download' | 'post') => track('circle_shared', { feature: 'x_circle', action });
 
   /** Puts the PNG on the clipboard and reports the outcome, unless a new submit superseded it. */
@@ -345,6 +356,7 @@ export function XCircleExperience({
       const outcome = await copyShareResult(() => blob);
       if (outcome === 'image') trackShared('copy');
       if (runIdRef.current !== runId) return;
+      if (outcome === 'image') setPostLink('ready');
       notify(outcome === 'image'
         ? { type: 'success', id: SHARE_TOAST_ID, title: t('actions.copied') }
         : { type: 'info', id: SHARE_TOAST_ID, title: t('actions.copyUnsupported'), description: t('actions.copyUnsupportedBody') });
@@ -386,12 +398,7 @@ export function XCircleExperience({
       tab?.close();
       return;
     }
-    const url = new URL(`${BASE}/${locale}/x-circle`);
-    if (id) url.searchParams.set('c', id);
-    url.searchParams.set('utm_source', 'x');
-    url.searchParams.set('utm_medium', 'social');
-    url.searchParams.set('utm_campaign', 'x_circle_share');
-    const link = url.href;
+    const link = shareLink(id);
     const intent = postIntentUrl(circlePostText(shown.members, { link, sharer }));
     if (id === null) {
       notify({ type: 'error', id: SHARE_TOAST_ID, title: t('actions.linkFailed'), description: t(tab ? 'actions.linkFailedBody' : 'actions.linkFailedOpenXBody') });
@@ -402,7 +409,7 @@ export function XCircleExperience({
       tab.opener = null;
       tab.location.href = intent;
     } else {
-      setPostLink(intent);
+      setPostLink({ blocked: intent });
     }
     trackShared('post');
   };
@@ -418,7 +425,10 @@ export function XCircleExperience({
         try {
           saveImageBlob(await blob, `x-circle-${shown.owner.handle}.png`);
           trackShared('download');
-          if (runIdRef.current === runId) notify({ type: 'success', id: SHARE_TOAST_ID, title: t('actions.saved') });
+          if (runIdRef.current === runId) {
+            setPostLink('ready');
+            notify({ type: 'success', id: SHARE_TOAST_ID, title: t('actions.saved') });
+          }
         } catch {
           if (runIdRef.current === runId) notify({ type: 'error', id: SHARE_TOAST_ID, title: t('actions.downloadFailed') });
         }
@@ -443,6 +453,7 @@ export function XCircleExperience({
   const postReady = done !== null && done.link !== undefined;
   const preparingLink = actionable !== null && !postReady && !failed;
   const imageAlt = owner ? t('square.imageAlt', { handle: owner.handle }) : '';
+  const offered = postLink === 'ready';
 
   return (
     <main className={`${roastSharedStyles.roastMain} ${styles.page}`}>
@@ -513,9 +524,14 @@ export function XCircleExperience({
                 </Button>
                 {postLink && (
                   <p className={styles.postLink} role="status">
-                    <span>{t('actions.copiedOpenX')}</span>
+                    <span>{t(offered ? 'actions.postReady' : 'actions.copiedOpenX')}</span>
                     <Button asChild variant="primary" size="L" className={shareStyles.shareButtonPrimary}>
-                      <a href={postLink} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={postLink === 'ready' ? postIntentUrl(`My X circle. Who's in yours?\n${shareLink(done?.link, 'download')}`) : postLink.blocked}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={offered ? () => trackShared('post') : undefined}
+                      >
                         <IconXLogo size={13} />
                         <span>{t('actions.openX')}</span>
                       </a>
