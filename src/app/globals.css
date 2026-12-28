@@ -2301,10 +2301,9 @@ section.land { padding: 84px 0; border-top: 1px solid var(--border); }
 .footer-col a:hover { color: var(--accent); }
 .ft-addr { color: var(--muted-2); font-size: 12.5px; line-height: 1.55; }
 .social-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.social-row a { min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.social-row a { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
 .social-row a:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
- 
-.social-row a.social-site { width: auto; padding: 0 var(--space-gap); font: var(--type-caption); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.social-row img { border-radius: 50%; }
 /* giant outlined wordmark (decorative; fades toward the baseline) */
 .ft-word { padding-top: 84px; user-select: none; pointer-events: none; }
 .ft-word span {

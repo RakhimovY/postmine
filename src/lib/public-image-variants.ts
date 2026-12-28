@@ -131,6 +131,16 @@ export const CTA_TUNNEL = variant('landing/cta-tunnel.png', '/landing/cta-tunnel
  */
 export const BRAND_MARK_SMALL = variant('brand/tunnel-light/mark-512.png', '/brand/tunnel-light/mark', [128], { width: 512, height: 512 }, ['webp']);
 
+const face = (name: string) => variant(`landing/people/${name}.png`, `/landing/people/${name}`, [96], { width: 96, height: 96 }, ['webp']);
+/** Faces of the demo data, shown at or below 48 CSS px. */
+export const FACES = { yerke: face('yerke'), marta: face('marta'), samir: face('samir'), aiko: face('aiko'), tom: face('tom'), lena: face('lena') } as const;
+
+/** PostMine's own share picture, small, as its page in the flow block. */
+export const PRODUCT_PAGE = variant('og-postmine.jpg', '/landing/product-page', [640], { width: 1200, height: 630 }, ['webp']);
+
+/** The mark of buildwithyerke.com (its apple-touch-icon) for the footer link. */
+export const FOUNDER_SITE_MARK = variant('brand/links/buildwithyerke.png', '/brand/links/buildwithyerke', [64], { width: 180, height: 180 }, ['webp']);
+
 export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
   ...(Object.keys(APP_SCREENS) as AppScreen[]).flatMap((name) => (name.startsWith('x-') ? ['dark' as const] : ['light' as const, 'dark' as const])
     .map((theme) => screenVariant(name, theme))),
@@ -139,6 +149,9 @@ export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
   CANARY_MASCOT,
   CTA_TUNNEL,
   BRAND_MARK_SMALL,
+  ...Object.values(FACES),
+  PRODUCT_PAGE,
+  FOUNDER_SITE_MARK,
 ];
 
 export function variantPath(v: PublicImageVariant, width: number, format: ImageFormat): string {

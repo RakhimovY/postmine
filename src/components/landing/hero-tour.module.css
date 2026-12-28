@@ -59,7 +59,10 @@
   .wide { display: none; }
   .phone { display: flex; }
   .stage { padding: 44px 16px 14px; }
-  .controls { gap: 6px; padding-inline: 8px; }
-  .tab { height: var(--touch-target); min-width: var(--touch-target); padding: 0 11px; }
-  .tabs { gap: 0; padding: 3px; }
+  /* The open tab is as wide as its name; the other four share what is left. */
+  .controls { gap: 6px; padding-inline: 4px; }
+  .tabs { flex: 0 1 330px; gap: 0; padding: 3px; }
+  .tab { flex: 1 1 0; height: var(--touch-target); min-width: 36px; padding: 0; }
+  .tab[aria-pressed="true"] { flex: none; padding: 0 12px; }
+  .tab[aria-pressed="true"] .name { margin-inline-start: 6px; }
 }

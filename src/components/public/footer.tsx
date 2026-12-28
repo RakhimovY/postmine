@@ -18,9 +18,12 @@
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Logo } from '@/components/brand/logo';
-import { IconGithub } from '@/components/app/icons';
+import { IconGithub, IconLinkedin, IconReddit, IconX } from '@/components/app/icons';
+import { FOUNDER_SITE_MARK, variantSrc } from '@/lib/public-image-variants';
 import { SELF_HOST_URL, SOCIALS } from './socials';
 import { useAuditNavHref, useCircleNavHref } from '@/components/twitter-roast/audit-nav';
+
+const SOCIAL_MARKS = { github: IconGithub, x: IconX, linkedin: IconLinkedin, reddit: IconReddit };
 
 
 
@@ -58,31 +61,24 @@ export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNo
             </a>
             <p className="ft-tagline">{t('tagline')}</p>
             <div className="social-row">
-              {SOCIALS.map((s) => (
-                <a
-                  key={s.id}
-                  className="social-site"
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  title={s.label}
-                >
-                  {s.id === 'github' && <IconGithub size={14} />}
-                  {s.label}
-                </a>
-              ))}
+              {SOCIALS.map((s) => {
+                const Mark = SOCIAL_MARKS[s.id];
+                return (
+                  <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}>
+                    <Mark size={18} />
+                  </a>
+                );
+              })}
               {/* Founder site: plain dofollow backlink at the end of the social row, same target/rel
                   as the social links. Never add nofollow, ugc or sponsored here (backlink intent). */}
               <a
-                className="social-site"
                 href="https://buildwithyerke.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t('founderSite')}
                 title={t('founderSite')}
               >
-                {t('founderSite')}
+                <img src={variantSrc(FOUNDER_SITE_MARK, 'webp')} width={20} height={20} alt="" loading="lazy" decoding="async" />
               </a>
             </div>
           </div>

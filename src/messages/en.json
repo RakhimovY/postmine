@@ -368,16 +368,35 @@
         },
         "writes": {
           "name": "Writes",
-          "text": "drafts in your voice"
+          "text": "in your voice"
         },
         "plans": {
           "name": "Plans",
-          "text": "queue and calendar"
+          "text": "your week"
         },
         "measures": {
           "name": "Measures",
-          "text": "impressions and followers"
+          "text": "your growth"
         }
+      },
+      "scenes": {
+        "post": "PostMine is open source now. You can self-host it for free.",
+        "topic": "Build in public",
+        "people": "Founders",
+        "found": "Asked six users why they left.",
+        "reply": "Did any of them say which step lost them?",
+        "draft": "Talking is faster than typing. Start the post as a voice note.",
+        "actions": {
+          "draft": "Draft",
+          "schedule": "Schedule",
+          "post": "Post"
+        },
+        "days": [
+          "Tue 29",
+          "Wed 30",
+          "Thu 31"
+        ],
+        "up": "+10"
       },
       "outputs": {
         "feeds": "Feeds",

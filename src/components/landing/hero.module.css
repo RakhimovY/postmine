@@ -130,7 +130,8 @@
   .copy { padding: 92px 22px 40px; }
   .actions { flex-direction: column; align-items: stretch; }
   .actions :global(.hero-url-form), .actions :global(.hero-url-form .hero-url-pill.is-collapsed) { width: 100%; }
-  .actions :global(.hero-url-go), .actions :global(.hero-url-busy-icon) { width: 100%; justify-content: space-between; }
+  .actions :global(.hero-url-form .hero-url-pill.is-collapsed .hero-url-go), .actions :global(.hero-url-go), .actions :global(.hero-url-busy-icon) { width: 100%; padding-inline: 56px; justify-content: center; }
+  .actions :global(.hero-url-plus) { position: absolute; right: 8px; }
   .bird { width: calc(var(--size) * 0.62); }
   .bird:nth-child(1) { top: 1%; left: 0; }
   .bird:nth-child(2) { top: 1%; left: 44%; width: 54px; }

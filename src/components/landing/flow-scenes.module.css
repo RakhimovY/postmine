@@ -1,0 +1,121 @@
+/* The panel inside a flow card. The tint is the formula of the product's metric cards. */
+.scene { position: relative; flex: 1; min-height: 0; padding: 12px; border-radius: 12px; background: var(--tinted, transparent); color: var(--text); font: 400 var(--scene-type, 12px)/1.35 var(--font-ui); overflow: hidden; }
+.scene[data-tint], .scene [data-tint] { --tinted: color-mix(in srgb, var(--tint) 14%, var(--surface)); }
+.scene[data-tint="blue"], .scene [data-tint="blue"] { --tint: var(--info); }
+.scene[data-tint="pink"], .scene [data-tint="pink"] { --tint: var(--c-instagram); }
+.scene[data-tint="green"], .scene [data-tint="green"] { --tint: var(--accent); }
+.scene[data-tint="orange"], .scene [data-tint="orange"] { --tint: var(--accent-3); }
+.scene p { margin: 0; }
+.scene b { font-weight: 600; }
+.scene :is(svg, img) { flex: none; }
+.face { display: block; border-radius: 50%; object-fit: cover; }
+
+/* Your past posts: a stack, the newest in front. */
+.posts { display: grid; align-items: end; }
+.posts > * { grid-area: 1 / 1; }
+.posts > i { align-self: stretch; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transform-origin: 50% 100%; opacity: 0.75; }
+.posts > i:nth-of-type(1) { rotate: -5deg; translate: -3px -2px; }
+.posts > i:nth-of-type(2) { rotate: 4deg; translate: 3px -1px; }
+.post { position: relative; display: grid; gap: 5px; padding: 9px 10px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 18px -12px var(--land-shadow); }
+.author { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.author svg { color: #1D9BF0; }
+.author b { margin-inline-start: 2px; }
+.author span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.counts { display: flex; justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; }
+.counts span { display: inline-flex; align-items: center; gap: 4px; }
+.counts span:nth-child(2) { color: var(--c-instagram); }
+.counts span:nth-child(3) { color: var(--info); }
+
+/* Your voice notes: the recording pill of the composer and the words as they are heard. */
+.voice { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.capsule { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: 0 8px 18px -12px var(--land-shadow); }
+.capsule > span { display: flex; flex: 1; align-items: center; justify-content: space-between; height: 22px; min-width: 0; mask-image: linear-gradient(to right, transparent, #000 30%); }
+.capsule i { width: 2px; border-radius: 2px; background: var(--text); }
+.capsule b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.capsule em { width: var(--stop-square); height: var(--stop-square); border-radius: var(--stop-square-radius); background: var(--error); }
+.voice > p { text-align: center; text-wrap: balance; }
+
+/* Topics and people: faces from a feed, and the feed names. */
+.topics { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding-inline: 6px; }
+.topics > div { display: flex; }
+.topics > div > span { border-radius: 50%; box-shadow: 0 0 0 3px var(--tinted); }
+.topics > div > span + span { margin-inline-start: -8px; }
+.topics > p { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.topics > p span { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: var(--r-pill); background: var(--surface); color: var(--accent); font-weight: 500; white-space: nowrap; }
+.topics > p span + span { color: var(--info); }
+
+/* Your product: its address and its page, read from top to bottom. */
+.product { display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 0; }
+.product > p { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 6px; border-radius: var(--r-pill); background: var(--surface); font-weight: 500; }
+.product > p img { border-radius: 50%; }
+.product > p svg { margin-inline-start: auto; color: var(--accent-3); }
+.product > div { position: relative; flex: 1; min-height: 0; border-radius: 10px 10px 0 0; overflow: hidden; }
+.product > div img { display: block; width: 100%; height: 130%; object-fit: cover; }
+
+/* Finds: a post and the reply to it. */
+.finds { display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+.finds p { display: flex; align-items: flex-end; gap: 6px; }
+.finds p + p { justify-content: flex-end; }
+.finds span { padding: 6px 10px; border-radius: 12px 12px 12px 3px; background: var(--surface); line-height: 1.25; }
+.finds p + p span { border-radius: 12px 12px 3px; background: var(--accent-solid); color: var(--on-accent-solid); }
+
+/* Writes: a draft that types itself, and the three ways out of it. */
+.writes { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.writes p { padding: 7px 10px; border-radius: 10px; background: var(--surface); }
+.writes p span { position: relative; }
+.writes div { display: flex; justify-content: flex-end; gap: 5px; }
+.writes div b { padding: 4px 10px; border-radius: var(--r-pill); background: var(--accent-solid); color: #fff; font-weight: 500; }
+.writes div b:nth-child(1) { background: #C2410C; }
+.writes div b:nth-child(2) { background: var(--split-blue); }
+
+/* Plans: the slots of the queue. */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 9px 10px; }
+.plans > div { display: grid; grid-template-rows: auto 1fr 1fr; gap: 5px; text-align: center; font-variant-numeric: tabular-nums; }
+.plans b { font-weight: 500; }
+.plans p { display: grid; place-items: center; min-height: 26px; border: 1px dashed color-mix(in srgb, var(--info) 40%, transparent); border-radius: 8px; color: var(--muted); }
+.plans p span { display: flex; align-items: center; justify-content: center; gap: 4px; place-self: stretch; margin: -1px; border-radius: 8px; background: var(--split-blue); color: #fff; font-weight: 500; }
+
+/* Measures: the metric cards of Analytics. */
+.measures { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px; padding: 0; border-radius: 0; }
+.measures > div { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 9px 10px; border-radius: 12px; background: var(--tinted); overflow: hidden; }
+.measures > div > svg:first-child { color: var(--tint); }
+.measures b { position: relative; margin-block: auto 0; font-size: 17px; line-height: 1; }
+.measures > :first-child b { margin-block: 10px auto; }
+.measures small { position: absolute; top: 9px; right: 8px; color: var(--muted); font-size: inherit; line-height: 16px; }
+.measures [data-tint="green"] small { color: var(--tint); }
+.measures > div > svg:last-child:not(:first-child) { position: absolute; inset: auto 0 0; width: 100%; height: 44%; }
+.measures path { fill: color-mix(in srgb, var(--tint) 16%, transparent); }
+.measures path + path { fill: none; stroke: var(--tint); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .posts > i { animation: fan 5s ease-in-out infinite alternate; }
+  .capsule i { animation: wave 700ms ease-in-out calc(var(--i) * -190ms) infinite alternate; }
+  .voice > p span { animation: heard 7s linear calc(var(--i) * 260ms) infinite backwards; }
+  .topics > div > span { animation: pick 6s var(--land-ease) calc(var(--i) * 1.2s) infinite; }
+  .product > div img { animation: read 9s ease-in-out infinite alternate; }
+  .finds p + p { animation: reply 8s var(--land-ease) infinite; }
+  .writes p { animation: clear 9s linear infinite; }
+  .writes p span { animation: type 9s linear calc(var(--i) * 170ms) infinite backwards; }
+  .writes p span::after { position: absolute; right: 0; bottom: 1px; width: 1.5px; height: 1.1em; background: var(--accent-3); content: ''; opacity: 0; animation: caret 9s linear calc(var(--i) * 170ms) infinite; }
+  .plans [data-landing] { animation: land 7s var(--land-ease) infinite; }
+  .measures path + path { animation: draw 8s ease-out infinite; }
+}
+@keyframes fan { from { transform: none; } to { transform: scale(1.02) translateY(-2px); opacity: 1; } }
+@keyframes wave { from { transform: none; } to { transform: scaleY(0.35); } }
+@keyframes heard { 0%, 2% { opacity: 0.25; } 6%, 56% { opacity: 1; } 60%, 100% { opacity: 0.25; } }
+@keyframes pick { 0%, 20%, 100% { transform: none; z-index: 0; } 5%, 14% { transform: translateY(-4px) scale(1.08); z-index: 1; } }
+@keyframes read { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(-23%); } }
+@keyframes reply { 0%, 12% { opacity: 0; transform: translateY(8px) scale(0.96); } 22%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes type { 0% { opacity: 0; } 0.5%, 77% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes clear { 0%, 73% { color: var(--text); } 76%, 99.9% { color: transparent; } }
+@keyframes caret { 0%, 1.9% { opacity: 1; } 1.95%, 100% { opacity: 0; } }
+@keyframes land { 0%, 14% { opacity: 0; transform: translateY(-22px) rotate(-5deg); } 26%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes draw { 0%, 6% { stroke-dashoffset: 1; } 32%, 100% { stroke-dashoffset: 0; } }
+
+/* Two input cards in a row on a phone: about 170px each. */
+@media (max-width: 599px) {
+  .author span, .product > p svg, .capsule i:nth-child(even) { display: none; }
+  .posts { padding: 12px 10px; }
+  .capsule { padding-inline: 12px; }
+  .topics .face { width: 34px; height: 34px; }
+}
