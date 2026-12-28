@@ -17,6 +17,7 @@ import { buildFreshnessGate as realBuildFreshnessGate } from '@/lib/services/fre
 import { firecrawlScraper } from '@/lib/services/firecrawl';
 import {
   ScrapeFailed,
+  readFailure,
   scrapeWithChain,
   type FreshnessGate,
   type Scraper,
@@ -130,8 +131,9 @@ export async function scrapeProjectSite(
     subpageUrls.map(async (subUrl) => {
       try {
         return await scrapeWithChain(subUrl, deps.scrapers, spend);
-      } catch {
+      } catch (error) {
         // Best-effort: a failed subpage does not fail the parse.
+        logWarn('parse', 'subpage_failed', { host: new URL(url).hostname, ...readFailure(error) });
         return null;
       }
     }),

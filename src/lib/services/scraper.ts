@@ -128,6 +128,13 @@ export class ScrapeFailed extends Error {
 
 
 
+/** Provider and HTTP status or reason of a failed page read; never the message, which can name the page. */
+export function readFailure(error: unknown): Record<string, unknown> {
+  if (!(error instanceof ScrapeFailed)) return { error: error instanceof Error ? error.name : 'unknown' };
+  const [{ scraper, reason, error: detail }] = error.attempts;
+  return { error: error.name, provider: scraper, reason, status: /\((\d{3})\)/.exec(detail)?.[1] };
+}
+
 export async function scrapeWithChain(
   url: string,
   scrapers: Scraper[],

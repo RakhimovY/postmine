@@ -40,7 +40,6 @@ async function scrapeFirecrawl(url: string, attribution: SpendAttribution, mainP
         formats: mainPage ? ['markdown', 'links'] : ['markdown'],
         proxy: 'auto',
         onlyMainContent: !mainPage,
-         
         maxAge: 0,
       }),
       signal: AbortSignal.timeout(SCRAPE_TIMEOUT_MS),

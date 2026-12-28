@@ -10,7 +10,7 @@ import { MAX_PROJECT_PARSE_INPUT_CHARS, scrapeProjectSite } from '@/lib/projects
 import { createAdminSupabase } from '@/lib/services/supabase';
 import { keywordsSchema } from '@/lib/feeds/store';
 import { firecrawlMainPageScraper, firecrawlScraper } from '@/lib/services/firecrawl';
-import { ScrapeFailed, scrapeWithChain, type ScrapeResult } from '@/lib/services/scraper';
+import { readFailure, scrapeWithChain, type ScrapeResult } from '@/lib/services/scraper';
 import type { SpendAttribution } from '@/lib/spend/features';
 import { TEXT_LIMITS, UPDATES_CHAR_LIMIT } from './shared';
 import { recordProductMission } from './mission';
@@ -75,13 +75,6 @@ function buildUpdatesPrompt(url: string, content: string): string {
     '--- PAGES ---',
     content,
   ].join('\n');
-}
-
-/** Provider and HTTP status or reason of a failed page read; never the message, which can name the page. */
-function readFailure(error: unknown): Record<string, unknown> {
-  if (!(error instanceof ScrapeFailed)) return { error: error instanceof Error ? error.name : 'unknown' };
-  const [{ scraper, reason, error: detail }] = error.attempts;
-  return { error: error.name, provider: scraper, reason, status: /\((\d{3})\)/.exec(detail)?.[1] };
 }
 
 function readMainPage(url: string, spend: SpendAttribution): Promise<ScrapeResult> {
@@ -154,13 +147,14 @@ export async function readProductSite(target: ReadTarget): Promise<void> {
       spend,
       prompt: buildPrompt(target.url, `${site.content}${updatesPage.section}`),
     });
+    const updates = formatUpdates(object.updates);
     await saveFields(target.productId, {
       name: object.name.slice(0, 80) || target.host,
       subtitle: object.subtitle.slice(0, 140),
       description: object.description.slice(0, TEXT_LIMITS.description),
       audience: object.audience.slice(0, TEXT_LIMITS.audience),
       problem: object.problem.slice(0, TEXT_LIMITS.problem),
-      updates: formatUpdates(object.updates),
+      ...(updates ? { updates } : {}),
       feed_keywords: parseFeedKeywords(object.feed_keywords),
       read_status: 'ready',
       read_at: new Date().toISOString(),
