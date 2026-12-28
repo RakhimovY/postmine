@@ -185,7 +185,7 @@ def face(n, x, y, r):
 
 # The same people circle the opening line and the final mark.
 def orbit(t, close=0, end=False):
-    swing = (.095*t + .72*land(t, -.06, .95)) if not end else -.56*land(t, -.1, 1.4)
+    swing = (.095*t + .72*land(t, -.06, .95)) if not end else -.80*land(t, -.1, 1.4)
     rx, ry = 768, 360
     c.save()
     c.translate(960, 540)
@@ -222,13 +222,13 @@ def opening(t):
     a = ease(t, .78, 1.23)
     camera(960, 540, 1+.046*t, y=540-1100*ease(t, 1.86, 2.26))
     orbit(t, a)
+    if a < .18:
+        brand(960, 376, 57)
     c.save()
     c.translate(0, -215*a)
-    if a < .18:
-        brand(960, 365, 57)
     fade = 1-ease(t, .87, 1)
-    line('Grow', 966, 635, 234, GREEN, 'italic', align=1, alpha=fade)
-    line('on X.', 1014, 635, 206, align=0, alpha=fade)
+    line('Grow', 966, 611, 210, GREEN, 'italic', align=1, alpha=fade)
+    line('on X.', 1014, 611, 184, align=0, alpha=fade)
     c.restore()
     if t > 1:
         q = land(t, 1.00, 1.36)
@@ -339,7 +339,7 @@ def speak(t):
     camera(645+36*b, 242, 3.87+b*1.47, 960+185*b, 732+560*(1-a)-158*b, .06-.09*b, -2+2*b)
     window(lerp(455, 0, b), lerp(218, 0, b), lerp(385, 840, b), lerp(48, 460, b), 18)
     ui('v4-composer-empty')
-    pointer(t, [(8.91, 734, 275, 0), (9.72, 699, 259, 0), (10.48, 681, 242, 1)], .61)
+    pointer(t, [(8.91, 734, 275, 0), (9.72, 699, 244, 0), (10.48, 681, 242, 1)], .61)
     c.restore()
 
 
@@ -430,20 +430,24 @@ def extension(t):
     panel = ease(t, 20.34, 20.92)
     action = ease(t, 21.41, 22.05)
     b = ease(t, 22.04, 22.58)
-    line('All inside X,', 1110, 194+80*(1-a), 112, PAPER, 650, 1, a)
-    line('too.', 1141, 194+80*(1-a), 136, MINT, 'italic', 0, a)
+    title = a*(1-min(1, 4*action))
+    baseline = 194+80*(1-a)-150*action
+    line('All inside X,', 1110, baseline, 112, PAPER, 650, 1, title)
+    line('too.', 1141, baseline, 136, MINT, 'italic', 0, title)
     # Establish X, push along its toolbar to the extension, then follow
     # the cursor left into Samir's reply composer.
-    camera(562+414*panel-482*action+96*b, 244-86*panel+86*action-40*b,
-           1.47+.08*a+.94*panel-.274*action+.47*b,
+    focus = panel-action
+    wide = 1.47+.08*a+.666*action+.47*b
+    # Interpolate distance to keep the panel top below the caption during the push.
+    camera(562+552*focus-68*action+96*b, 244-36*focus-40*b, 1/lerp(1/wide, 1/3.74, focus),
            960+980*(1-a), 667-127*action, .16-.195*a+.052*b, 4.5*(1-a)-.6*action+.74*b)
-    window(0, 0, 1320, 800, 21)
+    window(908*focus, 105*focus, 1320-908*focus, 800-594*focus, 21)
     if t < 22:
         ui('v4-x-side-panel')
     else:
         ui('v4-x-post' if t < 22.53 else 'v4-x-thinking' if t < 23 else 'v4-x-reply-ready')
     if 20.88 <= t < 23.77:
-        pointer(t, [(20.88, 1212, 293, 0), (21.36, 1169, 286, 0), (22, 351, 254, 1),
+        pointer(t, [(20.88, 1212, 268, 0), (21.36, 1169, 268, 0), (22, 351, 254, 1),
                     (22.53, 735, 335, 1), (23.20, 614, 296, 0), (23.85, 913, 510, 0)], .78+.09*action)
     c.restore()
 
@@ -470,24 +474,31 @@ def analytics(t):
     top = ease(t, 27.18, 27.74)
     pan = ease(t, 27.98, 28.59)
     press = ease(t, 28.88, 29.33)
+    if t >= 28.95:
+        # Crop the empty space below the post and between the two ends of
+        # its header. Both crops come from the same expanded Top Post capture.
+        camera(234, 120, 3.49+.61*press, 960, 514+26*press, -.025-.009*press, -.2)
+        window(24, 64, 420, 112, 16)
+        ui('v4-analytics-top')
+        c.clipRect(rect(270, 64, 174, 50))
+        ui('v4-analytics-top', -372)
+        c.restore()
+        return
     z = 1.80+.12*grow+1.95*top-.38*pan-1.22*press
     camera(420-157*top+158*pan-1*press, 204+80*top-91*press, z, 960, 653+1020*(1-enter)-139*top+15*press,
            -.09+.11*enter+.045*top-.09*pan-.009*press, -3.4+3.5*enter+1.7*top-2*pan)
     window(0, 0, 840, 400)
-    if t < 28.95:
-        ui('v4-analytics' if grow == 1 else 'v4-count'+str(int(15*grow)))
-        if grow < 1:
-            # Extend the original panel background and grid until the curve arrives.
-            pic = shot('v4-analytics')
-            x = 74+720*grow
-            c.drawImageRect(pic, rect(71*3, 135*3, 3, 59*3), rect(x, 135, 797-x, 59), linear)
-            for y in [140, 157, 174, 191]:
-                c.drawImageRect(pic, rect(95*3, y*3, 2, 1), rect(x, y, 797-x, .74), linear)
-        if t >= 26.66:
-            pointer(t, [(26.66, 739, 185, 0), (27.41, 180, 309, 0), (28.04, 375, 340, 0),
-                        (28.95, 353, 319, 1)], .86)
-    else:
-        ui('v4-analytics-top')
+    ui('v4-analytics' if grow == 1 else 'v4-count'+str(int(15*grow)))
+    if grow < 1:
+        # Extend the original panel background and grid until the curve arrives.
+        pic = shot('v4-analytics')
+        x = 74+720*grow
+        c.drawImageRect(pic, rect(71*3, 135*3, 3, 59*3), rect(x, 135, 797-x, 59), linear)
+        for y in [140, 157, 174, 191]:
+            c.drawImageRect(pic, rect(95*3, y*3, 2, 1), rect(x, y, 797-x, .74), linear)
+    if t >= 26.66:
+        pointer(t, [(26.66, 739, 185, 0), (27.41, 180, 309, 0), (28.04, 375, 340, 0),
+                    (28.95, 353, 319, 1)], .86)
     c.restore()
 
 
@@ -542,8 +553,12 @@ def scene(t):
         conversation(t)
     elif t >= 32.61:
         ending(t)
-    if 2.16 <= t < 8.91 or 17.7 <= t < 24.26 or 27.47 <= t < 29.29 or 30.13 <= t < 32.61:
-        example(118 if 20 <= t < 22 else 964)
+    if 6.52 <= t < 8.91 or 17.7 <= t < 22:
+        example(118)
+    elif 22 <= t < 24.26:
+        example(996)
+    elif 2.16 <= t < 6.52 or 27.47 <= t < 32.61:
+        example()
 
 
 # A short shutter during fast camera moves. Keep hard cuts, type and stills sharp.
