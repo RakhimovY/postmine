@@ -421,7 +421,7 @@
           "steps": [
             "Pick topics or people",
             "Reply in your voice",
-            "See what your replies earned"
+            "See what replies earned"
           ]
         },
         "studio": {
@@ -449,7 +449,7 @@
           "title": "See what grows your account",
           "text": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts.",
           "steps": [
-            "Followers and impressions by day",
+            "Followers and impressions",
             "Your best posts",
             "Posting calendar"
           ]
@@ -460,7 +460,7 @@
           "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box.",
           "steps": [
             "Open the side panel",
-            "Generate a reply in X's own box",
+            "Generate in X's reply box",
             "You press Post"
           ],
           "cta": "Add to Chrome"

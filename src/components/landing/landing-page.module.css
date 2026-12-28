@@ -37,8 +37,11 @@
 .main :global(#pricing .btn-plan:not(.btn-plan-quiet)):hover { background: color-mix(in srgb, var(--land-pill) 88%, var(--land-on-pill)); border-color: transparent; color: var(--land-on-pill); }
 /* The plan switch is the phone's: wider screens show the four cards side by side. */
 .plans:global(.seg-toggle) { display: none; }
-/* No in-between weight: the questions use the page's medium. */
+/* No in-between weight: the questions use the page's medium. A one-line question stands level with its dot and its plus. */
 .main :global(.lfq-qt) { font-weight: 500; }
+.main :global(.lfq-q) { align-items: center; }
+/* A plan's feature never leaves one word alone on a line. */
+.main :global(#pricing) [class*="__featureText"] { text-wrap: balance; }
 
 @media (max-width: 639px) {
   .main h2:not(:global([id^="plans-"])) { font-size: 2.25rem; }

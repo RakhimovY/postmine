@@ -177,7 +177,7 @@ export function Deck() {
       <div className={s.pin} ref={pin} onFocus={reveal}>
         {CARDS.map((card, i) => <DeckCard key={card.key} card={card} front={front === null || front === i} />)}
       </div>
-      {/* On a phone the cards carry no button of their own: one "start" closes the five. */}
+      {/* Stacked (below 1000px) the cards carry no button of their own: one "start" closes the five. */}
       <div className={`${s.start} ${cta.cta}`}><LandingCta cta={t('start')} plus /></div>
     </section>
   );

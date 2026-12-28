@@ -59,8 +59,9 @@
   .step i, .step svg:last-of-type, .seeIt, .side canvas { display: none; }
   .step:not([aria-pressed="true"]) span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
   .screen { position: relative; order: 4; isolation: isolate; flex: none; margin: 16px 0 0; padding: 32px 10px; border-radius: 18px; background: var(--land-night); overflow: hidden; }
-  .action { order: 5; min-height: var(--touch-target); margin-top: 16px; background: var(--land-pill); color: var(--land-on-pill); }
-  .action:hover { color: var(--land-on-pill); }
+  /* No button under each card: one "start" closes the five. */
+  .action { display: none; }
+  .start { display: flex; justify-content: center; margin-top: 24px; }
   .window { height: auto; aspect-ratio: 360 / 530; }
   .desk { display: none; }
   .phone { display: flex; }
@@ -70,7 +71,7 @@
   .screen { padding: 20px; }
   .window { max-width: 660px; margin-inline: auto; aspect-ratio: 900 / 562; }
   .desk { display: flex; }
-  .phone, .now, .next, .start { display: none; }
+  .phone, .now, .next { display: none; }
 }
 /* A phone: each card is a chapter in the colour of its product area. Three bars play its steps, the open one is named on its own line, and the screen runs out of the card's lower edge. */
 @media (max-width: 599px) {
@@ -86,7 +87,6 @@
   .text { color: var(--land-ink-2); }
   .card[data-key="x"] :is(.name, .text) { color: var(--land-on-night-3); }
   .card[data-key="x"] :is(.heading, .now) { color: var(--land-on-night); }
-  .action { display: none; }
   .steps { order: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
   .step { min-width: 0; padding: 0; border: 0; border-radius: 0; }
   .step, .step[aria-pressed="true"] { background: none; }
@@ -103,7 +103,6 @@
   /* X's reply box is a whole sheet, so its window is whole too. */
   .card[data-key="x"] .window { --screen-radius: 16px; }
   .next { position: absolute; inset: 0; z-index: 1; display: block; border: 0; background: none; }
-  .start { display: block; margin-top: 24px; }
 }
 @media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
   .now span { animation: now 360ms var(--land-ease) backwards; }
