@@ -11,7 +11,6 @@ import {
 import { collectOnPageAndGeo } from '@/lib/services/site-audit';
 import { scrapeWithChain } from '@/lib/services/scraper';
 import { tavilyScraper } from '@/lib/services/tavily';
-import { jinaScraper } from '@/lib/services/jina';
 import { firecrawlScraper } from '@/lib/services/firecrawl';
 import { createAdminSupabase } from '@/lib/services/supabase';
 import { withLock, LockBusyError } from '@/lib/services/upstash';
@@ -36,7 +35,7 @@ import type {
   TechnicalBlock,
 } from './audit-types';
 
-const SCRAPERS = [tavilyScraper, jinaScraper, firecrawlScraper];
+const SCRAPERS = [tavilyScraper, firecrawlScraper];
 
 /** A done audit is reused (not re-run) for this long. */
 export const AUDIT_FRESH_MS = 24 * 60 * 60 * 1000;

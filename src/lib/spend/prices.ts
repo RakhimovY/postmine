@@ -1,7 +1,7 @@
 
 
 
-export type SpendProvider = 'openai' | 'google' | 'twitterapi' | 'official' | 'typesafe' | 'resend' | 'exa' | 'serper' | 'tavily' | 'jina' | 'firecrawl' | 'soniox';
+export type SpendProvider = 'openai' | 'google' | 'twitterapi' | 'official' | 'typesafe' | 'resend' | 'exa' | 'serper' | 'tavily' | 'firecrawl' | 'soniox';
 
 export type UnitKind =
   | 'input_token'
@@ -91,7 +91,6 @@ export const PRICE_TABLE: readonly PriceEntry[] = [
    
   // token-priced (about 5k tokens per page at its published per-token rate); Firecrawl scrape = 1 credit at the
   // Hobby plan price ($19 / 5,000 credits). Re-read the pricing pages before any billing use.
-  { provider: 'jina', operation: 'reader', unit: 'request', usd: 0.0001, effectiveFrom: BASE_FROM, ref: { url: 'https://jina.ai/reader/', readDate: '2026-11-03' } },
   { provider: 'firecrawl', operation: 'scrape', unit: 'request', usd: 0.0038, effectiveFrom: BASE_FROM, ref: { url: 'https://www.firecrawl.dev/pricing', readDate: '2026-11-03' } },
 ];
 
