@@ -6,12 +6,13 @@ import { useLive } from './use-live';
 import s from './hero.module.css';
 
 const BIRDS = [
-  { art: HERO_BIRDS.glide, style: { '--size': '136px', '--top': '9%', '--left': '-4%', '--turn': '-6deg', '--flip': -1, '--delay': '0s' } },
-  { art: HERO_BIRDS.rise, style: { '--size': '112px', '--top': '56%', '--left': '76%', '--turn': '4deg', '--delay': '-2s' } },
-  { art: HERO_BIRDS.soar, style: { '--size': '96px', '--top': '14%', '--left': '72%', '--turn': '-24deg', '--delay': '-3.4s' } },
+  { art: HERO_BIRDS.glide, style: { '--size': '136px', '--top': '2%', '--left': '-2%', '--turn': '-6deg', '--flip': -1, '--delay': '0s' } },
+  { art: HERO_BIRDS.rise, style: { '--size': '112px', '--top': '76%', '--left': '78%', '--turn': '4deg', '--delay': '-2s' } },
+  { art: HERO_BIRDS.soar, style: { '--size': '96px', '--top': '4%', '--left': '72%', '--turn': '-24deg', '--delay': '-3.4s' } },
 ] as const;
 const REACH = 240;
-const FLIGHT_EVERY = 6500;
+const FIRST_FLIGHT = 1500;
+const FLIGHT_EVERY = 4000;
 
 /** Paper birds around the headline: they lean away from the pointer, and now and then one dives into the button. */
 export function HeroBirds({ area, target }: { area: RefObject<HTMLElement | null>; target: RefObject<HTMLElement | null> }) {
@@ -59,9 +60,11 @@ export function HeroBirds({ area, target }: { area: RefObject<HTMLElement | null
         bird.animate([{ opacity: 0, transform: 'translateY(-40px) scale(0.7)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
       };
     };
+    const first = window.setTimeout(fly, FIRST_FLIGHT);
     const timer = window.setInterval(fly, FLIGHT_EVERY);
     return () => {
       field.removeEventListener('pointermove', lean);
+      window.clearTimeout(first);
       window.clearInterval(timer);
       flight?.cancel();
     };

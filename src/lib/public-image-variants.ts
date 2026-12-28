@@ -49,21 +49,20 @@ export const HERO_BIRDS = {
   soar: bird('soar', 886, 493),
 } as const;
 
-/** Real captures of the app with demo data (light, dark, and 360px `-phone` ones), by name: CSS width and height at desktop size. X itself is captured dark only. */
+/** Real captures of the app with demo data, by name: CSS width and height. `-phone` is the 360px app, `-wide` the 430px one in the hero. X is captured dark only. */
 export const APP_SCREENS = {
-  'app-home': [1440, 900],
-  'feeds-list': [840, 800],
-  'feeds-menu': [840, 800],
+  'feeds-list': [840, 740],
+  'feeds-menu': [840, 740],
+  'feeds-composer-open': [840, 800],
   'feeds-generate-open': [840, 800],
   'feeds-thinking': [840, 800],
   'feeds-reply-ready': [840, 800],
-  'mentions-list': [840, 800],
-  'mentions-reply-ready': [840, 800],
   'my-replies': [840, 800],
   'composer-empty': [840, 460],
-  'composer-recording': [840, 460],
+  'composer-recording-1': [840, 460],
+  'composer-recording-2': [840, 460],
+  'composer-recording-3': [840, 460],
   'composer-result': [840, 460],
-  'composer-scheduled': [840, 460],
   'studio-review': [840, 740],
   'studio-review-scheduled': [840, 740],
   'studio-writers': [840, 740],
@@ -72,19 +71,52 @@ export const APP_SCREENS = {
   'analytics-calendar': [840, 420],
   'x-side-panel': [1320, 800],
   'x-post': [1320, 800],
-  'x-generate-open': [1320, 800],
   'x-thinking': [1320, 800],
   'x-reply-ready': [1320, 800],
+  'app-home': [1440, 900],
+  'feeds-list-phone': [360, 780],
+  'feeds-menu-phone': [360, 780],
+  'feeds-composer-open-phone': [360, 780],
+  'feeds-generate-open-phone': [360, 780],
+  'feeds-thinking-phone': [360, 780],
+  'feeds-reply-ready-phone': [360, 780],
+  'mentions-list-phone': [360, 780],
+  'mentions-reply-ready-phone': [360, 780],
+  'my-replies-phone': [360, 890],
+  'composer-empty-phone': [360, 780],
+  'composer-recording-1-phone': [360, 650],
+  'composer-recording-2-phone': [360, 650],
+  'composer-recording-3-phone': [360, 650],
+  'composer-result-phone': [360, 780],
+  'studio-review-phone': [360, 780],
+  'studio-review-scheduled-phone': [360, 780],
+  'studio-writers-phone': [360, 780],
+  'queue-list-phone': [360, 680],
+  'analytics-page-phone': [360, 700],
+  'analytics-calendar-phone': [360, 420],
+  'x-side-panel-phone': [360, 780],
+  'x-post-phone': [360, 780],
+  'x-thinking-phone': [360, 780],
+  'x-reply-ready-phone': [360, 780],
+  'feeds-list-wide': [430, 494],
+  'feeds-composer-open-wide': [430, 625],
+  'feeds-generate-open-wide': [430, 625],
+  'feeds-reply-ready-wide': [430, 625],
+  'mentions-list-wide': [430, 435],
+  'composer-recording-1-wide': [430, 650],
+  'composer-recording-2-wide': [430, 650],
+  'composer-recording-3-wide': [430, 650],
+  'composer-result-wide': [430, 650],
+  'studio-review-wide': [430, 780],
+  'analytics-page-wide': [430, 364],
 } as const;
 export type AppScreen = keyof typeof APP_SCREENS;
-export const PHONE_SCREEN_WIDTH = 360;
-const PHONE_SCREEN_HEIGHT: Partial<Record<AppScreen, number>> = { 'my-replies': 890, 'queue-list': 680, 'analytics-page': 700, 'analytics-calendar': 420 };
-const SCREEN_FILE_WIDTH: Record<number, number> = { 840: 1680, 1320: 2200, 1440: 1840 };
+const SCREEN_FILE_WIDTH = { 360: 900, 430: 1290, 840: 1680, 1320: 2200, 1440: 1840 } as const;
 
-export function screenVariant(name: AppScreen, theme: 'light' | 'dark', phone: boolean): PublicImageVariant {
-  const base = `${name}${phone ? '-phone' : ''}-${name.startsWith('x-') ? 'dark' : theme}`;
-  const [width, height] = phone ? [PHONE_SCREEN_WIDTH, PHONE_SCREEN_HEIGHT[name] ?? 780] : APP_SCREENS[name];
-  return variant(`landing/screens/${base}.png`, `/landing/screens/${base}`, [phone ? 900 : SCREEN_FILE_WIDTH[width]], { width, height });
+export function screenVariant(name: AppScreen, theme: 'light' | 'dark'): PublicImageVariant {
+  const base = `${name}-${name.startsWith('x-') ? 'dark' : theme}`;
+  const [width, height] = APP_SCREENS[name];
+  return variant(`landing/screens/${base}.png`, `/landing/screens/${base}`, [SCREEN_FILE_WIDTH[width]], { width, height });
 }
 
 /** The Roast mascot (Twitter Roast and X Circle share the canary). */
@@ -101,7 +133,7 @@ export const BRAND_MARK_SMALL = variant('brand/tunnel-light/mark-512.png', '/bra
 
 export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
   ...(Object.keys(APP_SCREENS) as AppScreen[]).flatMap((name) => (name.startsWith('x-') ? ['dark' as const] : ['light' as const, 'dark' as const])
-    .flatMap((theme) => [screenVariant(name, theme, false), screenVariant(name, theme, true)])),
+    .map((theme) => screenVariant(name, theme))),
   ...Object.values(DECK_ART),
   ...Object.values(HERO_BIRDS),
   CANARY_MASCOT,

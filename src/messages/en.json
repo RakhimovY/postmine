@@ -310,19 +310,21 @@
     },
     "hero": {
       "title": "Grow your <accent>audience</accent> on X",
-      "caption": "<strong>Open source, free to self-host.</strong> Find posts worth replying to, write in your own voice, schedule them and see what works.",
+      "caption": "<strong>Open source, free to self-host.</strong> Find posts worth replying to, write with AI in your own voice, schedule your posts and see what works.",
       "terms": "Free plan, no card. Paid plans from $29 a month.",
       "urlAria": "Your project URL",
       "cta": "Get started for free",
       "connectX": "Connect X",
       "tryHosted": "Try without API keys",
-      "cloudCta": "Start with Cloud",
+      "cloudCta": "Start free",
       "selfHost": "Self-host for free"
     },
     "tour": {
       "label": "Product tour",
       "pause": "Pause the tour",
       "play": "Play the tour",
+      "speaking": "Speaking Russian",
+      "example": "example",
       "spoken": "Сегодня мы открыли код PostMine. Его можно бесплатно поставить себе."
     },
     "video": {
@@ -335,7 +337,7 @@
       "items": {
         "daily": {
           "name": "Daily posts",
-          "text": "Four post drafts in your voice are waiting every day. They cost no credits."
+          "text": "Open PostMine to four new drafts in your voice, every day. They cost no credits."
         },
         "feeds": {
           "name": "Feeds",
@@ -352,7 +354,7 @@
       }
     },
     "flow": {
-      "title": "You bring the ideas. PostMine does the routine.",
+      "title": "<line>You bring the ideas.</line> <line>PostMine does the routine.</line>",
       "inputs": {
         "posts": "Your past posts",
         "voice": "Your voice notes",
@@ -382,11 +384,11 @@
         "composer": "Composer",
         "studio": "Post Studio",
         "analytics": "Analytics",
-        "agents": "Claude and other AI agents"
+        "agents": "Claude and AI agents"
       },
       "agents": {
         "ask": "Turn my notes from today into a post and save it as a draft.",
-        "done": "Saved to your drafts. You decide when it goes out."
+        "done": "Saved to your drafts."
       }
     },
     "deck": {
@@ -396,7 +398,7 @@
         "feeds": {
           "name": "Feeds and mentions",
           "title": "Join the right conversations",
-          "text": "Build feeds from keyword topics or the people you pick, with fresh posts from the last 24 hours. Replies and mentions of your account sit in one feed, and you answer in place.",
+          "text": "Build feeds from keyword topics or the people you pick. Replies and mentions of your account sit in one feed, and you answer in place.",
           "steps": [
             "Pick topics or people",
             "Reply in your voice",
@@ -405,8 +407,8 @@
         },
         "studio": {
           "name": "Post Studio",
-          "title": "Wake up to ready drafts",
-          "text": "Writers draft batches of posts in your voice on a schedule, and four Daily posts arrive each day at no credit cost. Everything lands in To review, and nothing publishes without you.",
+          "title": "Fresh drafts every day",
+          "text": "Set up AI writers by topic and schedule. Their drafts wait for your review next to the four Daily posts.",
           "steps": [
             "Four Daily posts",
             "Your own writers",
@@ -416,7 +418,7 @@
         "voice": {
           "name": "Just say it",
           "title": "Talk, and it becomes a post",
-          "text": "Press the mic and talk for up to five minutes, in any language. Turn on Auto-translate for English, or Improve for clean grammar.",
+          "text": "Turn on Auto-translate for English, or Improve for clean grammar.",
           "steps": [
             "Press the mic",
             "Improve or translate",
@@ -428,7 +430,7 @@
           "title": "See what grows your account",
           "text": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts.",
           "steps": [
-            "Followers and views by day",
+            "Followers and impressions by day",
             "Your best posts",
             "Posting calendar"
           ]
@@ -436,7 +438,7 @@
         "x": {
           "name": "PostMine on X",
           "title": "Work right inside X",
-          "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box, and PostMine never presses Post for you.",
+          "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box.",
           "steps": [
             "Open the side panel",
             "Generate a reply in X's own box",
@@ -444,8 +446,7 @@
           ],
           "cta": "Add to Chrome"
         }
-      },
-      "spoken": "Сегодня мы открыли код PostMine. Его можно бесплатно поставить себе."
+      }
     },
     "features": {
       "items": {
@@ -643,57 +644,6 @@
         }
       ]
     },
-    "founderAnswers": {
-      "items": [
-        {
-          "id": "easy",
-          "question": "<accent>Is it hard to set up?</accent>",
-          "body": "Sign in with X, pick the posts you would be proud to have written, and tell PostMine about yourself. <accent>Start with an idea</accent> or a post you admire for inspiration.",
-          "visualAlt": "The real PostMine onboarding profile step: a drafted About me description you can edit"
-        },
-        {
-          "id": "audience",
-          "question": "Does posting feel like a <accent>second job?</accent>",
-          "body": "Bring an idea, a lesson or a saved post. Turn it into <accent>a draft in your voice</accent>, refine it in the composer, and publish or schedule it when you are ready.",
-          "visualAlt": "A looping demo: one line typed becomes a finished draft with next-step chips"
-        },
-        {
-          "id": "voice",
-          "question": "Will the posts <accent>sound like AI?</accent>",
-          "body": "Start from <accent>your experience, your own posts or saved inspiration</accent>. Ask for the tone you want and refine the draft in the composer. <accent>You review every word before publishing</accent>.",
-          "visualAlt": "A looping demo: a generic draft rewritten in the writer's own words"
-        }
-      ],
-      "demoCta": "Start free",
-      "demos": {
-        "chat": {
-          "prompt": "turn my lesson about consistency into a post",
-          "thinking": "Writing from your Context",
-          "author": "Yerkebulan R.",
-          "handle": "@postmine",
-          "meta": "updated just now",
-          "line1": "I used to wait for a good idea before writing. Now I write down one thing I learned each day.",
-          "line2": "A week of small notes beats an hour staring at a blank page.",
-          "publish": "Publish",
-          "chipTrim": "trim it to 280",
-          "chipThread": "make a thread",
-          "chipFact": "add my fact"
-        },
-        "voice": {
-          "author": "Yerkebulan R.",
-          "handle": "@postmine",
-          "metaBefore": "draft",
-          "metaAfter": "your voice",
-          "before": "Consistency is the key to unlocking your full potential and building a strong personal brand online!",
-          "chipVoice": "adapt it to my voice",
-          "chipShorter": "make it shorter",
-          "rewriting": "Rewriting in your voice",
-          "after1": "I missed three days of posting. Nothing happened.",
-          "after2": "Wrote something useful on day four. That mattered more than the streak.",
-          "publish": "Publish"
-        }
-      }
-    },
     "runner": {
       "sectionLabel": "PostMine Runner mini-game",
       "posterCta": "Tap or press Space to run",
@@ -723,34 +673,10 @@
     "pricing": {
       "sectionLabel": "Free, Starter, Pro and Ultra plans",
       "sectionTitle": "Simple <accent>pricing</accent>",
-      "card": {
-        "creditsFirstSteps": "{count} AI credits + up to {bonus} more for first steps",
-        "creditsFreeTip": "Each of the {missions} first-step missions gives {reward} AI credits, once: up to {bonus} more, {total} AI credits in total."
-      },
-      "per": "/mo",
-      "includes": "Includes",
       "free": {
         "name": "Free",
-        "price": "$0",
-        "note": "A free plan, not a trial",
-        "cta": "Create free account",
-        "landingFeatures": [
-          "Up to 500 AI credits · 60 posts · 60 replies",
-          "Your first steps, Home and <accent>Queue</accent> on one dashboard",
-          "<accent>Reply</accent> to people in Mentions and Feeds",
-          "<accent>Plan and schedule</accent> posts in your Queue"
-        ],
-        "features": [
-          "Up to 500 AI credits · 60 posts · 60 replies",
-          "Earn 50 AI credits once for each of nine first-step missions.",
-          "X Analytics, with CSV import and daily export",
-          "X availability and rate limits still apply."
-        ]
-      },
-      "missionNote": "Start with 50 AI credits, then earn 50 more for each of nine first-step missions",
-      "allowanceNote": "Monthly allowances refresh each subscription month. Unused monthly units do not roll over. Free credits do not expire, except for the one-time transition to the new plans",
-      "transitionNote": "At the launch of the new plans, previous unused Free balances are replaced with 50 AI credits, 60 posts and 60 replies. First-step missions start fresh. This is a one-time transition; profiles, drafts, posts and history stay",
-      "comingSoon": "coming soon"
+        "price": "$0"
+      }
     },
     "faq": {
       "title": "FAQ",

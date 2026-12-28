@@ -9,16 +9,16 @@ import { AtIcon } from '@/components/ui/at-icon';
 import { QuillWrite01Icon } from '@/components/ui/quill-write-01-icon';
 import { RssIcon } from '@/components/ui/rss-icon';
 import { Corners } from './hero';
-import { PHONE_SCENES, Screen } from './screens';
+import { Screen, TOUR_SCENES } from './screens';
 import { useClock, useLive, useReducedMotion } from './use-live';
 import s from './hero-tour.module.css';
 
 const SCENES = [
-  { key: 'feeds', Icon: RssIcon, beats: PHONE_SCENES.feeds.slice(0, 2).flat() },
-  { key: 'mentions', Icon: AtIcon, beats: PHONE_SCENES.mentions.flat() },
-  { key: 'voice', Icon: AI_ICONS.dictate, beats: PHONE_SCENES.voice.flat() },
-  { key: 'postStudio', Icon: QuillWrite01Icon, beats: [...PHONE_SCENES.studio[0], ...PHONE_SCENES.studio[2]] },
-  { key: 'analytics', Icon: AirdropIcon, beats: PHONE_SCENES.analytics.slice(0, 2).flat() },
+  { key: 'feeds', Icon: RssIcon, beats: TOUR_SCENES.feeds },
+  { key: 'mentions', Icon: AtIcon, beats: TOUR_SCENES.mentions },
+  { key: 'voice', Icon: AI_ICONS.dictate, beats: TOUR_SCENES.voice },
+  { key: 'postStudio', Icon: QuillWrite01Icon, beats: TOUR_SCENES.studio },
+  { key: 'analytics', Icon: AirdropIcon, beats: TOUR_SCENES.analytics },
 ] as const;
 const BEAT_MS = 1500;
 
@@ -33,7 +33,7 @@ export function HeroTour() {
   const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
   const running = live && !paused;
-  const { beats } = SCENES[index];
+  const length = SCENES[index].beats.wide.length;
 
   const show = (next: number) => {
     setIndex(next);
@@ -42,11 +42,11 @@ export function HeroTour() {
   };
   useClock({
     running,
-    ms: beats.length * BEAT_MS,
+    ms: length * BEAT_MS,
     turn,
     onProgress: (progress) => {
       root.current?.style.setProperty('--progress', String(progress));
-      setBeat(Math.min(beats.length - 1, Math.floor(progress * beats.length)));
+      setBeat(Math.min(length - 1, Math.floor(progress * length)));
     },
     onEnd: () => show((index + 1) % SCENES.length),
   });
@@ -58,9 +58,9 @@ export function HeroTour() {
         {SCENES.map((scene, i) => (
           <div key={scene.key} className={s.scene} data-shown={i === index || undefined}>
             {/* The shown scene, the one before it (it fades out) and the next one: nothing else is downloaded yet. */}
-            {[0, 1, SCENES.length - 1].includes((i - index + SCENES.length) % SCENES.length) && (
-              <Screen phone beats={scene.beats} beat={i === index ? (reduced ? scene.beats.length - 1 : beat) : 0} say={scene.key === 'voice' ? t('spoken') : undefined} />
-            )}
+            {[0, 1, SCENES.length - 1].includes((i - index + SCENES.length) % SCENES.length) && (['wide', 'phone'] as const).map((width) => (
+              <Screen key={width} className={s[width]} beats={scene.beats[width]} beat={i === index ? (reduced ? scene.beats[width].length - 1 : beat) : 0} />
+            ))}
           </div>
         ))}
       </div>

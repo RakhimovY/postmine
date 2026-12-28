@@ -4,10 +4,9 @@
 .scene {
   grid-area: 1 / 1;
   justify-self: center;
-  width: min(100%, 440px);
-  border-radius: 22px;
-  box-shadow: 0 0 0 1px var(--land-line), 0 26px 60px -34px var(--land-shadow);
-  overflow: hidden;
+  width: min(100%, 530px);
+  --screen-radius: 22px;
+  --screen-shadow: 0 26px 60px -34px var(--land-shadow);
   min-width: 0;
   min-height: 0;
   opacity: 0;
@@ -17,7 +16,7 @@
   transition: opacity 400ms ease, translate 600ms var(--land-ease), scale 600ms var(--land-ease), visibility 0s linear 600ms;
 }
 .scene[data-shown] { opacity: 1; visibility: inherit; translate: none; scale: none; transition-delay: 100ms, 100ms, 100ms, 0s; }
-
+.phone { display: none; }
 
 .controls { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px clamp(18px, 2.8vh, 28px); }
 .tabs, .hold { border-radius: var(--r-pill); background: var(--land-panel); box-shadow: 0 0 0 1px var(--land-line), 0 12px 28px -14px var(--land-shadow); }
@@ -57,6 +56,8 @@
   .tour { height: 640px; border-top: 1px solid var(--land-line-strong); border-inline-start: 0; }
 }
 @media (max-width: 639px) {
+  .wide { display: none; }
+  .phone { display: flex; }
   .stage { padding: 44px 16px 14px; }
   .controls { gap: 6px; padding-inline: 8px; }
   .tab { height: var(--touch-target); min-width: var(--touch-target); padding: 0 11px; }

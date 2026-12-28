@@ -14,7 +14,7 @@ const SHAPES = {
 
 const COLS = 46;
 const ROWS = 30;
-const GLYPHS = '.:+x#';
+const GLYPHS = '+x#';
 
 /** A figure set in small characters with a slow wave of light. Drawn once when it may not move. */
 export function TextArt({ shape, live }: { shape: keyof typeof SHAPES; live: boolean }) {
@@ -53,7 +53,7 @@ export function TextArt({ shape, live }: { shape: keyof typeof SHAPES; live: boo
         const cover = alpha[(y * COLS + x) * 4 + 3] / 255;
         if (cover < 0.3) continue;
         const wave = 0.5 + 0.5 * Math.sin(x * 0.22 + y * 0.3 - time / 700);
-        ctx.globalAlpha = (0.35 + 0.65 * wave) * cover;
+        ctx.globalAlpha = (0.6 + 0.4 * wave) * cover;
         ctx.fillText(GLYPHS[Math.min(GLYPHS.length - 1, Math.floor(wave * GLYPHS.length))], left + x * cell, top + (y + 0.8) * cell * 1.55);
       }
     };

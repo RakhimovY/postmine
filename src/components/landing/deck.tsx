@@ -54,7 +54,6 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
   const [step, setStep] = useState(0);
   const [beat, setBeat] = useState(0);
   const [turn, setTurn] = useState(0);
-  const [held, setHeld] = useState(false);
   const steps = t.raw(`items.${key}.steps`) as string[];
   const go = (next: number) => {
     setStep(next);
@@ -64,9 +63,8 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
   // The whole scene is one list of beats, so the captures of the next step are already there when it starts.
   const lengths = DESK_SCENES[key].map((part) => part.length);
   const at = lengths.slice(0, step).reduce((sum, length) => sum + length, 0) + (reduced ? lengths[step] - 1 : beat);
-  const say = key === 'voice' ? t('spoken') : undefined;
   useClock({
-    running: live && !held,
+    running: live,
     ms: lengths[step] * BEAT_MS,
     turn,
     onProgress: (progress) => {
@@ -76,7 +74,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
     onEnd: () => go((step + 1) % steps.length),
   });
   return (
-    <article className={s.card} ref={root} data-live={live} aria-labelledby={`deck-${key}`} onPointerEnter={(event) => setHeld(event.pointerType === 'mouse')} onPointerLeave={() => setHeld(false)}>
+    <article className={s.card} ref={root} data-live={live} aria-labelledby={`deck-${key}`}>
       <div className={s.side}>
         <p className={s.name}>{t(`items.${key}.name`)}</p>
         <CardAction extension={key === 'x'} />
@@ -100,8 +98,8 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
         <div className={s.screen}>
           <ResponsiveShot image={image} alt="" sizes="(max-width: 999px) 100vw, 860px" pictureClassName={s.backdrop} deferred />
           <div className={s.window}>
-            <Screen className={s.desk} beats={DESK_SCENES[key].flat()} beat={at} say={say} />
-            <Screen className={s.phone} phone beats={PHONE_SCENES[key].flat()} beat={at} say={say} />
+            <Screen className={s.desk} beats={DESK_SCENES[key].flat()} beat={at} />
+            <Screen className={s.phone} beats={PHONE_SCENES[key].flat()} beat={at} />
           </div>
         </div>
       </div>
@@ -133,17 +131,16 @@ export function Deck() {
       const travel = deck.offsetHeight - stack.offsetHeight;
       const place = Math.max(0, Math.min(1, (top - deck.getBoundingClientRect().top) / travel)) * (cards.length - 0.55);
       const current = Math.min(cards.length - 1, Math.floor(place));
-      const leaving = current === cards.length - 1 ? 0 : Math.max(0, (place - current - 0.5) / 0.5);
-      const eased = leaving * leaving * (3 - 2 * leaving);
+      const leaving = current === cards.length - 1 ? 0 : Math.max(0, (place - current - 0.15) / 0.85);
       cards.forEach((card, i) => {
-        const depth = i - current - eased;
+        const depth = i - current - leaving;
         card.style.zIndex = String(cards.length - i);
-        card.style.visibility = depth <= -1 || depth > 3 ? 'hidden' : 'visible';
+        card.style.visibility = depth <= -1 || depth > 2.6 ? 'hidden' : 'visible';
         card.style.transform = depth < 0
           ? `translateY(${(depth * (card.offsetHeight + top + 40)).toFixed(1)}px)`
           : `translateY(${(Math.min(depth, 2.4) * 19).toFixed(1)}px) scale(${(1 - Math.min(depth, 3) * 0.047).toFixed(4)})`;
       });
-      setFront(eased > 0.5 ? current + 1 : current);
+      setFront(leaving > 0.5 ? current + 1 : current);
     };
     const queue = () => { frame ||= requestAnimationFrame(place); };
     place();

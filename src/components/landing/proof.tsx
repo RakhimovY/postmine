@@ -22,18 +22,10 @@ export function Proof() {
   const root = useRef<HTMLElement>(null);
   const live = useLive(root);
   const [index, setIndex] = useState(0);
-  const [held, setHeld] = useState(false);
-  useClock({ running: live && !held, ms: STATEMENT_MS, turn: index, onProgress: () => {}, onEnd: () => setIndex((index + 1) % ITEMS.length) });
+  const [chosen, setChosen] = useState(false);
+  useClock({ running: live && !chosen, ms: STATEMENT_MS, turn: index, onProgress: () => {}, onEnd: () => setIndex((index + 1) % ITEMS.length) });
   return (
-    <section
-      className={s.section}
-      ref={root}
-      aria-labelledby="landing-proof-title"
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
-    >
+    <section className={s.section} ref={root} aria-labelledby="landing-proof-title">
       <h2 id="landing-proof-title">{t('title')}</h2>
       <div className={s.stage}>
         {ITEMS.map(({ key }, i) => (
@@ -45,7 +37,7 @@ export function Proof() {
       </div>
       <div className={s.chips} role="group" aria-label={t('switcher')}>
         {ITEMS.map(({ key, Icon }, i) => (
-          <button key={key} type="button" className={s.chip} aria-pressed={i === index} aria-label={t(`items.${key}.name`)} onClick={() => setIndex(i)}>
+          <button key={key} type="button" className={s.chip} aria-pressed={i === index} aria-label={t(`items.${key}.name`)} onClick={() => { setIndex(i); setChosen(true); }}>
             <span className={s.icon}><Icon size={18} /></span>
             <span className={s.name}><span>{t(`items.${key}.name`)}</span></span>
           </button>

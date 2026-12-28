@@ -27,5 +27,6 @@
   .main :global(.lfq-grid) { gap: var(--space-block); }
   .main :global(.lfq-q) { padding-block: var(--space-panel-x); }
   .main :global(.lcmp-competitor-switch button), .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td, small, span) { font-size: 13px; }
+  .main :global(#pricing) :is([class*="__tagline"], [class*="__saving"], [class*="__discount"], [class*="__billing"]) { font-size: 13px; }
   .main :global([data-plans-screen]) :global(.btn) { min-height: var(--touch-target); }
 }

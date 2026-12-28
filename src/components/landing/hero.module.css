@@ -120,14 +120,19 @@
   .frame { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .copy { padding: 60px 28px 48px; }
 }
+@media (min-width: 640px) and (max-width: 1599px) {
+  .copy { padding-top: 116px; }
+  .bird { width: calc(var(--size) * 0.75); }
+  .bird:nth-child(2) { top: 83%; left: 83%; }
+}
 @media (max-width: 639px) {
   .hero { padding: calc(var(--public-header-offset) - 12px) 12px 12px; }
-  .copy { padding: 56px 22px 40px; }
+  .copy { padding: 92px 22px 40px; }
   .actions { flex-direction: column; align-items: stretch; }
   .actions :global(.hero-url-form), .actions :global(.hero-url-form .hero-url-pill.is-collapsed) { width: 100%; }
   .actions :global(.hero-url-go), .actions :global(.hero-url-busy-icon) { width: 100%; justify-content: space-between; }
   .bird { width: calc(var(--size) * 0.62); }
-  .bird:nth-child(1) { top: 1%; }
-  .bird:nth-child(2) { top: 52%; left: 80%; }
+  .bird:nth-child(1) { top: 1%; left: 0; }
+  .bird:nth-child(2) { top: 1%; left: 44%; width: 54px; }
   .bird:nth-child(3) { top: 4%; }
 }
