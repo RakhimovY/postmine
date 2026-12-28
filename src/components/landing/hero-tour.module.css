@@ -75,7 +75,7 @@
   .now { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--land-ink); font: 500 16px/1.25 var(--font-ui); }
   .now svg { flex: none; color: var(--accent-solid); }
   .hold { width: var(--touch-target); height: var(--touch-target); margin-inline-end: -12px; background: none; box-shadow: none; }
-  .stage { flex: none; aspect-ratio: 348 / 460; margin: 8px -8px 0; padding: 0; }
+  .stage { flex: none; aspect-ratio: 364 / 480; margin: 8px -11px 0; padding: 0; }
   .next { position: absolute; inset: 0; z-index: 1; display: block; border: 0; background: none; }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {

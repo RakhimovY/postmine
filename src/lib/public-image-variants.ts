@@ -52,7 +52,7 @@ export const HERO_BIRDS = {
 /** The same paper bird standing with a miner's helmet and lantern: the landing's closing block. */
 export const CLOSING_BIRD = variant('landing/birds/miner.png', '/landing/birds/miner', [240, 480], { width: 938, height: 1078 });
 
-/** Real captures of the app with demo data, by name: CSS width and height. `-phone` is the 360px app, `-wide` the 430px one in the hero. X is captured dark only. */
+/** Real captures of the app with demo data, by name: CSS width and height. `-phone` is the 360px app, `-wide` the 430px one of the hero and of the Feeds card's reply step. X is captured dark only. */
 export const APP_SCREENS = {
   'feeds-list': [840, 740],
   'feeds-menu': [840, 740],
@@ -72,10 +72,10 @@ export const APP_SCREENS = {
   'queue-list': [840, 800],
   'analytics-page': [840, 570],
   'analytics-calendar': [840, 420],
-  'x-side-panel': [1320, 800],
-  'x-post': [1320, 800],
-  'x-thinking': [1320, 800],
-  'x-reply-ready': [1320, 800],
+  'x-side-panel': [976, 591],
+  'x-post': [976, 591],
+  'x-thinking': [976, 591],
+  'x-reply-ready': [976, 591],
   'app-home': [1440, 900],
   'feeds-list-phone': [360, 780],
   'feeds-menu-phone': [360, 780],
@@ -114,7 +114,7 @@ export const APP_SCREENS = {
   'analytics-page-wide': [430, 364],
 } as const;
 export type AppScreen = keyof typeof APP_SCREENS;
-const SCREEN_FILE_WIDTH = { 360: 900, 430: 1290, 840: 1680, 1320: 2200, 1440: 1840 } as const;
+const SCREEN_FILE_WIDTH = { 360: 900, 430: 1290, 840: 1680, 976: 2200, 1440: 1840 } as const;
 
 export function screenVariant(name: AppScreen, theme: 'light' | 'dark'): PublicImageVariant {
   const base = `${name}-${name.startsWith('x-') ? 'dark' : theme}`;

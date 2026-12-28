@@ -13,10 +13,10 @@ import s from './flow.module.css';
 const INPUTS = [{ key: 'posts', x: 127 }, { key: 'voice', x: 389 }, { key: 'topics', x: 651 }, { key: 'product', x: 913 }] as const;
 const PARTS = ['finds', 'writes', 'plans', 'measures'] as const;
 const OUTPUTS: ReadonlyArray<{ key: 'feeds' | 'composer' | 'studio' | 'analytics' | 'agents'; x: number; y: number; w: number; beat: Beat | null }> = [
-  { key: 'feeds', x: 92, y: 600, w: 184, beat: { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494] } },
-  { key: 'composer', x: 292, y: 576, w: 184, beat: { shot: 'composer-recording-2-phone', at: [0, 0, 360, 262], say: true } },
+  { key: 'feeds', x: 92, y: 600, w: 184, beat: { shot: 'feeds-reply-ready-phone', at: [0, 213, 360, 490] } },
+  { key: 'composer', x: 292, y: 576, w: 184, beat: { shot: 'composer-recording-2-phone', at: [-3, 0, 366, 266], say: true } },
   { key: 'studio', x: 520, y: 552, w: 240, beat: { shot: 'studio-review-phone', at: [-25, 0, 410, 444] } },
-  { key: 'analytics', x: 748, y: 576, w: 184, beat: { shot: 'analytics-page-phone', at: [0, 0, 360, 516] } },
+  { key: 'analytics', x: 748, y: 576, w: 184, beat: { shot: 'analytics-page-phone', at: [-14, 0, 388, 520] } },
   { key: 'agents', x: 948, y: 600, w: 184, beat: null },
 ];
 

@@ -76,11 +76,11 @@
 @media (max-width: 599px) {
   .pin { gap: 16px; }
   .card { padding: 24px 16px 0; border-radius: 24px; background: color-mix(in srgb, var(--tint) 14%, var(--surface)); overflow: hidden; }
-  .card[data-key="feeds"] { --tint: var(--accent); --slot: 452; }
-  .card[data-key="studio"] { --tint: var(--accent-3); --slot: 452; }
-  .card[data-key="voice"] { --tint: var(--c-instagram); --slot: 400; }
+  .card[data-key="feeds"] { --tint: var(--accent); --slot: 456; }
+  .card[data-key="studio"] { --tint: var(--accent-3); --slot: 456; }
+  .card[data-key="voice"] { --tint: var(--c-instagram); --slot: 370; }
   .card[data-key="analytics"] { --tint: var(--info); --slot: 356; }
-  .card[data-key="x"] { --tint: var(--land-on-night); --slot: 372; padding-bottom: 8px; background: var(--land-night); }
+  .card[data-key="x"] { --tint: var(--land-on-night); --slot: 356; padding-bottom: 8px; background: var(--land-night); }
   .name { letter-spacing: 0.08em; }
   .heading { margin-top: 6px; font-size: 30px; letter-spacing: 0; text-wrap: balance; }
   .text { color: var(--land-ink-2); }
@@ -96,10 +96,10 @@
   .step:has(~ .step[aria-pressed="true"]) i { background-size: 100% 100%; }
   .now { order: 5; display: flex; align-items: center; gap: 8px; margin: 0; color: var(--land-ink); font: 500 15px/1.6 var(--font-ui); }
   .now svg { flex: none; color: var(--tint); }
-  /* The picture is 8px wider than the text on each side: the app's own text stays at 13px and more on the narrowest phone. */
-  .screen { order: 6; margin: 12px -8px 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
+  /* The picture is 10px wider than the text on each side: the app's own text stays at 13px and more on the narrowest phone. */
+  .screen { order: 6; margin: 12px -10px 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
   .backdrop { display: none; }
-  .window { aspect-ratio: 348 / var(--slot); --screen-align: flex-start; --screen-radius: 18px 18px 0 0; --screen-shadow: 0 18px 40px -22px var(--land-shadow); }
+  .window { aspect-ratio: 364 / var(--slot); --screen-align: flex-start; --screen-radius: 18px 18px 0 0; --screen-shadow: 0 18px 40px -22px var(--land-shadow); }
   /* X's reply box is a whole sheet, so its window is whole too. */
   .card[data-key="x"] .window { --screen-radius: 16px; }
   .next { position: absolute; inset: 0; z-index: 1; display: block; border: 0; background: none; }

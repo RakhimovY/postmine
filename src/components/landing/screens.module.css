@@ -28,11 +28,11 @@
 .say small { display: block; color: var(--land-on-night-2); font-size: min(13px, 1em); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .frame { transition: height 1.2s cubic-bezier(0.5, 0, 0.15, 1); }
-  .layer { transition: transform 1.2s cubic-bezier(0.5, 0, 0.15, 1); }
+  .frame { transition: height 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
+  .layer { transition: transform 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
   .shot { transition: opacity 0s 280ms; }
   .shot[data-on] { transition: opacity 280ms ease; }
-  .cursor { transition: translate 800ms cubic-bezier(0.4, 0, 0.1, 1), scale 1.2s cubic-bezier(0.5, 0, 0.15, 1), opacity 300ms; }
+  .cursor { transition: translate 800ms cubic-bezier(0.4, 0, 0.1, 1), scale 0.5s cubic-bezier(0.5, 0, 0.15, 1), opacity 300ms; }
   .cursor i { animation: ring 600ms ease-out 800ms; }
   .say { transition: opacity 300ms ease, translate 400ms var(--land-ease); }
   .say:not([data-on]) { translate: 0 10px; }

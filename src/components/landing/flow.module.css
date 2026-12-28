@@ -74,9 +74,13 @@
   .outputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 10px; width: 100%; }
   .output { position: static; width: auto; translate: none; }
   .output:last-child { grid-column: 1 / -1; }
-  .output:last-child > div { height: auto; }
-  .output > div { --say-type: 13px/17px; }
-  .output[data-key="composer"] > div { height: 246px; }
+  /* Stacked, a screen is as tall as the part of its capture that ends on a card edge, and the chat keeps a phone's width. */
+  .output > div { --say-type: 13px/17px; height: auto; }
+  .output[data-key="feeds"] > div { aspect-ratio: 360 / 354; }
+  .output[data-key="composer"] > div { height: 310px; }
+  .output[data-key="studio"] > div { aspect-ratio: 410 / 444; }
+  .output[data-key="analytics"] > div { aspect-ratio: 388 / 356; }
+  .output:last-child > div { max-width: 380px; }
   .chat { font-size: 13px; line-height: 18px; }
 }
 /* A phone: the lines and their waves come back, drawn for one column. Every height above the last card is fixed, as on the board. */
