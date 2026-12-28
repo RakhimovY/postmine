@@ -1,5 +1,5 @@
 /* One heading type for the page: the new blocks and the kept compare, pricing and FAQ blocks. */
-.main h2:not(:global(.lcta-title), :global([id^="plans-"])) {
+.main h2:not(:global([id^="plans-"])) {
   color: var(--land-ink);
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: clamp(2.4rem, 4.4vw, 3.9rem);
@@ -8,7 +8,7 @@
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-.main h2:not(:global(.lcta-title)) :is(em, :global(.rbp-copy-accent)) { color: var(--accent); font-style: italic; }
+.main h2 :is(em, :global(.rbp-copy-accent)) { color: var(--accent); font-style: italic; }
 
 .main > :global(.lcmp),
 .main > :global(#pricing),
@@ -16,10 +16,73 @@
 .main > :global(.lsec-cta) { padding-block: clamp(72px, 7vw, 104px) 0; }
 .main :global(#pricing [data-plans-screen]) { padding-block-end: 0; }
 .main :global(#pricing [data-card-rows]) { padding-block-end: var(--popular-outset); }
+.main :global(#pricing [data-plan-card] h2) { font: 400 var(--tile-lead)/1.2 var(--font-newsreader), Georgia, serif; }
+.main :global(#pricing [data-price] strong) { font-family: var(--font-ui); font-weight: 600; letter-spacing: var(--rbp-section-title-tracking); }
+.main :global(#pricing .seg-toggle) { --seg-h: var(--touch-target); }
+.main :global(#pricing [class*="__saving"]) { color: var(--accent); }
+.main :global(#pricing .btn), .main :global(#compare .btn) { border-radius: var(--r-pill); min-height: var(--touch-target); }
+.main :global(.lfq-qt) { font: var(--type-lead); }
 .main + :global(.footer) { margin-block-start: var(--space-feature-head); }
+.main + :global(.footer h4) { font: 400 var(--space-card)/1.2 var(--font-newsreader), Georgia, serif; letter-spacing: normal; text-transform: none; color: var(--land-ink); }
+.main + :global(.footer .ft-word span) { font-weight: 600; }
+.plans:global(.seg-toggle) { display: none; }
+
+/* The four-column grid just after it switches from two cards. Keep the highest Ultra price on one line. */
+@media (min-width: 980px) and (max-width: 1119px) {
+  .main :global(#pricing [data-plan-card]) { padding-inline: var(--space-gap); }
+  .main :global(#pricing [data-price] strong) { font-size: var(--rbp-section-lead-size); }
+}
+
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-modal-action-x);
+  padding: min(5vw, var(--blog-section-gap));
+  border: var(--border-hairline) solid var(--land-line);
+  border-radius: var(--r-surface);
+  background: linear-gradient(115deg, var(--land-panel), var(--land-sky-top));
+}
+.closing h2 span { display: block; }
+.closing p { max-width: 44ch; margin: var(--space-panel-x) 0 0; color: var(--land-ink-2); font-size: var(--rbp-section-lead-size); text-wrap: balance; }
+.perch {
+  grid-area: 1 / 2;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: end center;
+  width: 92%;
+  justify-self: center;
+  aspect-ratio: 6 / 5;
+  border: var(--border-hairline) solid var(--land-line);
+  border-radius: var(--r-pill) var(--r-pill) 0 0;
+}
+.perch::before, .perch::after { content: ''; position: absolute; z-index: -1; inset: 9% 8% 0; border: inherit; border-bottom: none; border-radius: inherit; }
+.perch::after { inset: 18% 16% 0; }
+.perch img { display: block; width: 80%; height: auto; translate: 0 7%; filter: drop-shadow(0 var(--space-field) var(--space-gap) var(--land-shadow)); }
+
+@media (max-width: 599px) {
+  .main > :global(.wrap) { padding-inline: var(--space-panel-x); padding-block-start: var(--space-feature-head); }
+  .main > :global(#pricing), .main > :global(#faq) { padding-block-start: var(--space-feature-head); }
+  .main :global(.lfq-item .lfq-a) { padding-inline: 0; }
+  .main :global(.lfq-dot) { display: none; }
+  .main :global(.lfq-list .lfq-q) { padding: var(--space-accordion-gap) 0; }
+  .main .plans:global(.seg-toggle) { display: flex; margin-block-end: var(--space-gap); }
+  .main :global(#pricing [data-card-rows]) { grid-template-columns: minmax(0, 1fr); }
+  .main :global(#pricing [data-slider] input) { top: 50%; translate: 0 -50%; height: var(--touch-target); }
+  .main :global(#pricing [data-plan-card] li:has(button)) { min-height: var(--field-height); }
+  .main :global(#pricing [data-price="free"] [aria-hidden]), .main :global(#pricing [data-plan-card] > div:empty) { display: none; }
+  .main :global([data-plan="free"] [data-plan-card]:not([data-plan-card="free"])),
+  .main :global([data-plan="starter"] [data-plan-card]:not([data-plan-card="starter"])),
+  .main :global([data-plan="pro"] [data-plan-card]:not([data-plan-card="pro"])),
+  .main :global([data-plan="ultra"] [data-plan-card]:not([data-plan-card="ultra"])) { display: none; }
+}
 
 @media (max-width: 639px) {
-  .main h2:not(:global(.lcta-title), :global([id^="plans-"])) { font-size: 2.25rem; }
+  .main h2:not(:global([id^="plans-"])) { font-size: 2.25rem; }
+  .closing { grid-template-columns: 1fr; padding: var(--space-block) var(--space-panel-x); text-align: center; }
+  .closing p { margin-inline: auto; }
+  .perch { grid-area: auto; width: 68%; }
   .main :global(.lcmp-head),
   .main :global(#pricing .pdeck-section-title) { margin-block-end: var(--space-block); }
 
@@ -28,5 +91,4 @@
   .main :global(.lfq-q) { padding-block: var(--space-panel-x); }
   .main :global(.lcmp-competitor-switch button), .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td, small, span) { font-size: 13px; }
   .main :global(#pricing) :is([class*="__tagline"], [class*="__saving"], [class*="__discount"], [class*="__billing"]) { font-size: 13px; }
-  .main :global([data-plans-screen]) :global(.btn) { min-height: var(--touch-target); }
 }

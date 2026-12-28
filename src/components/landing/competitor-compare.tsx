@@ -3,9 +3,10 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { BrandMark } from '@/components/brand/logo';
+import { Button } from '@/components/ui/button';
 import { IconGithub } from '@/components/app/icons';
 import { SELF_HOST_URL } from '@/components/public/socials';
-import { Check, CircleHelp, Minus, X } from 'lucide-react';
+import { Check, ChevronDown, CircleHelp, Minus, X } from 'lucide-react';
 import styles from './competitor-compare.module.css';
 type Mark = 'yes' | 'partial' | 'no' | 'unclear';
 type Cell = { mark?: Mark; note?: string };
@@ -77,6 +78,7 @@ export function CompetitorCompare() {
   const products = t.raw('products') as string[];
   const rows = t.raw('rows') as Row[];
   const [selectedCompetitor, setSelectedCompetitor] = useState(1);
+  const [expanded, setExpanded] = useState(false);
   const labels: Record<Mark, string> = {
     yes: t('marks.yes'),
     partial: t('marks.partial'),
@@ -124,9 +126,22 @@ export function CompetitorCompare() {
             </button>
           ))}
         </div>
-        <div className="lcmp-scroll">
+        <div className="lcmp-scroll" id="comparison-rows" data-expanded={expanded}>
           <ComparisonTable featureColumn={t('featureColumn')} products={products} rows={rows} labels={labels} columns={[0, selectedCompetitor]} />
         </div>
+        <Button
+          type="button"
+          variant="secondary"
+          className={styles.expand}
+          aria-controls="comparison-rows"
+          aria-expanded={expanded}
+          onClick={(event) => {
+            if (expanded) event.currentTarget.parentElement?.scrollIntoView({ behavior: 'instant' });
+            setExpanded(!expanded);
+          }}
+        >
+          {t(expanded ? 'less' : 'more')} <ChevronDown size={16} aria-hidden="true" />
+        </Button>
       </div>
     </section>
   );

@@ -160,22 +160,22 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
       { shot: 'feeds-menu-phone', at: [0, 20, 360, 446], cursor: [110, 251] },
     ],
     [
-      { shot: 'feeds-composer-open-phone', at: [0, 212, 360, 494], cursor: [155, 529], press: true },
-      { shot: 'feeds-generate-open-phone', at: [0, 194, 360, 512], cursor: [211, 480], press: true },
-      { shot: 'feeds-thinking-phone', at: [0, 212, 360, 494] },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529] },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529], press: true },
+      { shot: 'feeds-composer-open-phone', at: [0, 212, 360, 356], cursor: [155, 529], press: true },
+      { shot: 'feeds-generate-open-phone', at: [54, 187, 298, 372], cursor: [211, 480], press: true },
+      { shot: 'feeds-thinking-phone', at: [0, 212, 360, 356] },
+      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 356], cursor: [302, 529] },
+      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 356], cursor: [302, 529], press: true },
     ],
     [
-      { shot: 'my-replies-phone', at: [-10, 0, 380, 557] },
-      { shot: 'my-replies-phone', at: [-10, 0, 380, 557], cursor: [95, 285] },
-      { shot: 'my-replies-phone', at: [-10, 0, 380, 557], cursor: [300, 285] },
+      { shot: 'my-replies-phone', at: [0, 0, 360, 310] },
+      { shot: 'my-replies-phone', at: [0, 0, 360, 310], cursor: [95, 285] },
+      { shot: 'my-replies-phone', at: [0, 0, 360, 310], cursor: [300, 285] },
     ],
   ],
   studio: [
     [
-      { shot: 'studio-review-phone', at: [-14, 0, 387, 570] },
-      { shot: 'studio-review-phone', at: [0, 247, 360, 530] },
+      { shot: 'studio-review-phone', at: [0, 0, 360, 447] },
+      { shot: 'studio-review-phone', at: [0, 449, 360, 331] },
     ],
     [
       { shot: 'studio-writers-phone', at: [0, 0, 360, 402] },
@@ -184,8 +184,8 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
     [
       { shot: 'studio-review-phone', at: [0, 0, 360, 447], cursor: [241, 213], press: true },
       { shot: 'studio-review-scheduled-phone', at: [0, 0, 360, 427] },
-      { shot: 'queue-list-phone', at: [0, 0, 360, 470] },
-      { shot: 'queue-list-phone', at: [0, 0, 360, 470] },
+      { shot: 'queue-list-phone', at: [0, 0, 360, 424] },
+      { shot: 'queue-list-phone', at: [0, 0, 360, 424] },
     ],
   ],
   voice: [
@@ -202,17 +202,17 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
     [
       { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29] },
       { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29], press: true },
-      { shot: 'queue-list-phone', at: [0, 0, 360, 470] },
+      { shot: 'queue-list-phone', at: [0, 0, 360, 265] },
     ],
   ],
   analytics: [
     [
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [170, 145] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [326, 125] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352], cursor: [170, 145] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352], cursor: [326, 125] },
     ],
     [
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352] },
       { shot: 'analytics-page-phone', at: [0, 240, 360, 276], example: true },
       { shot: 'analytics-page-phone', at: [0, 240, 360, 276], cursor: [308, 490], press: true, example: true },
     ],
@@ -224,9 +224,9 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
   ],
   x: [
     [
-      { shot: 'x-side-panel-phone', at: [-24, 0, 408, 606] },
-      { shot: 'x-side-panel-phone', at: [0, 370, 360, 378] },
-      { shot: 'x-side-panel-phone', at: [0, 370, 360, 378], cursor: [243, 573] },
+      { shot: 'x-side-panel-phone', at: [0, 0, 360, 324] },
+      { shot: 'x-side-panel-phone', at: [0, 370, 360, 236] },
+      { shot: 'x-side-panel-phone', at: [0, 370, 360, 236], cursor: [243, 573] },
     ],
     [
       { shot: 'x-post-phone', at: [0, 0, 360, 395], cursor: [212, 337] },
@@ -253,13 +253,7 @@ export const TOUR_SCENES = {
       { shot: 'feeds-reply-ready-wide', at: [0, 22, 430, 488], cursor: [370, 390] },
       { shot: 'feeds-reply-ready-wide', at: [0, 22, 430, 488], cursor: [370, 390], press: true },
     ],
-    phone: [
-      { shot: 'feeds-list-phone', at: [0, 20, 360, 446] },
-      { shot: 'feeds-composer-open-phone', at: [0, 212, 360, 494], cursor: [155, 529], press: true },
-      { shot: 'feeds-generate-open-phone', at: [0, 194, 360, 512], cursor: [211, 480], press: true },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529] },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529], press: true },
-    ],
+    phone: [PHONE_SCENES.feeds[0][0], ...PHONE_SCENES.feeds[1].filter((beat) => beat.shot !== 'feeds-thinking-phone')],
   },
   mentions: {
     wide: [
@@ -270,7 +264,7 @@ export const TOUR_SCENES = {
     phone: [
       { shot: 'mentions-list-phone', at: [0, 0, 360, 448] },
       { shot: 'mentions-list-phone', at: [0, 0, 360, 448], cursor: [164, 195], press: true },
-      { shot: 'mentions-reply-ready-phone', at: [0, 0, 360, 507], cursor: [302, 330] },
+      { shot: 'mentions-reply-ready-phone', at: [0, 0, 360, 365], cursor: [302, 330] },
     ],
   },
   voice: {
@@ -285,8 +279,8 @@ export const TOUR_SCENES = {
       { shot: 'composer-recording-1-phone', at: [0, 0, 360, 262], say: true },
       { shot: 'composer-recording-2-phone', at: [0, 0, 360, 262], say: true },
       { shot: 'composer-recording-3-phone', at: [0, 0, 360, 262], cursor: [229, 238], press: true, say: true },
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262] },
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29], press: true },
+      { shot: 'composer-result-phone', at: [0, 0, 360, 262], say: true },
+      { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29], press: true, say: true },
     ],
   },
   studio: {
@@ -308,9 +302,9 @@ export const TOUR_SCENES = {
       { shot: 'analytics-page-wide', at: [0, 0, 430, 360], cursor: [318, 335] },
     ],
     phone: [
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [170, 145] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [308, 490] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352], cursor: [170, 145] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 352], cursor: [308, 308] },
     ],
   },
 } satisfies Record<string, { wide: readonly Beat[]; phone: readonly Beat[] }>;

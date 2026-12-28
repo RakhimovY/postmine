@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { BrandMark } from '@/components/brand/logo';
+import { SegmentedToggle } from '@/components/ui/segmented-toggle';
 import { INPUT_SCENES, PART_SCENES } from './flow-scenes';
 import { Screen, type Beat } from './screens';
 import { useLive } from './use-live';
@@ -30,6 +31,7 @@ export function Flow() {
   const t = useTranslations('landing.flow');
   const root = useRef<HTMLElement>(null);
   const live = useLive(root);
+  const [part, setPart] = useState<(typeof PARTS)[number]>('finds');
   return (
     <section className={s.section} ref={root} data-live={live} aria-labelledby="landing-flow-title">
       <h2 id="landing-flow-title" className={s.title}>{t.rich('title', { line: (chunks) => <span>{chunks}</span> })}</h2>
@@ -44,16 +46,34 @@ export function Flow() {
             return <li key={key} className={s.input} style={{ '--x': x } as CSSProperties}><span>{t(`inputs.${key}`)}</span><Scene /></li>;
           })}
         </ul>
-        <div className={s.hub} aria-hidden="true"><i /><span><BrandMark size={54} loading="lazy" /></span></div>
+        <div className={s.hub} aria-hidden="true">
+          <svg className={s.fork} viewBox="0 0 100 24" preserveAspectRatio="none">
+            {[0, 100].map((x) => (
+              <g key={x}>
+                <path className={s.wire} d={`M${x} 0 C${x} 15 50 6 50 24`} />
+                <path className={s.comet} pathLength={1} d={`M${x} 0 C${x} 15 50 6 50 24`} />
+              </g>
+            ))}
+          </svg>
+          <i /><span><BrandMark size={54} loading="lazy" /></span>
+        </div>
+        <SegmentedToggle
+          className={s.switcher}
+          ariaLabel={t('switcher')}
+          options={PARTS.map((key) => ({ value: key, label: t(`parts.${key}.name`) }))}
+          value={part}
+          onChange={setPart}
+          variant="accent"
+        />
         <ul className={s.bar}>
           {PARTS.map((key) => {
             const Scene = PART_SCENES[key];
-            return <li key={key}><span><b>{t(`parts.${key}.name`)}</b> <small>{t(`parts.${key}.text`)}</small></span><Scene /></li>;
+            return <li key={key} data-selected={key === part || undefined}><span><b>{t(`parts.${key}.name`)}</b> <small>{t(`parts.${key}.text`)}</small></span><Scene /></li>;
           })}
         </ul>
         <ul className={s.outputs}>
-          {OUTPUTS.map(({ key, x, y, w, beat }) => (
-            <li key={key} data-key={key} className={s.output} style={{ '--x': x, '--y': y, '--w': w } as CSSProperties}>
+          {OUTPUTS.map(({ key, x, y, w, beat }, i) => (
+            <li key={key} data-key={key} data-selected={PARTS[i] === part || undefined} className={s.output} style={{ '--x': x, '--y': y, '--w': w } as CSSProperties}>
               <span>{t(`outputs.${key}`)}</span>
               <div aria-hidden="true">
                 {beat ? <Screen beats={[beat]} beat={0} /> : (

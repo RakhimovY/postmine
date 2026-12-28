@@ -74,7 +74,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
     onEnd: () => go((step + 1) % steps.length),
   });
   return (
-    <article className={s.card} ref={root} data-live={live} aria-labelledby={`deck-${key}`}>
+    <article className={s.card} ref={root} data-feature={key} data-live={live} aria-labelledby={`deck-${key}`}>
       <div className={s.side}>
         <p className={s.name}>{t(`items.${key}.name`)}</p>
         <CardAction extension={key === 'x'} />
@@ -83,7 +83,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
           {steps.map((label, i) => {
             const Icon = icons[i];
             return (
-              <button key={label} type="button" className={s.step} aria-pressed={i === step} onClick={() => go(i)}>
+              <button key={label} type="button" className={s.step} aria-label={label} aria-pressed={i === step} onClick={() => go(i)}>
                 <Icon size={18} /><span>{label}</span><ChevronRight size={16} />
                 <i data-still={reduced || undefined} />
               </button>
@@ -93,7 +93,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
         <TextArt shape={art} live={live} />
       </div>
       <div className={s.main}>
-        <h3 id={`deck-${key}`} className={s.heading}>{t(`items.${key}.title`)}</h3>
+        <h3 id={`deck-${key}`} className={s.heading}>{t.rich(`items.${key}.title`, { accent: (chunks) => <span>{chunks}</span> })}</h3>
         <p className={s.text}>{t(`items.${key}.text`)}</p>
         <div className={s.screen}>
           <ResponsiveShot image={image} alt="" sizes="(max-width: 999px) 100vw, 860px" pictureClassName={s.backdrop} deferred />

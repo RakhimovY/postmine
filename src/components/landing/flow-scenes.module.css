@@ -94,7 +94,6 @@
   .topics > div > span { animation: pick 6s var(--land-ease) calc(var(--i) * 1.2s) infinite; }
   .product > div img { animation: read 9s ease-in-out infinite alternate; }
   .finds p + p { animation: reply 8s var(--land-ease) infinite; }
-  .writes p { animation: clear 9s linear infinite; }
   .writes p span { animation: type 9s linear calc(var(--i) * 170ms) infinite backwards; }
   .writes p span::after { position: absolute; right: 0; bottom: 1px; width: 1.5px; height: 1.1em; background: var(--accent-3); content: ''; opacity: 0; animation: caret 9s linear calc(var(--i) * 170ms) infinite; }
   .plans [data-landing] { animation: land 7s var(--land-ease) infinite; }
@@ -102,12 +101,11 @@
 }
 @keyframes fan { from { transform: none; } to { transform: scale(1.02) translateY(-2px); opacity: 1; } }
 @keyframes wave { from { transform: none; } to { transform: scaleY(0.35); } }
-@keyframes heard { 0%, 2% { opacity: 0.25; } 6%, 56% { opacity: 1; } 60%, 100% { opacity: 0.25; } }
+@keyframes heard { 0%, 2%, 60%, 100% { opacity: 0.7; } 6%, 56% { opacity: 1; } }
 @keyframes pick { 0%, 20%, 100% { transform: none; z-index: 0; } 5%, 14% { transform: translateY(-4px) scale(1.08); z-index: 1; } }
 @keyframes read { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(-23%); } }
 @keyframes reply { 0%, 12% { opacity: 0; transform: translateY(8px) scale(0.96); } 22%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@keyframes type { 0% { opacity: 0; } 0.5%, 77% { opacity: 1; } 78%, 100% { opacity: 0; } }
-@keyframes clear { 0%, 73% { color: var(--text); } 76%, 99.9% { color: transparent; } }
+@keyframes type { 0%, 90%, 100% { opacity: 0.6; } 1%, 82% { opacity: 1; } }
 @keyframes caret { 0%, 1.9% { opacity: 1; } 1.95%, 100% { opacity: 0; } }
 @keyframes land { 0%, 14% { opacity: 0; transform: translateY(-22px) rotate(-5deg); } 26%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes draw { 0%, 6% { stroke-dashoffset: 1; } 32%, 100% { stroke-dashoffset: 0; } }
@@ -115,7 +113,15 @@
 /* Two input cards in a row on a phone: about 170px each. */
 @media (max-width: 599px) {
   .author span, .product > p svg, .capsule i:nth-child(even) { display: none; }
-  .posts { padding: 12px 10px; }
-  .capsule { padding-inline: 12px; }
-  .topics .face { width: 34px; height: 34px; }
+  .posts, .voice, .topics, .product { padding: var(--capsule-height) var(--space-field) var(--space-field); border-radius: var(--r-surface); }
+  .posts { align-items: center; }
+  .post { gap: var(--space-tile-gap); padding: var(--space-field); }
+  .capsule { flex: none; padding-inline: var(--space-field); gap: var(--space-inline); }
+  .topics .face { width: var(--brand-mark-hero-phone); height: auto; }
+  .topics > div > span + span { margin-inline-start: calc(-1 * var(--space-tile-x)); }
+  .product { padding-bottom: 0; }
+  .product > div img { object-position: center top; }
+  .writes, .finds { font: var(--type-body); }
+  .writes { justify-content: center; }
+  .measures b { font-size: var(--tile-lead); }
 }

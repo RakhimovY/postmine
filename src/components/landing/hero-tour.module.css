@@ -49,7 +49,7 @@
 .tab:focus-visible, .hold:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene { transition: none; }
+  .scene, .name, .tab { transition: none; }
   .progress { display: none; }
 }
 @media (max-width: 900px) {
@@ -62,7 +62,35 @@
   /* The open tab is as wide as its name; the other four share what is left. */
   .controls { gap: 6px; padding-inline: 4px; }
   .tabs { flex: 0 1 330px; gap: 0; padding: 3px; }
-  .tab { flex: 1 1 0; height: var(--touch-target); min-width: 36px; padding: 0; }
+  .tab { flex: 1 1 0; height: var(--touch-target); min-width: var(--touch-target); padding: 0; }
   .tab[aria-pressed="true"] { flex: none; padding: 0 12px; }
   .tab[aria-pressed="true"] .name { margin-inline-start: 6px; }
+}
+@media (max-width: 599px) {
+  .tour { height: auto; overflow: visible; border: none; }
+  .controls { order: -1; padding: 0 0 var(--space-panel-x); gap: var(--space-field); }
+  .tabs { flex: 1; padding: 0; background: var(--surface-3); box-shadow: none; }
+  .tab { font: var(--type-control-13); }
+  .tab[aria-pressed="true"] { padding-inline: var(--space-compact-x); }
+  .tab[aria-pressed="true"] .name { margin: 0; }
+  .tab[aria-pressed="true"] svg, .tab[aria-pressed="false"] .name { display: none; }
+  .name { display: block; transition: none; }
+  .hold { height: var(--touch-target); width: var(--touch-target); box-shadow: inset 0 0 0 var(--border-hairline) var(--land-line); }
+  .stage {
+    --tint: var(--accent);
+    flex: none;
+    aspect-ratio: 360 / 460;
+    padding: var(--space-field);
+    background: color-mix(in srgb, var(--tint) 15%, var(--public-canvas));
+    border-radius: calc(var(--r-surface) + var(--space-field));
+    transition: background-color var(--t-fast);
+  }
+  .stage:has(.scene:nth-child(3)[data-shown]) { --tint: var(--c-instagram); }
+  .stage:has(.scene:nth-child(4)[data-shown]) { --tint: var(--accent-3); }
+  .stage:has(.scene:nth-child(5)[data-shown]) { --tint: var(--info); }
+  .scene { --screen-radius: var(--r-surface); }
+  .scene:nth-child(3) .phone { padding-bottom: var(--public-header-offset); }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+  .stage { aspect-ratio: 360 / 434; transition: none; }
 }

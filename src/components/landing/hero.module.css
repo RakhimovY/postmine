@@ -137,3 +137,24 @@
   .bird:nth-child(2) { top: 1%; left: 44%; width: 54px; }
   .bird:nth-child(3) { top: 4%; }
 }
+@media (max-width: 599px) {
+  .hero { padding: var(--public-header-offset) var(--space-panel-x) 0; }
+  .frame { border: none; }
+  .copy { padding: var(--blog-section-gap) 0 var(--space-block); }
+  .corner { display: none; }
+  .title { font-size: 15.5cqi; letter-spacing: -0.015em; }
+  .caption {
+    margin-block-start: var(--space-block);
+    font-size: var(--rbp-section-lead-size);
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .caption strong { display: block; }
+  .actions { margin-block-start: var(--space-block); gap: var(--space-tile-gap); }
+  .selfHost { height: var(--touch-target); border: none; gap: var(--space-field); font: var(--type-button); }
+  .terms { margin-top: 0; text-align: center; text-wrap: balance; }
+  .bird:nth-child(1) { left: 8%; top: -1%; width: 17%; }
+  .bird:nth-child(2) { left: 59%; top: -4%; width: min(16%, var(--blog-section-gap)); }
+  .bird:nth-child(3) { left: 82%; top: 0; width: 13%; }
+}

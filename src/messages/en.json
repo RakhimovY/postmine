@@ -355,6 +355,7 @@
     },
     "flow": {
       "title": "<line>You bring the ideas.</line> <line>PostMine does the routine.</line>",
+      "switcher": "What PostMine does",
       "inputs": {
         "posts": "Your past posts",
         "voice": "Your voice notes",
@@ -416,7 +417,7 @@
       "items": {
         "feeds": {
           "name": "Feeds and mentions",
-          "title": "Join the right conversations",
+          "title": "Join the <accent>right conversations</accent>",
           "text": "Build feeds from keyword topics or the people you pick. Replies and mentions of your account sit in one feed, and you answer in place.",
           "steps": [
             "Pick topics or people",
@@ -426,7 +427,7 @@
         },
         "studio": {
           "name": "Post Studio",
-          "title": "Fresh drafts every day",
+          "title": "Fresh drafts <accent>every day</accent>",
           "text": "Set up AI writers by topic and schedule. Their drafts wait for your review next to the four Daily posts.",
           "steps": [
             "Four Daily posts",
@@ -436,7 +437,7 @@
         },
         "voice": {
           "name": "Just say it",
-          "title": "Talk, and it becomes a post",
+          "title": "Talk, and it becomes <accent>a post</accent>",
           "text": "Turn on Auto-translate for English, or Improve for clean grammar.",
           "steps": [
             "Press the mic",
@@ -446,7 +447,7 @@
         },
         "analytics": {
           "name": "Analytics",
-          "title": "See what grows your account",
+          "title": "See what <accent>grows</accent> your account",
           "text": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts.",
           "steps": [
             "Followers and impressions by day",
@@ -456,7 +457,7 @@
         },
         "x": {
           "name": "PostMine on X",
-          "title": "Work right inside X",
+          "title": "Work right <accent>inside X</accent>",
           "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box.",
           "steps": [
             "Open the side panel",
@@ -504,6 +505,8 @@
       "scrollLabel": "Feature comparison table, scroll sideways to see other tools",
       "featureColumn": "Feature",
       "chooseCompetitor": "Choose a competitor",
+      "more": "Compare all features",
+      "less": "Show fewer features",
       "oss": {
         "title": "Open source. Free to self-host.",
         "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
@@ -691,6 +694,7 @@
     },
     "pricing": {
       "sectionLabel": "Free, Starter, Pro and Ultra plans",
+      "ultra": "Ultra",
       "sectionTitle": "Simple <accent>pricing</accent>",
       "free": {
         "name": "Free",

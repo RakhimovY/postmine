@@ -30,6 +30,7 @@
 .hub i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--land-light), var(--land-night) 30%, var(--accent-solid) 55%, var(--land-on-night) 70%, var(--land-light)); }
 .hub span { position: absolute; inset: 3px; display: grid; place-items: center; border-radius: 50%; background: #000; }
 .hub img { width: 54px; height: 54px; border-radius: 50%; }
+.fork, .stage .switcher { display: none; }
 
 .bar { position: absolute; top: 360px; left: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 1024px; height: 162px; padding: 6px; border-radius: 20px; background: var(--land-night); box-shadow: 0 0 0 1px var(--land-night-line), 0 18px 40px -18px var(--land-shadow); }
 .bar li { display: flex; flex-direction: column; min-width: 0; color: var(--land-on-night); }
@@ -74,8 +75,48 @@
   .output { position: static; width: auto; translate: none; }
   .output:last-child { grid-column: 1 / -1; }
   .output:last-child > div { height: auto; }
-  .output > div { --say-type: 13px/17px; }
-  .output[data-key="composer"] > div { height: 246px; }
+  .output:not(:last-child) > div { --say-type: 13px/17px; height: auto; aspect-ratio: 360 / 356; }
+  .output[data-key="studio"] > div { aspect-ratio: 410 / 444; }
+  .output[data-key="analytics"] > div { aspect-ratio: 360 / 352; }
   .chat { font-size: 13px; line-height: 18px; }
 }
-@media (max-width: 599px) { .input { height: 206px; } .bar { grid-template-columns: minmax(0, 1fr); } .bar li { height: 152px; } }
+@media (max-width: 599px) {
+  .section { padding: var(--space-feature-head) var(--space-panel-x); }
+  .title span:last-child { color: var(--accent); font-style: italic; }
+  .stage { margin-top: var(--space-block); gap: 0; container-type: inline-size; }
+  .inputs { gap: var(--space-field); }
+  .input {
+    inset: auto;
+    height: calc(var(--field-panel-tall-min) + var(--capsule-height));
+    border: none;
+    padding: 0;
+    border-radius: var(--r-surface);
+    background: transparent;
+    color: var(--land-ink);
+    box-shadow: none;
+    position: relative;
+  }
+  .input > span { position: absolute; inset: var(--space-gap) 0 auto; z-index: 1; height: auto; padding: 0; font: var(--type-button); }
+  .hub { width: var(--blog-section-gap); height: var(--blog-section-gap); margin-block: var(--space-feature-compact) var(--space-block); }
+  .hub img { width: var(--space-feature-compact); height: auto; }
+  .hub::before { display: none; }
+  .hub::after { height: var(--space-block); }
+  .fork { display: block; position: absolute; bottom: 100%; left: 50%; translate: -50% 0; width: calc(50cqi + var(--space-tile-gap)); height: var(--space-feature-compact); overflow: visible; --delay: 0s; }
+  .fork path { vector-effect: non-scaling-stroke; }
+  .stage .switcher { display: flex; width: 100%; background: var(--land-night); border: none; border-radius: var(--r-surface) var(--r-surface) 0 0; padding: var(--space-field); }
+  .switcher button { flex: 1 0 auto; height: var(--touch-target); color: var(--land-on-night-3); padding-inline: var(--space-inline); }
+  .switcher button:hover { color: var(--land-on-night); }
+  .stage .switcher button[aria-checked="true"] { background: var(--land-on-night); color: var(--land-night); }
+  .bar { grid-template-columns: minmax(0, 1fr); padding: 0 var(--space-field) var(--space-field); border-radius: 0 0 var(--r-surface) var(--r-surface); box-shadow: none; }
+  .bar li > span { text-align: center; padding: 0; }
+  .bar li:not([data-selected]), .output:not([data-selected], :last-child) { display: none; }
+  .outputs { display: flex; flex-direction: column; gap: var(--space-block); }
+  .output { gap: var(--space-gap); }
+  .output > span { height: auto; font: var(--type-button); background: transparent; color: var(--land-ink); box-shadow: none; }
+  .output[data-selected] { padding-top: var(--space-block); position: relative; inset: auto; }
+  .output[data-selected]::before { content: ''; position: absolute; top: 0; height: var(--space-panel-x); border-inline-start: var(--border-hairline) solid var(--land-line-strong); }
+  /* Fill the phone with the 360px capture, omitting the desktop frame's side padding. */
+  .output[data-key="studio"] > div { aspect-ratio: 360 / 444; overflow: hidden; border-radius: var(--r-surface); }
+  .output[data-key="studio"] > div > div { width: calc(100% * 410 / 360); margin-inline: calc(-100% * 25 / 360); }
+  .chat { font: var(--type-body); padding: var(--space-field); }
+}

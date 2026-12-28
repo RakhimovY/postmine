@@ -15,12 +15,12 @@ import s from './landing-page.module.css';
 
 export function LandingPage() {
   return (
-    <PublicFrame label="Landing" grid={false} bottom={<ProductHuntBadge />}>
+    <PublicFrame label="Landing" className={newsreader.variable} grid={false} bottom={<ProductHuntBadge />}>
       <Reveal />
       <ClickSpark />
       <div className="scroll-progress" />
 
-      <main id="top" className={`${s.main} ${newsreader.variable}`}>
+      <main id="top" className={s.main}>
         <Hero />
         <Video />
         <Proof />
@@ -29,7 +29,7 @@ export function LandingPage() {
         <CompetitorCompare />
         <Pricing />
         <Faq />
-        <FinalCta />
+        <FinalCta landing />
       </main>
     </PublicFrame>
   );

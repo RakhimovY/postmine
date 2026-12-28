@@ -2,8 +2,8 @@
 .stage { display: grid; align-items: center; justify-items: center; min-height: 172px; margin-top: clamp(24px, 3vw, 40px); }
 .item { grid-area: 1 / 1; visibility: hidden; }
 .item[data-shown] { visibility: visible; }
-.statement { max-width: 44rem; margin: 0; color: var(--land-ink); font: 300 clamp(1.4rem, 2.2vw, 1.85rem)/1.45 var(--font-newsreader), Georgia, serif; letter-spacing: 0.005em; text-wrap: balance; }
-.caption { margin: 22px 0 0; color: var(--land-ink-2); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; }
+.statement { max-width: 44rem; margin: 0; color: var(--land-ink); font: var(--type-feature-copy); text-wrap: balance; }
+.caption { margin: 22px 0 0; color: var(--land-ink-2); font: var(--type-meta); }
 .chips { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 14px; }
 .chip { display: flex; align-items: center; padding: 4px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--land-ink); cursor: pointer; transition: background-color 500ms, padding 500ms, box-shadow 500ms; }
 .icon { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--land-panel); color: var(--accent-solid); box-shadow: inset 0 0 0 1px var(--land-line); transition: scale 300ms; }
@@ -24,4 +24,18 @@
 @media (max-width: 639px) {
   .section { padding: 64px 20px 16px; }
   .stage { min-height: 190px; margin-top: 20px; }
+}
+@media (max-width: 599px) {
+  .section { --land-ink: var(--land-on-night); margin-top: var(--space-feature-head); padding: var(--space-feature-compact) var(--space-panel-x); background: var(--land-night); }
+  .section h2[id] { font-style: italic; }
+  .stage { margin-top: var(--space-block); min-height: 4.5em; }
+  .statement { color: var(--land-on-night-3); }
+  .caption { display: none; }
+  .chips { gap: var(--space-tile-gap); margin-top: var(--space-panel-x); }
+  .chip { padding: var(--space-tile-gap); }
+  .chip[aria-pressed="true"] { padding: var(--space-tile-gap) var(--space-panel-x) var(--space-tile-gap) var(--space-tile-gap); background: var(--land-on-night); color: var(--land-night); }
+  .chip[aria-pressed="false"] .name { display: none; }
+  .name { transition: none; }
+  .icon { background: var(--land-night-tile); color: var(--land-on-night); }
+  .chip:focus-visible { outline-color: var(--land-light); }
 }

@@ -17,6 +17,7 @@ import { RouteScrollTop } from './route-scroll-top';
  */
 export function PublicFrame({
   label,
+  className,
   home,
   bottom,
   footer = true,
@@ -25,6 +26,7 @@ export function PublicFrame({
   children,
 }: {
   label: string;
+  className?: string;
   home?: string;
   bottom?: ReactNode;
   footer?: boolean;
@@ -35,7 +37,7 @@ export function PublicFrame({
   return (
     <ThemeProvider initialPreference="light" fallback="light">
       <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
-      <div className="land-page" data-screen-label={label}>
+      <div className={className ? `land-page ${className}` : 'land-page'} data-screen-label={label}>
         <RouteScrollTop />
         <LandingFrame />
         {grid && <FlickeringGrid />}

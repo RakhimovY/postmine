@@ -48,6 +48,7 @@ export const HERO_BIRDS = {
   rise: bird('rise', 445, 537),
   soar: bird('soar', 886, 493),
 } as const;
+export const CLOSING_BIRD = variant('landing/birds/perch.png', '/landing/birds/perch', [192, 384, 640], { width: 1453, height: 1083 });
 
 /** Real captures of the app with demo data, by name: CSS width and height. `-phone` is the 360px app, `-wide` the 430px one in the hero. X is captured dark only. */
 export const APP_SCREENS = {
@@ -146,6 +147,7 @@ export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
     .map((theme) => screenVariant(name, theme))),
   ...Object.values(DECK_ART),
   ...Object.values(HERO_BIRDS),
+  CLOSING_BIRD,
   CANARY_MASCOT,
   CTA_TUNNEL,
   BRAND_MARK_SMALL,

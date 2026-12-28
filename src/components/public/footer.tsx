@@ -31,7 +31,7 @@ const FREE_BADGE_STYLE: React.CSSProperties = {
   display: 'inline-block',
   marginLeft: 6,
   padding: '1px 6px',
-  fontSize: 9.5,
+  fontSize: 'var(--footer-badge-size, 9.5px)',
   letterSpacing: '0.06em',
   textTransform: 'uppercase',
   color: 'var(--accent)',

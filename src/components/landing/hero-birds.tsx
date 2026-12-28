@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 import { HERO_BIRDS, variantSrc, variantSrcSet } from '@/lib/public-image-variants';
+import { MOBILE_QUERY } from '@/components/ui/mobile-query';
 import { useLive } from './use-live';
 import s from './hero.module.css';
 
@@ -22,7 +23,8 @@ export function HeroBirds({ area, target }: { area: RefObject<HTMLElement | null
   useEffect(() => {
     const field = area.current;
     const birds = [...(root.current?.children ?? [])] as HTMLElement[];
-    if (!live || !field) return;
+    // On a phone every flight to the button crosses the copy. Keep the gentle CSS hover.
+    if (!live || !field || window.matchMedia(MOBILE_QUERY).matches) return;
     const lean = (event: PointerEvent) => {
       for (const bird of birds) {
         const box = bird.getBoundingClientRect();

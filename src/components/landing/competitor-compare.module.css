@@ -10,6 +10,7 @@
 }
 
 .status > :first-child { flex: none; }
+.expand:global(.btn) { display: none; }
 
 /* Open-source block above the table: one full-width row on desktop, stacked on phones. */
 .oss {
@@ -25,7 +26,7 @@
 }
 .ossMark { flex: none; color: var(--text); }
 .ossText { display: grid; flex: 1 1 320px; gap: 4px; min-width: 0; }
-.ossTitle { margin: 0; color: var(--text-strong); font-family: var(--font-ui); font-size: var(--rbp-compact-body-size); font-weight: 600; line-height: 1.35; }
+.ossTitle { margin: 0; color: var(--land-ink); font: 400 var(--tile-lead)/1.2 var(--font-newsreader), Georgia, serif; }
 .ossBody { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 /* Same inverse pill as the hero self-host button; the explicit colours beat the global a:hover green. */
 .ossLink {
@@ -53,4 +54,13 @@
 @media (max-width: 639px) {
   .oss { padding: 18px; }
   .ossLink { width: 100%; }
+}
+@media (max-width: 599px) {
+  .oss { padding: var(--space-panel-x); background: var(--land-sky-top); border: none; gap: var(--space-gap); margin-bottom: var(--space-block); }
+  .ossMark { width: var(--tile-lead); }
+  .ossText { display: contents; }
+  .ossBody { color: var(--land-ink-2); text-wrap: pretty; }
+  .ossLink { margin-top: var(--space-field); }
+  .expand:global(.btn) { width: 100%; display: flex; min-height: var(--touch-target); margin-top: var(--space-field); }
+  .expand[aria-expanded="true"] svg { rotate: 180deg; }
 }

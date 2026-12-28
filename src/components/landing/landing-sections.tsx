@@ -6,6 +6,8 @@ import { renderCopyAccent } from './final-cta';
 import { useLandingCtaState } from './landing-cta-state';
 import { PlansScreen } from '@/components/billing/plans-screen';
 import { PublicContainer } from '@/components/ui/public-container';
+import { SegmentedToggle } from '@/components/ui/segmented-toggle';
+import styles from './landing-page.module.css';
 
 
 
@@ -18,15 +20,31 @@ import { PublicContainer } from '@/components/ui/public-container';
 /* Public plan choice: the app's PlansScreen in guest mode (links, never a purchase POST). */
 export function Pricing() {
   const t = useTranslations('landing.pricing');
+  const plans = useTranslations('dashboard.billingUi');
+  const [plan, setPlan] = useState('free');
   const landingCta = useLandingCtaState();
   const signedIn = landingCta?.status === 'authenticated' || landingCta?.status === 'unavailable';
   return (
-    <section className="wrap lsec rbp-pricing" id="pricing" aria-label={t('sectionLabel')}>
+    <section className="wrap lsec rbp-pricing" id="pricing" data-plan={plan} aria-label={t('sectionLabel')}>
       <h2 className="pdeck-section-title" data-reveal="up">
         {t.rich('sectionTitle', {
           accent: renderCopyAccent,
         })}
       </h2>
+      <SegmentedToggle
+        className={styles.plans}
+        ariaLabel={t('sectionLabel')}
+        options={[
+          { value: 'free', label: plans('free.name') },
+          { value: 'starter', label: plans('plans.starter') },
+          { value: 'pro', label: plans('plans.pro') },
+          { value: 'ultra', label: t('ultra') },
+        ]}
+        value={plan}
+        onChange={setPlan}
+        variant="accent"
+        fill
+      />
       <PlansScreen billing={null} snapshot={null} variant="marketing" guest={{ signedIn }} />
     </section>
   );
