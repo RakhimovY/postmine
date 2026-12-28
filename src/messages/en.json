@@ -4228,6 +4228,7 @@
       "postFailedBody": "The post was not opened without your circle. Try again, or use Download PNG and attach it.",
       "copiedOpenX": "Image copied - click Open X and paste it with Cmd+V / Ctrl+V",
       "openX": "Open X to post",
+      "postReady": "Your post is ready. Open X and add the image.",
       "linkFailed": "The share link could not be created",
       "linkFailedBody": "Your circle image is copied and the post opens with the X Circle page link instead. Paste the image with Cmd+V / Ctrl+V.",
       "linkFailedOpenXBody": "Your circle image is copied. Click Open X: the post links to the X Circle page instead. Paste the image with Cmd+V / Ctrl+V.",
