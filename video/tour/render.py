@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess as sp
 import sys
 import tarfile
-from concurrent.futures import ThreadPoolExecutor
+
 
 import numpy as np
 from PIL import Image
@@ -17,7 +17,7 @@ work = Path('work')
 work.mkdir(exist_ok=True)
 out = Path('../../public/landing/tour/postmine-tour.mp4')
 out.parent.mkdir(exist_ok=True, parents=True)
-duration = 37.5
+duration = 39.8
 
 
 def prepare():
@@ -41,7 +41,7 @@ def prepare():
             (work / 'news.woff2').write_bytes(font.read())
 
 
-def render(part):
+def render():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={'width': 1920, 'height': 1080})
@@ -53,8 +53,8 @@ def render(part):
         encoder = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'image2pipe', '-framerate', '30',
                             '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-threads', '4',
                             '-vf', 'scale=in_range=full:out_range=tv', '-color_range', 'tv',
-                            '-crf', '19', '-pix_fmt', 'yuv420p', f'work/{part}.mp4'], stdin=sp.PIPE)
-        for frame in range(part * 375, (part + 1) * 375):
+                            '-crf', '19', '-pix_fmt', 'yuv420p', 'work/tour.mp4'], stdin=sp.PIPE)
+        for frame in range(round(duration * 30)):
             page.evaluate('seek', frame / 30)
             encoder.stdin.write(page.screenshot(type='jpeg', quality=96))
         browser.close()
@@ -80,15 +80,15 @@ def sound():
     # Slowly overlapping, detuned swells and short tactile transients.
     for i, root in enumerate([146.83, 110, 130.81, 98, 146.83, 110, 130.81, 98, 146.83]):
         for k, ratio in enumerate([1, 1.5, 2, 3]):
-            layer(i*3.75, 7.5, root*ratio, .12/(1+k), .23*(-1)**k, 0)
-            layer(i*3.75, 7.5, root*ratio+.47, .05/(1+k), -.23*(-1)**k, 0)
-    for at in [3.46, 4.22, 4.95, 5.69, 7.65, 9.91, 10.87, 13.2, 14.93, 20.01, 25.68, 29.87, 30.66, 31.32]:
+            layer(i*(duration-7.5)/8, 7.5, root*ratio, .12/(1+k), .23*(-1)**k, 0)
+            layer(i*(duration-7.5)/8, 7.5, root*ratio+.47, .05/(1+k), -.23*(-1)**k, 0)
+    for at in [5.31, 6.07, 6.8, 7.54, 9.5, 12.29, 13.06, 15.62, 17.5, 22.63, 29.2, 32.7, 33.65]:
         layer(at, .065, 830, .81, .08, 73, .45)
         layer(at+.048, .085, 490, .62, -.08, 57, .18)
-    for at in [.54, 1.25, 6.32, 7.75, 9, 13.7, 15.12, 16.55, 17.8, 20.84, 22.2, 24.34, 26.85, 28.1, 31.99, 33.2, 34.7]:
+    for at in [.24, 1.9, 3.1, 8.17, 9.56, 10.25, 11.55, 16.08, 18.3, 19.4, 20.6, 23.45, 24.7, 25.9, 27.7, 29.7, 30.9, 34.44, 36.1, 37.16]:
         layer(at, .42, 587.32, .25, -.15, 12)
         layer(at+.065, .5, 880, .135, .17, 11)
-    for at, length in [(5.69, .4), (13.2, .4), (31.32, .4)]:
+    for at, length in [(7.54, .4), (15.62, .4), (33.65, .4)]:
         for tick in np.arange(at, at+length, .093):
             layer(tick, .039, rng.uniform(340, 670), .32, rng.uniform(-.3, .3), 95, .34)
     (work/'mix.raw').write_bytes(track.astype('<f4').tobytes())
@@ -97,11 +97,9 @@ def sound():
 if __name__ == '__main__':
     prepare()
     sound()
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(render, range(3)))
-    (work/'parts.txt').write_text(''.join(f"file '{i}.mp4'\n" for i in range(3)))
-    source = ['ffmpeg', '-v', 'error', '-xerror', '-y', '-f', 'concat', '-i', 'work/parts.txt']
-    video = ['-c:v', 'libx264', '-b:v', '1670k', '-passlogfile', 'work/rate']
+    render()
+    source = ['ffmpeg', '-v', 'error', '-xerror', '-y', '-i', 'work/tour.mp4']
+    video = ['-c:v', 'libx264', '-b:v', '1620k', '-threads', '4', '-passlogfile', 'work/rate']
     sp.run(source + video + ['-pass', '1', '-an', '-f', 'null', '-'], check=True)
     sp.run(source + [
             '-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', 'work/mix.raw',
