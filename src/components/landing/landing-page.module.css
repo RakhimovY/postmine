@@ -1,15 +1,31 @@
-.main > section + section,
-.main > :global(#pricing) { padding-block: var(--space-feature-head) 0; }
+/* One heading type for the page: the new blocks and the kept compare, pricing and FAQ blocks. */
+.main h2:not(:global(.lcta-title), :global([id^="plans-"])) {
+  color: var(--land-ink);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: clamp(2.4rem, 4.4vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.main h2:not(:global(.lcta-title)) :is(em, :global(.rbp-copy-accent)) { color: var(--accent); font-style: italic; }
 
+.main > :global(.lcmp),
+.main > :global(#pricing),
+.main > :global(#faq),
+.main > :global(.lsec-cta) { padding-block: clamp(72px, 7vw, 104px) 0; }
 .main :global(#pricing [data-plans-screen]) { padding-block-end: 0; }
 .main :global(#pricing [data-card-rows]) { padding-block-end: var(--popular-outset); }
 .main + :global(.footer) { margin-block-start: var(--space-feature-head); }
 
 @media (max-width: 639px) {
+  .main h2:not(:global(.lcta-title), :global([id^="plans-"])) { font-size: 2.25rem; }
   .main :global(.lcmp-head),
   .main :global(#pricing .pdeck-section-title) { margin-block-end: var(--space-block); }
 
   .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td) { padding-block: var(--space-gap); }
   .main :global(.lfq-grid) { gap: var(--space-block); }
   .main :global(.lfq-q) { padding-block: var(--space-panel-x); }
+  .main :global(.lcmp-competitor-switch button), .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td, small, span) { font-size: 13px; }
+  .main :global([data-plans-screen]) :global(.btn) { min-height: var(--touch-target); }
 }

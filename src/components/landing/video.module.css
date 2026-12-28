@@ -1,0 +1,44 @@
+.section { padding: clamp(28px, 4vw, 56px) 34px 0; }
+.card {
+  position: relative;
+  width: min(1152px, 100%);
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--land-sky-top) 0%, var(--land-sky-mid) 24%, var(--land-sky-mid) 46%, var(--land-sky-low) 100%);
+  box-shadow: 0 0 0 1px var(--land-line), 0 34px 80px -44px var(--land-shadow);
+  overflow: hidden;
+}
+.card[data-playing] { background: var(--land-night); }
+.card[data-playing] .poster { visibility: hidden; }
+.poster { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; padding-top: clamp(28px, 4vw, 52px); }
+.logo { display: inline-flex; align-items: center; gap: 9px; color: var(--land-ink); font-size: 22px; font-weight: 700; }
+.title { margin-top: 10px; padding-inline: 20px; font-size: clamp(34px, 4.6vw, 60px); text-align: center; }
+.screen {
+  width: 80%;
+  aspect-ratio: 980 / 600;
+  margin-top: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--land-line);
+  border-radius: 18px;
+  background: var(--land-panel);
+  box-shadow: 0 30px 70px -30px var(--land-shadow);
+  transform: perspective(1800px) rotateX(10deg) rotateY(9deg) rotateZ(-2.5deg);
+  transform-origin: 50% 0;
+  overflow: hidden;
+}
+.play { position: absolute; inset: 0; display: grid; place-items: center; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.play span { display: grid; place-items: center; width: clamp(60px, 6vw, 80px); aspect-ratio: 1; border-radius: 50%; translate: 0 70%; background: var(--accent-solid); color: var(--on-accent-solid); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-solid) 24%, transparent), 0 10px 30px var(--land-shadow); }
+.play svg { margin-inline-start: 4px; fill: currentColor; }
+.play:focus-visible { outline: 3px solid var(--accent); outline-offset: -5px; }
+.video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .play span { transition: scale 200ms ease; }
+  .play:hover span, .play:focus-visible span { scale: 1.08; }
+}
+@media (max-width: 639px) {
+  .section { padding: 28px 16px 0; }
+  .card { aspect-ratio: 9 / 13; }
+  .card[data-playing] { aspect-ratio: 16 / 9; }
+  .screen { width: 88%; }
+  .play span { width: 66px; translate: 0 45%; }
+}

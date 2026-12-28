@@ -309,98 +309,385 @@
       "aiToolzAlt": "Featured on AI Toolz Dir"
     },
     "hero": {
-      "title": "Grow your audience on X",
-      "titleLead": "Grow your",
-      "sub": "PostMine is <strong>open source</strong>. Write, schedule and publish on X from one workspace.",
-      "screenshotAlt": "PostMine Home with first steps, analytics and today's signals",
-      "proofLabel": "The real PostMine workspace",
-      "ctaPrimary": "Get started for free",
-      "ctaSecondary": "See how it works",
-      "srcLabel": "your source text",
-      "adapting": "adapting",
-      "urlPlaceholder": "your-project.com",
+      "title": "Grow your <accent>audience</accent> on X",
+      "caption": "<strong>Open source, free to self-host.</strong> Find posts worth replying to, write in your own voice, schedule them and see what works.",
+      "terms": "Free plan, no card. Paid plans from $29 a month.",
       "urlAria": "Your project URL",
       "cta": "Get started for free",
       "connectX": "Connect X",
       "tryHosted": "Try without API keys",
       "cloudCta": "Start with Cloud",
-      "selfHost": "Self-host for free",
-      "openDashboard": "Open dashboard",
-      "liveSub": "Turn your ideas, experience and saved inspiration into posts and replies in your voice. Plan what comes next and keep the conversation going.",
-      "typing": [
-        "Reply to the people who reply to you, all from one inbox.",
-        "Write a thread, then schedule or publish it from one composer."
-      ],
-      "phraseBrand": "brand",
-      "phraseFollowing": "following",
-      "phraseImpressions": "impressions"
+      "selfHost": "Self-host for free"
     },
-    "features": {
-      "sectionLabel": "What PostMine does",
-      "groupsLabel": "Feature groups",
-      "bento": {
-        "engage": "From discovery to reply",
-        "engageMatch": "Example post from Feeds",
-        "engagePost": "What finally got people talking about your launch?",
-        "create": "From voice note to draft",
-        "grow": "Impressions over time · example",
-        "impressions": "impressions",
-        "previousPeriod": "Previous period",
-        "currentPeriod": "Current period",
-        "reply": "I tried this with my last launch. Sharing one concrete result got people talking.",
-        "review": "Review the draft, then choose when it goes live.",
-        "extensionPreview": "Example reply",
-        "extensionTitle": "The PostMine extension, <accent>right inside X</accent>",
-        "step": {
-          "context": "Apply your style guide",
-          "composer": "Edit and schedule"
-        }
-      },
-      "groups": {
-        "engage": { "label": "Engage", "title": "Join the <accent>right conversations</accent>" },
-        "create": { "label": "Create", "title": "Write in <accent>your voice</accent>" },
-        "grow": { "label": "Grow", "title": "See what <accent>grows your account</accent>" },
-        "onX": { "label": "On X", "title": "PostMine, <accent>right inside X</accent>" }
-      },
+    "tour": {
+      "label": "Product tour",
+      "pause": "Pause the tour",
+      "play": "Play the tour"
+    },
+    "video": {
+      "title": "From an idea to a <accent>growing account</accent>",
+      "play": "Play the PostMine tour video"
+    },
+    "proof": {
+      "title": "A day with PostMine",
+      "switcher": "Parts of the day",
       "items": {
+        "daily": {
+          "name": "Daily posts",
+          "text": "Four post drafts in your voice are waiting every day. They cost no credits."
+        },
         "feeds": {
-          "title": "Feeds",
-          "description": "Build feeds from keyword topics or the people you pick. Fresh posts from the last 24 hours, Top or Latest, and you reply without leaving the page."
-        },
-        "mentions": {
-          "title": "Mentions",
-          "description": "Replies and mentions of your account in one feed. Generate a reply in your voice for the tone you pick, then send it in place."
-        },
-        "myReplies": {
-          "title": "My Replies",
-          "description": "Every reply you sent under its original post, with views, likes and replies. Sort by most views or most engagement and repeat what works."
-        },
-        "composer": {
-          "title": "Composer",
-          "description": "Write a post or a thread with photos, GIFs or a poll. Improve any passage with AI, translate it to English, then schedule it or publish."
-        },
-        "postStudio": {
-          "title": "Post Studio",
-          "description": "Writers draft batches of posts in your voice on a schedule, and four Daily posts arrive each day at no credit cost. Everything lands in To review, and nothing publishes without you.",
-          "review": "To review"
+          "name": "Feeds",
+          "text": "Posts from the last 24 hours on your topics, ready for your reply."
         },
         "voice": {
-          "title": "Just say it",
-          "description": "Press the mic and talk for up to five minutes, in any language. Turn on Auto-translate for English, or Improve for clean grammar."
+          "name": "Just say it",
+          "text": "Talk for up to five minutes in any language and get a clean draft."
         },
-        "context": {
-          "title": "Context",
-          "description": "About You, your Style Guide and up to five products. The AI reads them before it writes any post or reply, and your edits win."
+        "decide": {
+          "name": "You decide",
+          "text": "Nothing goes out until you publish it or put it on the schedule."
+        }
+      }
+    },
+    "flow": {
+      "title": "You bring the ideas. PostMine does the routine.",
+      "inputs": {
+        "posts": "Your past posts",
+        "voice": "Your voice notes",
+        "topics": "Topics and people",
+        "product": "Your product"
+      },
+      "parts": {
+        "finds": {
+          "name": "Finds",
+          "text": "posts to reply to"
+        },
+        "writes": {
+          "name": "Writes",
+          "text": "drafts in your voice"
+        },
+        "plans": {
+          "name": "Plans",
+          "text": "queue and calendar"
+        },
+        "measures": {
+          "name": "Measures",
+          "text": "impressions and followers"
+        }
+      },
+      "outputs": {
+        "feeds": "Feeds",
+        "composer": "Composer",
+        "studio": "Post Studio",
+        "analytics": "Analytics",
+        "agents": "Claude and other AI agents"
+      }
+    },
+    "deck": {
+      "seeIt": "See it in action",
+      "start": "Start free",
+      "items": {
+        "feeds": {
+          "name": "Feeds and mentions",
+          "title": "Join the right conversations",
+          "text": "Build feeds from keyword topics or the people you pick, with fresh posts from the last 24 hours. Replies and mentions of your account sit in one feed, and you answer in place.",
+          "steps": [
+            "Pick topics or people",
+            "Reply in your voice",
+            "See what your replies earned"
+          ]
+        },
+        "studio": {
+          "name": "Post Studio",
+          "title": "Wake up to ready drafts",
+          "text": "Writers draft batches of posts in your voice on a schedule, and four Daily posts arrive each day at no credit cost. Everything lands in To review, and nothing publishes without you.",
+          "steps": [
+            "Four Daily posts",
+            "Your own writers",
+            "Review and schedule"
+          ]
+        },
+        "voice": {
+          "name": "Just say it",
+          "title": "Talk, and it becomes a post",
+          "text": "Press the mic and talk for up to five minutes, in any language. Turn on Auto-translate for English, or Improve for clean grammar.",
+          "steps": [
+            "Press the mic",
+            "Improve or translate",
+            "Post or schedule"
+          ]
         },
         "analytics": {
-          "title": "Analytics",
-          "description": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts."
+          "name": "Analytics",
+          "title": "See what grows your account",
+          "text": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts.",
+          "steps": [
+            "Followers and views by day",
+            "Your best posts",
+            "Posting calendar"
+          ]
+        },
+        "x": {
+          "name": "PostMine on X",
+          "title": "Work right inside X",
+          "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box, and PostMine never presses Post for you.",
+          "steps": [
+            "Open the side panel",
+            "Generate a reply in X's own box",
+            "You press Post"
+          ],
+          "cta": "Add to Chrome"
+        }
+      }
+    },
+    "mocks": {
+      "example": "example",
+      "people": {
+        "moon": {
+          "name": "Paper Moon",
+          "handle": "@paper.moon.demo",
+          "initials": "PM"
+        },
+        "lantern": {
+          "name": "Lantern Studio",
+          "handle": "@lantern.studio.demo",
+          "initials": "LS"
+        },
+        "seed": {
+          "name": "Seed Paper",
+          "handle": "@seed.paper.demo",
+          "initials": "SP"
+        },
+        "atlas": {
+          "name": "Quiet Atlas",
+          "handle": "@quiet.atlas.demo",
+          "initials": "QA"
+        },
+        "pencil": {
+          "name": "Pencil Club",
+          "handle": "@pencil.club.demo",
+          "initials": "PC"
+        }
+      },
+      "posts": {
+        "lantern": {
+          "time": "9m",
+          "text": "We tried three different prompts to turn rehearsal notes into a call sheet. The shortest one won. What do you leave out of yours?"
+        },
+        "seed": {
+          "time": "23m",
+          "text": "Our first search prototype took four seconds to answer. We added a preview of the source notes after the first second. Nobody asked about speed again."
+        },
+        "atlas": {
+          "time": "51m",
+          "text": "We replaced our blank chat box with three example questions from the help desk. Twice as many people finished their first draft."
+        },
+        "pencil": {
+          "time": "1h",
+          "text": "My favorite test for a new writing tool is to hand it last week's messy notes and ask what changed."
+        }
+      },
+      "reply": "We leave out the stage directions and keep the room, time and crew. A second pass catches the changes.",
+      "mentionReply": "Showing the source early also gives people a chance to spot a missing note. We use a similar preview.",
+      "replyingTo": "Replying to <handle></handle>",
+      "replyButton": "Reply",
+      "post": "Post",
+      "edit": "Edit",
+      "draft": "Draft",
+      "schedule": "Schedule",
+      "improve": "Improve",
+      "translate": "Auto-translate",
+      "createPost": "Create a post",
+      "feeds": {
+        "title": "Feeds",
+        "top": "Top",
+        "latest": "Latest",
+        "topics": "Topics",
+        "people": "People",
+        "active": "Design",
+        "keywords": "Keywords (3)",
+        "count": "24 posts",
+        "newFeed": "New feed",
+        "topicList": [
+          "Design",
+          "AI tools",
+          "Stage crew"
+        ],
+        "peopleList": [
+          "Theatre founders",
+          "Writers I follow"
+        ]
+      },
+      "mentions": {
+        "title": "Mentions",
+        "count": "6 replies"
+      },
+      "voice": {
+        "title": "Just say it",
+        "placeholder": "What's happening?",
+        "spoken": "Hoy cambiamos la mesa de luces de sitio. Ahora el ensayo empieza diez minutos antes.",
+        "transcribing": "Transcribing",
+        "text": "We moved the light desk today. Rehearsal now starts ten minutes earlier.",
+        "say": "You say"
+      },
+      "studio": {
+        "title": "Post Studio",
+        "review": "Today's review ({count})",
+        "more": "Create more",
+        "writers": "Your writers ({count})",
+        "readyMade": "Ready-made",
+        "newWriter": "New writer",
+        "daily": "Daily posts",
+        "profile": "Your profile",
+        "new": "New",
+        "active": "Active",
+        "run": "Run now",
+        "drafts": [
+          "We moved rehearsal to a smaller room. The crew spotted three ways to simplify the set before we had even finished unpacking.",
+          "A call sheet has one job: tell people where to be and when. Everything else can live in the notes.",
+          "I read our old show notes this morning. The best idea was a question nobody answered.",
+          "Small habit that stuck: end every meeting by writing down the one thing that changed."
+        ],
+        "writerList": [
+          {
+            "name": "Build in public diary",
+            "plan": "Your profile · 3 posts · Daily at 8:00 AM"
+          },
+          {
+            "name": "Lessons learned",
+            "plan": "Your profile · 3 posts · Weekly at 9:00 AM"
+          },
+          {
+            "name": "Niche hot takes",
+            "plan": "Your profile · 3 posts · On demand"
+          }
+        ]
+      },
+      "analytics": {
+        "title": "Analytics",
+        "impressions": "Impressions",
+        "followers": "Followers",
+        "engagements": "Engagements",
+        "topPost": "Top Post",
+        "topViews": "580 views",
+        "period": "Last 7 days",
+        "best": "Posts that generated the most",
+        "calendar": "Posting calendar",
+        "days": [
+          "Sat 26",
+          "Sun 27",
+          "Mon 28",
+          "Tue 29",
+          "Wed 30",
+          "Thu 1",
+          "Fri 2"
+        ],
+        "posts": [
+          "Our call sheet now fits on one page.",
+          "We stopped sending rehearsal notes by email. People started reading them."
+        ]
+      },
+      "x": {
+        "following": "Following",
+        "forYou": "For you"
+      },
+      "agents": {
+        "ask": "Turn my rehearsal notes into a post and save it as a draft.",
+        "tool": "PostMine",
+        "done": "Saved to your drafts. You decide when it goes out."
+      },
+      "home": {
+        "title": "Home",
+        "sub": "Your next steps, the conversations worth joining, and what is queued.",
+        "steps": "Your first steps on PostMine",
+        "stepList": [
+          "Set up your profile",
+          "Join a conversation",
+          "Create a post",
+          "Publish a post",
+          "Schedule a post",
+          "Install the extension"
+        ],
+        "analytics": "Your analytics",
+        "signals": "Today's signals",
+        "nav": {
+          "home": "Home",
+          "queue": "Queue",
+          "analytics": "Analytics",
+          "feeds": "Feeds",
+          "mentions": "Mentions",
+          "replies": "My Replies",
+          "studio": "Post Studio",
+          "context": "Context"
+        },
+        "engage": "Engage",
+        "create": "Create",
+        "settings": "Settings"
+      },
+      "replyPlaceholder": "Post your reply",
+      "thinking": "AI is thinking...",
+      "undo": "Undo",
+      "thoughts": "Add your thoughts (optional)...",
+      "tone": "Tone",
+      "goal": "Goal",
+      "pitch": "Pitch my product",
+      "generate": "Generate",
+      "tones": {
+        "engaging": "Engaging",
+        "humorous": "Humorous",
+        "creative": "Creative",
+        "sarcastic": "Sarcastic",
+        "inspirational": "Inspirational",
+        "concise": "Concise"
+      },
+      "markedReplied": "Marked as replied",
+      "replySent": "Reply sent",
+      "scheduledFor": "Scheduled for {when}",
+      "slots": [
+        "Tue, Dec 29, 10:00 AM",
+        "Tue, Dec 29, 2:00 PM"
+      ],
+      "xReply": "The names of people who are not in that scene. Nobody missed them.",
+      "repliedToYou": "Replied to you",
+      "niche": "Taking off in your niche",
+      "credits": "50",
+      "myReplies": {
+        "title": "My Replies",
+        "count": "12 replies",
+        "recent": "Recent",
+        "views": "Views"
+      },
+      "composerText": "Built a tiny timer for our scene changes. The crew asked for a second one."
+    },
+    "features": {
+      "items": {
+        "feeds": {
+          "title": "Feeds"
+        },
+        "mentions": {
+          "title": "Mentions"
+        },
+        "myReplies": {
+          "title": "My Replies"
+        },
+        "composer": {
+          "title": "Composer"
+        },
+        "postStudio": {
+          "title": "Post Studio"
+        },
+        "voice": {
+          "title": "Just say it"
+        },
+        "context": {
+          "title": "Context"
+        },
+        "analytics": {
+          "title": "Analytics"
         },
         "extension": {
-          "title": "PostMine on X",
-          "description": "The Chrome extension opens a PostMine panel beside any x.com page: Composer, Home, Post Studio, Analytics, Feeds, Mentions and Context.",
-          "tools": "Dictate, Generate and Improve sit in X's reply box, post box and chat. PostMine never presses Post for you.",
-          "cta": "Add to Chrome"
+          "title": "PostMine on X"
         }
       }
     },
@@ -734,10 +1021,7 @@
       "waitBody": "Your ideas, inspiration, posts and replies, together in one workspace",
       "loader": "LOADER",
       "status": {
-        "booting": "booting up",
-        "workspace": "loading workspace",
-        "almost": "almost ready",
-        "ready": "ready"
+        "workspace": "loading workspace"
       }
     },
     "footer": {

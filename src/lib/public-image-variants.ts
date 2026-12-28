@@ -6,7 +6,7 @@ export type ImageFormat = 'avif' | 'webp';
 export type PublicImageVariant = {
   /** Source PNG, relative to public/. Kept as the regeneration input. */
   source: string;
-  /** Output path without width and extension, e.g. `/landing/hero-home-desktop`. */
+  /** Output path without width and extension, e.g. `/landing/cta-tunnel`. */
   base: string;
   /** Output widths in ascending order; the last one equals the source width or is the phone-capped maximum. */
   widths: readonly number[];
@@ -16,7 +16,6 @@ export type PublicImageVariant = {
   height: number;
 };
 
-const FEATURE_WIDTHS = [640, 960, 1280, 1500] as const;
 const MASCOT_WIDTHS = [320, 480, 640, 960] as const;
 const MODERN_FORMATS = ['avif', 'webp'] as const;
 
@@ -30,18 +29,25 @@ function variant(
   return { source, base, widths, formats, ...size };
 }
 
-const HERO_WIDTHS = [640, 960, 1280, 1600] as const;
-
-/** Matching 16:9 captures of the PostMine Home dashboard. */
-export const HERO_SHOT = {
-  dark: variant('landing/hero-home-desktop.png', '/landing/hero-home-desktop', HERO_WIDTHS, { width: 1600, height: 900 }),
-  light: variant('landing/hero-home-desktop-light.png', '/landing/hero-home-desktop-light', HERO_WIDTHS, { width: 1600, height: 900 }),
+/** The night landscapes behind the landing deck cards. */
+const deckArt = (name: string) =>
+  variant(`landing/deck/${name}.png`, `/landing/deck/${name}`, [768, 1152, 1536], { width: 1536, height: 1024 });
+export const DECK_ART = {
+  valley: deckArt('valley'),
+  entrance: deckArt('entrance'),
+  lake: deckArt('lake'),
+  ridge: deckArt('ridge'),
+  rails: deckArt('rails'),
 } as const;
 
-/** Feature screenshots of the landing features. */
-export function featureShot(slug: string, theme: 'dark' | 'light'): PublicImageVariant {
-  return variant(`landing/features/${slug}-${theme}.png`, `/landing/features/${slug}-${theme}`, FEATURE_WIDTHS, { width: 1500, height: 750 });
-}
+/** The paper birds of the landing hero, cut out on transparency. */
+const bird = (name: string, width: number, height: number) =>
+  variant(`landing/birds/${name}.png`, `/landing/birds/${name}`, [160, 320], { width, height });
+export const HERO_BIRDS = {
+  glide: bird('glide', 575, 458),
+  rise: bird('rise', 445, 537),
+  soar: bird('soar', 886, 493),
+} as const;
 
 /** The Roast mascot (Twitter Roast and X Circle share the canary). */
 export const CANARY_MASCOT = variant('twitter-roast/canary.png', '/twitter-roast/canary', MASCOT_WIDTHS, { width: 1254, height: 1254 });
@@ -56,10 +62,8 @@ export const CTA_TUNNEL = variant('landing/cta-tunnel.png', '/landing/cta-tunnel
 export const BRAND_MARK_SMALL = variant('brand/tunnel-light/mark-512.png', '/brand/tunnel-light/mark', [128], { width: 512, height: 512 }, ['webp']);
 
 export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
-  HERO_SHOT.dark,
-  HERO_SHOT.light,
-  featureShot('extension', 'dark'),
-  featureShot('extension', 'light'),
+  ...Object.values(DECK_ART),
+  ...Object.values(HERO_BIRDS),
   CANARY_MASCOT,
   CTA_TUNNEL,
   BRAND_MARK_SMALL,

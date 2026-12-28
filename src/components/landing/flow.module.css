@@ -1,0 +1,72 @@
+.section { padding: clamp(64px, 7vw, 100px) clamp(16px, 4vw, 56px) clamp(48px, 6vw, 88px); }
+.title { max-width: 24ch; margin-inline: auto; text-align: center; }
+.stage { position: relative; width: 1040px; height: 780px; margin: clamp(36px, 4.5vw, 60px) auto 0; }
+.inputs, .bar, .outputs { margin: 0; padding: 0; list-style: none; }
+
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke: var(--land-line-strong); stroke-width: 1.1; }
+.comet { fill: none; stroke: var(--land-light); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.22 1.22; stroke-dashoffset: 0.22; opacity: 0; }
+
+.input {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 1px);
+  display: flex;
+  flex-direction: column;
+  width: 206px;
+  height: 106px;
+  padding: 6px;
+  border: 1px solid var(--land-night-line);
+  border-radius: 18px;
+  translate: -50% 0;
+  background: linear-gradient(var(--land-night-2), var(--land-night));
+  color: var(--land-on-night);
+  box-shadow: 0 10px 28px -10px var(--land-shadow);
+}
+.input > span { display: grid; place-items: center; height: 33px; border-radius: 12px; background: var(--land-night-tile); font: 500 15px/1.2 var(--font-ui); white-space: nowrap; }
+.input > i { display: flex; flex: 1; align-items: center; justify-content: center; gap: 16px; color: var(--land-on-night-3); }
+
+.hub { position: absolute; top: 172px; left: 478px; width: 84px; height: 84px; }
+.hub i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--land-light), var(--land-night) 30%, var(--accent-solid) 55%, var(--land-on-night) 70%, var(--land-light)); }
+.hub span { position: absolute; inset: 3px; display: grid; place-items: center; border-radius: 50%; background: #000; }
+.hub img { border-radius: 50%; }
+
+.bar { position: absolute; top: 300px; left: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 1016px; height: 84px; padding: 8px; border-radius: 22px; background: var(--land-night); box-shadow: 0 0 0 1px var(--land-night-line), 0 18px 40px -18px var(--land-shadow); }
+.bar li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 10px; border: 1px solid var(--land-night-line); border-radius: 15px; background: var(--land-night-tile); color: var(--land-on-night); }
+.bar li > i { display: flex; flex: none; }
+.bar li > i span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--land-night-2); color: var(--land-on-night-3); box-shadow: 0 0 0 2px var(--land-night); }
+.bar li > i span + span { margin-inline-start: -6px; }
+.bar li > span { min-width: 0; }
+.bar b { display: block; font: 500 16px/1.35 var(--font-ui); }
+.bar small { display: block; color: var(--land-on-night-2); font: 400 13px/1.3 var(--font-ui); white-space: nowrap; }
+
+.output { position: absolute; top: calc(var(--y) * 1px); left: calc(var(--x) * 1px); display: flex; flex-direction: column; align-items: center; gap: 14px; width: calc(var(--w) * 1px); translate: -50% 0; }
+.output > span { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: var(--r-pill); background: var(--land-night); color: var(--land-on-night); box-shadow: 0 0 0 1px var(--land-night-line); font: 400 14px/1 var(--font-ui); white-space: nowrap; }
+.output > div { width: 100%; height: 260px; border: 1px solid var(--land-line); border-radius: 14px; background: var(--land-panel); box-shadow: 0 18px 40px -26px var(--land-shadow); overflow: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .comet { opacity: 1; animation: comet 2.2s linear var(--delay) infinite; }
+  .hub i { animation: spin 12s linear infinite; }
+  .section[data-live="false"] .comet, .section[data-live="false"] .hub i { animation-play-state: paused; }
+}
+@keyframes comet { from { stroke-dashoffset: 0.22; } to { stroke-dashoffset: -1; } }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* The board needs 1040px; below that the same parts stack. */
+@media (max-width: 1120px) {
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 26px; width: min(640px, 100%); height: auto; }
+  .wires { display: none; }
+  .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .input { position: static; width: auto; translate: none; }
+  .input > span { font-size: 14px; }
+  .hub { position: relative; top: auto; left: auto; }
+  .hub::before, .hub::after { position: absolute; left: 50%; height: 26px; border-inline-start: 1px solid var(--land-line-strong); content: ''; }
+  .hub::before { bottom: 100%; }
+  .hub::after { top: 100%; }
+  .bar { position: static; grid-template-columns: minmax(0, 1fr); width: 100%; height: auto; }
+  .bar li { min-height: 60px; }
+  .outputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 10px; width: 100%; }
+  .output { position: static; width: auto; translate: none; }
+  .output:last-child { grid-column: 1 / -1; }
+  .output:last-child > div { height: auto; }
+}

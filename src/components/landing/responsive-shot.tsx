@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { variantSrc, variantSrcSet, type PublicImageVariant } from '@/lib/public-image-variants';
-import { onFirstScreenSettled } from './first-screen-gate';
 
 /** A download starts once the image is this close to the viewport (about one screen ahead). */
 const NEAR_VIEWPORT_MARGIN = '1200px 0px';
@@ -16,7 +15,6 @@ export function ResponsiveShot({
   pictureClassName,
   imgClassName,
   deferred = false,
-  afterFirstScreen = false,
 }: {
   image: PublicImageVariant;
   alt: string;
@@ -24,16 +22,9 @@ export function ResponsiveShot({
   pictureClassName?: string;
   imgClassName?: string;
   deferred?: boolean;
-  afterFirstScreen?: boolean;
 }) {
   const imgRef = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(!deferred);
-  const [settled, setSettled] = useState(!afterFirstScreen);
-
-  useEffect(() => {
-    if (!afterFirstScreen) return;
-    return onFirstScreenSettled(() => setSettled(true));
-  }, [afterFirstScreen]);
 
   useEffect(() => {
     const img = imgRef.current;
@@ -52,16 +43,15 @@ export function ResponsiveShot({
     return () => observer.disconnect();
   }, [deferred]);
 
-  const ready = near && settled;
   return (
     <picture className={pictureClassName}>
-      {ready && <source type="image/avif" srcSet={variantSrcSet(image, 'avif')} sizes={sizes} />}
+      {near && <source type="image/avif" srcSet={variantSrcSet(image, 'avif')} sizes={sizes} />}
       <img
         ref={imgRef}
         className={imgClassName}
-        src={ready ? variantSrc(image, 'webp') : undefined}
-        srcSet={ready ? variantSrcSet(image, 'webp') : undefined}
-        sizes={ready ? sizes : undefined}
+        src={near ? variantSrc(image, 'webp') : undefined}
+        srcSet={near ? variantSrcSet(image, 'webp') : undefined}
+        sizes={near ? sizes : undefined}
         width={image.width}
         height={image.height}
         alt={alt}
