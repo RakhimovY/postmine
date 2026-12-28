@@ -4,7 +4,6 @@
 import 'server-only';
 import { scrapeWithChain } from '@/lib/services/scraper';
 import { tavilyScraper } from '@/lib/services/tavily';
-import { jinaScraper } from '@/lib/services/jina';
 import { firecrawlScraper } from '@/lib/services/firecrawl';
 import { assertPublicUrl, type Competitor } from '@/lib/services/competitors';
 import { stripWwwPrefix } from '@/lib/url';
@@ -17,7 +16,7 @@ import {
 import type { ProductProfile } from './project-body-schema';
 import type { SpendAttribution } from '@/lib/spend/features';
 
-const SCRAPERS = [tavilyScraper, jinaScraper, firecrawlScraper];
+const SCRAPERS = [tavilyScraper, firecrawlScraper];
 const MAX_LANDING_CHARS = 6_000;
 const MAX_PRICING_CHARS = 4_000;
 
