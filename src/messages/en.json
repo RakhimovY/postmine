@@ -332,7 +332,7 @@
       "play": "Play the PostMine tour video"
     },
     "proof": {
-      "title": "A day with PostMine",
+      "title": "<accent>A day</accent> with PostMine",
       "switcher": "Parts of the day",
       "items": {
         "daily": {
@@ -354,7 +354,7 @@
       }
     },
     "flow": {
-      "title": "<line>You bring the ideas.</line> <line>PostMine does the routine.</line>",
+      "title": "<line>You bring the ideas.</line> <line>PostMine does <accent>the routine.</accent></line>",
       "inputs": {
         "posts": "Your past posts",
         "voice": "Your voice notes",

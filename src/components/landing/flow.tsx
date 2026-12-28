@@ -51,7 +51,7 @@ export function Flow() {
   const live = useLive(root);
   return (
     <section className={s.section} ref={root} data-live={live} aria-labelledby="landing-flow-title">
-      <h2 id="landing-flow-title" className={s.title}>{t.rich('title', { line: (chunks) => <span>{chunks}</span> })}</h2>
+      <h2 id="landing-flow-title" className={s.title}>{t.rich('title', { line: (chunks) => <span>{chunks}</span>, accent: (chunks) => <em>{chunks}</em> })}</h2>
       <div className={s.stage}>
         <Wires className={s.wires} box="0 0 1040 918" wires={WIRES} />
         <Wires className={s.spine} box="0 0 358 1372" wires={SPINE} />

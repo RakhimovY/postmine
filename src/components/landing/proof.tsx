@@ -32,7 +32,7 @@ export function Proof() {
   });
   return (
     <section className={s.section} ref={root} aria-labelledby="landing-proof-title">
-      <h2 id="landing-proof-title">{t('title')}</h2>
+      <h2 id="landing-proof-title">{t.rich('title', { accent: (chunks) => <em>{chunks}</em> })}</h2>
       <div className={s.stage}>
         {ITEMS.map(({ key, Icon }, i) => (
           <div key={key} className={s.item} data-shown={i === index || undefined}>
