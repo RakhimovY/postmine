@@ -52,7 +52,8 @@ export function useClock({ running, ms, turn, onProgress, onEnd }: {
     if (!running) return;
     let last = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
-      elapsed.current += Math.min(now - last, 100);
+      // The first frame can carry a time from before `last`.
+      elapsed.current += Math.max(0, Math.min(now - last, 100));
       last = now;
       const value = Math.min(1, elapsed.current / ms);
       progress(value);

@@ -322,7 +322,8 @@
     "tour": {
       "label": "Product tour",
       "pause": "Pause the tour",
-      "play": "Play the tour"
+      "play": "Play the tour",
+      "spoken": "Сегодня мы открыли код PostMine. Его можно бесплатно поставить себе."
     },
     "video": {
       "title": "From an idea to a <accent>growing account</accent>",
@@ -382,6 +383,10 @@
         "studio": "Post Studio",
         "analytics": "Analytics",
         "agents": "Claude and other AI agents"
+      },
+      "agents": {
+        "ask": "Turn my notes from today into a post and save it as a draft.",
+        "done": "Saved to your drafts. You decide when it goes out."
       }
     },
     "deck": {
@@ -439,226 +444,8 @@
           ],
           "cta": "Add to Chrome"
         }
-      }
-    },
-    "mocks": {
-      "example": "example",
-      "people": {
-        "moon": {
-          "name": "Paper Moon",
-          "handle": "@paper.moon.demo",
-          "initials": "PM"
-        },
-        "lantern": {
-          "name": "Lantern Studio",
-          "handle": "@lantern.studio.demo",
-          "initials": "LS"
-        },
-        "seed": {
-          "name": "Seed Paper",
-          "handle": "@seed.paper.demo",
-          "initials": "SP"
-        },
-        "atlas": {
-          "name": "Quiet Atlas",
-          "handle": "@quiet.atlas.demo",
-          "initials": "QA"
-        },
-        "pencil": {
-          "name": "Pencil Club",
-          "handle": "@pencil.club.demo",
-          "initials": "PC"
-        }
       },
-      "posts": {
-        "lantern": {
-          "time": "9m",
-          "text": "We tried three different prompts to turn rehearsal notes into a call sheet. The shortest one won. What do you leave out of yours?"
-        },
-        "seed": {
-          "time": "23m",
-          "text": "Our first search prototype took four seconds to answer. We added a preview of the source notes after the first second. Nobody asked about speed again."
-        },
-        "atlas": {
-          "time": "51m",
-          "text": "We replaced our blank chat box with three example questions from the help desk. Twice as many people finished their first draft."
-        },
-        "pencil": {
-          "time": "1h",
-          "text": "My favorite test for a new writing tool is to hand it last week's messy notes and ask what changed."
-        }
-      },
-      "reply": "We leave out the stage directions and keep the room, time and crew. A second pass catches the changes.",
-      "mentionReply": "Showing the source early also gives people a chance to spot a missing note. We use a similar preview.",
-      "replyingTo": "Replying to <handle></handle>",
-      "replyButton": "Reply",
-      "post": "Post",
-      "edit": "Edit",
-      "draft": "Draft",
-      "schedule": "Schedule",
-      "improve": "Improve",
-      "translate": "Auto-translate",
-      "createPost": "Create a post",
-      "feeds": {
-        "title": "Feeds",
-        "top": "Top",
-        "latest": "Latest",
-        "topics": "Topics",
-        "people": "People",
-        "active": "Design",
-        "keywords": "Keywords (3)",
-        "count": "24 posts",
-        "newFeed": "New feed",
-        "topicList": [
-          "Design",
-          "AI tools",
-          "Stage crew"
-        ],
-        "peopleList": [
-          "Theatre founders",
-          "Writers I follow"
-        ]
-      },
-      "mentions": {
-        "title": "Mentions",
-        "count": "6 replies"
-      },
-      "voice": {
-        "title": "Just say it",
-        "placeholder": "What's happening?",
-        "spoken": "Hoy cambiamos la mesa de luces de sitio. Ahora el ensayo empieza diez minutos antes.",
-        "transcribing": "Transcribing",
-        "text": "We moved the light desk today. Rehearsal now starts ten minutes earlier.",
-        "say": "You say"
-      },
-      "studio": {
-        "title": "Post Studio",
-        "review": "Today's review ({count})",
-        "more": "Create more",
-        "writers": "Your writers ({count})",
-        "readyMade": "Ready-made",
-        "newWriter": "New writer",
-        "daily": "Daily posts",
-        "profile": "Your profile",
-        "new": "New",
-        "active": "Active",
-        "run": "Run now",
-        "drafts": [
-          "We moved rehearsal to a smaller room. The crew spotted three ways to simplify the set before we had even finished unpacking.",
-          "A call sheet has one job: tell people where to be and when. Everything else can live in the notes.",
-          "I read our old show notes this morning. The best idea was a question nobody answered.",
-          "Small habit that stuck: end every meeting by writing down the one thing that changed."
-        ],
-        "writerList": [
-          {
-            "name": "Build in public diary",
-            "plan": "Your profile · 3 posts · Daily at 8:00 AM"
-          },
-          {
-            "name": "Lessons learned",
-            "plan": "Your profile · 3 posts · Weekly at 9:00 AM"
-          },
-          {
-            "name": "Niche hot takes",
-            "plan": "Your profile · 3 posts · On demand"
-          }
-        ]
-      },
-      "analytics": {
-        "title": "Analytics",
-        "impressions": "Impressions",
-        "followers": "Followers",
-        "engagements": "Engagements",
-        "topPost": "Top Post",
-        "topViews": "580 views",
-        "period": "Last 7 days",
-        "best": "Posts that generated the most",
-        "calendar": "Posting calendar",
-        "days": [
-          "Sat 26",
-          "Sun 27",
-          "Mon 28",
-          "Tue 29",
-          "Wed 30",
-          "Thu 1",
-          "Fri 2"
-        ],
-        "posts": [
-          "Our call sheet now fits on one page.",
-          "We stopped sending rehearsal notes by email. People started reading them."
-        ]
-      },
-      "x": {
-        "following": "Following",
-        "forYou": "For you"
-      },
-      "agents": {
-        "ask": "Turn my rehearsal notes into a post and save it as a draft.",
-        "tool": "PostMine",
-        "done": "Saved to your drafts. You decide when it goes out."
-      },
-      "home": {
-        "title": "Home",
-        "sub": "Your next steps, the conversations worth joining, and what is queued.",
-        "steps": "Your first steps on PostMine",
-        "stepList": [
-          "Set up your profile",
-          "Join a conversation",
-          "Create a post",
-          "Publish a post",
-          "Schedule a post",
-          "Install the extension"
-        ],
-        "analytics": "Your analytics",
-        "signals": "Today's signals",
-        "nav": {
-          "home": "Home",
-          "queue": "Queue",
-          "analytics": "Analytics",
-          "feeds": "Feeds",
-          "mentions": "Mentions",
-          "replies": "My Replies",
-          "studio": "Post Studio",
-          "context": "Context"
-        },
-        "engage": "Engage",
-        "create": "Create",
-        "settings": "Settings"
-      },
-      "replyPlaceholder": "Post your reply",
-      "thinking": "AI is thinking...",
-      "undo": "Undo",
-      "thoughts": "Add your thoughts (optional)...",
-      "tone": "Tone",
-      "goal": "Goal",
-      "pitch": "Pitch my product",
-      "generate": "Generate",
-      "tones": {
-        "engaging": "Engaging",
-        "humorous": "Humorous",
-        "creative": "Creative",
-        "sarcastic": "Sarcastic",
-        "inspirational": "Inspirational",
-        "concise": "Concise"
-      },
-      "markedReplied": "Marked as replied",
-      "replySent": "Reply sent",
-      "scheduledFor": "Scheduled for {when}",
-      "slots": [
-        "Tue, Dec 29, 10:00 AM",
-        "Tue, Dec 29, 2:00 PM"
-      ],
-      "xReply": "The names of people who are not in that scene. Nobody missed them.",
-      "repliedToYou": "Replied to you",
-      "niche": "Taking off in your niche",
-      "credits": "50",
-      "myReplies": {
-        "title": "My Replies",
-        "count": "12 replies",
-        "recent": "Recent",
-        "views": "Views"
-      },
-      "composerText": "Built a tiny timer for our scene changes. The crew asked for a second one."
+      "spoken": "Сегодня мы открыли код PostMine. Его можно бесплатно поставить себе."
     },
     "features": {
       "items": {

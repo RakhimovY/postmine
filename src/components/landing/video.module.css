@@ -16,7 +16,7 @@
 .title { margin-top: 10px; padding-inline: 20px; font-size: clamp(34px, 4.6vw, 60px); text-align: center; }
 .screen {
   width: 80%;
-  aspect-ratio: 980 / 600;
+  aspect-ratio: 1440 / 900;
   margin-top: clamp(24px, 3vw, 40px);
   border: 1px solid var(--land-line);
   border-radius: 18px;
@@ -35,10 +35,13 @@
   .play span { transition: scale 200ms ease; }
   .play:hover span, .play:focus-visible span { scale: 1.08; }
 }
+.phone { display: none; }
 @media (max-width: 639px) {
+  .desk { display: none; }
+  .phone { display: block; }
   .section { padding: 28px 16px 0; }
   .card { aspect-ratio: 9 / 13; }
   .card[data-playing] { aspect-ratio: 16 / 9; }
-  .screen { width: 88%; }
+  .screen { width: 82%; aspect-ratio: 360 / 700; }
   .play span { width: 66px; translate: 0 45%; }
 }

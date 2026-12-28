@@ -39,7 +39,9 @@
 .heading { font: 400 clamp(26px, 2.4vw, 34px)/1.04 var(--font-newsreader), Georgia, serif; letter-spacing: -0.015em; text-transform: uppercase; }
 .text { max-width: 74ch; margin: 10px 0 0; color: var(--land-on-night-3); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .screen { flex: 1; min-height: 0; margin: 22px 34px 0; }
-.window { height: 100%; padding: 18px; border-radius: 16px; background: var(--land-panel); box-shadow: 0 0 0 1px var(--land-night-line), 0 24px 48px -20px rgba(0, 0, 0, 0.65); overflow: hidden; }
+.window { height: 100%; border-radius: 16px; background: var(--land-panel); box-shadow: 0 0 0 1px var(--land-night-line), 0 24px 48px -20px rgba(0, 0, 0, 0.65); overflow: hidden; }
+
+.phone { display: none; }
 
 @media (max-width: 999px) {
   .deck { padding-inline: 16px; }
@@ -59,5 +61,6 @@
   .screen { position: relative; order: 4; isolation: isolate; flex: none; height: 560px; margin: 16px 0 0; padding: 56px 10px 40px; border-radius: 18px; background: var(--land-night); overflow: hidden; }
   .action { order: 5; min-height: var(--touch-target); margin-top: 16px; background: var(--land-pill); color: var(--land-on-pill); }
   .action:hover { color: var(--land-on-pill); }
-  .window { padding: 14px; }
+  .desk { display: none; }
+  .phone { display: block; }
 }

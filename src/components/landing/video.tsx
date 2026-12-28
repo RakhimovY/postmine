@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Play } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
-import { Fit, Workspace } from './mocks';
+import { Screen } from './screens';
 import s from './video.module.css';
 
 /** The tour video. The card shows a coded picture; the file is requested only after the click. */
@@ -17,7 +17,10 @@ export function Video() {
         <div className={s.poster} inert={playing}>
           <span className={s.logo}><Logo markSize={30} /></span>
           <h2 id="landing-video-title" className={s.title}>{t.rich('title', { accent: (chunks) => <em>{chunks}</em> })}</h2>
-          <div className={s.screen}><Fit width={980} height={600}><Workspace /></Fit></div>
+          <div className={s.screen}>
+            <Screen className={s.desk} beats={[{ shot: 'app-home', at: [0, 0, 1440] }]} beat={0} />
+            <Screen className={s.phone} phone beats={[{ shot: 'app-home', at: [0, 0, 360] }]} beat={0} />
+          </div>
           <button type="button" className={s.play} aria-label={t('play')} onClick={() => setPlaying(true)}>
             <span><Play size={30} /></span>
           </button>

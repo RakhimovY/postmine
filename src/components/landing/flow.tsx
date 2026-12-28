@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
-import { Heart, Link2, MessagesSquare } from 'lucide-react';
+import { Check, Heart, Link2, MessagesSquare } from 'lucide-react';
 import { IconXLogo } from '@/components/app/icons';
 import { BrandMark } from '@/components/brand/logo';
 import { AI_ICONS } from '@/components/dash/composer/ai/ai-icons';
@@ -14,7 +14,7 @@ import { QuillWrite01Icon } from '@/components/ui/quill-write-01-icon';
 import { RssIcon } from '@/components/ui/rss-icon';
 import { UserGroupIcon } from '@/components/ui/user-group-icon';
 import { ViewIcon } from '@/components/ui/view-icon';
-import { MiniAgents, MiniAnalytics, MiniComposer, MiniFeeds, MiniStudio } from './mocks';
+import { Screen, type Beat } from './screens';
 import { useLive } from './use-live';
 import s from './flow.module.css';
 
@@ -31,13 +31,13 @@ const PARTS = [
   { key: 'plans', icons: [TypewriterGlyph, Appointment01Icon] },
   { key: 'measures', icons: [ViewIcon, AirdropIcon] },
 ] as const;
-const OUTPUTS = [
-  { key: 'feeds', x: 92, y: 462, w: 184, Card: MiniFeeds },
-  { key: 'composer', x: 292, y: 438, w: 184, Card: MiniComposer },
-  { key: 'studio', x: 520, y: 414, w: 240, Card: MiniStudio },
-  { key: 'analytics', x: 748, y: 438, w: 184, Card: MiniAnalytics },
-  { key: 'agents', x: 948, y: 462, w: 184, Card: MiniAgents },
-] as const;
+const OUTPUTS: ReadonlyArray<{ key: 'feeds' | 'composer' | 'studio' | 'analytics' | 'agents'; x: number; y: number; w: number; beat: Beat | null }> = [
+  { key: 'feeds', x: 92, y: 462, w: 184, beat: { shot: 'feeds-reply-ready', at: [5, 214, 350] } },
+  { key: 'composer', x: 292, y: 438, w: 184, beat: { shot: 'composer-result', at: [0, 0, 360] } },
+  { key: 'studio', x: 520, y: 414, w: 240, beat: { shot: 'studio-review', at: [5, 0, 350] } },
+  { key: 'analytics', x: 748, y: 438, w: 184, beat: { shot: 'analytics-page', at: [5, 0, 350] } },
+  { key: 'agents', x: 948, y: 462, w: 184, beat: null },
+];
 
 const WIRES = [
   ...INPUTS.map(({ x }, i) => ({ d: `M${x} 106 C${x} 150 520 128 520 172`, delay: i * -0.45 })),
@@ -75,10 +75,14 @@ export function Flow() {
           ))}
         </ul>
         <ul className={s.outputs}>
-          {OUTPUTS.map(({ key, x, y, w, Card }) => (
+          {OUTPUTS.map(({ key, x, y, w, beat }) => (
             <li key={key} className={s.output} style={{ '--x': x, '--y': y, '--w': w } as CSSProperties}>
               <span>{t(`outputs.${key}`)}</span>
-              <div aria-hidden="true"><Card /></div>
+              <div aria-hidden="true">
+                {beat ? <Screen phone beats={[beat]} beat={0} /> : (
+                  <div className={s.chat}><p>{t('agents.ask')}</p><span><BrandMark size={18} loading="lazy" />PostMine<Check size={14} /></span><p>{t('agents.done')}</p></div>
+                )}
+              </div>
             </li>
           ))}
         </ul>

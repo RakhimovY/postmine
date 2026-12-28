@@ -1,34 +1,31 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { MousePointer2, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { AI_ICONS } from '@/components/dash/composer/ai/ai-icons';
 import { AirdropIcon } from '@/components/ui/airdrop-icon';
 import { AtIcon } from '@/components/ui/at-icon';
 import { QuillWrite01Icon } from '@/components/ui/quill-write-01-icon';
 import { RssIcon } from '@/components/ui/rss-icon';
 import { Corners } from './hero';
-import { AnalyticsScene, FeedsScene, Fit, MentionsScene, StudioScene, VoiceScene } from './mocks';
+import { PHONE_SCENES, Screen } from './screens';
 import { useClock, useLive, useReducedMotion } from './use-live';
 import s from './hero-tour.module.css';
 
 const SCENES = [
-  { key: 'feeds', Icon: RssIcon, Scene: FeedsScene },
-  { key: 'mentions', Icon: AtIcon, Scene: MentionsScene },
-  { key: 'voice', Icon: AI_ICONS.dictate, Scene: VoiceScene },
-  { key: 'postStudio', Icon: QuillWrite01Icon, Scene: StudioScene },
-  { key: 'analytics', Icon: AirdropIcon, Scene: AnalyticsScene },
+  { key: 'feeds', Icon: RssIcon, beats: PHONE_SCENES.feeds.slice(0, 2).flat() },
+  { key: 'mentions', Icon: AtIcon, beats: PHONE_SCENES.mentions.flat() },
+  { key: 'voice', Icon: AI_ICONS.dictate, beats: PHONE_SCENES.voice.flat() },
+  { key: 'postStudio', Icon: QuillWrite01Icon, beats: [...PHONE_SCENES.studio[0], ...PHONE_SCENES.studio[2]] },
+  { key: 'analytics', Icon: AirdropIcon, beats: PHONE_SCENES.analytics.slice(0, 2).flat() },
 ] as const;
-const SCENE_MS = 8000;
-/** One scene: the cursor heads for the first target, clicks it, heads for the second one, clicks it. */
-const BEATS = [0.12, 0.26, 0.56, 0.7];
+const BEAT_MS = 1500;
 
 export function HeroTour() {
   const t = useTranslations('landing.tour');
   const names = useTranslations('landing.features.items');
   const root = useRef<HTMLDivElement>(null);
-  const pointer = useRef<HTMLSpanElement>(null);
   const live = useLive(root);
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
@@ -36,7 +33,7 @@ export function HeroTour() {
   const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
   const running = live && !paused;
-  const step = reduced || beat >= 4 ? 2 : beat >= 2 ? 1 : 0;
+  const { beats } = SCENES[index];
 
   const show = (next: number) => {
     setIndex(next);
@@ -45,38 +42,27 @@ export function HeroTour() {
   };
   useClock({
     running,
-    ms: SCENE_MS,
+    ms: beats.length * BEAT_MS,
     turn,
     onProgress: (progress) => {
       root.current?.style.setProperty('--progress', String(progress));
-      setBeat(BEATS.filter((at) => progress >= at).length);
+      setBeat(Math.min(beats.length - 1, Math.floor(progress * beats.length)));
     },
     onEnd: () => show((index + 1) % SCENES.length),
   });
-
-  // The cursor follows its target inside the shown scene, in the scene's own box.
-  useEffect(() => {
-    const dot = pointer.current;
-    const stage = dot?.parentElement;
-    const goal = stage?.querySelector(`[data-shown] [data-cursor="${beat >= 3 ? 1 : 0}"]`);
-    if (!dot || !stage || !goal || beat === 0) return;
-    const box = goal.getBoundingClientRect();
-    const frame = stage.getBoundingClientRect();
-    dot.style.translate = `${box.left - frame.left + Math.min(box.width * 0.6, box.width - 12)}px ${box.top - frame.top + Math.min(box.height * 0.6, 90)}px`;
-  }, [beat, index]);
 
   return (
     <div className={s.tour} ref={root} data-live={running}>
       <Corners className={s.mark} />
       <div className={s.stage} aria-hidden="true">
-        {SCENES.map(({ key, Scene }, i) => (
-          <div key={key} className={s.scene} data-shown={i === index || undefined}>
-            <Fit width={540} height={590}><Scene step={i === index ? step : 0} /></Fit>
+        {SCENES.map((scene, i) => (
+          <div key={scene.key} className={s.scene} data-shown={i === index || undefined}>
+            {/* The shown scene, the one before it (it fades out) and the next one: nothing else is downloaded yet. */}
+            {[0, 1, SCENES.length - 1].includes((i - index + SCENES.length) % SCENES.length) && (
+              <Screen phone beats={scene.beats} beat={i === index ? (reduced ? scene.beats.length - 1 : beat) : 0} say={scene.key === 'voice' ? t('spoken') : undefined} />
+            )}
           </div>
         ))}
-        <span className={s.pointer} ref={pointer} data-on={(beat > 0 && !reduced) || undefined} data-click={beat === 2 || beat === 4 || undefined}>
-          <i /><MousePointer2 size={24} />
-        </span>
       </div>
       <div className={s.controls}>
         <div className={s.tabs} role="group" aria-label={t('label')}>

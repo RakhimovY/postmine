@@ -16,21 +16,21 @@ import { ReplyIcon } from '@/components/ui/reply-icon';
 import { RssIcon } from '@/components/ui/rss-icon';
 import { UserGroupIcon } from '@/components/ui/user-group-icon';
 import { useLandingCtaState } from './landing-cta-state';
-import { AnalyticsScene, ExtensionScene, FeedsScene, Fit, StudioScene, VoiceScene } from './mocks';
 import { ResponsiveShot } from './responsive-shot';
+import { DESK_SCENES, PHONE_SCENES, Screen } from './screens';
 import { TextArt } from './text-art';
 import { useClock, useLive, useReducedMotion } from './use-live';
 import s from './deck.module.css';
 
 const PanelIcon = ({ size }: { size?: number }) => <PanelToggleIcon side="right" size={size} />;
 const CARDS = [
-  { key: 'feeds', art: 'bubble', image: DECK_ART.valley, Scene: FeedsScene, icons: [RssIcon, ReplyIcon, BarChartIcon] },
-  { key: 'studio', art: 'feather', image: DECK_ART.entrance, Scene: StudioScene, icons: [QuillWrite01Icon, UserGroupIcon, Appointment01Icon] },
-  { key: 'voice', art: 'mic', image: DECK_ART.lake, Scene: VoiceScene, icons: [AI_ICONS.dictate, AI_ICONS.improve, Appointment01Icon] },
-  { key: 'analytics', art: 'chart', image: DECK_ART.ridge, Scene: AnalyticsScene, icons: [UserGroupIcon, Award05Icon, Appointment01Icon] },
-  { key: 'x', art: 'arch', image: DECK_ART.rails, Scene: ExtensionScene, icons: [PanelIcon, AI_ICONS.generate, MousePointerClick] },
+  { key: 'feeds', art: 'bubble', image: DECK_ART.valley, icons: [RssIcon, ReplyIcon, BarChartIcon] },
+  { key: 'studio', art: 'feather', image: DECK_ART.entrance, icons: [QuillWrite01Icon, UserGroupIcon, Appointment01Icon] },
+  { key: 'voice', art: 'mic', image: DECK_ART.lake, icons: [AI_ICONS.dictate, AI_ICONS.improve, Appointment01Icon] },
+  { key: 'analytics', art: 'chart', image: DECK_ART.ridge, icons: [UserGroupIcon, Award05Icon, Appointment01Icon] },
+  { key: 'x', art: 'arch', image: DECK_ART.rails, icons: [PanelIcon, AI_ICONS.generate, MousePointerClick] },
 ] as const;
-const STEP_MS = 5200;
+const BEAT_MS = 1500;
 /** The same condition as the stacked layout in deck.module.css. */
 const STACKED = '(min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)';
 
@@ -46,24 +46,33 @@ function CardAction({ extension }: { extension: boolean }) {
 }
 
 function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolean }) {
-  const { key, art, image, Scene, icons } = card;
+  const { key, art, image, icons } = card;
   const t = useTranslations('landing.deck');
   const root = useRef<HTMLElement>(null);
   const live = useLive(root) && front;
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
+  const [beat, setBeat] = useState(0);
   const [turn, setTurn] = useState(0);
   const [held, setHeld] = useState(false);
   const steps = t.raw(`items.${key}.steps`) as string[];
   const go = (next: number) => {
     setStep(next);
+    setBeat(0);
     setTurn((n) => n + 1);
   };
+  // The whole scene is one list of beats, so the captures of the next step are already there when it starts.
+  const lengths = DESK_SCENES[key].map((part) => part.length);
+  const at = lengths.slice(0, step).reduce((sum, length) => sum + length, 0) + (reduced ? lengths[step] - 1 : beat);
+  const say = key === 'voice' ? t('spoken') : undefined;
   useClock({
     running: live && !held,
-    ms: STEP_MS,
+    ms: lengths[step] * BEAT_MS,
     turn,
-    onProgress: (progress) => root.current?.style.setProperty('--progress', String(progress)),
+    onProgress: (progress) => {
+      root.current?.style.setProperty('--progress', String(progress));
+      setBeat(Math.min(lengths[step] - 1, Math.floor(progress * lengths[step])));
+    },
     onEnd: () => go((step + 1) % steps.length),
   });
   return (
@@ -90,7 +99,10 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
         <p className={s.text}>{t(`items.${key}.text`)}</p>
         <div className={s.screen}>
           <ResponsiveShot image={image} alt="" sizes="(max-width: 999px) 100vw, 860px" pictureClassName={s.backdrop} deferred />
-          <div className={s.window}><Fit width={700} height={404}><Scene step={step} wide /></Fit></div>
+          <div className={s.window}>
+            <Screen className={s.desk} beats={DESK_SCENES[key].flat()} beat={at} say={say} />
+            <Screen className={s.phone} phone beats={PHONE_SCENES[key].flat()} beat={at} say={say} />
+          </div>
         </div>
       </div>
     </article>
