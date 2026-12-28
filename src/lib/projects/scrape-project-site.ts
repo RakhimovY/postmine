@@ -15,12 +15,12 @@ import {
 } from './parse-cost-bounds';
 import { buildFreshnessGate as realBuildFreshnessGate } from '@/lib/services/freshness';
 import { firecrawlScraper } from '@/lib/services/firecrawl';
-import { jinaScraper } from '@/lib/services/jina';
 import {
   ScrapeFailed,
   scrapeWithChain,
   type FreshnessGate,
   type Scraper,
+  type ScrapeResult,
 } from '@/lib/services/scraper';
 import { tavilyScraper } from '@/lib/services/tavily';
 import type { SpendAttribution } from '@/lib/spend/features';
@@ -41,11 +41,11 @@ export interface ProjectScrapeResult {
 interface ProjectScrapeDeps {
   scrapers: Scraper[];
   buildFreshnessGate: (url: string) => Promise<FreshnessGate | null>;
-  /** Subpage link rule; the default is the project-parse rule. The product reader widens it to updates pages. */
-  subpageRe?: RegExp;
+  /** The already-read landing page; without it the chain reads `url`. */
+  landing?: ScrapeResult;
 }
 
-const PARSE_SCRAPERS = [jinaScraper, firecrawlScraper, tavilyScraper];
+const PARSE_SCRAPERS = [firecrawlScraper, tavilyScraper];
 if (PARSE_SCRAPERS.length !== PARSE_PROVIDER_COUNT) {
   throw new Error('parse provider count drifted from the documented cost bound');
 }
@@ -57,13 +57,13 @@ const DEFAULT_DEPS: ProjectScrapeDeps = {
 
 const SUBPAGE_RE = /\/(pricing|about|features?|product)\b/i;
 
-function findSubpageUrls(baseUrl: string, content: string, pattern: RegExp): string[] {
+function findSubpageUrls(baseUrl: string, content: string): string[] {
   const found = new Map<string, true>();
   const linkRe = /\]\(([^)\s]+)\)/g;
   let match: RegExpExecArray | null;
   while ((match = linkRe.exec(content)) !== null && found.size < MAX_SUBPAGES * 3) {
     const href = match[1];
-    if (!pattern.test(href)) continue;
+    if (!SUBPAGE_RE.test(href)) continue;
     try {
       const absolute = new URL(href, baseUrl);
       if (absolute.hostname !== new URL(baseUrl).hostname) continue;
@@ -96,7 +96,7 @@ export async function scrapeProjectSite(
   // Attach the rejection handler at creation so the overlapped promise can never become an
   // unhandled rejection before scrapeWithChain reaches that decision point.
   const freshnessGate = deps.buildFreshnessGate(url).catch(() => null);
-  const landing = await scrapeWithChain(url, deps.scrapers, spend, freshnessGate);
+  const landing = deps.landing ?? await scrapeWithChain(url, deps.scrapers, spend, freshnessGate);
   const landingCandidates = [landing];
 
   if (landing.content.length < SHORT_CANDIDATE_RECOVERY_CHARS) {
@@ -125,7 +125,7 @@ export async function scrapeProjectSite(
 
   const landingContent = combineLandingCandidates(landingCandidates);
   const parts = [`=== SOURCE PAGE ${url} ===\n${landingContent}`];
-  const subpageUrls = findSubpageUrls(url, landingContent, deps.subpageRe ?? SUBPAGE_RE);
+  const subpageUrls = findSubpageUrls(url, landingContent);
   const subpages = await Promise.all(
     subpageUrls.map(async (subUrl) => {
       try {

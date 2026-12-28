@@ -18,6 +18,11 @@ export interface ScrapeResult {
   
 
   staleFallback?: boolean;
+
+  /** Set by a main-page read: the page links and its metadata. */
+  links?: string[];
+  title?: string;
+  description?: string;
 }
 
 /** A single scrape provider. Providers OWN their HTTP + key handling. */

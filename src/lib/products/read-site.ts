@@ -9,33 +9,13 @@ import { logEvent, logWarn } from '@/lib/log';
 import { MAX_PROJECT_PARSE_INPUT_CHARS, scrapeProjectSite } from '@/lib/projects/scrape-project-site';
 import { createAdminSupabase } from '@/lib/services/supabase';
 import { keywordsSchema } from '@/lib/feeds/store';
-import { firecrawlScraper } from '@/lib/services/firecrawl';
-import { jinaScraper } from '@/lib/services/jina';
-import { scrapeWithChain } from '@/lib/services/scraper';
+import { firecrawlMainPageScraper, firecrawlScraper } from '@/lib/services/firecrawl';
+import { ScrapeFailed, scrapeWithChain, type ScrapeResult } from '@/lib/services/scraper';
 import type { SpendAttribution } from '@/lib/spend/features';
-import { spendRequest } from '@/lib/spend/request';
 import { TEXT_LIMITS, UPDATES_CHAR_LIMIT } from './shared';
 import { recordProductMission } from './mission';
+import { pickUpdatesPage } from './updates-link';
 
-const JINA_READER_URL = 'https://r.jina.ai/';
-const PREVIEW_TIMEOUT_MS = 15_000;
-/** The project-parse rule plus the pages where updates live (linked from the read pages). */
-const READ_SUBPAGE_RE = /\/(pricing|about|features?|product|changelog|updates|releases|whats-new|blog|news)\b/i;
-/** A fetched page that is an updates page (its dated entries count as an updates source). */
-const UPDATES_PAGE_RE = /\/(changelog|updates|releases|whats-new|news|blog)\b/i;
-const READ_DEPS = {
-  scrapers: [jinaScraper, firecrawlScraper],
-  // The user's URL is fetched only through Jina/Firecrawl: no direct freshness fetch from this server.
-  buildFreshnessGate: async () => null,
-  subpageRe: READ_SUBPAGE_RE,
-};
-/** Common updates pages, probed on the site origin on every read (Jina follows redirects, e.g. /changelog -> /en/changelog). */
-const UPDATES_PATHS = [
-  '/changelog', '/en/changelog', '/updates', '/en/updates', '/releases', '/en/releases',
-  '/whats-new', '/en/whats-new', '/news', '/en/news', '/blog', '/en/blog',
-];
-/** A page carries a dated entry when it contains a year: every human date format in any language has one. */
-const YEAR_RE = /\b(?:19|20)\d{2}\b/;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** When no update falls in the last 7 days, this many most recent dated updates are shown. */
 const RECENT_FALLBACK = 3;
@@ -72,25 +52,6 @@ export interface ReadTarget {
 type UpdateRow = { id: string; workspace_id: string; url: string; host: string };
 type UpdateOutcome = 'written' | 'kept' | 'failed';
 
-async function readPreview(url: string, spend: SpendAttribution): Promise<{ title: string; description: string } | null> {
-  const apiKey = process.env.JINA_API_KEY;
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-    'X-Return-Format': 'markdown',
-  };
-  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-  const response = await spendRequest({ provider: 'jina', operation: 'reader', attribution: spend, unitKind: 'request' }, () => fetch(JINA_READER_URL, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ url }),
-    signal: AbortSignal.timeout(PREVIEW_TIMEOUT_MS),
-  }));
-  if (!response.ok) return null;
-  const body = (await response.json()) as { data?: { title?: string; description?: string } };
-  return { title: body.data?.title?.trim() ?? '', description: body.data?.description?.trim() ?? '' };
-}
-
 function buildPrompt(url: string, content: string): string {
   return [
     'Describe this product for a founder who will post about it. Use only facts the pages state.',
@@ -116,24 +77,34 @@ function buildUpdatesPrompt(url: string, content: string): string {
   ].join('\n');
 }
 
-/** The first common updates page of the site that carries a dated entry; null when none does or each probe failed. */
-async function findUpdatesPage(url: string, spend: SpendAttribution): Promise<string | null> {
-  const origin = new URL(url).origin;
-  const pages = await Promise.all(UPDATES_PATHS.map((path) =>
-    scrapeWithChain(`${origin}${path}`, [jinaScraper], spend).then((page) => page.content, () => '')));
-  return pages.find((content) => YEAR_RE.test(content)) ?? null;
+/** Provider and HTTP status or reason of a failed page read; never the message, which can name the page. */
+function readFailure(error: unknown): Record<string, unknown> {
+  if (!(error instanceof ScrapeFailed)) return { error: error instanceof Error ? error.name : 'unknown' };
+  const [{ scraper, reason, error: detail }] = error.attempts;
+  return { error: error.name, provider: scraper, reason, status: /\((\d{3})\)/.exec(detail)?.[1] };
 }
 
-/** The site text the LLM reads: the project-parse pages plus the updates page, which keeps its own cap. `hasUpdatesSource` is true only when an updates page was actually read. */
-async function readSiteText(url: string, spend: SpendAttribution): Promise<{ content: string; sources: number; hasUpdatesSource: boolean }> {
-  const [site, updatesPage] = await Promise.all([scrapeProjectSite(url, spend, READ_DEPS), findUpdatesPage(url, spend)]);
-  const hasUpdatesSource = updatesPage !== null || site.sourceUrls.some((source) => UPDATES_PAGE_RE.test(source));
-  if (!updatesPage) return { content: site.content, sources: site.sourceUrls.length, hasUpdatesSource };
-  return {
-    content: `${site.content}\n\n---\n\n=== UPDATES PAGE ===\n${updatesPage.slice(0, MAX_PROJECT_PARSE_INPUT_CHARS)}`,
-    sources: site.sourceUrls.length + 1,
-    hasUpdatesSource,
-  };
+function readMainPage(url: string, spend: SpendAttribution): Promise<ScrapeResult> {
+  return scrapeWithChain(url, [firecrawlMainPageScraper], spend);
+}
+
+/** The updates page linked from the main page, read. `hasUpdatesSource` is true only when an updates page was actually read (the site URL may be one itself). */
+async function readUpdatesPage(url: string, main: ScrapeResult, spend: SpendAttribution, host: string): Promise<{ section: string; sources: number; hasUpdatesSource: boolean }> {
+  const own = pickUpdatesPage(url, [url]);
+  const link = pickUpdatesPage(url, main.links ?? []);
+  const none = { section: '', sources: 0, hasUpdatesSource: own !== null };
+  if (!link || link === own) return none;
+  try {
+    const page = await scrapeWithChain(link, [firecrawlScraper], spend);
+    return {
+      section: `\n\n---\n\n=== UPDATES PAGE ===\n${page.content.slice(0, MAX_PROJECT_PARSE_INPUT_CHARS)}`,
+      sources: 1,
+      hasUpdatesSource: true,
+    };
+  } catch (error) {
+    logWarn('products', 'updates_page_failed', { host, ...readFailure(error) });
+    return none;
+  }
 }
 
 /** Updates as lines "Mon D - text", newest first: every dated update of the last 7 days (not future-dated), else the 3 most recent. An update without a valid date is dropped. Whole lines only, within UPDATES_CHAR_LIMIT. */
@@ -168,19 +139,20 @@ async function saveFields(productId: string, fields: Record<string, unknown>): P
 export async function readProductSite(target: ReadTarget): Promise<void> {
   const spend: SpendAttribution = { feature: 'product_read', userId: target.userId, workspaceId: target.workspaceId };
   try {
-    const preview = await readPreview(target.url, spend).catch(() => null);
-    if (preview) {
-      await saveFields(target.productId, {
-        name: preview.title.slice(0, 80) || target.host,
-        subtitle: preview.description.slice(0, 140),
-        logo_url: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(target.host)}&sz=128`,
-      });
-    }
-    const site = await readSiteText(target.url, spend);
+    const main = await readMainPage(target.url, spend);
+    await saveFields(target.productId, {
+      name: main.title?.slice(0, 80) || target.host,
+      subtitle: main.description?.slice(0, 140) ?? '',
+      logo_url: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(target.host)}&sz=128`,
+    });
+    const [site, updatesPage] = await Promise.all([
+      scrapeProjectSite(target.url, spend, { scrapers: [firecrawlScraper], buildFreshnessGate: async () => null, landing: main }),
+      readUpdatesPage(target.url, main, spend, target.host),
+    ]);
     const { object } = await generateObjectWithLadderVerbose({
       schema: CardSchema,
       spend,
-      prompt: buildPrompt(target.url, site.content),
+      prompt: buildPrompt(target.url, `${site.content}${updatesPage.section}`),
     });
     await saveFields(target.productId, {
       name: object.name.slice(0, 80) || target.host,
@@ -194,9 +166,9 @@ export async function readProductSite(target: ReadTarget): Promise<void> {
       read_at: new Date().toISOString(),
     });
     await recordProductMission(target.userId);
-    logEvent('products', 'read_ready', { product_id: target.productId, host: target.host, sources: site.sources });
+    logEvent('products', 'read_ready', { product_id: target.productId, host: target.host, sources: site.sourceUrls.length + updatesPage.sources });
   } catch (error) {
-    logWarn('products', 'read_failed', { product_id: target.productId, host: target.host, error: error instanceof Error ? error.name : 'unknown' });
+    logWarn('products', 'read_failed', { product_id: target.productId, host: target.host, ...readFailure(error) });
     await saveFields(target.productId, { read_status: 'failed' }).catch(() => undefined);
   }
 }
@@ -205,20 +177,22 @@ export async function readProductSite(target: ReadTarget): Promise<void> {
 async function refreshUpdates(row: UpdateRow): Promise<UpdateOutcome> {
   const spend: SpendAttribution = { feature: 'product_read', userId: null, workspaceId: row.workspace_id };
   try {
-    const site = await readSiteText(row.url, spend);
-    if (!site.hasUpdatesSource) return 'kept';
+    const main = await readMainPage(row.url, spend);
+    const updatesPage = await readUpdatesPage(row.url, main, spend, row.host);
+    if (!updatesPage.hasUpdatesSource) return 'kept';
+    const content = `=== SOURCE PAGE ${row.url} ===\n${main.content}`.slice(0, MAX_PROJECT_PARSE_INPUT_CHARS);
     const { object } = await generateObjectWithLadderVerbose({
       schema: UpdatesOnlySchema,
       spend,
-      prompt: buildUpdatesPrompt(row.url, site.content),
+      prompt: buildUpdatesPrompt(row.url, `${content}${updatesPage.section}`),
     });
     const updates = formatUpdates(object.updates);
     if (!updates) return 'kept';
     await saveFields(row.id, { updates });
-    logEvent('products', 'updates_refreshed', { product_id: row.id, host: row.host, sources: site.sources });
+    logEvent('products', 'updates_refreshed', { product_id: row.id, host: row.host, sources: 1 + updatesPage.sources });
     return 'written';
   } catch (error) {
-    logWarn('products', 'updates_failed', { product_id: row.id, host: row.host, error: error instanceof Error ? error.name : 'unknown' });
+    logWarn('products', 'updates_failed', { product_id: row.id, host: row.host, ...readFailure(error) });
     return 'failed';
   }
 }

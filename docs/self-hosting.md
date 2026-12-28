@@ -1022,10 +1022,10 @@ manually reconnect the account through OAuth and verify its identity before re-e
 
 ## Environment reference
 
-This table lists all 76 names in [the environment example](../.env.example). The first three rows cover the
+This table lists all 75 names in [the environment example](../.env.example). The first three rows cover the
 six application inputs supplied by setup. The remaining rows are optional integrations, project selection, build metadata
 or test controls. Leave them unset for the local baseline. A feature may still need a network service
-when invoked, including readers that can call an external service without a key.
+when invoked.
 
 | Names | When read and by whom |
 | --- | --- |
@@ -1048,7 +1048,7 @@ when invoked, including readers that can call an external service without a key.
 | `TYPESAFE_API_KEY` | Post Audit evaluator. Live Post Audit requires unscoped X reads, which the local key cannot authorize. The local production build keeps Post Audit unavailable. |
 | `POST_AUDIT_DAILY_MAX_RUNS`, `POST_AUDIT_MONTHLY_MAX_USD_MICROS`, `POST_AUDIT_LIVE_PRICE_CREDIT_MICROS`, `POST_AUDIT_LIVE_PRICE_INPUT_TOKEN_NANOS` | Live audit admission. `post-audit-runs/live-cap.ts` requires both limits and both unit prices before admitting spend. |
 | `PAGESPEED_API_KEY`, `SERPER_API_KEY`, `EXA_API_KEY` | SEO reports in `services/pagespeed.ts` and competitor discovery sources in `services/competitors.ts`. |
-| `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `JINA_API_KEY` | Site reading. The first two scrapers require credentials. `services/jina.ts` can issue a keyless request. |
+| `FIRECRAWL_API_KEY`, `TAVILY_API_KEY` | Site reading. Both scrapers require credentials. |
 | `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` | Hosted mail uses the API key and verifies inbound deliveries with the webhook secret. On self-host, the team inbox is disabled. [Inbound Resend](../src/lib/inbound-email.ts) returns HTTP 503 for `POST /api/inbound/resend` even with credentials configured. |
 | `NEXT_PUBLIC_KLIPY_API_KEY` | Browser build. Optional GIF search in `gif-picker.tsx`. Photo storage uses the local Supabase inputs. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Shared limits, locks and caches. `services/upstash.ts` prefers the Upstash names over the KV aliases. The standard web container omits these inputs and uses [local rate limits](#local-rate-limits). The local X account lock always uses Postgres. |
