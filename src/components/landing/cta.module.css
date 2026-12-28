@@ -1,0 +1,30 @@
+/* The one "start" button of the landing: a dark pill with a round plus. Wrap a LandingCta (or a .hero-url-go) in it. */
+.cta :global(.hero-url-form) { width: auto; max-width: 100%; margin: 0; }
+.cta :global(.hero-url-form .hero-url-pill.is-collapsed) { width: auto; border-width: 0; overflow: visible; }
+.cta :global(.hero-url-form .hero-url-pill.is-collapsed .hero-url-go),
+.cta :global(.hero-url-go),
+.cta :global(.hero-url-busy-icon) {
+  height: 56px;
+  padding: 0 8px 0 26px;
+  gap: 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--land-pill);
+  color: var(--land-on-pill);
+  font-size: 16px;
+  font-weight: 500;
+  animation: none;
+}
+.cta :global(.hero-url-go:not(:has(.hero-url-plus))) { padding: 0 24px; }
+.cta :global(.hero-url-go):hover, .cta :global(.hero-url-busy-icon):hover { background: color-mix(in srgb, var(--land-pill) 88%, var(--land-on-pill)); color: var(--land-on-pill); }
+.cta :global(.hero-url-plus) { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--land-pill-mark); transition: rotate 300ms var(--land-ease); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta :global(.hero-url-go):hover :global(.hero-url-plus) { rotate: 90deg; }
+}
+/* On a phone it is as wide as its block, the words in the middle and the plus at the right end. */
+@media (max-width: 639px) {
+  .cta :global(.hero-url-form), .cta :global(.hero-url-form .hero-url-pill.is-collapsed) { width: 100%; }
+  .cta :global(.hero-url-form .hero-url-pill.is-collapsed .hero-url-go), .cta :global(.hero-url-go), .cta :global(.hero-url-busy-icon) { width: 100%; padding-inline: 56px; justify-content: center; }
+  .cta :global(.hero-url-plus) { position: absolute; right: 8px; }
+}

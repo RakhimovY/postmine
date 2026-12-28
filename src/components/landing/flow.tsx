@@ -20,11 +20,30 @@ const OUTPUTS: ReadonlyArray<{ key: 'feeds' | 'composer' | 'studio' | 'analytics
   { key: 'agents', x: 948, y: 600, w: 184, beat: null },
 ];
 
-const WIRES = [
+type Wire = { d: string; delay?: number };
+const WIRES: Wire[] = [
   ...INPUTS.map(({ x }, i) => ({ d: `M${x} 172 C${x} 216 520 192 520 236`, delay: i * -0.45 })),
   { d: 'M520 320 V360', delay: -0.2 },
   ...OUTPUTS.map(({ x, y }, i) => ({ d: `M520 522 C520 ${y - 18} ${x} 522 ${x} ${y}`, delay: i * -0.35 })),
 ];
+/** The same scheme on a phone, one column drawn 358 wide: the inputs two by two, the mark, the four parts, then the outputs as leaves on one stem. */
+const SPINE: Wire[] = [
+  { d: 'M179 227 V498', delay: 0 },
+  { d: 'M87 454 C87 494 179 458 179 498', delay: -0.7 },
+  { d: 'M271 454 C271 494 179 458 179 498', delay: -1.4 },
+  { d: 'M179 582 V610', delay: -0.2 },
+  { d: 'M179 1248 V1372', delay: -1 },
+  ...[1293, 1331].flatMap((y) => [-1, 1].map((side) => ({ d: `M179 ${y - 20} C179 ${y - 6} ${179 + side * 2} ${y} ${179 + side * 10} ${y}` }))),
+];
+
+function Wires({ className, box, wires }: { className: string; box: string; wires: Wire[] }) {
+  return (
+    <svg className={className} viewBox={box} aria-hidden="true">
+      {wires.map(({ d }) => <path key={d} className={s.wire} d={d} />)}
+      {wires.map(({ d, delay }) => delay !== undefined && <path key={d} className={s.comet} d={d} pathLength={1} style={{ '--delay': `${delay}s` } as CSSProperties} />)}
+    </svg>
+  );
+}
 
 export function Flow() {
   const t = useTranslations('landing.flow');
@@ -34,10 +53,8 @@ export function Flow() {
     <section className={s.section} ref={root} data-live={live} aria-labelledby="landing-flow-title">
       <h2 id="landing-flow-title" className={s.title}>{t.rich('title', { line: (chunks) => <span>{chunks}</span> })}</h2>
       <div className={s.stage}>
-        <svg className={s.wires} viewBox="0 0 1040 918" aria-hidden="true">
-          {WIRES.map(({ d }) => <path key={d} className={s.wire} d={d} />)}
-          {WIRES.map(({ d, delay }) => <path key={d} className={s.comet} d={d} pathLength={1} style={{ '--delay': `${delay}s` } as CSSProperties} />)}
-        </svg>
+        <Wires className={s.wires} box="0 0 1040 918" wires={WIRES} />
+        <Wires className={s.spine} box="0 0 358 1372" wires={SPINE} />
         <ul className={s.inputs}>
           {INPUTS.map(({ key, x }) => {
             const Scene = INPUT_SCENES[key];

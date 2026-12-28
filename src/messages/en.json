@@ -700,7 +700,7 @@
     "faq": {
       "title": "FAQ",
       "heading": "A few things <accent>before you start</accent>",
-      "sub": "Answers to common questions. <accent>Need something else?</accent> Write to us",
+      "sub": "Answers to common questions. <accent>Need something else?</accent> <mail>Write to us</mail>",
       "items": [
         {
           "q": "Who is PostMine for?",

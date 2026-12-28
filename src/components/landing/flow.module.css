@@ -5,6 +5,7 @@
 .inputs, .bar, .outputs { margin: 0; padding: 0; list-style: none; }
 
 .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.spine { display: none; }
 .wire { fill: none; stroke: var(--land-line-strong); stroke-width: 1.1; }
 .comet { fill: none; stroke: var(--land-light); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.22 1.22; stroke-dashoffset: 0.22; opacity: 0; }
 
@@ -78,4 +79,24 @@
   .output[data-key="composer"] > div { height: 246px; }
   .chat { font-size: 13px; line-height: 18px; }
 }
-@media (max-width: 599px) { .input { height: 206px; } .bar { grid-template-columns: minmax(0, 1fr); } .bar li { height: 152px; } }
+/* A phone: the lines and their waves come back, drawn for one column. Every height above the last card is fixed, as on the board. */
+@media (max-width: 599px) {
+  .stage { gap: 0; }
+  .spine { position: absolute; top: 0; left: 50%; display: block; width: 358px; height: 1372px; translate: -50% 0; overflow: visible; pointer-events: none; }
+  .input { height: 222px; }
+  .hub { margin-top: 44px; }
+  .hub::before, .hub::after { content: none; }
+  .bar { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+  .bar li { height: 152px; }
+  /* The outputs are leaves on the stem, in the colours of their chapters right below; only the one shown nowhere else keeps its screen. */
+  .outputs { gap: 8px 20px; margin-top: 30px; }
+  .output { justify-self: end; }
+  .output:nth-child(even) { justify-self: start; }
+  .output:not(:last-child) > div { display: none; }
+  .output:not(:last-child) > span { background: color-mix(in srgb, var(--tint) 14%, var(--surface)); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 34%, transparent); }
+  .output[data-key="feeds"] { --tint: var(--accent); }
+  .output[data-key="composer"] { --tint: var(--c-instagram); }
+  .output[data-key="studio"] { --tint: var(--accent-3); }
+  .output[data-key="analytics"] { --tint: var(--info); }
+  .output:last-child { justify-self: stretch; margin-top: 18px; }
+}

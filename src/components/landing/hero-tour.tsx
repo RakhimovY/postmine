@@ -34,6 +34,7 @@ export function HeroTour() {
   const [paused, setPaused] = useState(false);
   const running = live && !paused;
   const length = SCENES[index].beats.wide.length;
+  const { key: nowKey, Icon: NowIcon } = SCENES[index];
 
   const show = (next: number) => {
     setIndex(next);
@@ -63,6 +64,8 @@ export function HeroTour() {
             ))}
           </div>
         ))}
+        {/* A tap on the picture opens the next scene, as in any story player. The tabs do the same for keyboards and readers. */}
+        <button type="button" className={s.next} tabIndex={-1} onClick={() => show((index + 1) % SCENES.length)} />
       </div>
       <div className={s.controls}>
         <div className={s.tabs} role="group" aria-label={t('label')}>
@@ -74,6 +77,8 @@ export function HeroTour() {
             </button>
           ))}
         </div>
+        {/* On a phone the tabs are bare progress bars, so the open scene is named on its own line. */}
+        <p className={s.now} aria-hidden="true"><NowIcon size={18} /><span key={nowKey}>{names(`${nowKey}.title`)}</span></p>
         {!reduced && (
           <button type="button" className={s.hold} aria-label={paused ? t('play') : t('pause')} onClick={() => setPaused(!paused)}>
             {paused ? <Play size={16} /> : <Pause size={16} />}

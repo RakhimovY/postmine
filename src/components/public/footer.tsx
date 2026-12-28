@@ -25,22 +25,6 @@ import { useAuditNavHref, useCircleNavHref } from '@/components/twitter-roast/au
 
 const SOCIAL_MARKS = { github: IconGithub, x: IconX, linkedin: IconLinkedin, reddit: IconReddit };
 
-
-
-const FREE_BADGE_STYLE: React.CSSProperties = {
-  display: 'inline-block',
-  marginLeft: 6,
-  padding: '1px 6px',
-  fontSize: 9.5,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--accent)',
-  border: '1px solid var(--accent)',
-  background: 'var(--accent-dim)',
-  borderRadius: 'var(--r-pill)',
-  transform: 'translateY(-1px)',
-};
-
 export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNode }) {
   const locale = useLocale();
   const t = useTranslations('landing.footer');
@@ -94,13 +78,13 @@ export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNo
               {auditHref && (
                 <a href={auditHref}>
                   {t('links.audit')}
-                  <span style={FREE_BADGE_STYLE}>{t('links.auditFree')}</span>
+                  <span className="ft-free">{t('links.auditFree')}</span>
                 </a>
               )}
               {circleHref && (
                 <a href={circleHref}>
                   {t('links.circle')}
-                  <span style={FREE_BADGE_STYLE}>{t('links.auditFree')}</span>
+                  <span className="ft-free">{t('links.auditFree')}</span>
                 </a>
               )}
             </div>

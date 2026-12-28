@@ -34,12 +34,13 @@ function ComparisonTable({ featureColumn, products, rows, labels, columns }: {
   columns: readonly number[];
 }) {
   return (
-    <table className="lcmp-table">
-      <thead>
-        <tr>
-          <th scope="col" className="lcmp-feature-col">{featureColumn}</th>
+    // The roles are spelled out because a phone lays the rows out as a grid, which drops the table semantics in some browsers.
+    <table role="table" className="lcmp-table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" className="lcmp-feature-col">{featureColumn}</th>
           {columns.map((index) => (
-            <th scope="col" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
+            <th scope="col" role="columnheader" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
               {index === 0 && (
                 <span className="lcmp-logo-tile">
                   <BrandMark size={28} alt={products[index]} loading="lazy" className="lcmp-logo" />
@@ -50,17 +51,17 @@ function ComparisonTable({ featureColumn, products, rows, labels, columns }: {
           ))}
         </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {rows.map((row) => (
-          <tr key={row.id}>
-            <th scope="row" className="lcmp-feature-col">
+          <tr role="row" key={row.id}>
+            <th scope="row" role="rowheader" className="lcmp-feature-col">
               <span className="lcmp-feature">{row.feature}</span>
               {row.hint && <span className="lcmp-hint">{row.hint}</span>}
             </th>
             {columns.map((index) => {
               const cell = row.cells[index];
               return (
-                <td key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
+                <td role="cell" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
                   {cell.mark && <MarkStatus mark={cell.mark} label={labels[cell.mark]} ours={index === 0} />}
                   {cell.note && <span className="lcmp-note">{cell.note}</span>}
                 </td>

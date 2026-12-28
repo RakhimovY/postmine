@@ -13,6 +13,7 @@ import { LandingCta } from './landing-cta';
 import { useLandingCtaState } from './landing-cta-state';
 import { HeroBirds } from './hero-birds';
 import { HeroTour } from './hero-tour';
+import cta from './cta.module.css';
 import s from './hero.module.css';
 
 /** Hosted first screen: the cloud CTA (signed-in visitors keep the dashboard CTA) plus the free self-host pill. */
@@ -74,7 +75,7 @@ export function Hero() {
             {t.rich('title', { accent: (chunks) => <em>{chunks}</em> })}
           </h1>
           <p className={s.caption}>{t.rich('caption', { strong: (chunks) => <strong>{chunks}</strong> })}</p>
-          <div className={s.actions} ref={actions}>{selfHosted ? <SelfHostActions /> : <HostedActions />}</div>
+          <div className={`${s.actions} ${cta.cta}`} ref={actions}>{selfHosted ? <SelfHostActions /> : <HostedActions />}</div>
           {!selfHosted && <p className={s.terms}>{t('terms')}</p>}
         </div>
         <HeroTour />

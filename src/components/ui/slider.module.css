@@ -140,9 +140,10 @@
   color: var(--muted-2);
 }
 
+/* The stop is zero wide, so the label takes its own width: half of that is what centres it on the stop. */
 .label {
   display: block;
-  white-space: nowrap;
+  width: max-content;
   transform: translateX(-50%);
 }
 

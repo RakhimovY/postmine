@@ -2299,6 +2299,7 @@ section.land { padding: 84px 0; border-top: 1px solid var(--border); }
 .footer-col { display: flex; flex-direction: column; gap: 9px; }
 .footer-col a { color: var(--muted); font-size: 13.5px; }
 .footer-col a:hover { color: var(--accent); }
+.ft-free { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--accent); border-radius: var(--r-pill); background: var(--accent-dim); color: var(--accent); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; transform: translateY(-1px); }
 .ft-addr { color: var(--muted-2); font-size: 12.5px; line-height: 1.55; }
 .social-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .social-row a { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
@@ -2723,6 +2724,9 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 .lfq-head { position: sticky; top: 110px; }
 .lfq-heading { font-size: var(--rbp-section-title-size); line-height: 1.08; letter-spacing: -0.035em; margin: 0 0 var(--rbp-title-copy-gap); text-wrap: balance; }
 .lfq-sub { color: var(--muted); font-size: var(--rbp-section-lead-size); line-height: 1.6; max-width: 380px; }
+/* The vertical padding only widens what a thumb can hit: an inline link takes no extra room. */
+.lfq-mail { padding-block: 10px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.lfq-mail:hover { color: var(--accent); }
 .lfq-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 .lfq-item { border-bottom: 1px solid var(--border); }
 /* .lfq-rv = the reveal-only wrapper (stable className, see landing-sections.tsx) */
@@ -3128,7 +3132,22 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   --land-panel: light-dark(#FFFFFF, #141A17);
   --land-shadow: light-dark(rgba(8, 19, 13, 0.28), rgba(0, 0, 0, 0.7));
   --land-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* One button on the page: every primary action is the dark pill of the hero. */
+  --app-primary: var(--land-pill);
+  --app-primary-hover: color-mix(in srgb, var(--land-pill) 88%, var(--land-on-pill));
+  --app-on-primary: var(--land-on-pill);
+  /* In dark the kept blocks (compare, pricing, FAQ) stand on the green night of the scheme, not on the app's grey. The light values are the public ones. */
+  --surface: light-dark(#FFFFFF, #121C16);
+  --public-surface-2: light-dark(#ECF2EE, #1D2B23);
+  --public-surface-3: light-dark(#F2F6F3, #223129);
+  --public-border: light-dark(#D5E0D9, rgba(255, 255, 255, 0.1));
+  --public-border-strong: light-dark(#BECFC4, rgba(255, 255, 255, 0.2));
 }
+/* The landing's header and footer speak the page's type and shapes: a pill button, a round menu button, Inter for the column titles. */
+.land-page[data-screen-label="Landing"] > .land-header .btn-primary { border-radius: var(--r-pill); }
+.land-page[data-screen-label="Landing"] > .land-header .lh-burger { border-radius: 50%; }
+.land-page[data-screen-label="Landing"] .footer h4 { font-family: var(--font-ui); }
+.land-page[data-screen-label="Landing"] .ft-word span { -webkit-text-stroke-color: var(--land-line-strong); }
 .click-spark-canvas {
   position: fixed;
   inset: 0;
@@ -3443,6 +3462,32 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   }
   .land-page > .land-header { top: 0; right: 0; left: 0; width: 100%; padding: 0; transform: none; }
   .land-page > .land-header .lh-pill { height: 72px; padding-inline: 20px; border-radius: 0 0 32px 32px; }
+  /* The landing on a phone: the header keeps the page's 16px edge, its controls are 40px for a thumb, and nothing shows through the open menu. */
+  .land-page[data-screen-label="Landing"] > .land-header .lh-pill { padding-inline: 16px; }
+  .land-page[data-screen-label="Landing"] > .land-header .btn-primary { height: 40px; min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .land-page[data-screen-label="Landing"] > .land-header .lh-burger { width: 40px; height: 40px; }
+  .land-page[data-screen-label="Landing"] > .land-header .lh-menu { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .land-page[data-screen-label="Landing"] > .land-header .lh-menu-foot .btn { min-width: 40px; min-height: 40px; }
+  .land-page[data-screen-label="Landing"] .logo { min-height: 40px; }
+  /* Its footer: Product and Resources side by side, rows and marks a thumb can hit, a short tail. */
+  .land-page[data-screen-label="Landing"] .footer { padding-top: 40px; }
+  .land-page[data-screen-label="Landing"] .footer .wrap { padding-inline: 16px; }
+  .land-page[data-screen-label="Landing"] .ft-grid { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .land-page[data-screen-label="Landing"] :is(.ft-brand, .ft-col:last-child) { grid-column: 1 / -1; }
+  .land-page[data-screen-label="Landing"] .social-row { gap: 8px; }
+  .land-page[data-screen-label="Landing"] .social-row a { width: 40px; height: 40px; border-radius: 12px; }
+  .land-page[data-screen-label="Landing"] .ft-col { padding-top: 14px; }
+  .land-page[data-screen-label="Landing"] .footer h4 { margin-bottom: 4px; }
+  .land-page[data-screen-label="Landing"] .footer-col { gap: 0; }
+  .land-page[data-screen-label="Landing"] :is(.footer-col, .ft-legal-links) a { display: flex; align-items: center; min-height: 40px; }
+  .land-page[data-screen-label="Landing"] .footer-col a { font-size: 15px; }
+  .land-page[data-screen-label="Landing"] .ft-free { font-size: 12px; }
+  .land-page[data-screen-label="Landing"] .ft-word { padding-top: 32px; }
+  .land-page[data-screen-label="Landing"] .footer-legal { gap: 4px; margin-top: 16px; padding-top: 16px; font-size: 13px; }
+  .land-page[data-screen-label="Landing"] .ft-legal-links { gap: 0 20px; }
+  .land-page[data-screen-label="Landing"] .ft-legal-links a { justify-content: center; min-width: 40px; }
+  .land-page[data-screen-label="Landing"] .ph-badge--text { align-items: center; min-height: 40px; }
+  .land-page[data-screen-label="Landing"] .ft-launches { mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
   /* Phones: the one-column stack rules live in the 960px block; here only the type and the
      demo metrics shrink so a 312px stage holds each loop at 375px wide. */
   /* Same specificity as the desktop rule (`> p:last-child`), otherwise it never applies. */
@@ -3594,6 +3639,35 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   .lcmp-mobile-one .lcmp-feature { font-size: 12px; }
   .lcmp-mobile-one .lcmp-note { font-size: 11px; }
 }
+/* A phone: the competitor is picked in one line that stays under the header, and every feature is a line with its two answers under it. */
+@media (max-width: 639px) {
+  .lcmp { display: flex; flex-direction: column; }
+  .lcmp-head, .lcmp-head :is(h2, p) { margin-inline: 0; text-align: left; }
+  .lcmp-competitor-switch { position: sticky; top: 72px; z-index: 3; display: flex; gap: 2px; margin: 0 -16px 4px; padding: 12px 20px; border: 0; border-radius: 0; background: var(--public-canvas); }
+  .lcmp-competitor-switch::before { position: absolute; inset: 8px 16px; z-index: -1; border-radius: var(--r-pill); background: var(--land-hover); content: ''; }
+  .lcmp-competitor-switch button { flex: 1 1 auto; min-height: 40px; padding: 0 6px; border: 0; border-radius: var(--r-pill); color: var(--land-ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
+  .lcmp-competitor-switch button.is-selected { background: var(--land-pill); color: var(--land-on-pill); }
+  .lcmp-mobile-one .lcmp-scroll { border: 0; border-radius: 0; }
+  .lcmp-mobile-one .lcmp-table, .lcmp-mobile-one .lcmp-table :is(thead, tbody) { display: block; }
+  .lcmp-mobile-one .lcmp-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .lcmp-mobile-one .lcmp-table tbody tr { margin-top: 16px; }
+  /* Two answers side by side: ours in the green tint. The selector outweighs the borders and corners of the wide table. */
+  .lcmp-mobile-one .lcmp-table tr:nth-child(n) > :nth-child(n) { position: relative; display: flex; align-items: flex-start; gap: 8px; width: auto; height: auto; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--land-hover); color: var(--land-ink-2); font: 400 13px/18px var(--font-ui); text-align: left; }
+  .lcmp-mobile-one .lcmp-table tr:nth-child(n) > .lcmp-ours { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--land-ink); }
+  .lcmp-mobile-one .lcmp-table tr:nth-child(n) > .lcmp-feature-col { display: block; grid-column: 1 / -1; padding: 0; border-radius: 0; background: none; }
+  .lcmp-mobile-one .lcmp-table thead tr:nth-child(n) > :nth-child(n) { align-items: center; min-height: 44px; color: var(--land-ink); font-weight: 600; }
+  .lcmp-mobile-one .lcmp-table thead tr:nth-child(n) > .lcmp-feature-col, .lcmp-mobile-one td:has(.lcmp-note) .lcmp-mark + span { position: absolute; width: 1px; height: 1px; min-height: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .lcmp-mobile-one .lcmp-logo-tile, .lcmp-mobile-one .lcmp-logo { width: 24px; height: 24px; margin: 0; background: none; }
+  .lcmp-mobile-one .lcmp-product { margin: 0; color: inherit; font-size: 14px; }
+  .lcmp-mobile-one .lcmp-feature { display: inline; margin-inline-end: 8px; color: var(--land-ink); font-size: 15px; }
+  .lcmp-mobile-one .lcmp-hint { display: inline-block; margin: 0; color: var(--land-ink-3); font-size: 13px; }
+  .lcmp-mobile-one .lcmp-table td > span { margin: 0; color: inherit; font: inherit; overflow-wrap: break-word; }
+  .lcmp-mobile-one .lcmp-mark { margin-block: -1px; }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .lcmp-mobile-one .lcmp-table :is(td, thead th):last-child { animation: lcmp-swap 320ms var(--land-ease) backwards; }
+}
+@keyframes lcmp-swap { from { opacity: 0; translate: 10px 0; } }
 
  
 .pm-hint {

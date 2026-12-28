@@ -15,11 +15,13 @@ import { QuillWrite01Icon } from '@/components/ui/quill-write-01-icon';
 import { ReplyIcon } from '@/components/ui/reply-icon';
 import { RssIcon } from '@/components/ui/rss-icon';
 import { UserGroupIcon } from '@/components/ui/user-group-icon';
+import { LandingCta } from './landing-cta';
 import { useLandingCtaState } from './landing-cta-state';
 import { ResponsiveShot } from './responsive-shot';
 import { DESK_SCENES, PHONE_SCENES, Screen } from './screens';
 import { TextArt } from './text-art';
 import { useClock, useLive, useReducedMotion } from './use-live';
+import cta from './cta.module.css';
 import s from './deck.module.css';
 
 const PanelIcon = ({ size }: { size?: number }) => <PanelToggleIcon side="right" size={size} />;
@@ -55,6 +57,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
   const [beat, setBeat] = useState(0);
   const [turn, setTurn] = useState(0);
   const steps = t.raw(`items.${key}.steps`) as string[];
+  const StepIcon = icons[step];
   const go = (next: number) => {
     setStep(next);
     setBeat(0);
@@ -74,7 +77,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
     onEnd: () => go((step + 1) % steps.length),
   });
   return (
-    <article className={s.card} ref={root} data-live={live} aria-labelledby={`deck-${key}`}>
+    <article className={s.card} ref={root} data-key={key} data-live={live} aria-labelledby={`deck-${key}`}>
       <div className={s.side}>
         <p className={s.name}>{t(`items.${key}.name`)}</p>
         <CardAction extension={key === 'x'} />
@@ -90,6 +93,8 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
             );
           })}
         </div>
+        {/* On a phone the steps are bare progress bars, so the open step is named on its own line. */}
+        <p className={s.now} aria-hidden="true"><StepIcon size={18} /><span key={step}>{steps[step]}</span></p>
         <TextArt shape={art} live={live} />
       </div>
       <div className={s.main}>
@@ -101,6 +106,8 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
             <Screen className={s.desk} beats={DESK_SCENES[key].flat()} beat={at} />
             <Screen className={s.phone} beats={PHONE_SCENES[key].flat()} beat={at} />
           </div>
+          {/* A tap on the picture opens the next step. The step buttons do the same for keyboards and readers. */}
+          <button type="button" className={s.next} tabIndex={-1} aria-hidden="true" onClick={() => go((step + 1) % steps.length)} />
         </div>
       </div>
     </article>
@@ -108,6 +115,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
 }
 
 export function Deck() {
+  const t = useTranslations('landing.deck');
   const root = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const [front, setFront] = useState<number | null>(null);
@@ -169,6 +177,8 @@ export function Deck() {
       <div className={s.pin} ref={pin} onFocus={reveal}>
         {CARDS.map((card, i) => <DeckCard key={card.key} card={card} front={front === null || front === i} />)}
       </div>
+      {/* On a phone the cards carry no button of their own: one "start" closes the five. */}
+      <div className={`${s.start} ${cta.cta}`}><LandingCta cta={t('start')} plus /></div>
     </section>
   );
 }

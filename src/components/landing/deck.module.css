@@ -41,7 +41,7 @@
 .screen { flex: 1; min-height: 0; margin: 22px 34px 0; }
 .window { height: 100%; --screen-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.65); }
 
-.phone { display: none; }
+.phone, .now, .next, .start { display: none; }
 
 @media (max-width: 999px) {
   .deck { padding-inline: 16px; }
@@ -70,5 +70,42 @@
   .screen { padding: 20px; }
   .window { max-width: 660px; margin-inline: auto; aspect-ratio: 900 / 562; }
   .desk { display: flex; }
-  .phone { display: none; }
+  .phone, .now, .next, .start { display: none; }
 }
+/* A phone: each card is a chapter in the colour of its product area. Three bars play its steps, the open one is named on its own line, and the screen runs out of the card's lower edge. */
+@media (max-width: 599px) {
+  .pin { gap: 16px; }
+  .card { padding: 24px 16px 0; border-radius: 24px; background: color-mix(in srgb, var(--tint) 14%, var(--surface)); overflow: hidden; }
+  .card[data-key="feeds"] { --tint: var(--accent); --slot: 452; }
+  .card[data-key="studio"] { --tint: var(--accent-3); --slot: 452; }
+  .card[data-key="voice"] { --tint: var(--c-instagram); --slot: 400; }
+  .card[data-key="analytics"] { --tint: var(--info); --slot: 356; }
+  .card[data-key="x"] { --tint: var(--land-on-night); --slot: 372; padding-bottom: 8px; background: var(--land-night); }
+  .name { letter-spacing: 0.08em; }
+  .heading { margin-top: 6px; font-size: 30px; letter-spacing: 0; text-wrap: balance; }
+  .text { color: var(--land-ink-2); }
+  .card[data-key="x"] :is(.name, .text) { color: var(--land-on-night-3); }
+  .card[data-key="x"] :is(.heading, .now) { color: var(--land-on-night); }
+  .action { display: none; }
+  .steps { order: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .step { min-width: 0; padding: 0; border: 0; border-radius: 0; }
+  .step, .step[aria-pressed="true"] { background: none; }
+  .step svg { display: none; }
+  .step span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .step i { top: calc(50% - 1.5px); bottom: auto; display: block; height: 3px; border-radius: 3px; background: linear-gradient(var(--tint) 0 0) no-repeat 0 0 / 0 100% color-mix(in srgb, var(--tint) 26%, transparent); }
+  .step:has(~ .step[aria-pressed="true"]) i { background-size: 100% 100%; }
+  .now { order: 5; display: flex; align-items: center; gap: 8px; margin: 0; color: var(--land-ink); font: 500 15px/1.6 var(--font-ui); }
+  .now svg { flex: none; color: var(--tint); }
+  /* The picture is 8px wider than the text on each side: the app's own text stays at 13px and more on the narrowest phone. */
+  .screen { order: 6; margin: 12px -8px 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
+  .backdrop { display: none; }
+  .window { aspect-ratio: 348 / var(--slot); --screen-align: flex-start; --screen-radius: 18px 18px 0 0; --screen-shadow: 0 18px 40px -22px var(--land-shadow); }
+  /* X's reply box is a whole sheet, so its window is whole too. */
+  .card[data-key="x"] .window { --screen-radius: 16px; }
+  .next { position: absolute; inset: 0; z-index: 1; display: block; border: 0; background: none; }
+  .start { display: block; margin-top: 24px; }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  .now span { animation: now 360ms var(--land-ease) backwards; }
+}
+@keyframes now { from { opacity: 0; translate: 0 6px; } }

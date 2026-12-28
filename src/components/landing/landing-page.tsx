@@ -9,7 +9,7 @@ import { Deck } from './deck';
 import { ProductHuntBadge } from './product-hunt-badge';
 import { CompetitorCompare } from './competitor-compare';
 import { Pricing, Faq } from './landing-sections';
-import { FinalCta } from './final-cta';
+import { Closing } from './closing';
 import { newsreader } from './fonts';
 import s from './landing-page.module.css';
 
@@ -29,7 +29,7 @@ export function LandingPage() {
         <CompetitorCompare />
         <Pricing />
         <Faq />
-        <FinalCta />
+        <Closing />
       </main>
     </PublicFrame>
   );

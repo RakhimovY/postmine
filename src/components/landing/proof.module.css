@@ -4,6 +4,7 @@
 .item[data-shown] { visibility: visible; }
 .statement { max-width: 44rem; margin: 0; color: var(--land-ink); font: 300 clamp(1.4rem, 2.2vw, 1.85rem)/1.45 var(--font-newsreader), Georgia, serif; letter-spacing: 0.005em; text-wrap: balance; }
 .caption { margin: 22px 0 0; color: var(--land-ink-2); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; }
+.caption svg, .bar { display: none; }
 .chips { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 14px; }
 .chip { display: flex; align-items: center; padding: 4px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--land-ink); cursor: pointer; transition: background-color 500ms, padding 500ms, box-shadow 500ms; }
 .icon { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--land-panel); color: var(--accent-solid); box-shadow: inset 0 0 0 1px var(--land-line); transition: scale 300ms; }
@@ -21,7 +22,21 @@
 @media (prefers-reduced-motion: reduce) { .chip, .name { transition: none; } }
 @keyframes statement { from { opacity: 0; filter: blur(6px); scale: 0.98; } }
 @keyframes caption { from { opacity: 0; translate: 0 6px; } }
+/* A phone: the story control of the hero tour. Four bars, the open part named on its own line, then its sentence. */
 @media (max-width: 639px) {
-  .section { padding: 64px 20px 16px; }
-  .stage { min-height: 190px; margin-top: 20px; }
+  .section { display: flex; flex-direction: column; padding: 56px 16px 8px; }
+  .chips { gap: 4px; min-height: 0; margin-top: 8px; }
+  .chip { position: relative; flex: 1 1 0; height: var(--touch-target); padding: 0; border-radius: 0; }
+  .chip[aria-pressed="true"] { padding: 0; background: none; box-shadow: none; }
+  .icon, .name { display: none; }
+  .chip::before, .bar { position: absolute; top: calc(50% - 1.5px); right: 0; left: 0; height: 3px; border-radius: 3px; }
+  .chip::before { background: var(--land-line); content: ''; }
+  .bar { display: block; background: var(--accent-solid); transform-origin: 0 50%; scale: 0 1; }
+  .chip[aria-pressed="true"] .bar { scale: var(--progress, 0) 1; }
+  .chip:has(~ .chip[aria-pressed="true"]) .bar, .chips[data-chosen] .chip[aria-pressed="true"] .bar { scale: 1 1; }
+  .stage { order: 1; min-height: 0; margin-top: 4px; }
+  .item { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px; }
+  .caption { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--land-ink); font: 500 16px/1.25 var(--font-ui); letter-spacing: 0; text-transform: none; }
+  .caption svg { display: block; flex: none; color: var(--accent-solid); }
 }
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) { .chip[aria-pressed="true"] .bar { scale: 1 1; } }

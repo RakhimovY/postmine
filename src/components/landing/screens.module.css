@@ -8,12 +8,13 @@
 .shot { position: absolute; inset: 0 0 auto; opacity: 0; }
 .shot[data-on] { z-index: 1; opacity: 1; }
 .shot img { display: block; width: 100%; height: auto; }
-.shot picture[data-theme="dark"] { display: none; }
-:global(html:has([data-app-theme="dark"])) .shot picture[data-theme="light"] { display: none; }
-:global(html:has([data-app-theme="dark"])) .shot picture[data-theme="dark"] { display: block; }
+/* One picture per theme: only the one of the theme in use is shown. The page picture of the scheme uses it too. */
+.themed[data-theme="dark"] { display: none; }
+:global(html:has([data-app-theme="dark"])) .themed[data-theme="light"] { display: none; }
+:global(html:has([data-app-theme="dark"])) .themed[data-theme="dark"] { display: block; }
 @media (prefers-color-scheme: dark) {
-  :global(html:has([data-app-theme="system"])) .shot picture[data-theme="light"] { display: none; }
-  :global(html:has([data-app-theme="system"])) .shot picture[data-theme="dark"] { display: block; }
+  :global(html:has([data-app-theme="system"])) .themed[data-theme="light"] { display: none; }
+  :global(html:has([data-app-theme="system"])) .themed[data-theme="dark"] { display: block; }
 }
 
 .cursor { position: absolute; top: 0; left: 0; z-index: 2; width: 24px; height: 24px; opacity: 0; translate: calc(var(--cx) * 100cqw) calc(var(--cy) * 100cqw); scale: calc(1 / var(--k)); transform-origin: 0 0; }
@@ -37,4 +38,9 @@
   .say:not([data-on]) { translate: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
+/* On a phone what is said stands above the window that hears it, as one group: the window gives up its empty lower part when the two do not fit. */
+@media (max-width: 639px) {
+  .frame { flex-shrink: 1; }
+  .say { position: static; flex: none; order: -1; margin-bottom: 12px; }
+}
 @keyframes ring { from { opacity: 0.9; scale: 0.3; } to { opacity: 0; scale: 1.4; } }

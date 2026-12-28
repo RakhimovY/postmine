@@ -13,6 +13,7 @@ import { UserGroupIcon } from '@/components/ui/user-group-icon';
 import { ViewIcon } from '@/components/ui/view-icon';
 import { FACES, PRODUCT_PAGE, variantSrc } from '@/lib/public-image-variants';
 import s from './flow-scenes.module.css';
+import screens from './screens.module.css';
 
 /**
  * The small living pieces inside the cards of the flow block. Each is a real part of the product with the demo data of the
@@ -68,7 +69,7 @@ function ProductScene() {
   return (
     <Scene tint="orange" className={s.product}>
       <p><BrandMark size={18} loading="lazy" />postmine.tech<Link01Icon size={14} /></p>
-      <div><img src={variantSrc(PRODUCT_PAGE, 'webp')} width={PRODUCT_PAGE.width} height={PRODUCT_PAGE.height} alt="" loading="lazy" decoding="async" /></div>
+      <div>{(['light', 'dark'] as const).map((theme) => <img key={theme} className={screens.themed} data-theme={theme} src={variantSrc(PRODUCT_PAGE[theme], 'webp')} width={PRODUCT_PAGE[theme].width} height={PRODUCT_PAGE[theme].height} alt="" loading="lazy" decoding="async" />)}</div>
     </Scene>
   );
 }

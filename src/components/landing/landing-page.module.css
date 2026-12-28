@@ -1,5 +1,14 @@
+/* One type on the page: Newsreader for headings and prices, Inter for everything else. The app's display fonts (Oswald, Fraunces) are pointed at them here, so no kept block brings the old site's type along. */
+.main {
+  --font-oswald: var(--font-newsreader), Georgia, serif;
+  --font-fraunces: var(--font-ui);
+  --type-page: 500 32px/36px var(--font-newsreader), Georgia, serif;
+  --type-section: 500 24px/30px var(--font-newsreader), Georgia, serif;
+  --type-card: 600 16px/24px var(--font-ui);
+}
+
 /* One heading type for the page: the new blocks and the kept compare, pricing and FAQ blocks. */
-.main h2:not(:global(.lcta-title), :global([id^="plans-"])) {
+.main h2:not(:global([id^="plans-"])) {
   color: var(--land-ink);
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: clamp(2.4rem, 4.4vw, 3.9rem);
@@ -8,25 +17,45 @@
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-.main h2:not(:global(.lcta-title)) :is(em, :global(.rbp-copy-accent)) { color: var(--accent); font-style: italic; }
+.main h2 :is(em, :global(.rbp-copy-accent)) { color: var(--accent); font-style: italic; }
 
 .main > :global(.lcmp),
 .main > :global(#pricing),
-.main > :global(#faq),
-.main > :global(.lsec-cta) { padding-block: clamp(72px, 7vw, 104px) 0; }
+.main > :global(#faq) { padding-block: clamp(72px, 7vw, 104px) 0; }
 .main :global(#pricing [data-plans-screen]) { padding-block-end: 0; }
 .main :global(#pricing [data-card-rows]) { padding-block-end: var(--popular-outset); }
 .main + :global(.footer) { margin-block-start: var(--space-feature-head); }
 
+/* The two switches of the page (competitor, billing period) are one control: a quiet track and the dark pill of the hero button. */
+.main :global(#pricing .seg-toggle) { padding: 4px; border: 0; background: var(--land-hover); }
+.main :global(#pricing .seg-toggle-option) { height: 40px; padding-inline: 16px; color: var(--land-ink-2); font: 500 14px/1 var(--font-ui); }
+.main :global(#pricing .seg-toggle-option.is-active) { background: var(--land-pill); color: var(--land-on-pill); }
+.main :global(#pricing .seg-toggle-option) span span { color: var(--accent); }
+.main :global(#pricing .seg-toggle-option.is-active) span span { color: inherit; opacity: 0.72; }
+/* Every primary action on the page is the dark pill of the hero, the plan buttons too. */
+.main :global(#pricing .btn-plan:not(.btn-plan-quiet)) { background: var(--land-pill); border-color: var(--land-pill); color: var(--land-on-pill); }
+.main :global(#pricing .btn-plan:not(.btn-plan-quiet)):hover { background: color-mix(in srgb, var(--land-pill) 88%, var(--land-on-pill)); border-color: transparent; color: var(--land-on-pill); }
+/* No in-between weight: the questions use the page's medium. */
+.main :global(.lfq-qt) { font-weight: 500; }
+
 @media (max-width: 639px) {
-  .main h2:not(:global(.lcta-title), :global([id^="plans-"])) { font-size: 2.25rem; }
+  .main h2:not(:global([id^="plans-"])) { font-size: 2.25rem; }
+  /* One left and right edge for every block. */
+  .main :global(.wrap) { padding-inline: 16px; }
   .main :global(.lcmp-head),
   .main :global(#pricing .pdeck-section-title) { margin-block-end: var(--space-block); }
 
-  .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td) { padding-block: var(--space-gap); }
   .main :global(.lfq-grid) { gap: var(--space-block); }
   .main :global(.lfq-q) { padding-block: var(--space-panel-x); }
-  .main :global(.lcmp-competitor-switch button), .main :global(.lcmp-mobile-one .lcmp-table) :is(th, td, small, span) { font-size: 13px; }
   .main :global(#pricing) :is([class*="__tagline"], [class*="__saving"], [class*="__discount"], [class*="__billing"]) { font-size: 13px; }
   .main :global([data-plans-screen]) :global(.btn) { min-height: var(--touch-target); }
+
+  /* Pricing: the four plans stand on one shelf that slides sideways, and the next plan shows its edge. */
+  .main :global(#pricing .pdeck-section-title) { margin-inline: 0; text-align: left; }
+  .main :global(#pricing [data-plans-screen]) > :first-child { justify-content: flex-start; }
+  .main :global(#pricing [data-card-rows]) { display: flex; align-items: stretch; gap: 12px; margin-inline: -16px; padding: 14px 16px 4px; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .main :global(#pricing [data-card-rows]) > * { flex: 0 0 min(300px, 84%); scroll-snap-align: start; }
+  /* The credits slider for a thumb: a larger knob, and a 40px band that takes the touch without stopping the page's scroll. */
+  .main :global(#pricing [data-slider]) { --slider-thumb: 24px; }
+  .main :global(#pricing input[type="range"]) { top: calc((var(--slider-thumb) - 40px) / 2); height: 40px; touch-action: pan-y; }
 }

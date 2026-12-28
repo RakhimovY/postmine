@@ -6,6 +6,7 @@ import { renderCopyAccent } from './final-cta';
 import { useLandingCtaState } from './landing-cta-state';
 import { PlansScreen } from '@/components/billing/plans-screen';
 import { PublicContainer } from '@/components/ui/public-container';
+import { CONTACT_EMAIL } from '@/lib/config';
 
 
 
@@ -69,7 +70,7 @@ export function FaqAccordion({
             {t.rich('heading', { accent: renderCopyAccent })}
           </h2>
           <p className="lfq-sub">
-            {t.rich('sub', { accent: renderCopyAccent })}
+            {t.rich('sub', { accent: renderCopyAccent, mail: (chunks) => <a className="lfq-mail" href={`mailto:${CONTACT_EMAIL}`}>{chunks}</a> })}
           </p>
         </div>
         <FaqRows items={items} />

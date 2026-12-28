@@ -50,7 +50,7 @@
 .product > p img { border-radius: 50%; }
 .product > p svg { margin-inline-start: auto; color: var(--accent-3); }
 .product > div { position: relative; flex: 1; min-height: 0; border-radius: 10px 10px 0 0; overflow: hidden; }
-.product > div img { display: block; width: 100%; height: 130%; object-fit: cover; }
+.product > div img { display: block; width: 100%; height: 130%; object-fit: cover; object-position: 0 0; }
 
 /* Finds: a post and the reply to it. */
 .finds { display: flex; flex-direction: column; justify-content: center; gap: 7px; }
@@ -59,10 +59,11 @@
 .finds span { padding: 6px 10px; border-radius: 12px 12px 12px 3px; background: var(--surface); line-height: 1.25; }
 .finds p + p span { border-radius: 12px 12px 3px; background: var(--accent-solid); color: var(--on-accent-solid); }
 
-/* Writes: a draft that types itself, and the three ways out of it. */
+/* Writes: a draft that types itself, and the three ways out of it. One number counts the words typed so far. */
+@property --flow-typed { syntax: '<number>'; inherits: true; initial-value: 99; }
 .writes { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .writes p { padding: 7px 10px; border-radius: 10px; background: var(--surface); }
-.writes p span { position: relative; }
+.writes p span { position: relative; opacity: clamp(0, calc((var(--flow-typed) - var(--i)) * 4), 1); }
 .writes div { display: flex; justify-content: flex-end; gap: 5px; }
 .writes div b { padding: 4px 10px; border-radius: var(--r-pill); background: var(--accent-solid); color: #fff; font-weight: 500; }
 .writes div b:nth-child(1) { background: #C2410C; }
@@ -94,9 +95,8 @@
   .topics > div > span { animation: pick 6s var(--land-ease) calc(var(--i) * 1.2s) infinite; }
   .product > div img { animation: read 9s ease-in-out infinite alternate; }
   .finds p + p { animation: reply 8s var(--land-ease) infinite; }
-  .writes p { animation: clear 9s linear infinite; }
-  .writes p span { animation: type 9s linear calc(var(--i) * 170ms) infinite backwards; }
-  .writes p span::after { position: absolute; right: 0; bottom: 1px; width: 1.5px; height: 1.1em; background: var(--accent-3); content: ''; opacity: 0; animation: caret 9s linear calc(var(--i) * 170ms) infinite; }
+  .writes p { animation: typed 9s linear infinite; }
+  .writes p span::after { position: absolute; right: 0; bottom: 1px; width: 1.5px; height: 1.1em; background: var(--accent-3); content: ''; opacity: min(clamp(0, calc((var(--flow-typed) - var(--i)) * 99), 1), clamp(0, calc((var(--i) + 1 - var(--flow-typed)) * 99), 1)); }
   .plans [data-landing] { animation: land 7s var(--land-ease) infinite; }
   .measures path + path { animation: draw 8s ease-out infinite; }
 }
@@ -106,16 +106,19 @@
 @keyframes pick { 0%, 20%, 100% { transform: none; z-index: 0; } 5%, 14% { transform: translateY(-4px) scale(1.08); z-index: 1; } }
 @keyframes read { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(-23%); } }
 @keyframes reply { 0%, 12% { opacity: 0; transform: translateY(8px) scale(0.96); } 22%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@keyframes type { 0% { opacity: 0; } 0.5%, 77% { opacity: 1; } 78%, 100% { opacity: 0; } }
-@keyframes clear { 0%, 73% { color: var(--text); } 76%, 99.9% { color: transparent; } }
-@keyframes caret { 0%, 1.9% { opacity: 1; } 1.95%, 100% { opacity: 0; } }
+@keyframes typed { 0% { --flow-typed: 0; } 80%, 96% { --flow-typed: 40; } 96.1%, 100% { --flow-typed: 0; } }
 @keyframes land { 0%, 14% { opacity: 0; transform: translateY(-22px) rotate(-5deg); } 26%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes draw { 0%, 6% { stroke-dashoffset: 1; } 32%, 100% { stroke-dashoffset: 0; } }
 
 /* Two input cards in a row on a phone: about 170px each. */
 @media (max-width: 599px) {
   .author span, .product > p svg, .capsule i:nth-child(even) { display: none; }
-  .posts { padding: 12px 10px; }
+  .posts { padding: 12px 8px; }
+  /* The three counts keep a gap between them on the narrowest phone. */
+  .post { padding-inline: 8px; }
+  .counts svg { width: 12px; height: 12px; }
+  .product { padding: 8px 8px 0; }
+  .product > p { gap: 5px; padding: 0 8px 0 5px; }
   .capsule { padding-inline: 12px; }
   .topics .face { width: 34px; height: 34px; }
 }

@@ -37,7 +37,7 @@ export function Screen({ beats, beat, className }: { beats: readonly Beat[]; bea
                 {(['light', 'dark'] as const).map((theme) => {
                   const image = screenVariant(name, theme);
                   return (
-                    <picture key={theme} data-theme={theme}>
+                    <picture key={theme} className={s.themed} data-theme={theme}>
                       <source type="image/avif" srcSet={variantPath(image, image.widths[0], 'avif')} />
                       <img src={variantPath(image, image.widths[0], 'webp')} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
                     </picture>
@@ -55,7 +55,7 @@ export function Screen({ beats, beat, className }: { beats: readonly Beat[]; bea
   );
 }
 
-/* ---------- The deck: three steps each, the same length on desktop and on the phone. ---------- */
+/* ---------- The deck: three steps each, the same length on desktop and on the phone. On a phone every beat of a card has the card's own window shape. ---------- */
 
 type Steps = readonly [readonly Beat[], readonly Beat[], readonly Beat[]];
 export type SceneKey = 'feeds' | 'studio' | 'voice' | 'analytics' | 'x';
@@ -154,90 +154,90 @@ export const DESK_SCENES: Record<SceneKey, Steps> = {
 export const PHONE_SCENES: Record<SceneKey, Steps> = {
   feeds: [
     [
-      { shot: 'feeds-list-phone', at: [0, 20, 360, 446] },
-      { shot: 'feeds-list-phone', at: [0, 20, 360, 446], cursor: [140, 59], press: true },
-      { shot: 'feeds-menu-phone', at: [0, 20, 360, 446], cursor: [110, 182] },
-      { shot: 'feeds-menu-phone', at: [0, 20, 360, 446], cursor: [110, 251] },
+      { shot: 'feeds-list-phone', at: [6, 24, 348, 452] },
+      { shot: 'feeds-list-phone', at: [6, 24, 348, 452], cursor: [140, 59], press: true },
+      { shot: 'feeds-menu-phone', at: [6, 24, 348, 452], cursor: [110, 182] },
+      { shot: 'feeds-menu-phone', at: [6, 24, 348, 452], cursor: [110, 251] },
     ],
     [
-      { shot: 'feeds-composer-open-phone', at: [0, 212, 360, 494], cursor: [155, 529], press: true },
-      { shot: 'feeds-generate-open-phone', at: [0, 194, 360, 512], cursor: [211, 480], press: true },
-      { shot: 'feeds-thinking-phone', at: [0, 212, 360, 494] },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529] },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529], press: true },
+      { shot: 'feeds-composer-open-phone', at: [6, 212, 348, 452], cursor: [155, 529], press: true },
+      { shot: 'feeds-generate-open-phone', at: [6, 108, 348, 452], cursor: [236, 488], press: true },
+      { shot: 'feeds-thinking-phone', at: [6, 212, 348, 452] },
+      { shot: 'feeds-reply-ready-phone', at: [6, 212, 348, 452], cursor: [318, 537] },
+      { shot: 'feeds-reply-ready-phone', at: [6, 212, 348, 452], cursor: [318, 537], press: true },
     ],
     [
-      { shot: 'my-replies-phone', at: [-10, 0, 380, 557] },
-      { shot: 'my-replies-phone', at: [-10, 0, 380, 557], cursor: [95, 285] },
-      { shot: 'my-replies-phone', at: [-10, 0, 380, 557], cursor: [300, 285] },
+      { shot: 'my-replies-phone', at: [6, 8, 348, 452] },
+      { shot: 'my-replies-phone', at: [6, 8, 348, 452], cursor: [95, 285] },
+      { shot: 'my-replies-phone', at: [6, 8, 348, 452], cursor: [300, 285] },
     ],
   ],
   studio: [
     [
-      { shot: 'studio-review-phone', at: [-14, 0, 387, 570] },
-      { shot: 'studio-review-phone', at: [0, 247, 360, 530] },
+      { shot: 'studio-review-phone', at: [6, -8, 348, 452] },
+      { shot: 'studio-review-phone', at: [6, 245, 348, 452] },
     ],
     [
-      { shot: 'studio-writers-phone', at: [0, 0, 360, 402] },
-      { shot: 'studio-writers-phone', at: [0, 0, 360, 402], cursor: [80, 145], press: true },
+      { shot: 'studio-writers-phone', at: [6, -8, 348, 452] },
+      { shot: 'studio-writers-phone', at: [6, -8, 348, 452], cursor: [104, 153], press: true },
     ],
     [
-      { shot: 'studio-review-phone', at: [0, 0, 360, 447], cursor: [241, 213], press: true },
-      { shot: 'studio-review-scheduled-phone', at: [0, 0, 360, 427] },
-      { shot: 'queue-list-phone', at: [0, 0, 360, 470] },
-      { shot: 'queue-list-phone', at: [0, 0, 360, 470] },
+      { shot: 'studio-review-phone', at: [6, -8, 348, 452], cursor: [262, 221], press: true },
+      { shot: 'studio-review-scheduled-phone', at: [6, -8, 348, 452] },
+      { shot: 'queue-list-phone', at: [6, 0, 348, 452] },
+      { shot: 'queue-list-phone', at: [6, 0, 348, 452] },
     ],
   ],
   voice: [
     [
-      { shot: 'composer-empty-phone', at: [0, 0, 360, 262], cursor: [229, 238], press: true },
-      { shot: 'composer-recording-1-phone', at: [0, 0, 360, 262], say: true },
-      { shot: 'composer-recording-2-phone', at: [0, 0, 360, 262], say: true },
+      { shot: 'composer-empty-phone', at: [6, 0, 348, 330], cursor: [229, 238], press: true, say: true },
+      { shot: 'composer-recording-1-phone', at: [6, 0, 348, 330], say: true },
+      { shot: 'composer-recording-2-phone', at: [6, 0, 348, 330], say: true },
     ],
     [
-      { shot: 'composer-recording-3-phone', at: [0, 0, 360, 262], cursor: [297, 172] },
-      { shot: 'composer-recording-3-phone', at: [0, 0, 360, 262], cursor: [229, 238], press: true },
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262] },
+      { shot: 'composer-recording-3-phone', at: [6, 0, 348, 330], cursor: [297, 172], say: true },
+      { shot: 'composer-recording-3-phone', at: [6, 0, 348, 330], cursor: [229, 238], press: true, say: true },
+      { shot: 'composer-result-phone', at: [6, 0, 348, 330], say: true },
     ],
     [
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29] },
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29], press: true },
-      { shot: 'queue-list-phone', at: [0, 0, 360, 470] },
+      { shot: 'composer-result-phone', at: [6, 0, 348, 330], cursor: [206, 37], say: true },
+      { shot: 'composer-result-phone', at: [6, 0, 348, 330], cursor: [206, 37], press: true, say: true },
+      { shot: 'queue-list-phone', at: [6, 0, 348, 330], say: true },
     ],
   ],
   analytics: [
     [
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [170, 145] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [326, 125] },
+      { shot: 'analytics-page-phone', at: [6, 0, 348, 356] },
+      { shot: 'analytics-page-phone', at: [6, 0, 348, 356], cursor: [170, 145] },
+      { shot: 'analytics-page-phone', at: [6, 0, 348, 356], cursor: [326, 125] },
     ],
     [
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516] },
-      { shot: 'analytics-page-phone', at: [0, 240, 360, 276], example: true },
-      { shot: 'analytics-page-phone', at: [0, 240, 360, 276], cursor: [308, 490], press: true, example: true },
+      { shot: 'analytics-page-phone', at: [6, 0, 348, 356] },
+      { shot: 'analytics-page-phone', at: [6, 242, 348, 356], example: true },
+      { shot: 'analytics-page-phone', at: [6, 242, 348, 356], cursor: [308, 490], press: true, example: true },
     ],
     [
-      { shot: 'analytics-calendar-phone', at: [0, 0, 360, 322] },
-      { shot: 'analytics-calendar-phone', at: [0, 0, 360, 322] },
-      { shot: 'analytics-calendar-phone', at: [0, 0, 360, 322], cursor: [330, 132] },
+      { shot: 'analytics-calendar-phone', at: [6, 0, 348, 356] },
+      { shot: 'analytics-calendar-phone', at: [6, 0, 348, 356] },
+      { shot: 'analytics-calendar-phone', at: [6, 0, 348, 356], cursor: [330, 132] },
     ],
   ],
   x: [
     [
-      { shot: 'x-side-panel-phone', at: [-24, 0, 408, 606] },
-      { shot: 'x-side-panel-phone', at: [0, 370, 360, 378] },
-      { shot: 'x-side-panel-phone', at: [0, 370, 360, 378], cursor: [243, 573] },
+      { shot: 'x-side-panel-phone', at: [6, 0, 348, 336] },
+      { shot: 'x-side-panel-phone', at: [6, 0, 348, 336], cursor: [194, 40] },
+      { shot: 'x-side-panel-phone', at: [6, 0, 348, 336], cursor: [236, 281] },
     ],
     [
-      { shot: 'x-post-phone', at: [0, 0, 360, 395], cursor: [212, 337] },
-      { shot: 'x-post-phone', at: [0, 0, 360, 395], cursor: [212, 337], press: true },
-      { shot: 'x-thinking-phone', at: [0, 0, 360, 395] },
-      { shot: 'x-reply-ready-phone', at: [0, 0, 360, 395] },
+      { shot: 'x-post-phone', at: [6, 0, 348, 372], cursor: [212, 337] },
+      { shot: 'x-post-phone', at: [6, 0, 348, 372], cursor: [212, 337], press: true },
+      { shot: 'x-thinking-phone', at: [6, 0, 348, 372] },
+      { shot: 'x-reply-ready-phone', at: [6, 0, 348, 372] },
     ],
     [
-      { shot: 'x-reply-ready-phone', at: [0, 0, 360, 395] },
-      { shot: 'x-reply-ready-phone', at: [0, 0, 360, 395], cursor: [305, 337] },
-      { shot: 'x-reply-ready-phone', at: [0, 0, 360, 395], cursor: [305, 337], press: true },
+      { shot: 'x-reply-ready-phone', at: [6, 0, 348, 372] },
+      { shot: 'x-reply-ready-phone', at: [6, 0, 348, 372], cursor: [322, 345] },
+      { shot: 'x-reply-ready-phone', at: [6, 0, 348, 372], cursor: [322, 345], press: true },
     ],
   ],
 };
@@ -254,11 +254,11 @@ export const TOUR_SCENES = {
       { shot: 'feeds-reply-ready-wide', at: [0, 22, 430, 488], cursor: [370, 390], press: true },
     ],
     phone: [
-      { shot: 'feeds-list-phone', at: [0, 20, 360, 446] },
-      { shot: 'feeds-composer-open-phone', at: [0, 212, 360, 494], cursor: [155, 529], press: true },
-      { shot: 'feeds-generate-open-phone', at: [0, 194, 360, 512], cursor: [211, 480], press: true },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529] },
-      { shot: 'feeds-reply-ready-phone', at: [0, 212, 360, 494], cursor: [302, 529], press: true },
+      { shot: 'feeds-list-phone', at: [6, 12, 348, 460] },
+      { shot: 'feeds-composer-open-phone', at: [6, 212, 348, 460], cursor: [155, 529], press: true },
+      { shot: 'feeds-generate-open-phone', at: [6, 108, 348, 460], cursor: [236, 488], press: true },
+      { shot: 'feeds-reply-ready-phone', at: [6, 212, 348, 460], cursor: [318, 537] },
+      { shot: 'feeds-reply-ready-phone', at: [6, 212, 348, 460], cursor: [318, 537], press: true },
     ],
   },
   mentions: {
@@ -268,9 +268,9 @@ export const TOUR_SCENES = {
       { shot: 'mentions-list-wide', at: [0, 0, 430, 430], cursor: [150, 195], press: true },
     ],
     phone: [
-      { shot: 'mentions-list-phone', at: [0, 0, 360, 448] },
-      { shot: 'mentions-list-phone', at: [0, 0, 360, 448], cursor: [164, 195], press: true },
-      { shot: 'mentions-reply-ready-phone', at: [0, 0, 360, 507], cursor: [302, 330] },
+      { shot: 'mentions-list-phone', at: [6, 8, 348, 460] },
+      { shot: 'mentions-list-phone', at: [6, 8, 348, 460], cursor: [196, 203], press: true },
+      { shot: 'mentions-reply-ready-phone', at: [6, 8, 348, 460], cursor: [318, 338] },
     ],
   },
   voice: {
@@ -282,11 +282,11 @@ export const TOUR_SCENES = {
       { shot: 'composer-result-wide', at: [0, 0, 430, 268], cursor: [270, 29], press: true },
     ],
     phone: [
-      { shot: 'composer-recording-1-phone', at: [0, 0, 360, 262], say: true },
-      { shot: 'composer-recording-2-phone', at: [0, 0, 360, 262], say: true },
-      { shot: 'composer-recording-3-phone', at: [0, 0, 360, 262], cursor: [229, 238], press: true, say: true },
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262] },
-      { shot: 'composer-result-phone', at: [0, 0, 360, 262], cursor: [185, 29], press: true },
+      { shot: 'composer-recording-1-phone', at: [6, 0, 348, 360], say: true },
+      { shot: 'composer-recording-2-phone', at: [6, 0, 348, 360], say: true },
+      { shot: 'composer-recording-3-phone', at: [6, 0, 348, 360], cursor: [229, 238], press: true, say: true },
+      { shot: 'composer-result-phone', at: [6, 0, 348, 360], say: true },
+      { shot: 'composer-result-phone', at: [6, 0, 348, 360], cursor: [206, 37], press: true, say: true },
     ],
   },
   studio: {
@@ -296,9 +296,9 @@ export const TOUR_SCENES = {
       { shot: 'studio-review-wide', at: [0, 226, 430, 366], cursor: [311, 375], press: true },
     ],
     phone: [
-      { shot: 'studio-review-phone', at: [0, 0, 360, 447] },
-      { shot: 'studio-review-phone', at: [0, 0, 360, 447], cursor: [241, 213], press: true },
-      { shot: 'studio-review-scheduled-phone', at: [0, 0, 360, 427] },
+      { shot: 'studio-review-phone', at: [6, -8, 348, 460] },
+      { shot: 'studio-review-phone', at: [6, -8, 348, 460], cursor: [262, 221], press: true },
+      { shot: 'studio-review-scheduled-phone', at: [6, 6, 348, 460] },
     ],
   },
   analytics: {
@@ -308,9 +308,9 @@ export const TOUR_SCENES = {
       { shot: 'analytics-page-wide', at: [0, 0, 430, 360], cursor: [318, 335] },
     ],
     phone: [
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [170, 145] },
-      { shot: 'analytics-page-phone', at: [0, 0, 360, 516], cursor: [308, 490] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 476] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 476], cursor: [170, 145] },
+      { shot: 'analytics-page-phone', at: [0, 0, 360, 476], cursor: [262, 440] },
     ],
   },
 } satisfies Record<string, { wide: readonly Beat[]; phone: readonly Beat[] }>;

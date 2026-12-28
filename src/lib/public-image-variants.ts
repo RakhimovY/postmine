@@ -49,6 +49,9 @@ export const HERO_BIRDS = {
   soar: bird('soar', 886, 493),
 } as const;
 
+/** The same paper bird standing with a miner's helmet and lantern: the landing's closing block. */
+export const CLOSING_BIRD = variant('landing/birds/miner.png', '/landing/birds/miner', [240, 480], { width: 938, height: 1078 });
+
 /** Real captures of the app with demo data, by name: CSS width and height. `-phone` is the 360px app, `-wide` the 430px one in the hero. X is captured dark only. */
 export const APP_SCREENS = {
   'feeds-list': [840, 740],
@@ -135,8 +138,9 @@ const face = (name: string) => variant(`landing/people/${name}.png`, `/landing/p
 /** Faces of the demo data, shown at or below 48 CSS px. */
 export const FACES = { yerke: face('yerke'), marta: face('marta'), samir: face('samir'), aiko: face('aiko'), tom: face('tom'), lena: face('lena') } as const;
 
-/** PostMine's own share picture, small, as its page in the flow block. */
-export const PRODUCT_PAGE = variant('og-postmine.jpg', '/landing/product-page', [640], { width: 1200, height: 630 }, ['webp']);
+const productPage = (theme: 'light' | 'dark') => variant(`landing/product-page-${theme}.png`, `/landing/product-page-${theme}`, [640], { width: 800, height: 800 }, ['webp']);
+/** The landing's own first screen (its left 800px at a 1200px window), small, as the product's page in the flow block: one capture per theme. */
+export const PRODUCT_PAGE = { light: productPage('light'), dark: productPage('dark') } as const;
 
 /** The mark of buildwithyerke.com (its apple-touch-icon) for the footer link. */
 export const FOUNDER_SITE_MARK = variant('brand/links/buildwithyerke.png', '/brand/links/buildwithyerke', [64], { width: 180, height: 180 }, ['webp']);
@@ -146,11 +150,12 @@ export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
     .map((theme) => screenVariant(name, theme))),
   ...Object.values(DECK_ART),
   ...Object.values(HERO_BIRDS),
+  CLOSING_BIRD,
   CANARY_MASCOT,
   CTA_TUNNEL,
   BRAND_MARK_SMALL,
   ...Object.values(FACES),
-  PRODUCT_PAGE,
+  ...Object.values(PRODUCT_PAGE),
   FOUNDER_SITE_MARK,
 ];
 

@@ -50,7 +50,10 @@
   background: color-mix(in srgb, var(--public-inverse-bg) 90%, var(--public-inverse-text));
 }
 .ossLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A phone: the block closes the comparison as a night card. */
 @media (max-width: 639px) {
-  .oss { padding: 18px; }
-  .ossLink { width: 100%; }
+  .oss { order: 1; gap: 12px; margin: 24px 0 0; padding: 20px; border: 0; border-radius: 24px; background: var(--land-night); }
+  .ossMark, .ossTitle { color: var(--land-on-night); }
+  .ossBody { color: var(--land-on-night-3); }
+  .ossLink, .ossLink:hover { width: 100%; background: var(--land-on-night); color: var(--land-night); }
 }
