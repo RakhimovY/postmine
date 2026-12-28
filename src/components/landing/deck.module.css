@@ -65,3 +65,10 @@
   .desk { display: none; }
   .phone { display: flex; }
 }
+/* Tablet: the desktop capture near its real size, so a card with its text fits one screen. */
+@media (min-width: 600px) and (max-width: 999px) {
+  .screen { padding: 20px; }
+  .window { max-width: 660px; margin-inline: auto; aspect-ratio: 900 / 562; }
+  .desk { display: flex; }
+  .phone { display: none; }
+}

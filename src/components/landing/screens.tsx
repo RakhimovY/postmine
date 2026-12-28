@@ -134,8 +134,8 @@ export const DESK_SCENES: Record<SceneKey, Steps> = {
   x: [
     [
       { shot: 'x-side-panel', at: [0, 0, 1320, 674] },
-      { shot: 'x-side-panel', at: [258, 12, 1062, 662], cursor: [966, 23] },
-      { shot: 'x-side-panel', at: [258, 12, 1062, 662], cursor: [1195, 635] },
+      { shot: 'x-side-panel', at: [258, 0, 1079, 674], cursor: [966, 23] },
+      { shot: 'x-side-panel', at: [258, 0, 1079, 674], cursor: [1195, 635] },
     ],
     [
       { shot: 'x-post', at: [289, 34, 608, 372], cursor: [736, 338] },
