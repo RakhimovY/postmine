@@ -2,162 +2,161 @@
 <meta charset="utf-8">
 <title>PostMine tour</title>
 <style>
+@font-face{font-family:Inter;src:url(../../src/app/fonts/inter/inter-cyrillic.woff2);unicode-range:U+0400-04FF}
 @font-face{font-family:Inter;src:url(../../src/app/fonts/inter/inter-latin.woff2)}
 @font-face{font-family:Newsreader;font-style:italic;src:url(work/news.woff2)}
-:root{--text:#08130d;--accent-solid:#15803d;--muted:#617168;--border:#dce6df;--surface:#fff;--surface-2:#f5f7f5;--mint:#e5f7ea;--r-card:32px;--r-control:18px;--r-pill:100px;--gap:24px}
+:root{--text:#08130d;--accent-solid:#15803d}
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;color:var(--text);font:500 40px/1.32 Inter;letter-spacing:-.035em;background:linear-gradient(#d4f3e0,white 21%,white 71%,#e6faef 89%,#afe5c4);height:1080px}
-section{position:absolute;inset:0;display:grid;place-items:center;perspective:3200px}
-article,.box{background:var(--surface);border-radius:var(--r-card);border:2px solid var(--border);padding:40px}
-article{width:1420px;box-shadow:0 44px 85px -30px #0d552d42,0 6px 18px #08361c0a}
-.row,button,.chip,.avatar{display:flex;align-items:center;gap:var(--gap)}
-.row+.row,.box+.box,.row+.box,.box+.row{margin-top:var(--gap)}
-.end{margin-left:auto}
-h1{position:relative;margin:0;text-align:center;font:640 138px/1.05 Inter;letter-spacing:-.079em}
-h1 span{display:inline-block}
-em{font:510 italic 1.18em/1 Newsreader;letter-spacing:-.063em;color:var(--accent-solid)}
-h2{font-size:58px;margin:0;letter-spacing:-.055em}
-small,.dim{color:var(--muted);font-size:36px}
-button,.chip,.avatar{justify-content:center;gap:14px;font:600 37px Inter;letter-spacing:-.035em;padding:15px 30px;border:2px solid var(--border);border-radius:var(--r-pill);background:var(--surface);color:inherit}
-button{background:var(--accent-solid);color:white;border-color:transparent}
-.avatar{width:82px;height:82px;background:var(--surface-2);padding:0;flex:none;border:none;font-size:37px}
-.active,.lit{color:var(--accent-solid);background:var(--mint);border-color:var(--accent-solid)}
-.lit{box-shadow:0 0 0 6px #15803d16,0 16px 36px #103c2012}
-.logo{width:74px;border-radius:var(--r-control)}
-p{margin:14px 0 0}
-.reply{height:128px;padding-top:14px}
-.caret:after{content:'';border-right:4px solid var(--accent-solid)}
-.pointer{position:absolute;filter:drop-shadow(1px 5px 4px #07170f4d);transform-origin:0 0}
-.bird{position:absolute;filter:drop-shadow(0 16px 10px #86431118)}
-.wave{height:138px;justify-content:center;gap:9px}
-.wave i{background:var(--accent-solid);width:11px;border-radius:var(--r-pill)}
-.draft{padding:24px 30px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px;text-align:center}
-.grid .box{margin:0;padding:24px 12px;height:348px;background:var(--surface-2)}
+body{margin:0;overflow:hidden;color:var(--text);font:500 30px/1.31 Inter;letter-spacing:-.035em}
+section,main,#sky,#grain{position:absolute;inset:0}
+section{display:grid;place-items:center;perspective:3200px}
+#grain{background:url(work/grain.png);opacity:.022;pointer-events:none}
+article{background:white;box-shadow:0 4px 12px #06281814,0 50px 100px #06281838;border-radius:26px}
+h1,h2,h3{margin:0;letter-spacing:-.055em}
+h1{font:650 140px/1 Inter;letter-spacing:-.075em;text-align:center}
+em{font:520 italic 1.16em Newsreader;letter-spacing:-.065em;color:var(--accent-solid)}
+.bird,.cursor,#ring{position:absolute;pointer-events:none}
+.cursor{filter:drop-shadow(0 4px 4px #08231055);transform-origin:0 0}
+#ring{border:5px solid #15803d;border-radius:50%}
+article{position:relative;overflow:hidden;transform-origin:0 0;border-radius:14px;background:#f5f5f4}
+article img,article i{position:absolute;left:0;top:0;width:100%;display:block}
+.caption{position:absolute;bottom:48px;background:#08130dfa;color:white;padding:19px 36px;font-size:52px;border-radius:27px}
+article i{border:2px solid #15803d;border-radius:10px;box-shadow:0 0 0 6px #15803d30;background:#15803d0f}
+article b{position:absolute;pointer-events:none}
 </style>
-<main></main>
+<div id="sky"></div><main></main><div id="grain"></div>
 <script>
-const mark='<img class="logo" src="../../public/brand/tunnel-light/mark-128.webp">'
-const icon=d=>`<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
-const mic=icon('M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0M12 18v4')
-const spark=icon('M10 3Q11 12 20 13Q11 14 10 23Q9 14 1 13Q9 12 10 3ZM19 1v6M16 4h6')
-const calendar=icon('M3 5h18v16H3zM7 3v4M17 3v4M3 10h18M8 15l3 3 5-5')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
-const type=(s,x)=>s.slice(0,Math.floor(s.length*clamp(x)))
-const chip=(s,on=false)=>`<div class="chip ${on?'active':''}">${s}</div>`
-const author=(name,handle)=>`<div class="row"><div class="avatar">${name.split(' ').map(w=>w[0]).join('')}</div><b>${name}</b><small>@${handle}.demo</small></div>`
-const header=s=>`<div class="row">${mark}<h2>${s}</h2></div>`
 const main=document.querySelector('main')
-function title(t,copy,birds=false,finish=false){
- const words=copy.split(' ').map((w,i)=>{
-   const a=ease((t+.25-i*.127)/.32)
-   return `<span style="opacity:${a};transform:translateY(${(1-a)*54}px)">${w.startsWith('*')?'<em>'+w.slice(1)+'</em>':w}</span>`
- }).join(' ')
- const land=ease((t-1.36)/.85)
- const flock=birds?[[0,-591,-228,267],[1,587,222,186],[2,461,-252,218]].map(([i,x,y,w])=>{
-   const a=finish?ease((t-.63-i*.12)/1.35):1-(1-clamp((t-.37-i*.11)/.96))**4
-   const dx=finish?[-357,334,0][i]:x
-   const dy=finish?[122,110,-242][i]:y
-   const fly=finish?1-a:0
-   return `<img class="bird" src="work/${i}.webp" style="width:${w}px;opacity:${finish?a*land:a};transform:translate(${dx*(finish?1:a)+fly*x}px,${dy*(finish?1:a)+fly*(finish&&i===0?190:y)-34*Math.sin(3.14*a)-13*Math.sin(2*t+i)*(1-land)}px) rotate(${(i-1)*(10+38*(1-a))}deg) scale(${finish?.62:a})">`
- }).join(''):''
- return flock+`<h1 style="opacity:${1-ease(land*2.1)*finish};transform:scale(${.96+.045*ease(t/2)-.12*land*finish})">${words}</h1>`+
- (finish?`<div style="position:absolute;text-align:center;opacity:${ease((land-.29)*1.65)};transform:translateY(${45*(1-land)}px)"><img width="168" style="border-radius:40px" src="../../public/brand/tunnel-light/mark-512.png"><h2 style="font-size:78px">postmine.tech</h2></div>`:'')
+const out=x=>1-(1-clamp(x))**3
+function birds(t,land=false,count=3){
+ return [0,1,2].slice(0,count).map((i)=>{
+ const a=out((t-i*.09)/1.14),x=land?[-562,566,0][i]+(1-a)*640: -1030+1900*clamp((t+.07-i*.075)/1.42)
+ const y=land?[85,85,-251][i]-(1-a)*540+9*Math.sin(4*t+i):[320,-214,490][i]-1220*a**10
+ const pose=[0,1,1,0][Math.floor(Math.max(t,0)*10+i)%4]
+ return `<img class="bird" style="width:${[198,160,193][i]}px;transform:translate(${x}px,${y}px) scaleX(${land?1:-1}) rotate(${10*Math.sin(t*4+i)}deg)" src="work/${i===2?2:land&&a>.96?i:pose}.webp">`
+ }).join('')
 }
-function panel(t,html,angle=1,zoom=0,width=1420){
- return `<article style="width:${width}px;transform:rotateY(${angle*(10-1.9*t)}deg) rotateX(${4-t}deg) rotateZ(${angle*(1.6-.5*t)}deg) scale(${.97+.012*t+zoom})">${html}</article>`
+function title(t,s){
+ const opening=s==='Grow on X,',end=s==='Open source.'
+ const a=opening?ease((t-.4)/.26):end?ease((t-.62)/.28):0
+ const fade=end?ease((t-1.34)/.23):0
+ const words=opening&&a>.5?'<em>every day.</em>':end&&a>.5?'<em>Free</em> to start.':s
+ const reveal=1-.55*Math.sin(Math.PI*a)
+ return `<h1 style="opacity:${reveal*(1-fade)};filter:blur(${8*(1-reveal)}px);transform:translateY(${(1-reveal)*24}px) scale(${.95+.05*ease(t/1.2)})">${words}</h1>`+
+ (opening?birds(t):end?(t>=1.53?birds(t-1.53,true):'')+`<div style="position:absolute;text-align:center;opacity:${out((t-1.43)/.3)}"><img style="width:140px;border-radius:32px;transform:scale(${.6+.4*out((t-1.43)/.3)})" src="../../public/brand/tunnel-light/mark-512.png"><h2 style="font-size:86px;opacity:${out((t-1.7)/.25)}">PostMine</h2><p style="font-size:38px;opacity:${out((t-1.91)/.25)}">postmine.tech　·　Open source on GitHub</p></div>`
+ :s.startsWith('Wake')?birds(t,false,1):'')
 }
-function pointer(section,t,presses){
- const card=section.querySelector('article')
- let x=card.offsetWidth*.7,y=card.offsetHeight-85,pulse=0
- for(const [time,id] of presses){
-   const target=card.querySelector('#'+id)
-   let ox=0,oy=0
-   for(let p=target.offsetParent;p&&p!==card;p=p.offsetParent){ox+=p.offsetLeft;oy+=p.offsetTop}
-   const a=ease((t-time+.79)/.71)
-   x+=(ox+target.offsetLeft+target.offsetWidth*.67-x)*a
-   y+=(oy+target.offsetTop+target.offsetHeight*.64-y)*a
-   const hit=Math.exp(-((t-time)**2)/.009)
-   target.style.transform='scale('+(1-.068*hit)+')'
-   pulse+=hit
- }
- card.insertAdjacentHTML('beforeend',`<svg class="pointer" style="left:${x}px;top:${y}px;transform:scale(${1-.24*pulse});opacity:${ease((t-presses[0][0]+.78)/.28)*(1-ease((t-presses.at(-1)[0]-.28)/.36))}" width="64" height="78" viewBox="-4 -4 64 78"><path fill="#08130d" stroke="white" stroke-linejoin="round" stroke-width="4" d="M0 0L52 35L29 38L42 62L30 68L17 44L2 60Z"/></svg>`)
+
+// The stills are 3x captures. All camera keys and pointer targets use the
+// browser's original CSS pixels. Each move ends before its matching press.
+const shot=(name,style='')=>`<img src="work/shots/${name}-${name.startsWith('x-')?'dark':'light'}.png" style="${style}">`
+function sequence(t,list){
+ let i=list.findLastIndex(([at])=>at<=t)
+ const [at,name]=list[i],a=out((t-at)/.15)
+ const offset=name==='x-side-panel'?42*(1-ease((t-.48)/.31)):0
+ return (i&&a<1?shot(list[i-1][1]):'')+shot(name,`opacity:${i?a:1};top:${offset}px`)
 }
-function feed(t,x=false){
- const start=x?1.05:1.92
- const text=x?'A preview lets you catch missing notes early.':'We keep the room, time and crew. A second pass catches the changes.'
- const generated=t>start
- const post=x?'We added a preview while AI searches our notes. It feels faster.':'We tried three prompts for a call sheet. The shortest one won. What do you leave out?'
- const box=`<div class="box">
- ${x?author('Seed Paper','seed.paper'):author('Lantern Studio','lantern.studio')}
- <p>${post}</p></div>
- <div class="box ${generated&&!x?'lit':''}">
- ${author('Paper Moon','paper.moon')}
- <div class="reply ${generated?'caret':'dim'}" style="color:${generated?'var(--text)':''}">${generated?type(text,(t-start)/(x?1.22:2.1)):'Post your reply'}</div>
- <div class="row">${mic}<button id="gen" class="chip">${spark} Generate</button><button id="send" class="end" style="min-width:230px;${x?'background:var(--text)':''}">${t>5.19?'✓ Replied':'Reply'}</button></div></div>`
- if(x)return panel(t,`<div style="display:grid;grid-template-columns:2fr 1fr;gap:36px"><div><h2 style="margin-bottom:20px">𝕏 &nbsp; Post</h2>${box}</div><div style="border-left:2px solid var(--border);padding-left:36px">${header('PostMine')}<div class="row">${chip('Home',true)} Feeds</div><div class="box"><b>Today’s signals</b><p class="dim">Replied to you</p><p>Lantern Studio</p><p class="dim">What do you leave out?</p></div></div></div>`,-1,0,1650)
- return panel(t,`<div class="row">${mark}<h2>Feeds</h2><small class="end">Last 24 hours</small></div>
- <div class="row">${chip('Design',true)}${chip('AI tools')}${chip('Startups')}<small class="end">Top &nbsp; · &nbsp; Latest</small></div>${box}`,1,.034*ease((t-1)/2))
+function focus(t,start,end,x,y,w,h){
+ const a=ease((t-start)/.16)*(1-ease((t-end)/.18))
+ return a?`<i style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${a};transform:scale(${.985+.02*a})"></i>`:''
+}
+function feed(t){
+ const scroll=1033*ease((t-.36)/1.43)
+ if(t<2.22)return shot('feeds-scroll',`top:${-scroll}px`)
+ return sequence(t,[[0,'feeds-expanded'],[2.98,'feeds-generate-open'],[3.71,'feeds-tone'],[4.45,'feeds-thinking'],[5.07,'feeds-reply-ready']])+
+ focus(t,2.65,2.9,226,502,35,35)+focus(t,3.58,3.96,382,352,144,28)+focus(t,5.14,5.91,81,403,345,35)
 }
 function voice(t){
- const live=t>.9&&t<4.27, en=t>4.27
- const bars=Array.from({length:53},(_,i)=>`<i style="height:${9+(live?102*Math.abs(Math.sin(i*.21-t*4)*Math.cos(i*.9+t*6))*ease((t-.9)/.4):0)}px"></i>`).join('')
- return panel(t,`${header('Composer')}<div class="box">${author('Paper Moon','paper.moon')}
- <div style="height:185px;padding-top:32px;font-size:56px" class="${en?'':'caret'}">${en?'Today we shipped our first prototype.':live?type('Hoy lanzamos nuestro primer prototipo.',(t-1)/2.42):'<small>What’s happening?</small>'}</div>
- <div class="row wave">${bars}</div>
- <div class="row"><button style="min-width:300px" id="mic">${mic} ${live?'Listening':'Dictate'}</button><div id="translate" class="chip end ${t>3.84?'active':''}">${t>3.84?'✓':'○'} Auto-translate</div></div></div>`,-1,.09*ease(t/3))
+ const layer=sequence(t,[[0,'composer-empty'],[.92,'composer-rec'],[1.88,'composer-recording'],[4.22,'composer-transcribing'],[4.7,'composer-result'],[5.94,'composer-scheduled']])
+ const wave=t>=2.04&&t<4.22?shot('wave'+Math.floor((t-2.04)*5.7), 'left:580px;top:116px;width:205px'):''
+ return layer+wave+focus(t,1.7,2.26,594,163,175,26)+focus(t,4.89,5.46,58,136,485,32)
 }
 function studio(t){
- const move=ease((t-2.48)/1.14)
- const drafts=['Today we shipped our first prototype.','A call sheet only needs three things.','A preview makes a slow search feel fast.','Our shortest prompt won.']
- return panel(t,`<div class="row">${mark}<h2>Post Studio</h2><div class="end">${chip('To review · '+(move===1?3:4),true)}</div></div>
- <div class="row"><b>Daily posts</b></div>
- <div style="position:relative;margin-top:24px;height:525px">
- <div style="position:absolute;inset:0;opacity:${ease((move-.48)*2)};transform:translateY(${110*(1-move)}px)">
- <div class="row">${calendar} Queue</div><div class="grid">${['Mon 28','Tue 29','Wed 30'].map((d,i)=>`<div class="box">${d}<p class="dim">${i===1?'10:00 AM':''}</p></div>`).join('')}</div></div>
- ${drafts.map((s,i)=>i?`<div class="box draft" style="opacity:${(1-ease(move*3))*ease((t+.18-i*.09)/.35)};transform:translateX(${-400*move}px)">${s}</div>`:
- `<div style="height:162px"></div>`).join('')}
- <div style="position:absolute;top:${225*move-52*Math.sin(move*Math.PI)}px;left:${470*move}px;width:${1336-940*move}px;transform:rotate(${-5*Math.sin(move*Math.PI)}deg)" class="box draft ${t>.82?'lit':''}">
- <div class="row"><span>${drafts[0]}</span><button id="schedule" style="display:${move>.01?'none':'flex'}" class="end">${calendar} Schedule</button></div></div>
- </div>`,-1,.07*ease(t/4))
+ const slide=out((t-1.41)/.62),flight=ease((t-2.22)/.82),drop=out((t-3.04)/.29)
+ const card=flight>0&&drop<1?shot('queue-list',`z-index:4;width:840px;clip-path:inset(309px 23px 407px 23px round 13px);left:${866*flight}px;top:${-197*(1-flight)-111*Math.sin(Math.PI*flight)}px;filter:drop-shadow(0 12px 24px #082c1844);transform:rotate(${3*Math.sin(flight*Math.PI)}deg);opacity:${1-drop}`):''
+ return `<div style="position:absolute;inset:0;width:840px">${sequence(t,[[0,'studio-review'],[2.48,'studio-review-scheduled']])}${focus(t,1.31,2.27,661,172,93,34)}</div>
+ <div style="position:absolute;left:${866+470*(1-slide)}px;width:840px;top:0;bottom:0;opacity:${slide}">${sequence(t,[[0,'queue-before'],[3.04,'queue-list']])}${focus(t,3.08,3.99,23,307,793,84)}</div>${card}`
 }
 function analytics(t){
- const a=ease(t/3.33),n=v=>Math.round(v).toLocaleString('en-US')
- const line='M0 204 L110 166 L220 176 L330 122 L440 143 L550 92 L660 113 L770 80 L880 94 L990 41 L1100 57 L1210 12'
- return panel(t,`<div class="row">${mark}<h2>Analytics</h2><small class="end">Last 7 days</small></div>
- <div class="row"><div class="box" style="flex:1;background:var(--mint)">Views <small>example</small><h2>${n(8400*a)}</h2></div>
- <div class="box" style="flex:1;margin:0">Followers <small>example</small><h2>${n(86+24*a)}</h2></div></div>
- <svg style="display:block;margin:32px auto" width="1240" height="250" viewBox="-15 -10 1240 250">
- <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#8bdba9"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="reveal"><rect x="-10" width="${1230*a}" height="250" y="-10"/></clipPath></defs>
- <path stroke="var(--border)" stroke-width="2" d="M0 40h1210M0 120h1210M0 200h1210"/>
- <g clip-path="url(#reveal)"><path d="${line}V235H0Z" fill="url(#fill)"/><path d="${line}" stroke="var(--accent-solid)" stroke-width="8" stroke-linejoin="round" fill="none"/></g>
- <circle cx="1210" cy="12" r="${14*ease((t-3.1)/.3)}" fill="var(--accent-solid)"/></svg>
- <div class="box ${t>3.32?'lit':''}" style="transform:scale(${1+.026*ease((t-3.32)/.32)})"><div class="row"><b>Top post</b><small class="end">580 views · example</small></div><p>Our shortest prompt won.</p></div>`,1,.06*ease(t/4))
+ const a=1-(1-clamp((t-.8)/1.34))**2
+ if(t>3.49)return sequence(t,[[0,'analytics'],[3.5,'analytics-top']])
+ return shot(a<1?'count'+Math.floor(a*15):'analytics')+
+ `<div style="position:absolute;background:#dfe5f8;left:${73+729*a}px;top:135px;height:54px;width:${729*(1-a)}px"></div>`+
+ focus(t,.6,1.04,24,64,792,193)+focus(t,2.44,2.92,24,267,257,97)+focus(t,3.17,3.48,291,267,257,97)
 }
+function extension(t){
+ return (t<.88?`<div style="position:absolute;z-index:2;left:0;right:0;height:42px;top:0;background:#27282b;color:#eceeed;text-align:center;font:18px/44px Inter;opacity:${1-ease((t-.48)/.31)}">x.com</div>`:'')+sequence(t,[[0,'x-side-panel'],[.88,'x-post'],[1.78,'x-generate-open'],[2.57,'x-tone'],[3.23,'x-thinking'],[3.89,'x-reply-ready']])+
+ focus(t,1.46,1.7,699,344,34,34)+focus(t,2.44,2.75,864,550,144,28)+focus(t,4.04,4.66,328,216,520,86)
+}
+// Start time, scene, viewport, camera [start, zoom, x, y, duration],
+// cursor [arrival, x, y, press].
 const scenes=[
- [0,t=>title(t,'Growing on X takes *every *day.',true)],
- [3,feed,[[1.91,'gen'],[5.18,'send']]],
- [9,t=>title(t,'Just *say *it.')],
- [11,voice,[[.9,'mic'],[3.84,'translate']]],
- [17,t=>title(t,'Wake up to *drafts.')],
- [19,studio,[[2.44,'schedule']]],
- [25,analytics],
- [30,t=>feed(t,true),[[1.03,'gen']]],
- [33,t=>title(t,'Open source. *Free to start.',true,true)]
+ [0,'Grow on X,'],
+ [1.25,feed,[840,800],[[0,1.98,420,266],[.49,2.28,377,297],[1.52,2.42,410,386],[2.49,2.42,410,414],[3.1,3,386,355],[4.49,2.4,420,402],[5.68,2.33,421,429]],[[.65,436,341],[1.88,252,333],[2.21,223,385,1],[2.97,244,519,1],[3.7,453,366,1],[4.44,384,468,1],[5.27,450,433],[6.4,764,518,1]]],
+ [7.75,'Just <em>say it.</em>'],
+ [9,voice,[840,460],[[0,1.92,420,226],[.48,3.85,617,201],[1.32,4.43,643,195],[3.15,4.66,662,192],[4.6,2.84,337,151],[5.36,2.31,420,179],[5.94,2.18,432,229]],[[.91,681,242,1],[1.87,751,177,1],[2.71,677,151],[4.2,754,144,1],[4.94,492,171],[5.93,671,29,1]]],
+ [15.12,()=>shot('queue-before')+focus(1,0,2,24,141,792,86),[840,800],[[0,1.94,420,247],[.36,2.26,420,188]],[[.63,511,213]]],
+ [16.55,'Wake up to <em>drafts.</em>'],
+ [17.8,studio,[1706,740],[[0,1.44,420,360],[.41,2.31,420,185],[1.41,1.07,850,336,.62],[2.46,1.31,958,336,.74],[3.13,2.21,1286,336]],[[.67,410,138],[1.38,697,192],[2.21,707,190,1],[3.33,1277,378]]],
+ [22.2,analytics,[840,400],[[0,1.94,420,200],[.41,2.36,420,192],[1.24,2.56,468,176],[2.35,2.36,420,253],[2.98,2.37,420,248],[3.52,2.22,420,197]],[[.64,303,105],[1.12,350,167],[1.54,637,155],[2.02,790,145],[2.53,157,313],[3.48,420,319,1],[4.13,498,168]]],
+ [26.85,'Right <em>inside X.</em>'],
+ [28.1,extension,[1320,800],[[0,1.17,660,400],[.52,1.43,737,326],[.98,2.22,579,241],[1.8,2.32,814,485],[3.23,2.36,582,294],[3.83,2.75,583,273],[4.62,2.43,633,282]],[[.59,777,198],[1.77,716,361,1],[2.56,933,566,1],[3.22,869,666,1],[4.16,677,280],[5.27,819,357]]],
+ [33.2,'Open source.']
 ]
-function seek(time){
- main.replaceChildren()
- scenes.forEach(([start,draw,clicks],i)=>{
-   const t=time-start,end=(scenes[i+1]?.[0]??40)-time
-   if(t<0||end<=0)return
-   const enter=i?ease(t/.34):1,exit=ease((.23-end)/.23)
-   const section=document.createElement('section')
-   section.style.cssText=`opacity:${1-.18*(1-enter+exit)};transform:translateY(${(1-enter)*65-exit*44}px) scale(${1-.06*(1-enter+exit)})`
-   section.innerHTML=draw(Math.max(0,t))
-   main.append(section)
-   if(clicks&&!(start===19&&t>2.5))pointer(section,t,clicks)
+function draw(el,scene,t){
+ const [,fn,size,keys,moves]=scene
+ if(!size){el.innerHTML=title(t,fn);return}
+ let [,z,x,y]=keys[0]
+ for(const [at,scale,cx,cy,length=.54] of keys){
+   const a=out((t-at)/length)
+   z+=(scale-z)*a;x+=(cx-x)*a;y+=(cy-y)*a
+ }
+ z*=1+.012*Math.sin(t*2)
+ const angle=(fn===voice?-1:1)*(7*(1-out(t/.65))+1.25*Math.cos(t*1.4))
+ const [w,h]=size
+ el.innerHTML=`<article style="width:${fn===studio?840+866*out((t-1.41)/.62):w}px;height:${h}px;position:absolute;left:50%;top:50%;transform:rotateY(${angle}deg) rotateX(${angle*.44}deg) rotateZ(${angle*.34}deg) scale(${z}) translate(${-x}px,${-y}px)">${fn(t)}
+ ${moves.map(([,u,v])=>`<b style="left:${u}px;top:${v}px"></b>`).join('')}</article>`
+ if(fn===voice&&t>1.14&&t<4.5){
+  const words='Сегодня мы открыли код PostMine. Его можно бесплатно поставить себе.'.split(' ')
+  const line=t<2.74?words.slice(0,1+Math.floor((t-1.14)/.29)):words.slice(5,6+Math.floor((t-2.74)/.28))
+  el.insertAdjacentHTML('beforeend',`<div class="caption" style="opacity:${1-ease((t-4.22)/.28)}">${line.join(' ')}</div>`)
+ }
+}
+function pointer(el,scene,t,left){
+ const targets=el.querySelectorAll('article b')
+ let x=1180,y=780,hit=0,ring=0
+ scene[4].forEach(([at,,,press],i)=>{
+  const r=targets[i].getBoundingClientRect()
+  const a=ease((t-at+.46)/.44)
+  x+=(r.x-x)*a+6*Math.sin(Math.PI*a)
+  y+=(r.y-y)*a-48*Math.sin(Math.PI*a)
+  if(press&&Math.abs(t-at)<.1)hit=1-Math.abs(t-at)/.1
+  if(press&&t>=at&&t<at+.35)ring=(t-at)/.35
  })
+ const leave=[feed,extension,voice].includes(scene[1])?0:ease((.33-left)/.33)
+ x+=(1180-x)*leave;y+=(780-y)*leave
+ main.insertAdjacentHTML('beforeend',`<div id="ring" style="left:${x-35*ring}px;top:${y-35*ring}px;width:${70*ring}px;height:${70*ring}px;opacity:${ring?.4*(1-ring):0}"></div><svg class="cursor" style="left:${x-3}px;top:${y-3}px;transform:scale(${1-.15*hit})" width="47" height="57" viewBox="-4 -4 64 78"><path fill="#08130d" stroke="white" stroke-linejoin="round" stroke-width="4" d="M0 0L52 35L29 38L42 62L30 68L17 44L2 60Z"/></svg>`)
+}
+async function seek(time){
+ main.replaceChildren()
+ let active,wash=0
+ scenes.forEach((scene,i)=>{
+  const t=time-scene[0],left=(scenes[i+1]?.[0]??40)-time
+  if(t<0||left<-.333)return
+  const el=document.createElement('section'),enter=i?1-out(t/.467):0,exit=clamp(-left/.333)**2
+  const side=[4,7].includes(i)&&t<.47||[3,6].includes(i)&&left<0
+  const d=420*enter-260*exit
+  el.style.cssText=`opacity:${(1-enter)*(1-exit)};filter:blur(${10*enter+14*exit}px);transform:translate(${side?d:0}px,${side?0:d}px) scale(${1-.08*enter+(i===1?.32:0)*exit})`
+  draw(el,scene,t);main.append(el)
+  if(scene[2]){wash=Math.max(wash,(1-enter)*(1-exit));if(left>0)active=[el,scene,t,left]}
+ })
+ if(active)pointer(...active)
+ const sky=document.querySelector('#sky')
+ sky.style.background=`radial-gradient(1100px 500px at ${860+530*Math.sin(time*.76)}px 113%,#28c06f99,transparent),radial-gradient(1240px 440px at ${960-510*Math.sin(time*.76)}px -9%,rgba(98,207,155,${.48*wash}),transparent)`
+ sky.style.opacity=1-ease((time-34.2)/.5)
+ await Promise.all([...document.images].map(img=>img.decode()))
 }
 seek(Number(location.hash.slice(1)))
 </script>
