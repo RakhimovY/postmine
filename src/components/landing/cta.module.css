@@ -19,6 +19,29 @@
 .cta :global(.hero-url-go):hover, .cta :global(.hero-url-busy-icon):hover { background: color-mix(in srgb, var(--land-pill) 88%, var(--land-on-pill)); color: var(--land-on-pill); }
 .cta :global(.hero-url-plus) { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--land-pill-mark); transition: rotate 300ms var(--land-ease); }
 
+/* The page's second button: an outlined pill (self-host in the hero, "Compare all features"). */
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 56px;
+  padding: 0 22px;
+  border: 1px solid var(--land-line-strong);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--land-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.quiet:hover { background: var(--land-hover); color: var(--land-ink); }
+.quiet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .cta :global(.hero-url-go):hover :global(.hero-url-plus) { rotate: 90deg; }
 }

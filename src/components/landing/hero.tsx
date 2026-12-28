@@ -22,7 +22,7 @@ function HostedActions() {
   return (
     <>
       <LandingCta cta={t('cloudCta')} plus />
-      <a className={s.selfHost} href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">
+      <a className={cta.quiet} href={SELF_HOST_URL} target="_blank" rel="noopener noreferrer">
         <IconGithub size={18} />
         {t('selfHost')}
       </a>

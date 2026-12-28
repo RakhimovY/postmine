@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { BrandMark } from '@/components/brand/logo';
 import { IconGithub } from '@/components/app/icons';
 import { SELF_HOST_URL } from '@/components/public/socials';
-import { Check, CircleHelp, Minus, X } from 'lucide-react';
+import { Check, ChevronDown, CircleHelp, Minus, X } from 'lucide-react';
+import cta from './cta.module.css';
 import styles from './competitor-compare.module.css';
 type Mark = 'yes' | 'partial' | 'no' | 'unclear';
 type Cell = { mark?: Mark; note?: string };
@@ -78,6 +79,8 @@ export function CompetitorCompare() {
   const products = t.raw('products') as string[];
   const rows = t.raw('rows') as Row[];
   const [selectedCompetitor, setSelectedCompetitor] = useState(1);
+  // A phone opens with the first three rows; one button shows the rest in place. Every row stays in the page.
+  const [expanded, setExpanded] = useState(false);
   const labels: Record<Mark, string> = {
     yes: t('marks.yes'),
     partial: t('marks.partial'),
@@ -125,9 +128,23 @@ export function CompetitorCompare() {
             </button>
           ))}
         </div>
-        <div className="lcmp-scroll">
+        <div className="lcmp-scroll" id="lcmp-rows" data-expanded={expanded}>
           <ComparisonTable featureColumn={t('featureColumn')} products={products} rows={rows} labels={labels} columns={[0, selectedCompetitor]} />
         </div>
+        <button
+          type="button"
+          className={`${cta.quiet} ${styles.more}`}
+          aria-controls="lcmp-rows"
+          aria-expanded={expanded}
+          onClick={(event) => {
+            // Closing takes the rows away from under the thumb: go back to the top of the table first.
+            if (expanded) event.currentTarget.parentElement?.scrollIntoView({ block: 'start', behavior: 'instant' });
+            setExpanded(!expanded);
+          }}
+        >
+          {t(expanded ? 'less' : 'more')}
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

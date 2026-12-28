@@ -504,6 +504,8 @@
       "scrollLabel": "Feature comparison table, scroll sideways to see other tools",
       "featureColumn": "Feature",
       "chooseCompetitor": "Choose a competitor",
+      "more": "Compare all features",
+      "less": "Show fewer features",
       "oss": {
         "title": "Open source. Free to self-host.",
         "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
@@ -691,6 +693,7 @@
     },
     "pricing": {
       "sectionLabel": "Free, Starter, Pro and Ultra plans",
+      "ultra": "Ultra",
       "sectionTitle": "Simple <accent>pricing</accent>",
       "free": {
         "name": "Free",

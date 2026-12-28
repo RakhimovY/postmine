@@ -57,24 +57,6 @@
 .terms { position: relative; margin: 16px 0 0; color: var(--land-ink-3); font-size: 13px; line-height: 1.5; }
 
 .actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: clamp(26px, 4.6vh, 46px); }
-.selfHost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  height: 56px;
-  padding: 0 22px;
-  border: 1px solid var(--land-line-strong);
-  border-radius: var(--r-pill);
-  color: var(--land-ink);
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background var(--t-fast);
-}
-.selfHost:hover { background: var(--land-hover); color: var(--land-ink); }
-.selfHost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- Birds ---------- */
 .birds { position: absolute; inset: 0; z-index: -1; pointer-events: none; }

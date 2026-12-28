@@ -3651,6 +3651,9 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   .lcmp-mobile-one .lcmp-table, .lcmp-mobile-one .lcmp-table :is(thead, tbody) { display: block; }
   .lcmp-mobile-one .lcmp-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .lcmp-mobile-one .lcmp-table tbody tr { margin-top: 16px; }
+  /* The first three rows (price, free plan, replies in your voice) until the button under the table opens the rest. */
+  .lcmp-mobile-one { scroll-margin-top: 72px; }
+  .lcmp-mobile-one .lcmp-scroll[data-expanded="false"] tbody tr:nth-child(n+4) { display: none; }
   /* Two answers side by side: ours in the green tint. The selector outweighs the borders and corners of the wide table. */
   .lcmp-mobile-one .lcmp-table tr:nth-child(n) > :nth-child(n) { position: relative; display: flex; align-items: flex-start; gap: 8px; width: auto; height: auto; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--land-hover); color: var(--land-ink-2); font: 400 13px/18px var(--font-ui); text-align: left; }
   .lcmp-mobile-one .lcmp-table tr:nth-child(n) > .lcmp-ours { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--land-ink); }
