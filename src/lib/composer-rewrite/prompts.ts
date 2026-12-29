@@ -24,17 +24,20 @@ export const REWRITE_ACTIONS = [
 ] as const;
 export type RewriteAction = (typeof REWRITE_ACTIONS)[number];
 
+/** What a restyling preset carries over from the author's text. `creative` is left free to move far from the draft. */
+const AUTHOR_KEEPS = 'Change the phrasing freely, but keep the meaning, the language, numbers, names, dates, the author\'s slang and every sign of doubt ("might", "probably", "like 80%").';
+
 export const REWRITE_DIRECTIVES: Record<RewriteAction, string> = {
   improve_grammar: 'Fix grammar, spelling and punctuation. Keep the wording, meaning, tone and language otherwise unchanged.',
   translate_en: 'Translate the passage into natural, fluent English. Keep the meaning, tone and any names, handles, hashtags and links.',
-  hook: 'Rewrite the passage so its opening line is a strong hook that makes a reader stop scrolling. Keep the meaning and language.',
+  hook: `Rewrite the passage so its opening line is a strong hook that makes a reader stop scrolling. ${AUTHOR_KEEPS}`,
   more_details: 'Expand the passage with more concrete details, specifics and examples that follow from what it already says. Do not invent facts, numbers or claims.',
-  engaging: 'Rewrite the passage to be more engaging and conversational for readers on X. Keep the meaning and language.',
-  humorous: 'Rewrite the passage with light, natural humor. Keep the meaning and language.',
+  engaging: `Rewrite the passage to be more engaging and conversational for readers on X. ${AUTHOR_KEEPS}`,
+  humorous: `Rewrite the passage with light, natural humor. ${AUTHOR_KEEPS}`,
   creative: 'Rewrite the passage in a more creative, original and vivid way. Keep the meaning and language.',
-  sarcastic: 'Rewrite the passage with a dry, sarcastic tone. Keep the meaning and language.',
-  inspirational: 'Rewrite the passage in an inspirational, uplifting tone. Keep the meaning and language.',
-  concise: 'Make the passage shorter and tighter. Remove filler while keeping every point and the language.',
+  sarcastic: `Rewrite the passage with a dry, sarcastic tone. ${AUTHOR_KEEPS}`,
+  inspirational: `Rewrite the passage in an inspirational, uplifting tone. ${AUTHOR_KEEPS}`,
+  concise: `Make the passage shorter and tighter. Remove filler while keeping every point. ${AUTHOR_KEEPS}`,
   pitch: 'Work the Main product into the passage as the PITCH block describes, keeping the meaning, the language and any links already present.',
 };
 
