@@ -50,6 +50,14 @@
 /* A credits label stands centred under its dot: the stop is zero wide, so the label takes its own width and half of it is the shift. */
 .main :global(#pricing [data-slider]) > :last-child > span > span { width: max-content; }
 
+/* Two plans in a row share its lines: both cards start and end level and their buttons stand on one line. Pro grows no taller than its neighbour. */
+@media (min-width: 640px) {
+  @container (min-width: 30rem) and (width < 58.25rem) {
+    .main :global(#pricing [data-card-rows]) { grid-template-rows: auto; align-items: stretch; }
+    .main :global(#pricing [data-plan-card]) { --popular-outset: 0px; display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+  }
+}
+
 /* Below the full table the competitor names are read at 13px, on tablets too (the kept block sets 10px there). */
 @media (max-width: 1089px) {
   .main :global(.lcmp-competitor-switch) button { font-size: 13px; }

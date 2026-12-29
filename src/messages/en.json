@@ -477,7 +477,7 @@
           ]
         },
         "x": {
-          "name": "PostMine on X",
+          "name": "PostMine on X",
           "title": "Work right inside X",
           "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box.",
           "steps": [

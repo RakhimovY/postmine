@@ -33,8 +33,8 @@ const CARDS = [
   { key: 'x', art: 'arch', image: DECK_ART.rails, icons: [PanelIcon, AI_ICONS.generate, MousePointerClick] },
 ] as const;
 const BEAT_MS = 1500;
-/** The same condition as the stacked layout in deck.module.css: a computer, and a phone tall enough for a whole card under the header. */
-const STACKED = '(min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
+/** The same condition as the stacked layout in deck.module.css: a computer or a tablet, and a phone tall enough for a whole card under the header. */
+const STACKED = '(min-width: 600px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
 
 function CardAction({ extension }: { extension: boolean }) {
   const t = useTranslations('landing');

@@ -10,12 +10,15 @@ import s from './screens.module.css';
  * Real captures of the app, played as a scene. A beat names the capture, the part of it in view (in the capture's CSS pixels,
  * from card edge to card edge: the window is only as tall as that part) and where the cursor is. `say` shows what the speaker
  * says. The parent says the same in text, so the scene itself is decoration. A window that is told its height (the stacked cards
- * on a phone) may be shorter than the part: there it starts at `top`, so what the beat is about stays in view.
+ * on a phone) may be shorter than the part: there it starts at `top`, so what the beat is about stays in view. With `ends` it
+ * ends in one of these gaps: the last one it can reach while it starts between `from` and `top`, so no line is cut at its lower edge.
  */
 export type Beat = {
   shot: AppScreen;
   at: readonly [x: number, y: number, width: number, height: number];
   top?: number;
+  from?: number;
+  ends?: readonly number[];
   cursor?: readonly [x: number, y: number];
   press?: boolean;
   say?: boolean;
@@ -26,12 +29,19 @@ export function Screen({ beats, beat, className, eager }: { beats: readonly Beat
   const now = beats[Math.min(beat, beats.length - 1)];
   const width = APP_SCREENS[now.shot][0];
   const [x, y, view, height] = now.at;
+  // Lengths of the capture as drawn before the camera's scale; `room` is the height of a window that is told its height.
+  const scale = width / view;
+  const drawn = (value: number) => `${(value / width) * 100}cqw`;
+  const room = `(100cqh - ${now.say ? 1 : 0} * var(--say-room, 0px)) / ${scale}`;
+  const top = now.top ?? y;
+  const reach = now.ends?.map((end, i) => (i ? `min(${drawn(end)}, (${room} + ${drawn(top - end)}) * 999)` : drawn(end)));
+  const start = reach ? `clamp(${drawn(now.from ?? -width)}, max(${reach.join(', ')}) - ${room}, ${drawn(top)})` : drawn(top);
   const lastCursor = beats.slice(0, beat + 1).findLast((item) => item.cursor)?.cursor;
   return (
     <div className={[s.view, className].filter(Boolean).join(' ')} style={{ '--h': height / view } as CSSProperties} aria-hidden="true">
       <div className={s.frame} data-x={now.shot.startsWith('x-') || undefined}>
         <div className={s.crop}>
-          <div className={s.layer} style={{ '--k': width / view, '--x': -x / width, '--y': -y / width, '--dy': ((now.top ?? y) - y) / width, '--cx': (lastCursor?.[0] ?? width) / width, '--cy': (lastCursor?.[1] ?? 460) / width } as CSSProperties}>
+          <div className={s.layer} style={{ '--k': scale, '--x': -x / width, '--y': drawn(y), '--start': start, '--cx': (lastCursor?.[0] ?? width) / width, '--cy': (lastCursor?.[1] ?? 460) / width } as CSSProperties}>
             {[...new Set(beats.map((item) => item.shot))].map((name) => (
               <span key={name} className={s.shot} data-on={name === now.shot || undefined}>
                 {(['light', 'dark'] as const).map((theme) => {
@@ -182,17 +192,17 @@ export const DESK_SCENES: Record<SceneKey, Steps> = {
 export const PHONE_SCENES: Record<SceneKey, Steps> = {
   feeds: [
     [
-      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], top: 22 },
-      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], top: 22, cursor: [292, 71], press: true },
-      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], top: 22, cursor: [112, 190] },
-      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], top: 22, cursor: [118, 258] },
+      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], top: 28 },
+      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], top: 28, cursor: [292, 71], press: true },
+      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], top: 28, cursor: [112, 190] },
+      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], top: 28, cursor: [118, 258] },
     ],
     [
-      { shot: 'feeds-composer-open-phone', at: [-2, 213, 364, 456], top: 322, cursor: [165, 539], press: true },
+      { shot: 'feeds-composer-open-phone', at: [-2, 213, 364, 456], from: 308, top: 322, ends: [562, 602, 622, 642], cursor: [165, 539], press: true },
       { shot: 'feeds-generate-open-phone', at: [80, 197, 290, 364], top: 325, cursor: [325, 488], press: true },
-      { shot: 'feeds-thinking-phone', at: [-2, 213, 364, 456], top: 322 },
-      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], top: 322, cursor: [319, 537] },
-      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], top: 322, cursor: [319, 537], press: true },
+      { shot: 'feeds-thinking-phone', at: [-2, 213, 364, 456], from: 308, top: 322, ends: [562, 602, 622, 642] },
+      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], from: 308, top: 322, ends: [562, 602, 622, 642], cursor: [319, 537] },
+      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], from: 308, top: 322, ends: [562, 602, 622, 642], cursor: [319, 537], press: true },
     ],
     [
       { shot: 'my-replies-phone', at: [-2, -6, 364, 456] },
@@ -203,7 +213,7 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
   studio: [
     [
       { shot: 'studio-review-phone', at: [-2, -7, 364, 456] },
-      { shot: 'studio-review-phone', at: [6, 242, 348, 436] },
+      { shot: 'studio-review-phone', at: [6, 242, 348, 436], from: 232, top: 246, ends: [515, 537, 560, 626] },
     ],
     [
       { shot: 'studio-writers-phone', at: [-2, -7, 364, 456] },
@@ -218,43 +228,43 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
   ],
   voice: [
     [
-      { shot: 'composer-empty-phone', at: [-2, 0, 364, 300], top: 60, cursor: [232, 242], press: true, say: true },
-      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 300], top: 60, say: true },
-      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 300], top: 60, say: true },
+      { shot: 'composer-empty-phone', at: [-2, 0, 364, 262], top: 8, ends: [274], cursor: [232, 242], press: true },
+      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: true },
+      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: true },
     ],
     [
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 300], top: 60, cursor: [312, 180], say: true },
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 300], top: 60, cursor: [232, 242], press: true, say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 300], top: 60, say: true },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [312, 180], say: true },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [232, 242], press: true, say: true },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [274] },
     ],
     [
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 300], cursor: [231, 37], say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 300], cursor: [231, 37], press: true, say: true },
-      { shot: 'queue-list-phone', at: [-2, 0, 364, 300], top: 12, say: true },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [274], cursor: [231, 37] },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [274], cursor: [231, 37], press: true },
+      { shot: 'queue-list-phone', at: [-2, 0, 364, 268], top: 14, ends: [216, 268, 305] },
     ],
   ],
   analytics: [
     [
-      { shot: 'analytics-page-phone', at: [-2, 0, 364, 356] },
-      { shot: 'analytics-page-phone', at: [-2, 0, 364, 356], cursor: [170, 150] },
-      { shot: 'analytics-page-phone', at: [-2, 0, 364, 356], cursor: [326, 125] },
+      { shot: 'analytics-page-phone', at: [-2, 0, 364, 354], top: 8, ends: [240, 282, 315, 354] },
+      { shot: 'analytics-page-phone', at: [-2, 0, 364, 354], top: 8, ends: [240, 282, 315, 354], cursor: [170, 150] },
+      { shot: 'analytics-page-phone', at: [-2, 0, 364, 354], top: 8, ends: [240, 282, 315, 354], cursor: [326, 125] },
     ],
     [
-      { shot: 'analytics-page-phone', at: [-2, 0, 364, 356] },
-      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], top: 350, cursor: [322, 498] },
-      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], top: 350, cursor: [322, 498], press: true },
+      { shot: 'analytics-page-phone', at: [-2, 0, 364, 354], top: 8, ends: [240, 282, 315, 354] },
+      { shot: 'analytics-page-phone', at: [-2, 242, 364, 282], from: 242, top: 246, ends: [516, 524], cursor: [322, 498] },
+      { shot: 'analytics-page-phone', at: [-2, 242, 364, 282], from: 242, top: 246, ends: [516, 524], cursor: [322, 498], press: true },
     ],
     [
-      { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 356] },
-      { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 356] },
-      { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 356], cursor: [330, 142] },
+      { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 330], from: -12, top: 8, ends: [272, 304, 330] },
+      { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 330], from: -12, top: 8, ends: [272, 304, 330] },
+      { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 330], from: -12, top: 8, ends: [272, 304, 330], cursor: [330, 142] },
     ],
   ],
   x: [
     [
-      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356] },
-      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], cursor: [194, 46] },
-      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], top: 50, cursor: [236, 305] },
+      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], top: 8, ends: [320, 345, 367, 405, 443] },
+      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], top: 8, ends: [320, 345, 367, 405, 443], cursor: [194, 46] },
+      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], top: 8, ends: [320, 345, 367, 405, 443], cursor: [236, 298] },
     ],
     [
       { shot: 'x-post-phone', at: [-2, -3, 364, 356], top: 60 },
@@ -313,8 +323,8 @@ export const TOUR_SCENES = {
       { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 272], say: true },
       { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 272], say: true },
       { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 272], cursor: [238, 247], press: true, say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 272], say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 272], cursor: [231, 37], press: true, say: true },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 272] },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 272], cursor: [231, 37], press: true },
     ],
   },
   studio: {

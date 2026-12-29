@@ -12,8 +12,8 @@
 .pin { display: grid; gap: 40px; max-width: 1120px; margin-inline: auto; }
 .card { display: grid; grid-template-columns: minmax(0, 29fr) minmax(0, 71fr); height: var(--card-h); border-radius: 24px; box-shadow: 0 0 0 1px var(--land-night-line), 0 30px 60px -36px var(--land-shadow); }
 
-/* The stack: a computer, and a phone tall enough for a whole card under the header. deck.tsx names the same condition. */
-@media (min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+/* The stack: a computer or a tablet, and a phone tall enough for a whole card under the header. deck.tsx names the same condition. */
+@media (min-width: 600px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   .track { height: calc(var(--pin-h) + (var(--count) - 0.55) * 112svh); }
   .pin { position: sticky; top: var(--pin-top); display: block; height: var(--pin-h); }
   .card { position: absolute; top: 0; right: 0; left: 0; transform-origin: 50% 100%; will-change: transform; }
@@ -49,13 +49,21 @@
 
 @media (max-width: 999px) {
   .deck { padding-inline: 16px; }
-  .pin { gap: 60px; }
-  .card { display: flex; flex-direction: column; height: auto; border-radius: 0; box-shadow: none; }
+  .pin { gap: 16px; }
+  /* Each card is a chapter in the colour of its product area. */
+  .card { display: flex; flex-direction: column; height: auto; padding: 28px; border-radius: 24px; background: color-mix(in srgb, var(--tint) 14%, var(--surface)); box-shadow: none; overflow: hidden; }
+  .card[data-key="feeds"] { --tint: var(--accent); }
+  .card[data-key="studio"] { --tint: var(--accent-3); }
+  .card[data-key="voice"] { --tint: var(--c-instagram); }
+  .card[data-key="analytics"] { --tint: var(--info); }
+  .card[data-key="x"] { --tint: var(--land-on-night); background: var(--land-night); }
   .side, .main { display: contents; }
   .main::before { content: none; }
   .name { order: 0; color: var(--land-ink-2); font: 500 13px/1.4 var(--font-ui); letter-spacing: 0.18em; }
   .heading { order: 1; margin-top: 8px; color: var(--land-ink); font-size: 27px; }
-  .text { order: 2; min-height: 0; color: var(--land-ink-3); }
+  .text { order: 2; min-height: 0; color: var(--land-ink-2); }
+  .card[data-key="x"] :is(.name, .text) { color: var(--land-on-night-3); }
+  .card[data-key="x"] :is(.heading, .now) { color: var(--land-on-night); }
   .steps { order: 3; flex-flow: row wrap; align-items: center; gap: 6px; margin-top: 16px; }
   .step { flex: none; justify-content: center; width: auto; min-width: var(--touch-target); min-height: var(--touch-target); padding: 0 13px; border: 1px solid var(--land-line); border-radius: var(--r-pill); color: var(--land-ink-3); font-size: 14px; }
   .step:hover { color: var(--land-ink); }
@@ -72,25 +80,29 @@
 }
 /* Tablet: the desktop capture near its real size, so a card with its text fits one screen. */
 @media (min-width: 600px) and (max-width: 999px) {
+  .card:not([data-key="x"]) .step { border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
+  .card[data-key="x"] .step { border-color: var(--land-night-line); color: var(--land-on-night-3); }
+  .card[data-key="x"] .step[aria-pressed="true"] { background: var(--land-on-night); color: var(--land-night); }
   .screen { padding: 20px; }
   .window { max-width: 660px; margin-inline: auto; aspect-ratio: 900 / 562; }
   .desk { display: flex; }
   .phone, .now, .next { display: none; }
 }
-/* A phone: each card is a chapter in the colour of its product area. Three bars play its steps, the open one is named on its own line, and the screen runs out of the card's lower edge. */
+/* The stack on a tablet: one height for the five. The window keeps its shape and shrinks to the room that is left, so nothing of it is cut. */
+@media (min-width: 600px) and (max-width: 999px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+  .deck { --step: 14px; --peek: 34px; --card-h: min(calc(100svh - 150px), 700px); --pin-top: max(98px, calc((100svh - var(--pin-h)) / 2 + 30px)); }
+  .card { height: var(--card-h); }
+  .screen { flex: 1 1 0; display: grid; place-items: center; min-height: 0; container-type: size; }
+  .window { width: min(100%, 100cqh * 900 / 562); }
+}
+/* A phone: three bars play its steps, the open one is named on its own line, and the screen runs out of the card's lower edge. */
 @media (max-width: 599px) {
-  .pin { gap: 16px; }
-  .card { padding: 24px 16px 0; border-radius: 24px; background: color-mix(in srgb, var(--tint) 14%, var(--surface)); overflow: hidden; }
-  .card[data-key="feeds"] { --tint: var(--accent); --slot: 456; }
-  .card[data-key="studio"] { --tint: var(--accent-3); --slot: 456; }
-  .card[data-key="voice"] { --tint: var(--c-instagram); --slot: 370; }
-  .card[data-key="analytics"] { --tint: var(--info); --slot: 356; }
-  .card[data-key="x"] { --tint: var(--land-on-night); --slot: 356; padding-bottom: 8px; background: var(--land-night); }
+  .card { --slot: 456; padding: 24px 16px 0; }
+  .card[data-key="voice"] { --slot: 345; }
+  .card:is([data-key="analytics"], [data-key="x"]) { --slot: 356; }
+  .card[data-key="x"] { padding-bottom: 8px; }
   .name { letter-spacing: 0.08em; }
   .heading { margin-top: 6px; font-size: 30px; letter-spacing: 0; text-wrap: balance; }
-  .text { color: var(--land-ink-2); }
-  .card[data-key="x"] :is(.name, .text) { color: var(--land-on-night-3); }
-  .card[data-key="x"] :is(.heading, .now) { color: var(--land-on-night); }
   .steps { order: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
   .step { min-width: 0; padding: 0; border: 0; border-radius: 0; }
   .step, .step[aria-pressed="true"] { background: none; }
@@ -122,5 +134,9 @@
   /* The window ends inside the card, so the edge of a card lower in the stack is plain colour. */
   .screen { flex: 1 1 0; min-height: 0; margin-top: 10px; }
   .window { height: 100%; aspect-ratio: auto; --screen-fill: 1; --screen-radius: 16px; }
+  /* These two have less to show than a tall phone has room for: the window is as tall as what it shows (the Composer with its caption) and stands with its bars at the lower edge. */
+  .card:is([data-key="voice"], [data-key="analytics"]) .steps { margin-top: auto; }
+  .card[data-key="voice"] .screen { max-height: calc((100vw - 44px) * 0.577 + 80px); }
+  .card[data-key="analytics"] .screen { max-height: calc((100vw - 44px) * 0.967); }
 }
 @keyframes now { from { opacity: 0; translate: 0 6px; } }
