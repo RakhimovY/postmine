@@ -45,6 +45,11 @@
 /* A credits label stands centred under its dot: the stop is zero wide, so the label takes its own width and half of it is the shift. */
 .main :global(#pricing [data-slider]) > :last-child > span > span { width: max-content; }
 
+/* Below the full table the competitor names are read at 13px, on tablets too (the kept block sets 10px there). */
+@media (max-width: 859px) {
+  .main :global(.lcmp-competitor-switch) button { font-size: 13px; }
+}
+
 @media (max-width: 639px) {
   .main h2:not(:global([id^="plans-"])) { font-size: 2.25rem; }
   /* One left and right edge for every block. */
