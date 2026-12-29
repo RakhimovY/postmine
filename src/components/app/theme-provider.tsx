@@ -10,7 +10,7 @@ const ThemeContext = createContext<{
 } | null>(null);
 
 function ThemeScope({ preference, children }: { preference: ThemePreference; children: ReactNode }) {
-  return <div data-app-scope="" data-app-theme={preference} style={{ display: 'contents' }}>{children}</div>;
+  return <div data-app-scope="" data-app-theme={preference} style={{ display: 'contents' }} suppressHydrationWarning>{children}</div>;
 }
 
 function subscribeCookie(onChange: () => void) {
@@ -32,7 +32,12 @@ function mirrorPreference(preference: ThemePreference) {
   try { window.localStorage.setItem(THEME_KEY, preference); } catch { /* Storage may be blocked. Cookie remains canonical. */ }
 }
 
-export function ThemeProvider({ initialPreference, children }: { initialPreference: ThemePreference; children: ReactNode }) {
+export function ThemeProvider({ initialPreference, fallback, children }: {
+  initialPreference: ThemePreference;
+  /** The theme of a visitor with no saved choice; the system setting when omitted. */
+  fallback?: ThemePreference;
+  children: ReactNode;
+}) {
   const router = useRouter();
   // Capture the server seed once. Refresh props cannot replace the local selection.
   const [serverPreference] = useState(initialPreference);
@@ -43,7 +48,8 @@ export function ThemeProvider({ initialPreference, children }: { initialPreferen
     onChange();
   }), []);
   const readServerSnapshot = useCallback(() => serverPreference, [serverPreference]);
-  const cookiePreference = useSyncExternalStore(subscribePreference, readCookieSnapshot, readServerSnapshot);
+  const readSnapshot = useCallback(() => readThemeCookie(document.cookie, fallback), [fallback]);
+  const cookiePreference = useSyncExternalStore(subscribePreference, readSnapshot, readServerSnapshot);
   const preference = choice ?? cookiePreference;
 
   // The hydration-safe store reconciles a cached mount from the cookie; never read storage.

@@ -2,9 +2,10 @@
 
 
 .roastMain {
-  max-width: 1080px;
+  --border: var(--land-line);
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 100px 32px 64px;
+  padding: 100px 24px 64px;
   position: relative;
   z-index: 1;
   line-height: 1.55;
@@ -24,22 +25,11 @@
   text-align: left;
 }
 
-/* Sized exactly as the reference renders it: the shared landing-hero clamp and tracking. */
-
 .heroTitle {
   display: flex;
   align-items: center;
   gap: 20px;
-  font-size: clamp(38px, 6vw, 64px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
   margin: 0 0 20px;
-  font-weight: 600;
-}
-
-.heroTitle em {
-  font-style: normal;
-  color: var(--accent);
 }
 
 .hero > p {
@@ -60,7 +50,7 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--border-strong);
-  background: var(--surface-2);
+  background: var(--surface);
   border-radius: var(--r-pill);
   flex: 1;
   padding-left: 16px;
@@ -111,6 +101,15 @@
   outline: none;
   box-shadow: inset 0 0 0 2px var(--accent);
 }
+
+/* The logo's corners keep the header mark's proportion (7 of 26). On the dark page the mark's own black is masked out. */
+.heroTitle img { border-radius: 27%; }
+:global(html:has([data-app-theme="dark"])) .heroTitle img { mask: url('/brand/tunnel-light/mark-128.webp') center / 100% 100% luminance; }
+@media (prefers-color-scheme: dark) {
+  :global(html:has([data-app-theme="system"])) .heroTitle img { mask: url('/brand/tunnel-light/mark-128.webp') center / 100% 100% luminance; }
+}
+
+.roastForm .roastCta :global(.hero-url-go.hero-url-go) { font-weight: 500; }
 
 /* ---------- verdict stage ---------- */
 
@@ -415,18 +414,15 @@
 .idleProfileTag {
   margin-bottom: 12px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .idleProfileBody h2 {
+  --heading-size: 1.75rem;
   margin: 16px 0 7px;
-  color: var(--text);
-  font-size: 22px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
 }
 
 .idleProfileBody p {
@@ -449,7 +445,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
   color: var(--muted-2);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ---------- summary row (donor preview.css:112-123) ---------- */
@@ -472,7 +468,6 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 18px;
-  height: 340px;
   min-height: 340px;
   padding: 86px 8px 8px;
   overflow: hidden;
@@ -485,10 +480,6 @@
   width: 100%;
   height: 240px;
   object-fit: contain;
-  /* Donor treatment: normal blending (no lighten matte ghost) with a small
-     brightness/contrast lift so the art sits IN the black surface. */
-  mix-blend-mode: normal;
-  filter: brightness(1.08) contrast(1.2);
 }
 
  
@@ -514,30 +505,16 @@
   max-width: none;
 }
 
-/* The shared closing CTA, as wide as the page column; the guide above brings the gap. */
-.closing > :global(.lsec-cta) {
-  max-width: none;
-  padding: 0;
-}
-
-/* This page only: the FAQ and the footer sit the same distance from the CTA, as on X Circle. */
+/* The FAQ or the closing block brings its own space, and the footer its own. */
 .page.page {
   padding-bottom: 0;
-}
-
-.page > :global(.lsec-faq) {
-  padding-bottom: var(--space-feature-compact);
-}
-
-.page + :global(.footer) {
-  margin-top: var(--space-feature-compact);
 }
 
 /* ---------- mobile ---------- */
 
 @media (max-width: 760px) {
   .roastMain {
-      padding: 80px 20px 40px;
+      padding: 80px 16px 40px;
     }
   .hero {
       padding: 32px 0;
@@ -548,10 +525,6 @@
   .heroTitle {
       gap: 12px;
       align-items: flex-start;
-    }
-  .heroTitle span {
-      font-size: 40px;
-      line-height: 1.1;
     }
   .heroTitle img {
       width: 36px;
@@ -627,10 +600,11 @@
       font-size: var(--type-field-phone);
     }
   .roastForm.roastForm .roastCta :global(.hero-url-pill.hero-url-pill) {
-      --hero-pill-collapsed-width: clamp(108px, 32vw, 124px);
+      --hero-pill-collapsed-width: clamp(120px, 32vw, 124px);
     }
   .roastForm .roastCta :global(.hero-url-go.hero-url-go) {
       padding-inline: 8px;
+      font-size: 14px;
     }
 }
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Plus } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { normalizeDomain } from '@/lib/url';
 import { IconArrowR, IconGlobe } from '@/components/app/icons';
@@ -11,17 +12,21 @@ import { Button } from '@/components/ui/button';
 
 
 
+function CtaMark({ plus }: { plus: boolean }) {
+  return plus ? <span className="hero-url-plus" aria-hidden="true"><Plus size={18} strokeWidth={1.75} /></span> : <IconArrowR size={16} />;
+}
+
 export function LandingCta({
   cta,
   align = 'start',
-  shimmer = false,
+  plus = false,
   href,
   onClick,
 }: {
   cta?: string;
   align?: 'start' | 'center';
-  /** Hero-only perimeter shimmer; the final CTA stays visually quiet. */
-  shimmer?: boolean;
+  /** The landing hero draws a round plus mark in place of the arrow. */
+  plus?: boolean;
   /** A sign-in link other than the plain login page, locale included. */
   href?: string;
   onClick?: () => void;
@@ -33,16 +38,16 @@ export function LandingCta({
       <HeroDashboardCta
         url={landingCtaState.status === 'authenticated' ? landingCtaState.projectUrl : null}
         align={align}
-        shimmer={shimmer}
+        plus={plus}
       />
     );
   }
 
-  const className = `btn btn-primary hero-url-go${shimmer ? ' hero-url-go--shimmer' : ''}`;
+  const className = 'btn btn-primary hero-url-go';
   const label = (
     <>
       {cta ?? t('cta')}
-      <IconArrowR size={16} />
+      <CtaMark plus={plus} />
     </>
   );
   return (
@@ -71,11 +76,11 @@ export function LandingCta({
 function HeroDashboardCta({
   url,
   align,
-  shimmer,
+  plus,
 }: {
   url: string | null;
   align: 'start' | 'center';
-  shimmer: boolean;
+  plus: boolean;
 }) {
   const tNav = useTranslations('landing.nav');
   const tHero = useTranslations('landing.hero');
@@ -97,7 +102,7 @@ function HeroDashboardCta({
       <div className={`hero-url-form is-${align}`}>
         <Button
           type="button"
-          className={`hero-url-busy-icon${shimmer ? ' hero-url-go--shimmer' : ''}${
+          className={`hero-url-busy-icon${
             navigating ? ' is-loading' : ''
           }`}
           onClick={go}
@@ -105,7 +110,7 @@ function HeroDashboardCta({
           aria-busy={navigating || undefined}
         >
           {label}
-          <IconArrowR size={16} />
+          <CtaMark plus={plus} />
         </Button>
       </div>
     );
@@ -129,7 +134,7 @@ function HeroDashboardCta({
         </span>
         <Button
           type="button"
-          className={`hero-url-busy-icon hero-url-go${shimmer ? ' hero-url-go--shimmer' : ''}${
+          className={`hero-url-busy-icon hero-url-go${
             navigating ? ' is-loading' : ''
           }`}
           onClick={go}
@@ -137,7 +142,7 @@ function HeroDashboardCta({
           aria-busy={navigating || undefined}
         >
           {label}
-          <IconArrowR size={16} />
+          <CtaMark plus={plus} />
         </Button>
       </div>
     </div>

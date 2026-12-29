@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
-import { FinalCta, renderCopyAccent } from '@/components/landing/final-cta';
+import { Closing, renderCopyAccent } from '@/components/landing/closing';
 import { RoastHero } from '@/components/twitter-roast/roast-shared';
 import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
@@ -456,7 +456,7 @@ export function XCircleExperience({
   const offered = postLink === 'ready';
 
   return (
-    <main className={`${roastSharedStyles.roastMain} ${styles.page}`}>
+    <main className={`${roastSharedStyles.roastMain} ${roastSharedStyles.page}`}>
       <RoastHero
         title={t.rich('hero.title', { em: (chunks) => <em>{chunks}</em> })}
         lead="See who you talk with most on X. Free, no sign-up."
@@ -557,13 +557,14 @@ export function XCircleExperience({
           <RoastMascot
             remark={remark}
             image={ownBird === 'hug'
-              ? { src: '/x-circle/bird-hug.png', alt: 'A cheerful orange canary opening its wings for a hug' }
-              : { src: '/x-circle/bird-wave.png', alt: 'A cheerful orange canary waving hello' }}
+              ? { src: '/x-circle/paper-hug.webp', alt: 'A cheerful orange canary opening its wings for a hug' }
+              : { src: '/x-circle/paper-wave.webp', alt: 'A cheerful orange canary waving hello' }}
           />
         </div>
       </section>
 
-      <FinalCta
+      <Closing
+        flush
         href={X_CIRCLE_LOGIN_PATH}
         onClick={() => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action: ctaAction })}
         // The visitor's own finished circle only.

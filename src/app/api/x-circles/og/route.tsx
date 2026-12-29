@@ -1,7 +1,6 @@
 
 
 
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { ReactElement } from 'react';
@@ -33,12 +32,13 @@ const CACHE_CONTROL = 'public, max-age=86400, s-maxage=86400, immutable';
 // Literal project-root paths, so the build traces the files into the function bundle.
 const ASSETS = {
   mark: join(process.cwd(), 'public/brand/tunnel-light/mark-512.png'),
-  hug: join(process.cwd(), 'public/x-circle/bird-hug.png'),
-  wave: join(process.cwd(), 'public/x-circle/bird-wave.png'),
+  hug: join(process.cwd(), 'public/x-circle/paper-hug.webp'),
+  wave: join(process.cwd(), 'public/x-circle/paper-wave.webp'),
 };
 
+/** Satori draws PNG and JPEG only, so a WebP file is decoded here. */
 async function publicImage(path: string): Promise<string> {
-  return `data:image/png;base64,${await readFile(path, 'base64')}`;
+  return `data:image/png;base64,${(await sharp(path).png().toBuffer()).toString('base64')}`;
 }
 
 /**

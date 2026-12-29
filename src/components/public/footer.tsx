@@ -18,25 +18,12 @@
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Logo } from '@/components/brand/logo';
-import { IconGithub } from '@/components/app/icons';
+import { IconGithub, IconLinkedin, IconReddit, IconX } from '@/components/app/icons';
+import { FOUNDER_SITE_MARK, variantSrc } from '@/lib/public-image-variants';
 import { SELF_HOST_URL, SOCIALS } from './socials';
 import { useAuditNavHref, useCircleNavHref } from '@/components/twitter-roast/audit-nav';
 
-
-
-const FREE_BADGE_STYLE: React.CSSProperties = {
-  display: 'inline-block',
-  marginLeft: 6,
-  padding: '1px 6px',
-  fontSize: 9.5,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--accent)',
-  border: '1px solid var(--accent)',
-  background: 'var(--accent-dim)',
-  borderRadius: 'var(--r-pill)',
-  transform: 'translateY(-1px)',
-};
+const SOCIAL_MARKS = { github: IconGithub, x: IconX, linkedin: IconLinkedin, reddit: IconReddit };
 
 export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNode }) {
   const locale = useLocale();
@@ -58,31 +45,24 @@ export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNo
             </a>
             <p className="ft-tagline">{t('tagline')}</p>
             <div className="social-row">
-              {SOCIALS.map((s) => (
-                <a
-                  key={s.id}
-                  className="social-site"
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  title={s.label}
-                >
-                  {s.id === 'github' && <IconGithub size={14} />}
-                  {s.label}
-                </a>
-              ))}
+              {SOCIALS.map((s) => {
+                const Mark = SOCIAL_MARKS[s.id];
+                return (
+                  <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}>
+                    <Mark size={18} />
+                  </a>
+                );
+              })}
               {/* Founder site: plain dofollow backlink at the end of the social row, same target/rel
                   as the social links. Never add nofollow, ugc or sponsored here (backlink intent). */}
               <a
-                className="social-site"
                 href="https://buildwithyerke.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t('founderSite')}
                 title={t('founderSite')}
               >
-                {t('founderSite')}
+                <img src={variantSrc(FOUNDER_SITE_MARK, 'webp')} width={20} height={20} alt="" loading="lazy" decoding="async" />
               </a>
             </div>
           </div>
@@ -98,13 +78,13 @@ export function PublicFooter({ home, bottom }: { home?: string; bottom?: ReactNo
               {auditHref && (
                 <a href={auditHref}>
                   {t('links.audit')}
-                  <span style={FREE_BADGE_STYLE}>{t('links.auditFree')}</span>
+                  <span className="ft-free">{t('links.auditFree')}</span>
                 </a>
               )}
               {circleHref && (
                 <a href={circleHref}>
                   {t('links.circle')}
-                  <span style={FREE_BADGE_STYLE}>{t('links.auditFree')}</span>
+                  <span className="ft-free">{t('links.auditFree')}</span>
                 </a>
               )}
             </div>

@@ -1,25 +1,25 @@
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/app/theme-provider';
-import type { ThemePreference } from '@/lib/app-theme';
+import { THEME_PREPAINT_SCRIPT } from '@/lib/app-theme';
 import { LandingCtaStateProvider } from '@/components/landing/landing-cta-state';
 import { LandingFrame } from '@/components/landing/landing-frame';
-import { FlickeringGrid } from '@/components/landing/flickering-grid';
+import { newsreader } from './fonts';
 import { PublicFooter } from './footer';
 import { PublicHeader } from './header';
 import { RouteScrollTop } from './route-scroll-top';
+import s from './public-frame.module.css';
 
 /**
  * The landing frame every public route wears: the rounded screen bars and corners, the floating
  * header notch and the footer, with the page content between them. Sub-pages pass `home` (their
  * header and footer anchors point back at the landing); the landing omits it. `footer={false}` is
- * for a page that owns the bottom of the screen (the 404 runner strip).
+ * for a page that owns the bottom of the screen (the 404 runner strip). Public pages open light unless the visitor saved another theme.
  */
 export function PublicFrame({
   label,
   home,
   bottom,
   footer = true,
-  initialPreference = 'system',
   headerProgress,
   children,
 }: {
@@ -27,16 +27,15 @@ export function PublicFrame({
   home?: string;
   bottom?: ReactNode;
   footer?: boolean;
-  initialPreference?: ThemePreference;
   headerProgress?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <ThemeProvider initialPreference={initialPreference}>
-      <div className="land-page" data-screen-label={label}>
+    <ThemeProvider initialPreference="light" fallback="light">
+      <script dangerouslySetInnerHTML={{ __html: THEME_PREPAINT_SCRIPT }} />
+      <div className={`land-page ${s.page} ${newsreader.variable}`} data-screen-label={label}>
         <RouteScrollTop />
         <LandingFrame />
-        <FlickeringGrid />
         <LandingCtaStateProvider>
           <PublicHeader home={home} progress={headerProgress} />
           {children}

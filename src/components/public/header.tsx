@@ -59,6 +59,7 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
     ? landingCtaState.status === 'authenticated' || landingCtaState.status === 'unavailable'
     : legacyAuthed;
   const menuRef = useRef<HTMLDivElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
   const base = home ?? `/${locale}`;
 
   useEffect(() => {
@@ -91,6 +92,18 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Escape closes the open menu and gives the focus back to its button.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      burgerRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   // Smooth in-page anchor glide. Only intercepts ON the landing itself (the
   // pathname check matters for #top, which sub-pages also define); on
@@ -182,6 +195,7 @@ export function PublicHeader({ home, progress }: { home?: string; progress?: Rea
           <button
             type="button"
             className="lh-burger"
+            ref={burgerRef}
             aria-label={t('menu')}
             aria-expanded={open}
             onClick={() => setOpen(!open)}

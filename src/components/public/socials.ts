@@ -2,7 +2,7 @@
 
 
 export type Social = {
-  id: string;
+  id: 'github' | 'x' | 'linkedin' | 'reddit';
   url: string;
   label: string;
 };

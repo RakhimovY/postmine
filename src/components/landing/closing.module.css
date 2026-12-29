@@ -1,0 +1,32 @@
+/* The last block: the hero's hairline frame once more. The bird stands on its lower line, in front of the arches of the mine. */
+.section { padding-block: clamp(72px, 7vw, 104px) 0; }
+.frame { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); border: 1px solid var(--land-line-strong); overflow: hidden; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding: clamp(48px, 5.4vw, 76px) clamp(32px, 4vw, 60px); }
+.sub { max-width: 44ch; margin: 20px 0 0; color: var(--land-ink-2); font-size: 17px; line-height: 1.6; text-wrap: balance; }
+.action { margin-top: 32px; }
+
+/* Four arches, one inside the other, as on the mark: each smaller one is fainter, the way a tunnel goes into the dark. --u scales the whole picture. */
+.art { --u: 1; position: relative; align-self: end; height: 100%; min-height: calc(330px * var(--u)); }
+.art i { position: absolute; bottom: 0; left: 50%; width: calc(var(--w) * var(--u)); height: calc(var(--w) * var(--u) * 0.9); border: 1px solid var(--land-line-strong); border-bottom: 0; border-radius: 999px 999px 0 0; opacity: var(--o); translate: -50% 0; }
+.art i:nth-child(1) { --w: 340px; --o: 0.9; }
+.art i:nth-child(2) { --w: 260px; --o: 0.6; }
+.art i:nth-child(3) { --w: 188px; --o: 0.4; }
+.art i:nth-child(4) { --w: 124px; --o: 0.26; }
+.art img { position: absolute; bottom: calc(-5px * var(--u)); left: 50%; width: calc(218px * var(--u)); height: auto; translate: -50% 0; filter: drop-shadow(0 10px 12px var(--land-shadow)); }
+
+/* A tablet keeps the two columns with a smaller picture; below it the picture stands under the text. */
+@media (max-width: 859px) {
+  .copy { padding: 44px 28px; }
+  .art { --u: 0.74; }
+}
+@media (max-width: 719px) {
+  .frame { grid-template-columns: minmax(0, 1fr); }
+  .copy { padding-bottom: 0; }
+  .art { margin-top: 8px; }
+}
+@media (max-width: 639px) {
+  .copy { padding: 40px 16px 0; }
+  .sub { font-size: 16px; }
+  .action { align-self: stretch; margin-top: 24px; }
+  .art { --u: 0.6; margin-top: 12px; }
+}

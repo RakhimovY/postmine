@@ -9,7 +9,7 @@ import { RoastScore } from './roast-score';
 import { XProfileCard } from './x-profile-card';
 import { useReducedMotion } from './use-reduced-motion';
 import { returnsToInput, useRoastRun, type RoastRunSource } from './use-roast-run';
-import { FinalCta } from '@/components/landing/final-cta';
+import { Closing } from '@/components/landing/closing';
 import { RoastHero } from './roast-shared';
 import { IDLE_REMARK } from '@/lib/twitter-roast/remarks';
 import { ROAST_RESULT_ATTR } from '@/lib/twitter-roast/share-result';
@@ -207,8 +207,8 @@ export function RoastExperience({
 
       {guide}
 
-      <div ref={growthRef} className={sharedStyles.closing}>
-        <FinalCta />
+      <div ref={growthRef}>
+        <Closing flush />
       </div>
     </main>
   );

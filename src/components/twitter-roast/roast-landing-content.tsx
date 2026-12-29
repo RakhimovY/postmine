@@ -41,7 +41,7 @@ export function RoastLandingContent() {
                 <span className={styles.guideExampleLabel}>{t('examples.postLabel')}</span>
                 <blockquote>{example.post}</blockquote>
                 <figcaption>
-                  <span className={styles.guideExampleVerdict}>
+                  <span className={styles.guideExampleVerdict} data-verdict={example.verdict}>
                     {t('examples.verdictLabel')}: <strong>{example.verdict}</strong>
                   </span>{' '}
                   {example.why}

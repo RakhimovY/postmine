@@ -1,0 +1,123 @@
+.section { padding: clamp(64px, 7vw, 100px) clamp(16px, 4vw, 56px) clamp(48px, 6vw, 88px); }
+.title { max-width: 24ch; margin-inline: auto; text-align: center; }
+.title span { display: block; }
+.stage { position: relative; width: 1040px; height: 918px; margin: clamp(36px, 4.5vw, 60px) auto 0; }
+.inputs, .bar, .outputs, .leaves { margin: 0; padding: 0; list-style: none; }
+
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.spine { display: none; }
+.wire { fill: none; stroke: var(--land-line-strong); stroke-width: 1.1; }
+.comet { fill: none; stroke: var(--land-light); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.22 1.22; stroke-dashoffset: 0.22; opacity: 0; }
+
+.input {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 1px);
+  display: flex;
+  flex-direction: column;
+  width: 238px;
+  height: 172px;
+  padding: 6px;
+  border: 1px solid var(--land-night-line);
+  border-radius: 18px;
+  translate: -50% 0;
+  background: var(--land-night);
+  color: var(--land-on-night);
+  box-shadow: 0 10px 28px -10px var(--land-shadow);
+}
+.input > span { display: grid; flex: none; place-items: center; height: 31px; padding-bottom: 4px; font: 500 15px/1.2 var(--font-ui); white-space: nowrap; }
+
+.hub { position: absolute; top: 236px; left: 478px; width: 84px; height: 84px; }
+.hub i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--land-light), var(--land-night) 30%, var(--accent-solid) 55%, var(--land-on-night) 70%, var(--land-light)); }
+.hub span { position: absolute; inset: 3px; display: grid; place-items: center; border-radius: 50%; background: #000; }
+.hub img { width: 54px; height: 54px; border-radius: 50%; }
+
+.bar { position: absolute; top: 360px; left: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 1024px; height: 162px; padding: 6px; border-radius: 20px; background: var(--land-night); box-shadow: 0 0 0 1px var(--land-night-line), 0 18px 40px -18px var(--land-shadow); }
+.bar li { display: flex; flex-direction: column; min-width: 0; color: var(--land-on-night); }
+.bar li > span { flex: none; height: 32px; padding: 3px 8px 0; white-space: nowrap; }
+.bar li > span b { font: 500 15px/24px var(--font-ui); }
+.bar li > span small { margin-inline-start: 3px; color: var(--land-on-night-2); font: 400 13px/24px var(--font-ui); }
+
+.output { position: absolute; top: calc(var(--y) * 1px); left: calc(var(--x) * 1px); display: flex; flex-direction: column; align-items: center; gap: 14px; width: calc(var(--w) * 1px); translate: -50% 0; }
+.output > span { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: var(--r-pill); background: var(--land-night); color: var(--land-on-night); box-shadow: 0 0 0 1px var(--land-night-line); font: 400 14px/1 var(--font-ui); white-space: nowrap; }
+.output > div { --screen-align: flex-start; --screen-radius: 14px; --say-pad: 8px 10px; --say-type: 11px/15px; width: 100%; height: 260px; }
+.output[data-key="composer"] > div { height: 224px; }
+
+.chat { display: grid; align-content: start; gap: 9px; height: 100%; padding: 12px; border-radius: 14px; background: light-dark(#f5f5f4, #000); box-shadow: 0 0 0 1px var(--land-line), 0 18px 40px -26px var(--land-shadow); color: var(--land-ink-2); font: 400 11px/15px var(--font-ui); }
+.draft { --screen-radius: 8px; --screen-shadow: 0 0 transparent; height: auto; aspect-ratio: 344 / 197; }
+.chat p { margin: 0; }
+.chat p:first-child { padding: 9px 11px; border-radius: 12px 12px 3px; background: var(--accent-solid); color: var(--on-accent-solid); }
+.chat > span { display: inline-flex; align-items: center; justify-self: start; gap: 6px; padding: 5px 9px; border: 1px solid var(--land-line); border-radius: 999px; font-weight: 500; }
+
+/* A phone shows the outputs as leaves on the stem, the last wire of the spine: two pairs in the tints of their chapters right below,
+   then Claude in the frame the scheme starts with. A dot is where the stem plugs in. `--at` is the second the pulse is level with
+   that dot: the dot rings then, and every loop of the scene inside starts then. */
+.leaves { display: none; }
+.leaf { --tinted: color-mix(in srgb, var(--tint) 14%, var(--surface)); --scene-type: 13px; position: relative; display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: 16px; background: var(--tinted); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 30%, transparent), 0 16px 28px -20px var(--land-shadow); }
+.leaf > span { flex: none; height: 20px; margin-bottom: 6px; font: 500 14px/20px var(--font-ui); }
+.leaf[data-key="feeds"] { --tint: var(--accent); --at: 1.03s; --dot: 48px -5px auto auto; grid-area: 1 / 1 / 2 / 4; }
+.leaf[data-key="composer"] { --tint: var(--c-instagram); --at: 0.8s; --dot: 16px auto auto -5px; grid-area: 1 / 5 / 2 / 6; }
+.leaf[data-key="analytics"] { --tint: var(--info); --at: 2.72s; --dot: 48px -5px auto auto; grid-area: 3 / 1 / 4 / 2; }
+.leaf[data-key="studio"] { --tint: var(--accent-3); --at: 2.49s; --dot: 16px auto auto -5px; grid-area: 3 / 3 / 4 / 6; }
+.leaves > :last-child { --tint: var(--land-light); --at: 3.67s; --dot: -5px auto auto calc(50% - 4px); position: relative; grid-area: 4 / 1 / 5 / 6; height: auto; margin-top: 26px; }
+.leaves > li::before, .leaves > li::after { position: absolute; inset: var(--dot); width: 8px; height: 8px; border-radius: 50%; content: ''; }
+.leaves > li::before { background: var(--tint); }
+.leaves > li::after { box-shadow: 0 0 0 1.5px var(--tint); opacity: 0; }
+/* The stem's pulse is shorter and slower than the others: one in four seconds, half of a leaf's loop. */
+.spine .comet:last-child { stroke-dasharray: 0.1 1.22; animation-duration: 4s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .comet { opacity: 1; animation: comet 2.2s linear var(--delay) infinite; }
+  .hub i { animation: spin 12s linear infinite; }
+  .leaves > li::after { animation: ping 4s ease-out calc(var(--at) - 4s) infinite; }
+  /* The scenes' own rules are longer than these, hence the !important. */
+  .stage [data-live="false"], .stage [data-live="false"] *, .stage [data-live="false"]::after, .stage [data-live="false"] *::before, .stage [data-live="false"] *::after { animation-play-state: paused !important; }
+}
+/* On the board, where the lines are, a card's window lights up while the pulse on its line runs into it: the pulse's own clock. */
+@media (min-width: 1121px) and (prefers-reduced-motion: no-preference) {
+  .output > div > div > [class*="__frame"], .chat { outline: 2px solid transparent; animation: arrive 2.2s linear var(--delay) infinite; }
+}
+@keyframes comet { from { stroke-dashoffset: 0.22; } to { stroke-dashoffset: -1; } }
+@keyframes arrive { 0%, 78%, 100% { outline-color: transparent; } 90% { outline-color: var(--land-light); } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes ping { 0% { opacity: 0.8; transform: none; } 28%, 100% { opacity: 0; transform: scale(2.6); } }
+
+/* The board needs 1040px; below that the same parts stack. */
+@media (max-width: 1120px) {
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 26px; width: min(640px, 100%); height: auto; }
+  .wires { display: none; }
+  .inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .input { position: static; width: auto; height: 194px; translate: none; }
+  .input, .bar { --scene-type: 13px; }
+  .input > span { font-size: 14px; }
+  .hub { position: relative; top: auto; left: auto; }
+  .hub::before, .hub::after { position: absolute; left: 50%; height: 26px; border-inline-start: 1px solid var(--land-line-strong); content: ''; }
+  .hub::before { bottom: 100%; }
+  .hub::after { top: 100%; }
+  .bar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: auto; }
+  .bar li { height: 160px; }
+  .outputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 10px; width: 100%; }
+  .output { position: static; width: auto; translate: none; }
+  .output:last-child { grid-column: 1 / -1; }
+  /* Stacked, a screen is as tall as the part of its capture that ends on a card edge, and the chat keeps a phone's width. */
+  .output > div { --say-type: 13px/17px; height: auto; }
+  .output[data-key="feeds"] > div { aspect-ratio: 360 / 354; }
+  .output[data-key="composer"] > div { height: 310px; }
+  .output[data-key="studio"] > div { aspect-ratio: 410 / 444; }
+  .output[data-key="analytics"] > div { aspect-ratio: 388 / 356; }
+  .output:last-child > div { max-width: 380px; }
+  .chat { font-size: 13px; line-height: 18px; }
+}
+/* A phone: the lines and their waves come back, drawn for one column. Every height above the last card is fixed, as on the board. */
+@media (max-width: 599px) {
+  .stage { gap: 0; }
+  .spine { position: absolute; top: 0; left: 50%; display: block; width: 358px; height: 1668px; translate: -50% 0; overflow: visible; pointer-events: none; }
+  .input { height: 222px; }
+  .hub { margin-top: 44px; }
+  .hub::before, .hub::after { content: none; }
+  .bar { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+  .bar li { height: 152px; }
+  /* The leaves take the place of the output cards. The stem runs down the middle of the 18px gutter beside each pair, so the rows are fixed too. */
+  .outputs { display: none; }
+  .leaves { display: grid; grid-template: 194px 18px 152px auto / minmax(0, 1fr) 18px 18px 18px minmax(0, 1fr); width: 100%; margin-top: 30px; }
+}

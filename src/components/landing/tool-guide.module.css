@@ -42,6 +42,7 @@
 .sectionTitle {
   margin: 0;
   font: var(--type-section);
+  font-weight: 400;
 }
 
 .section h4 {

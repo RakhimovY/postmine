@@ -42,19 +42,13 @@ function ArticleAnchor({ href = '', ...props }: ComponentPropsWithoutRef<'a'>) {
   return <Link href={article[1]} {...props} />;
 }
 
-/** `<Mark type="underline">` (hand-drawn underline) or `<Mark type="marker">`. `**text**` is the marker. */
-function Mark({ type = 'underline', children }: { type?: 'marker' | 'underline'; children: ReactNode }) {
-  return <Highlight type={type}>{children}</Highlight>;
-}
-
 /** Components available to every blog MDX file. */
 export const blogComponents = {
   h2: H2,
   h3: H3,
   a: ArticleAnchor,
   blockquote: PullQuote,
-  strong: Highlight,
-  Mark,
+  Mark: Highlight,
   Table,
   Callout,
   Chart,

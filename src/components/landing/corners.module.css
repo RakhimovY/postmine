@@ -1,0 +1,5 @@
+.corner { position: absolute; width: 24px; height: 24px; border: 0 solid var(--land-line-strong); pointer-events: none; }
+.corner[data-at="tl"] { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+.corner[data-at="tr"] { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+.corner[data-at="bl"] { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+.corner[data-at="br"] { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }

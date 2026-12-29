@@ -283,7 +283,6 @@
       "menu": "Menu",
       "login": "Log in",
       "cta": "Start free",
-      "ctaShort": "Start free",
       "dashboard": "Dashboard",
       "github": "GitHub"
     },
@@ -309,98 +308,216 @@
       "aiToolzAlt": "Featured on AI Toolz Dir"
     },
     "hero": {
-      "title": "Grow your audience on X",
-      "titleLead": "Grow your",
-      "sub": "PostMine is <strong>open source</strong>. Write, schedule and publish on X from one workspace.",
-      "screenshotAlt": "PostMine Home with first steps, analytics and today's signals",
-      "proofLabel": "The real PostMine workspace",
-      "ctaPrimary": "Get started for free",
-      "ctaSecondary": "See how it works",
-      "srcLabel": "your source text",
-      "adapting": "adapting",
-      "urlPlaceholder": "your-project.com",
+      "title": "Grow your <line><accent>audience</accent> on X</line>",
+      "caption": "<strong>Open source, free to self-host.</strong> Find posts worth replying to, write with AI in your own voice, schedule your posts and see what works.",
+      "terms": "Free plan, no card. Paid plans from $29 a month.",
       "urlAria": "Your project URL",
       "cta": "Get started for free",
       "connectX": "Connect X",
       "tryHosted": "Try without API keys",
-      "cloudCta": "Start with Cloud",
-      "selfHost": "Self-host for free",
-      "openDashboard": "Open dashboard",
-      "liveSub": "Turn your ideas, experience and saved inspiration into posts and replies in your voice. Plan what comes next and keep the conversation going.",
-      "typing": [
-        "Reply to the people who reply to you, all from one inbox.",
-        "Write a thread, then schedule or publish it from one composer."
-      ],
-      "phraseBrand": "brand",
-      "phraseFollowing": "following",
-      "phraseImpressions": "impressions"
+      "cloudCta": "Start free",
+      "selfHost": "Self-host for free"
     },
-    "features": {
-      "sectionLabel": "What PostMine does",
-      "groupsLabel": "Feature groups",
-      "bento": {
-        "engage": "From discovery to reply",
-        "engageMatch": "Example post from Feeds",
-        "engagePost": "What finally got people talking about your launch?",
-        "create": "From voice note to draft",
-        "grow": "Impressions over time · example",
-        "impressions": "impressions",
-        "previousPeriod": "Previous period",
-        "currentPeriod": "Current period",
-        "reply": "I tried this with my last launch. Sharing one concrete result got people talking.",
-        "review": "Review the draft, then choose when it goes live.",
-        "extensionPreview": "Example reply",
-        "extensionTitle": "The PostMine extension, <accent>right inside X</accent>",
-        "step": {
-          "context": "Apply your style guide",
-          "composer": "Edit and schedule"
-        }
-      },
-      "groups": {
-        "engage": { "label": "Engage", "title": "Join the <accent>right conversations</accent>" },
-        "create": { "label": "Create", "title": "Write in <accent>your voice</accent>" },
-        "grow": { "label": "Grow", "title": "See what <accent>grows your account</accent>" },
-        "onX": { "label": "On X", "title": "PostMine, <accent>right inside X</accent>" }
-      },
+    "tour": {
+      "label": "Product tour",
+      "pause": "Pause the tour",
+      "play": "Play the tour",
+      "speaking": "Speaking {language}",
+      "said": "You said",
+      "example": "example",
+      "spoken": [
+        {"name": "Spanish", "lang": "es", "dir": "ltr", "text": "Hoy abrimos el código de PostMine"},
+        {"name": "Chinese", "lang": "zh-Hans", "dir": "ltr", "text": "PostMine 今天开源了"},
+        {"name": "Hindi", "lang": "hi", "dir": "ltr", "text": "आज हमने PostMine ओपन सोर्स कर दिया"},
+        {"name": "Arabic", "lang": "ar", "dir": "rtl", "text": "اليوم صار PostMine مفتوح المصدر"},
+        {"name": "Russian", "lang": "ru", "dir": "ltr", "text": "Сегодня мы открыли код PostMine"}
+      ]
+    },
+    "video": {
+      "title": "From an idea to a <accent>growing account</accent>",
+      "play": "Play the PostMine tour video"
+    },
+    "proof": {
+      "title": "<accent>A day</accent> with PostMine",
+      "switcher": "Parts of the day",
       "items": {
+        "daily": {
+          "name": "Daily posts",
+          "text": "Open PostMine to four new drafts in your voice, every day. They cost no credits."
+        },
         "feeds": {
-          "title": "Feeds",
-          "description": "Build feeds from keyword topics or the people you pick. Fresh posts from the last 24 hours, Top or Latest, and you reply without leaving the page."
-        },
-        "mentions": {
-          "title": "Mentions",
-          "description": "Replies and mentions of your account in one feed. Generate a reply in your voice for the tone you pick, then send it in place."
-        },
-        "myReplies": {
-          "title": "My Replies",
-          "description": "Every reply you sent under its original post, with views, likes and replies. Sort by most views or most engagement and repeat what works."
-        },
-        "composer": {
-          "title": "Composer",
-          "description": "Write a post or a thread with photos, GIFs or a poll. Improve any passage with AI, translate it to English, then schedule it or publish."
-        },
-        "postStudio": {
-          "title": "Post Studio",
-          "description": "Writers draft batches of posts in your voice on a schedule, and four Daily posts arrive each day at no credit cost. Everything lands in To review, and nothing publishes without you.",
-          "review": "To review"
+          "name": "Feeds",
+          "text": "Posts from the last 24 hours on your topics, ready for your reply."
         },
         "voice": {
-          "title": "Just say it",
-          "description": "Press the mic and talk for up to five minutes, in any language. Turn on Auto-translate for English, or Improve for clean grammar."
+          "name": "Just say it",
+          "text": "Talk for up to five minutes in any language and get a clean draft."
         },
-        "context": {
-          "title": "Context",
-          "description": "About You, your Style Guide and up to five products. The AI reads them before it writes any post or reply, and your edits win."
+        "decide": {
+          "name": "You decide",
+          "text": "Nothing goes out until you publish it or put it on the schedule."
+        }
+      }
+    },
+    "flow": {
+      "title": "<line>You bring the ideas.</line> <line>PostMine does <accent>the routine</accent></line>",
+      "inputs": {
+        "posts": "Your past posts",
+        "voice": "Your voice notes",
+        "topics": "Topics and people",
+        "product": "Your product"
+      },
+      "parts": {
+        "finds": {
+          "name": "Finds",
+          "text": "posts to reply to"
+        },
+        "writes": {
+          "name": "Writes",
+          "text": "in your voice"
+        },
+        "plans": {
+          "name": "Plans",
+          "text": "your week"
+        },
+        "measures": {
+          "name": "Measures",
+          "text": "your growth"
+        }
+      },
+      "scenes": {
+        "post": "PostMine is open source now. You can self-host it for free.",
+        "topic": "Build in public",
+        "people": "Founders",
+        "found": "Asked six users why they left.",
+        "reply": "Did any of them say which step lost them?",
+        "draft": "Talking is faster than typing. Start the post as a voice note.",
+        "actions": {
+          "draft": "Draft",
+          "schedule": "Schedule",
+          "post": "Post"
+        },
+        "days": [
+          "Tue 29",
+          "Wed 30",
+          "Thu 31"
+        ],
+        "up": "+10",
+        "rise": "+100%",
+        "metrics": {
+          "impressions": "Impressions",
+          "followers": "Followers",
+          "engagements": "Engagements"
+        },
+        "feed": {
+          "byline": "<b>Samir</b> · 12h",
+          "post": "What do you post in a week when nothing shipped?",
+          "reply": "The thing that broke and how you found it. People love those."
+        },
+        "top": "Top post",
+        "views": "580 views",
+        "week": "7 days",
+        "fresh": "New",
+        "idea": "Your best post ideas are hiding in replies you already wrote. Scroll your own week first.",
+        "saved": "Half-finished ideas are fine. Put them somewhere you will see them tomorrow."
+      },
+      "outputs": {
+        "feeds": "Feeds",
+        "composer": "Composer",
+        "studio": "Post Studio",
+        "analytics": "Analytics",
+        "agents": "Claude and AI agents"
+      },
+      "agents": {
+        "ask": "Turn my notes from today into a post and save it as a draft.",
+        "done": "Saved to your drafts."
+      }
+    },
+    "deck": {
+      "seeIt": "See it in action",
+      "start": "Start free",
+      "items": {
+        "feeds": {
+          "name": "Feeds and mentions",
+          "title": "Join the right conversations",
+          "text": "Build feeds from keyword topics or the people you pick. Replies and mentions of your account sit in one feed, and you answer in place.",
+          "steps": [
+            "Pick topics or people",
+            "Reply in your voice",
+            "See what replies earned"
+          ]
+        },
+        "studio": {
+          "name": "Post Studio",
+          "title": "Fresh drafts every day",
+          "text": "Set up AI writers by topic and schedule. Their drafts wait for your review next to the four Daily posts.",
+          "steps": [
+            "Four Daily posts",
+            "Your own writers",
+            "Review and schedule"
+          ]
+        },
+        "voice": {
+          "name": "Just say it",
+          "title": "Talk, and it becomes a post",
+          "text": "Turn on Auto-translate for English, or Improve for clean grammar.",
+          "steps": [
+            "Press the mic",
+            "Improve or translate",
+            "Post or schedule"
+          ]
         },
         "analytics": {
-          "title": "Analytics",
-          "description": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts."
+          "name": "Analytics",
+          "title": "See what grows your account",
+          "text": "Followers, impressions and engagements by day, compared with the previous period. A posting calendar with your streak, and your best posts.",
+          "steps": [
+            "Followers and impressions",
+            "Your best posts",
+            "Posting calendar"
+          ]
+        },
+        "x": {
+          "name": "PostMine on X",
+          "title": "Work right inside X",
+          "text": "The Chrome extension opens a PostMine panel beside any x.com page. Dictate, Generate and Improve sit in X's reply box.",
+          "steps": [
+            "Open the side panel",
+            "Generate in X's reply box",
+            "You press Reply"
+          ],
+          "cta": "Add to Chrome"
+        }
+      }
+    },
+    "features": {
+      "items": {
+        "feeds": {
+          "title": "Feeds"
+        },
+        "mentions": {
+          "title": "Mentions"
+        },
+        "myReplies": {
+          "title": "My Replies"
+        },
+        "composer": {
+          "title": "Composer"
+        },
+        "postStudio": {
+          "title": "Post Studio"
+        },
+        "voice": {
+          "title": "Just say it"
+        },
+        "context": {
+          "title": "Context"
+        },
+        "analytics": {
+          "title": "Analytics"
         },
         "extension": {
-          "title": "PostMine on X",
-          "description": "The Chrome extension opens a PostMine panel beside any x.com page: Composer, Home, Post Studio, Analytics, Feeds, Mentions and Context.",
-          "tools": "Dictate, Generate and Improve sit in X's reply box, post box and chat. PostMine never presses Post for you.",
-          "cta": "Add to Chrome"
+          "title": "PostMine on X"
         }
       }
     },
@@ -410,8 +527,12 @@
       "scrollLabel": "Feature comparison table, scroll sideways to see other tools",
       "featureColumn": "Feature",
       "chooseCompetitor": "Choose a competitor",
+      "versus": "vs",
+      "both": "Both have",
+      "unknown": "Unknown for {name}",
+      "unknownLead": "PostMine has these. We do not know if {name} does.",
       "oss": {
-        "title": "Open source. Free to self-host.",
+        "title": "Open source. Free to self-host",
         "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
         "link": "Self-host guide"
       },
@@ -433,24 +554,26 @@
           "id": "price",
           "feature": "Price",
           "hint": "Monthly plans",
+          "note": "{big} {small}",
           "cells": [
-            { "note": "Cloud: free plan · paid from $29/mo" },
-            { "note": "$49/mo Pro" },
-            { "note": "$29/mo Discover" },
-            { "note": "Creator $99/yr ≈$8.25/mo" },
-            { "note": "$29/mo Base" }
+            { "big": "from $29/mo", "small": "Cloud, paid plans", "note": "Cloud: free plan · paid {big}" },
+            { "big": "$49/mo", "small": "Pro" },
+            { "big": "$29/mo", "small": "Discover" },
+            { "big": "≈$8.25/mo", "small": "Creator, $99/yr", "note": "Creator $99/yr {big}" },
+            { "big": "$29/mo", "small": "Base" }
           ]
         },
         {
           "id": "free",
           "feature": "Free plan",
           "hint": "Keep using it without paying",
+          "note": "{big}, {small}",
           "cells": [
-            { "mark": "yes", "note": "Free forever, no card required" },
-            { "mark": "partial", "note": "Trial, card required" },
-            { "mark": "partial", "note": "7-day trial, card unclear" },
-            { "mark": "yes", "note": "Free, 10 posts/mo; 14-day trial" },
-            { "mark": "no", "note": "7-day trial, card required" }
+            { "mark": "yes", "big": "Free <accent>forever</accent>", "small": "no card required" },
+            { "mark": "partial", "big": "Trial", "small": "card required" },
+            { "mark": "partial", "big": "7-day trial", "small": "card unclear" },
+            { "mark": "yes", "big": "Free", "small": "10 posts/mo; 14-day trial" },
+            { "mark": "no", "big": "7-day trial", "small": "card required" }
           ]
         },
         {
@@ -569,57 +692,6 @@
         }
       ]
     },
-    "founderAnswers": {
-      "items": [
-        {
-          "id": "easy",
-          "question": "<accent>Is it hard to set up?</accent>",
-          "body": "Sign in with X, pick the posts you would be proud to have written, and tell PostMine about yourself. <accent>Start with an idea</accent> or a post you admire for inspiration.",
-          "visualAlt": "The real PostMine onboarding profile step: a drafted About me description you can edit"
-        },
-        {
-          "id": "audience",
-          "question": "Does posting feel like a <accent>second job?</accent>",
-          "body": "Bring an idea, a lesson or a saved post. Turn it into <accent>a draft in your voice</accent>, refine it in the composer, and publish or schedule it when you are ready.",
-          "visualAlt": "A looping demo: one line typed becomes a finished draft with next-step chips"
-        },
-        {
-          "id": "voice",
-          "question": "Will the posts <accent>sound like AI?</accent>",
-          "body": "Start from <accent>your experience, your own posts or saved inspiration</accent>. Ask for the tone you want and refine the draft in the composer. <accent>You review every word before publishing</accent>.",
-          "visualAlt": "A looping demo: a generic draft rewritten in the writer's own words"
-        }
-      ],
-      "demoCta": "Start free",
-      "demos": {
-        "chat": {
-          "prompt": "turn my lesson about consistency into a post",
-          "thinking": "Writing from your Context",
-          "author": "Yerkebulan R.",
-          "handle": "@postmine",
-          "meta": "updated just now",
-          "line1": "I used to wait for a good idea before writing. Now I write down one thing I learned each day.",
-          "line2": "A week of small notes beats an hour staring at a blank page.",
-          "publish": "Publish",
-          "chipTrim": "trim it to 280",
-          "chipThread": "make a thread",
-          "chipFact": "add my fact"
-        },
-        "voice": {
-          "author": "Yerkebulan R.",
-          "handle": "@postmine",
-          "metaBefore": "draft",
-          "metaAfter": "your voice",
-          "before": "Consistency is the key to unlocking your full potential and building a strong personal brand online!",
-          "chipVoice": "adapt it to my voice",
-          "chipShorter": "make it shorter",
-          "rewriting": "Rewriting in your voice",
-          "after1": "I missed three days of posting. Nothing happened.",
-          "after2": "Wrote something useful on day four. That mattered more than the streak.",
-          "publish": "Publish"
-        }
-      }
-    },
     "runner": {
       "sectionLabel": "PostMine Runner mini-game",
       "posterCta": "Tap or press Space to run",
@@ -648,40 +720,17 @@
     },
     "pricing": {
       "sectionLabel": "Free, Starter, Pro and Ultra plans",
+      "ultra": "Ultra",
       "sectionTitle": "Simple <accent>pricing</accent>",
-      "card": {
-        "creditsFirstSteps": "{count} AI credits + up to {bonus} more for first steps",
-        "creditsFreeTip": "Each of the {missions} first-step missions gives {reward} AI credits, once: up to {bonus} more, {total} AI credits in total."
-      },
-      "per": "/mo",
-      "includes": "Includes",
       "free": {
         "name": "Free",
-        "price": "$0",
-        "note": "A free plan, not a trial",
-        "cta": "Create free account",
-        "landingFeatures": [
-          "Up to 500 AI credits · 60 posts · 60 replies",
-          "Your first steps, Home and <accent>Queue</accent> on one dashboard",
-          "<accent>Reply</accent> to people in Mentions and Feeds",
-          "<accent>Plan and schedule</accent> posts in your Queue"
-        ],
-        "features": [
-          "Up to 500 AI credits · 60 posts · 60 replies",
-          "Earn 50 AI credits once for each of nine first-step missions.",
-          "X Analytics, with CSV import and daily export",
-          "X availability and rate limits still apply."
-        ]
-      },
-      "missionNote": "Start with 50 AI credits, then earn 50 more for each of nine first-step missions",
-      "allowanceNote": "Monthly allowances refresh each subscription month. Unused monthly units do not roll over. Free credits do not expire, except for the one-time transition to the new plans",
-      "transitionNote": "At the launch of the new plans, previous unused Free balances are replaced with 50 AI credits, 60 posts and 60 replies. First-step missions start fresh. This is a one-time transition; profiles, drafts, posts and history stay",
-      "comingSoon": "coming soon"
+        "price": "$0"
+      }
     },
     "faq": {
       "title": "FAQ",
       "heading": "A few things <accent>before you start</accent>",
-      "sub": "Answers to common questions. <accent>Need something else?</accent> Write to us",
+      "sub": "Answers to common questions. <accent>Need something else?</accent> <mail>Write to us</mail>",
       "items": [
         {
           "q": "Who is PostMine for?",
@@ -734,10 +783,7 @@
       "waitBody": "Your ideas, inspiration, posts and replies, together in one workspace",
       "loader": "LOADER",
       "status": {
-        "booting": "booting up",
-        "workspace": "loading workspace",
-        "almost": "almost ready",
-        "ready": "ready"
+        "workspace": "loading workspace"
       }
     },
     "footer": {
