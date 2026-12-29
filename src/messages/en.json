@@ -354,7 +354,7 @@
       }
     },
     "flow": {
-      "title": "<line>You bring the ideas.</line> <line>PostMine does <accent>the routine.</accent></line>",
+      "title": "<line>You bring the ideas.</line> <line>PostMine does <accent>the routine</accent></line>",
       "inputs": {
         "posts": "Your past posts",
         "voice": "Your voice notes",
@@ -507,7 +507,7 @@
       "more": "Compare all features",
       "less": "Show fewer features",
       "oss": {
-        "title": "Open source. Free to self-host.",
+        "title": "Open source. Free to self-host",
         "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
         "link": "Self-host guide"
       },
