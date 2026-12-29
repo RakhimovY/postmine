@@ -1,7 +1,7 @@
 import { PublicFrame } from '@/components/public/public-frame';
 import { Reveal } from '@/components/public/reveal';
 import { ClickSpark } from '@/components/ui/click-spark';
-import { InfoHintSide } from '@/components/ui/info-hint';
+import { InfoHintSide } from '@/components/ui/info-hint-side';
 import { Hero } from './hero';
 import { Video } from './video';
 import { Proof } from './proof';
