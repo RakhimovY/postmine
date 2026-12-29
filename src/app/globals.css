@@ -3636,6 +3636,9 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   .lcmp-mobile-one .lcmp-table th, .lcmp-mobile-one .lcmp-table td { padding: 12px 5px; }
   .lcmp-mobile-one .lcmp-table .lcmp-feature-col { width: 38%; padding-inline: 8px; }
   .lcmp-mobile-one .lcmp-table .lcmp-ours { width: 28%; }
+}
+/* Only a narrow tablet reads the table one size smaller. */
+@media (max-width: 859px) {
   .lcmp-mobile-one .lcmp-feature { font-size: 12px; }
   .lcmp-mobile-one .lcmp-note { font-size: 11px; }
 }
