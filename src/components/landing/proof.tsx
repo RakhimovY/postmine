@@ -27,26 +27,22 @@ export function Proof() {
     running: live && !chosen,
     ms: STATEMENT_MS,
     turn: index,
-    onProgress: (progress) => root.current?.style.setProperty('--progress', String(progress)),
+    onProgress: () => {},
     onEnd: () => setIndex((index + 1) % ITEMS.length),
   });
   return (
     <section className={s.section} ref={root} aria-labelledby="landing-proof-title">
       <h2 id="landing-proof-title">{t.rich('title', { accent: (chunks) => <em>{chunks}</em> })}</h2>
       <div className={s.stage}>
-        {ITEMS.map(({ key, Icon }, i) => (
-          <div key={key} className={s.item} data-shown={i === index || undefined}>
-            <p className={s.statement}>{t(`items.${key}.text`)}</p>
-            <p className={s.caption}><Icon size={18} />{t(`items.${key}.name`)}</p>
-          </div>
+        {ITEMS.map(({ key }, i) => (
+          <p key={key} className={s.item} data-shown={i === index || undefined}>{t(`items.${key}.text`)}</p>
         ))}
       </div>
-      <div className={s.chips} role="group" aria-label={t('switcher')} data-chosen={chosen || undefined}>
+      <div className={s.chips} role="group" aria-label={t('switcher')}>
         {ITEMS.map(({ key, Icon }, i) => (
           <button key={key} type="button" className={s.chip} aria-pressed={i === index} aria-label={t(`items.${key}.name`)} onClick={() => { setIndex(i); setChosen(true); }}>
             <span className={s.icon}><Icon size={18} /></span>
             <span className={s.name}><span>{t(`items.${key}.name`)}</span></span>
-            <i className={s.bar} />
           </button>
         ))}
       </div>

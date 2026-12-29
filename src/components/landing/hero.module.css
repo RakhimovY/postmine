@@ -32,6 +32,19 @@
   text-transform: uppercase;
   text-wrap: wrap;
 }
+/* While Newsreader is on its way its stand-in is Times New Roman (next/font's "Newsreader Fallback", sized for the roman). The italic gets Times' own
+   italic at Newsreader's width and height, so the headline keeps its place when the font arrives. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
+  ascent-override: 78.4%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+  size-adjust: 93.8%;
+}
+/* The second line never breaks, whatever font the italic is drawn in. */
+.title span { white-space: nowrap; }
 .title em {
   color: var(--accent);
   font-family: var(--font-newsreader), Georgia, serif;
@@ -90,14 +103,23 @@
 @media (max-width: 639px) {
   .hero { padding: calc(var(--public-header-offset) - 12px) 16px 16px; }
   /* One frame around the copy and the tour: the corners between them are gone. */
-  .copy { padding: 76px 16px 8px; }
+  .copy { padding: 52px 16px 8px; }
   .copy > .corner:is([data-at="bl"], [data-at="br"]) { display: none; }
-  /* The first screen is short enough for the top of the tour to show under the buttons. */
-  .caption { margin-top: 20px; }
-  .actions { flex-direction: column; align-items: stretch; margin-top: 24px; }
-  .terms { margin-top: 12px; }
-  .bird { width: calc(var(--size) * 0.62); }
+  /* The first screen is short: a low band for the birds and close gaps, so the first product picture shows under the buttons on a real phone's screen. */
+  .caption { margin-top: 16px; }
+  .actions { flex-direction: column; align-items: stretch; margin-top: 20px; }
+  .terms { margin-top: 10px; }
+  .bird { width: calc(var(--size) * 0.54); }
   .bird:nth-child(1) { top: -8px; left: 0; }
-  .bird:nth-child(2) { top: -4px; left: 44%; width: 54px; }
+  .bird:nth-child(2) { top: -4px; left: 44%; width: 48px; }
   .bird:nth-child(3) { top: 2%; }
+}
+/* From 360px the two buttons stand in one row, each as wide as its words need and a share of the rest. A narrower phone keeps them one above the other. */
+@media (min-width: 360px) and (max-width: 639px) {
+  .copy .actions { flex-flow: row wrap; gap: 6px; }
+  /* The shared button rules are a selector list, which this build weighs by its heaviest member: these selectors are longer on purpose. */
+  .hero .copy .actions > :global(.hero-url-form.is-cta) { flex: 1 1 auto; width: auto; }
+  .copy .actions > a { flex: 1 1 auto; padding-inline: 10px; gap: 6px; font-size: 14px; }
+  .copy .actions :global(.hero-url-form .hero-url-pill.is-collapsed .hero-url-go), .copy .actions :global(.hero-url-busy-icon) { padding-inline: 14px 46px; font-size: 14px; }
+  .copy .actions :global(.hero-url-plus) { right: 6px; width: 36px; height: 36px; }
 }

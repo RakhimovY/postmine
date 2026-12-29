@@ -9,8 +9,7 @@ import s from './screens.module.css';
 /**
  * Real captures of the app, played as a scene. A beat names the capture, the part of it in view (in the capture's CSS pixels,
  * from card edge to card edge: the window is only as tall as that part) and where the cursor is. `say` shows what the speaker
- * says, `example` marks example numbers whose own label is out of view. The parent says the same in text, so the scene itself
- * is decoration.
+ * says. The parent says the same in text, so the scene itself is decoration.
  */
 export type Beat = {
   shot: AppScreen;
@@ -18,10 +17,10 @@ export type Beat = {
   cursor?: readonly [x: number, y: number];
   press?: boolean;
   say?: boolean;
-  example?: boolean;
 };
 
-export function Screen({ beats, beat, className }: { beats: readonly Beat[]; beat: number; className?: string }) {
+/** `eager` is a media query: where it holds, the light capture of the first beat is fetched at once and first. Every other capture waits until it is near the screen. */
+export function Screen({ beats, beat, className, eager }: { beats: readonly Beat[]; beat: number; className?: string; eager?: string }) {
   const t = useTranslations('landing.tour');
   const now = beats[Math.min(beat, beats.length - 1)];
   const width = APP_SCREENS[now.shot][0];
@@ -36,10 +35,14 @@ export function Screen({ beats, beat, className }: { beats: readonly Beat[]; bea
               <span key={name} className={s.shot} data-on={name === now.shot || undefined}>
                 {(['light', 'dark'] as const).map((theme) => {
                   const image = screenVariant(name, theme);
+                  const webp = variantPath(image, image.widths[0], 'webp');
+                  // The eager picture has no plain source: outside its media query nothing of it is fetched.
+                  const first = eager !== undefined && name === beats[0].shot && theme === 'light';
                   return (
                     <picture key={theme} className={s.themed} data-theme={theme}>
-                      <source type="image/avif" srcSet={variantPath(image, image.widths[0], 'avif')} />
-                      <img src={variantPath(image, image.widths[0], 'webp')} width={image.width} height={image.height} alt="" loading="lazy" decoding="async" />
+                      <source type="image/avif" srcSet={variantPath(image, image.widths[0], 'avif')} media={first ? eager : undefined} />
+                      {first && <source srcSet={webp} media={eager} />}
+                      <img src={first ? undefined : webp} width={image.width} height={image.height} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" />
                     </picture>
                   );
                 })}
@@ -48,7 +51,6 @@ export function Screen({ beats, beat, className }: { beats: readonly Beat[]; bea
             <span className={s.cursor} data-on={now.cursor ? '' : undefined}>{now.press && <i key={beat} />}<MousePointer2 size={24} /></span>
           </div>
         </div>
-        {now.example && <small className={s.example}>{t('example')}</small>}
       </div>
       {beats.some((item) => item.say) && <p className={s.say} data-on={now.say || undefined}><small>{t('speaking')}</small>{t('spoken')}</p>}
     </div>
@@ -124,8 +126,8 @@ export const DESK_SCENES: Record<SceneKey, Steps> = {
     ],
     [
       { shot: 'analytics-page', at: [-30, -6, 900, 562] },
-      { shot: 'analytics-page', at: [0, 254, 840, 254], example: true },
-      { shot: 'analytics-page', at: [0, 254, 840, 254], cursor: [498, 480], press: true, example: true },
+      { shot: 'analytics-page', at: [0, 0, 840, 512], cursor: [514, 482] },
+      { shot: 'analytics-page', at: [0, 0, 840, 512], cursor: [514, 482], press: true },
     ],
     [
       { shot: 'analytics-calendar', at: [-30, 0, 900, 392] },
@@ -216,8 +218,8 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
     ],
     [
       { shot: 'analytics-page-phone', at: [-2, 0, 364, 356] },
-      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], example: true },
-      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], cursor: [322, 498], press: true, example: true },
+      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], cursor: [322, 498] },
+      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], cursor: [322, 498], press: true },
     ],
     [
       { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 356] },
@@ -257,7 +259,7 @@ export const TOUR_SCENES = {
       { shot: 'feeds-reply-ready-wide', at: [0, 22, 430, 402], cursor: [390, 398], press: true },
     ],
     phone: [
-      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456] },
+      { shot: 'feeds-list-phone', at: [-2, 28, 364, 442] },
       { shot: 'feeds-composer-open-phone', at: [-2, 213, 364, 456], cursor: [165, 539], press: true },
       { shot: 'feeds-generate-open-phone', at: [80, 197, 262, 308], cursor: [318, 487], press: true },
       { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], cursor: [319, 537] },

@@ -143,7 +143,8 @@ export function Deck() {
       cards.forEach((card, i) => {
         const depth = i - current - leaving;
         card.style.zIndex = String(cards.length - i);
-        card.style.visibility = depth <= -1 || depth > 2.6 ? 'hidden' : 'visible';
+        // A card that is gone or deep in the stack is transparent, not hidden: Tab and Shift+Tab still reach it, and its focus brings it forward.
+        card.style.opacity = depth <= -1 || depth > 2.6 ? '0' : '1';
         card.style.transform = depth < 0
           ? `translateY(${(depth * (card.offsetHeight + top + 40)).toFixed(1)}px)`
           : `translateY(${(Math.min(depth, 2.4) * 19).toFixed(1)}px) scale(${(1 - Math.min(depth, 3) * 0.047).toFixed(4)})`;

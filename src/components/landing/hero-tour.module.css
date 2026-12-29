@@ -62,7 +62,8 @@
   .tour { height: auto; padding: 0 16px 44px; border-top: 0; }
   .mark { border-color: var(--land-line-strong); }
   .mark:is([data-at="tl"], [data-at="tr"]) { display: none; }
-  .controls { order: -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0; padding: 0; }
+  /* The bars sit low in their 44px tap rows, so the row may reach up over the line of small print above it. */
+  .controls { order: -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0; margin-top: -16px; padding: 0; }
   .tabs { grid-column: 1 / -1; gap: 4px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .tab { flex: 1 1 0; height: var(--touch-target); min-width: 0; padding: 0; border-radius: 0; }
   .tab, .tab:hover, .tab[aria-pressed="true"] { padding: 0; background: none; }
@@ -75,7 +76,7 @@
   .now { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--land-ink); font: 500 16px/1.25 var(--font-ui); }
   .now svg { flex: none; color: var(--accent); }
   .hold { width: var(--touch-target); height: var(--touch-target); margin-inline-end: -12px; background: none; box-shadow: none; }
-  .stage { flex: none; aspect-ratio: 364 / 480; margin: 8px -11px 0; padding: 0; }
+  .stage { flex: none; aspect-ratio: 364 / 480; margin: 4px -11px 0; padding: 0; }
   .next { position: absolute; inset: 0; z-index: 1; display: block; border: 0; background: none; }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {

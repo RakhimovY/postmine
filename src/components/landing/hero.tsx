@@ -72,7 +72,7 @@ export function Hero() {
           <Corners />
           <HeroBirds area={copy} target={actions} />
           <h1 id="landing-hero-title" className={s.title}>
-            {t.rich('title', { accent: (chunks) => <em>{chunks}</em> })}
+            {t.rich('title', { line: (chunks) => <span>{chunks}</span>, accent: (chunks) => <em>{chunks}</em> })}
           </h1>
           <p className={s.caption}>{t.rich('caption', { strong: (chunks) => <strong>{chunks}</strong> })}</p>
           <div className={`${s.actions} ${cta.cta}`} ref={actions}>{selfHosted ? <SelfHostActions /> : <HostedActions />}</div>

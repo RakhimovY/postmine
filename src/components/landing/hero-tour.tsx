@@ -21,6 +21,8 @@ const SCENES = [
   { key: 'analytics', Icon: AirdropIcon, beats: TOUR_SCENES.analytics },
 ] as const;
 const BEAT_MS = 1500;
+/** Where each width of the tour is the one on screen (the phone layout of hero-tour.module.css): the page's first product picture is fetched there at once. */
+const FIRST = { wide: '(min-width: 640px)', phone: '(max-width: 639px)' } as const;
 
 export function HeroTour() {
   const t = useTranslations('landing.tour');
@@ -60,7 +62,7 @@ export function HeroTour() {
           <div key={scene.key} className={s.scene} data-shown={i === index || undefined}>
             {/* The shown scene, the one before it (it fades out) and the next one: nothing else is downloaded yet. */}
             {[0, 1, SCENES.length - 1].includes((i - index + SCENES.length) % SCENES.length) && (['wide', 'phone'] as const).map((width) => (
-              <Screen key={width} className={s[width]} beats={scene.beats[width]} beat={i === index ? (reduced ? scene.beats[width].length - 1 : beat) : 0} />
+              <Screen key={width} className={s[width]} beats={scene.beats[width]} beat={i === index ? (reduced ? scene.beats[width].length - 1 : beat) : 0} eager={i === 0 ? FIRST[width] : undefined} />
             ))}
           </div>
         ))}

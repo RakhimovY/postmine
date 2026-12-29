@@ -41,7 +41,7 @@
 /* Tablets: the card keeps the 16px edge of the hero frame above it and of the feature cards below. */
 @media (max-width: 900px) { .section { padding-inline: 16px; } }
 /* A phone: the heading stands above as text, and the card has the film's own shape from the start, so a tap changes no size.
-   The picture is a frame of the film. The button stands on its ring of people, in the place of one of them, and leaves the film's title clear. */
+   The picture is a frame of the film, dimmed in the dark theme until the film plays. The button stands in the middle of its lower edge, clear of the film's title. */
 @media (max-width: 639px) {
   .section { padding-top: 56px; }
   .card, .card[data-playing] { aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
@@ -51,11 +51,12 @@
   .logo, .desk { display: none; }
   .title { margin: 0 0 24px; padding: 0; }
   .screen, .play, .video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; }
-  .screen { margin: 0; border: 0; box-shadow: 0 0 0 1px var(--land-line), 0 24px 50px -34px var(--land-shadow); transform: none; }
+  .screen { position: relative; margin: 0; border: 0; box-shadow: 0 0 0 1px var(--land-line), 0 24px 50px -34px var(--land-shadow); transform: none; }
+  .screen::after { position: absolute; inset: 0; background: light-dark(transparent, color-mix(in srgb, var(--land-night) 55%, transparent)); content: ''; }
   .phone { display: block; }
   .phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .play, .video { inset: auto 0 0; }
   .play { display: block; }
-  .play span { position: absolute; top: 82.45%; left: 54.14%; width: clamp(52px, 15.6%, 96px); translate: -50% -50%; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-solid) 24%, transparent), 0 10px 30px var(--land-shadow); }
+  .play span { position: absolute; bottom: 18px; left: 50%; width: clamp(52px, 15.6%, 96px); translate: -50% 0; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-solid) 24%, transparent), 0 10px 30px var(--land-shadow); }
   .video { background: var(--land-night); }
 }

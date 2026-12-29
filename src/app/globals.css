@@ -3623,7 +3623,8 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 .lcmp-ours .lcmp-note { color: var(--text); }
 .lcmp-ours .lcmp-note:first-child { margin-top: 0; }
 .lcmp-mobile-one { display: none; }
-@media (max-width: 859px) {
+/* The full table needs 1040px; below that one competitor is shown at a time. */
+@media (max-width: 1089px) {
   .lcmp-default { display: none; }
   .lcmp-mobile-one { display: block; }
   .lcmp-competitor-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-panel); }
@@ -3643,7 +3644,6 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 /* A phone: the competitor is picked in one line that stays under the header, and every feature is a line with its two answers under it. */
 @media (max-width: 639px) {
   .lcmp { display: flex; flex-direction: column; }
-  .lcmp-head, .lcmp-head :is(h2, p) { margin-inline: 0; text-align: left; }
   .lcmp-competitor-switch { position: sticky; top: 72px; z-index: 3; display: flex; gap: 2px; margin: 0 -16px 4px; padding: 12px 20px; border: 0; border-radius: 0; background: var(--public-canvas); }
   .lcmp-competitor-switch::before { position: absolute; inset: 8px 16px; z-index: -1; border-radius: var(--r-pill); background: var(--land-hover); content: ''; }
   .lcmp-competitor-switch button { flex: 1 1 auto; min-height: 40px; padding: 0 6px; border: 0; border-radius: var(--r-pill); color: var(--land-ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }

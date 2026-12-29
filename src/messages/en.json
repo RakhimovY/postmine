@@ -309,7 +309,7 @@
       "aiToolzAlt": "Featured on AI Toolz Dir"
     },
     "hero": {
-      "title": "Grow your <accent>audience</accent> on X",
+      "title": "Grow your <line><accent>audience</accent> on X</line>",
       "caption": "<strong>Open source, free to self-host.</strong> Find posts worth replying to, write with AI in your own voice, schedule your posts and see what works.",
       "terms": "Free plan, no card. Paid plans from $29 a month.",
       "urlAria": "Your project URL",
@@ -461,7 +461,7 @@
           "steps": [
             "Open the side panel",
             "Generate in X's reply box",
-            "You press Post"
+            "You press Reply"
           ],
           "cta": "Add to Chrome"
         }

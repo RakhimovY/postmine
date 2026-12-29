@@ -52,9 +52,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .comet { opacity: 1; animation: comet 2.2s linear var(--delay) infinite; }
   .hub i { animation: spin 12s linear infinite; }
-  .section[data-live="false"] :is(.comet, .hub i, .input *, .bar *), .section[data-live="false"] .bar *::after { animation-play-state: paused; }
+  .section[data-live="false"] :is(.comet, .hub i, .input *, .bar *, .output *), .section[data-live="false"] .bar *::after { animation-play-state: paused; }
+}
+/* On the board, where the lines are, a card's window lights up while the pulse on its line runs into it: the pulse's own clock. */
+@media (min-width: 1121px) and (prefers-reduced-motion: no-preference) {
+  .output > div > div > [class*="__frame"], .chat { outline: 2px solid transparent; animation: arrive 2.2s linear var(--delay) infinite; }
 }
 @keyframes comet { from { stroke-dashoffset: 0.22; } to { stroke-dashoffset: -1; } }
+@keyframes arrive { 0%, 78%, 100% { outline-color: transparent; } 90% { outline-color: var(--land-light); } }
 @keyframes spin { to { rotate: 360deg; } }
 
 /* The board needs 1040px; below that the same parts stack. */

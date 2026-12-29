@@ -1,6 +1,7 @@
 import { PublicFrame } from '@/components/public/public-frame';
 import { Reveal } from '@/components/public/reveal';
 import { ClickSpark } from '@/components/ui/click-spark';
+import { InfoHintSide } from '@/components/ui/info-hint';
 import { Hero } from './hero';
 import { Video } from './video';
 import { Proof } from './proof';
@@ -27,7 +28,7 @@ export function LandingPage() {
         <Flow />
         <Deck />
         <CompetitorCompare />
-        <Pricing />
+        <InfoHintSide value="bottom"><Pricing /></InfoHintSide>
         <Faq />
         <Closing />
       </main>

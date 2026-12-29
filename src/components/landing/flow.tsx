@@ -21,10 +21,12 @@ const OUTPUTS: ReadonlyArray<{ key: 'feeds' | 'composer' | 'studio' | 'analytics
 ];
 
 type Wire = { d: string; delay?: number };
+/** The pulse on an output's line and the ring of its card share this start. */
+const outputDelay = (i: number) => i * -0.35;
 const WIRES: Wire[] = [
   ...INPUTS.map(({ x }, i) => ({ d: `M${x} 172 C${x} 216 520 192 520 236`, delay: i * -0.45 })),
   { d: 'M520 320 V360', delay: -0.2 },
-  ...OUTPUTS.map(({ x, y }, i) => ({ d: `M520 522 C520 ${y - 18} ${x} 522 ${x} ${y}`, delay: i * -0.35 })),
+  ...OUTPUTS.map(({ x, y }, i) => ({ d: `M520 522 C520 ${y - 18} ${x} 522 ${x} ${y}`, delay: outputDelay(i) })),
 ];
 /** The same scheme on a phone, one column drawn 358 wide: the inputs two by two, the mark, the four parts, then the outputs as leaves on one stem. */
 const SPINE: Wire[] = [
@@ -69,8 +71,8 @@ export function Flow() {
           })}
         </ul>
         <ul className={s.outputs}>
-          {OUTPUTS.map(({ key, x, y, w, beat }) => (
-            <li key={key} data-key={key} className={s.output} style={{ '--x': x, '--y': y, '--w': w } as CSSProperties}>
+          {OUTPUTS.map(({ key, x, y, w, beat }, i) => (
+            <li key={key} data-key={key} className={s.output} style={{ '--x': x, '--y': y, '--w': w, '--delay': `${outputDelay(i)}s` } as CSSProperties}>
               <span>{t(`outputs.${key}`)}</span>
               <div aria-hidden="true">
                 {beat ? <Screen beats={[beat]} beat={0} /> : (

@@ -9,8 +9,11 @@ import { ResponsiveShot } from './responsive-shot';
 import { Screen } from './screens';
 import s from './video.module.css';
 
-/** Called as the click mounts the video: phones refuse sound that was not started by a tap. */
-const start = (video: HTMLVideoElement | null) => { void video?.play(); };
+/** Called as the click mounts the video: phones refuse sound that was not started by a tap. The film takes the focus, so Space pauses it. */
+const start = (video: HTMLVideoElement | null) => {
+  void video?.play();
+  video?.focus();
+};
 
 /**
  * The tour video. The card shows a still picture; the file is requested only after the click.

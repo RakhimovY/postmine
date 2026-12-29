@@ -6,7 +6,8 @@
   scroll-margin-top: 90px;
   padding-inline: clamp(24px, 4vw, 56px);
 }
-.pin { display: grid; gap: 40px; max-width: 1208px; margin-inline: auto; }
+/* A card is as wide as the header pill, so no corner of it shows beside the pill while it leaves. */
+.pin { display: grid; gap: 40px; max-width: 1120px; margin-inline: auto; }
 .card { display: grid; grid-template-columns: minmax(0, 29fr) minmax(0, 71fr); height: var(--card-h); border-radius: 24px; box-shadow: 0 0 0 1px var(--land-night-line), 0 30px 60px -36px var(--land-shadow); }
 
 @media (min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
