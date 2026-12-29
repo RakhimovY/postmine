@@ -82,9 +82,9 @@ def lettering(value, size, weight, spacing):
     return blob, positions[-1]-spacing*size, left, right
 
 
-def line(words, x, y, size, color=INK, weight=650, alpha=1, spacing=-.058):
+def line(words, x, y, size, color=INK, weight=650, alpha=1, spacing=-.058, *, centered=True):
     blob, _, left, right = lettering(words, size, weight, spacing)
-    c.drawTextBlob(blob, x-(left+right)/2, y, paint(color, alpha))
+    c.drawTextBlob(blob, x-(left+right)/2 if centered else x, y, paint(color, alpha))
 
 
 def headline(y, gap, first, second):
@@ -260,8 +260,8 @@ def feed(t):
     c.translate(-850*hero, 0)
     for i, word in enumerate(['Find a post', 'worth a', 'reply']):
         a = land(t, 2.095+.045*i, 2.42+.045*i)
-        line(word, 450, 438+i*135+80*(1-a), 124 if i != 2 else 157,
-             GREEN if i == 2 else INK, 'italic' if i == 2 else 650, a)
+        line(word, 112, 438+i*135+80*(1-a), 124 if i != 2 else 157,
+             GREEN if i == 2 else INK, 'italic' if i == 2 else 650, a, centered=False)
     c.restore()
     z = 1.22+.08*(t-2)+1.33*hero
     camera(420-62*hero, 342-21*hero, z, 1450-477*hero, 540+1320*(1-enter),
@@ -384,7 +384,7 @@ def dictation(t):
         ui('v4-composer-transcribing')
     c.restore()
     s = ease(t, 15.21, 15.60)
-    line('Dictate in Russian', 480, 281, 54, MINT, 560, ease(t, 10.97, 11.25)*(1-s), -.038)
+    line('Dictate in Russian', 127, 281, 54, MINT, 560, ease(t, 10.97, 11.25)*(1-s), -.038, centered=False)
     if t < 13.22:
         words = [('Сегодня мы', 11.00, 478), ('открыли код', 11.37, 618), ('PostMine', 12.17, 770)]
     else:
@@ -392,9 +392,9 @@ def dictation(t):
     for word, at, baseline in words:
         a = land(t, at, at+.29)
         if word == 'PostMine':
-            line(word, 480, baseline+50*(1-a), 145, MINT, 'italic', a)
+            line(word, 121, baseline+50*(1-a), 145, MINT, 'italic', a, centered=False)
         else:
-            line(word, 480, baseline+55*(1-a), 100, PAPER, 'ru', a*(1-s), -.048)
+            line(word, 123, baseline+55*(1-a), 100, PAPER, 'ru', a*(1-s), -.048, centered=False)
     if s:
         subtitle(PAPER, s)
 
