@@ -6,7 +6,7 @@ export type ImageFormat = 'avif' | 'webp';
 export type PublicImageVariant = {
   /** Source PNG, relative to public/. Kept as the regeneration input. */
   source: string;
-  /** Output path without width and extension, e.g. `/landing/cta-tunnel`. */
+  /** Output path without width and extension, e.g. `/twitter-roast/paper-canary`. */
   base: string;
   /** Output widths in ascending order; the last one equals the source width or is the phone-capped maximum. */
   widths: readonly number[];
@@ -16,7 +16,6 @@ export type PublicImageVariant = {
   height: number;
 };
 
-const MASCOT_WIDTHS = [320, 480, 640, 960] as const;
 const MODERN_FORMATS = ['avif', 'webp'] as const;
 
 function variant(
@@ -117,10 +116,7 @@ export function screenVariant(name: AppScreen, theme: 'light' | 'dark'): PublicI
 }
 
 /** The Roast mascot (Twitter Roast and X Circle share the canary). */
-export const CANARY_MASCOT = variant('twitter-roast/canary.png', '/twitter-roast/canary', MASCOT_WIDTHS, { width: 1254, height: 1254 });
-
-/** The art of the shared closing CTA (the right part is the picture, the left is dark). */
-export const CTA_TUNNEL = variant('landing/cta-tunnel.png', '/landing/cta-tunnel', [720, 1080, 1440, 2172], { width: 2172, height: 724 });
+export const CANARY_MASCOT = variant('twitter-roast/paper-canary.png', '/twitter-roast/paper-canary', [320, 480], { width: 1254, height: 1254 });
 
 /**
  * The small brand mark, rendered at or below 64 CSS px, so one 128 px WebP covers every 2x display
@@ -149,7 +145,6 @@ export const PUBLIC_IMAGE_VARIANTS: readonly PublicImageVariant[] = [
   ...Object.values(HERO_BIRDS),
   CLOSING_BIRD,
   CANARY_MASCOT,
-  CTA_TUNNEL,
   BRAND_MARK_SMALL,
   ...Object.values(FACES),
   ...Object.values(PRODUCT_PAGE),

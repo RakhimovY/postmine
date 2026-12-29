@@ -3,7 +3,9 @@
 
 
 
+import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
+import { PublicFrame } from '@/components/public/public-frame';
 import { WorkspaceErrorCard } from '@/components/app/workspace-error-card';
 import { AppThemeErrorScope } from '@/components/app/theme-provider';
 
@@ -22,6 +24,7 @@ type Props = {
 
 export default function LocaleError({ error, reset, unstable_retry }: Props) {
   const pathname = usePathname();
+  const locale = useLocale();
   const isAppRoute = APP_ROUTE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -33,5 +36,5 @@ export default function LocaleError({ error, reset, unstable_retry }: Props) {
       variant={isAppRoute ? 'workspace' : 'generic'}
     />
   );
-  return isAppRoute ? <AppThemeErrorScope>{card}</AppThemeErrorScope> : card;
+  return isAppRoute ? <AppThemeErrorScope>{card}</AppThemeErrorScope> : <PublicFrame label="Error" home={`/${locale}`} footer={false}>{card}</PublicFrame>;
 }

@@ -9,7 +9,7 @@ type CirclePalette = { ink: string; inkMuted: string; pill: string; bg1: string;
 const MEMBER_RING = 'rgba(255, 255, 255, 0.95)';
 /** The small PostMine bird above the footer link: hugging for a circle drawn from a friend's share, waving otherwise. */
 export type CircleBird = 'hug' | 'wave';
-const BIRD_SRC: Record<CircleBird, string> = { hug: '/x-circle/bird-hug.png', wave: '/x-circle/bird-wave.png' };
+const BIRD_SRC: Record<CircleBird, string> = { hug: '/x-circle/paper-hug.webp', wave: '/x-circle/paper-wave.webp' };
 const BIRD_SIZE = 160;
 const FOOTER_LINK = `${new URL(BASE).host}/x-circle`;
 

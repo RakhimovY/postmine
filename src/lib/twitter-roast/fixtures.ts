@@ -104,7 +104,7 @@ const ALT_PROFILE: RoastProfile = {
   following: 12,
   followers: 34,
   postsCount: '58 posts',
-  avatarUrl: '/twitter-roast/canary.png',
+  avatarUrl: '/twitter-roast/paper-canary-320.webp',
   coverUrl: null,
 };
 

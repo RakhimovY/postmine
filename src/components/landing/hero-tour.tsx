@@ -8,7 +8,7 @@ import { AirdropIcon } from '@/components/ui/airdrop-icon';
 import { AtIcon } from '@/components/ui/at-icon';
 import { QuillWrite01Icon } from '@/components/ui/quill-write-01-icon';
 import { RssIcon } from '@/components/ui/rss-icon';
-import { Corners } from './hero';
+import { Corners } from './corners';
 import { Screen, TOUR_SCENES } from './screens';
 import { useClock, useLive, useReducedMotion } from './use-live';
 import s from './hero-tour.module.css';

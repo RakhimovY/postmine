@@ -53,7 +53,6 @@
 .birdCell.birdCell img {
   width: auto;
   height: min(160px, 100%);
-  filter: none;
 }
 
 /* The column stretches over both grid rows (roast .feedColumn); the sticky block inside keeps
@@ -183,6 +182,22 @@
   .sticky {
     position: relative;
     top: auto;
+  }
+}
+
+/* Tablet: the bubble is as wide as its words and stands over the bird. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .stage > .birdCell > * {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-field);
+    padding: var(--space-gap);
+  }
+
+  .stage > .birdCell > * > [role='status'] {
+    position: static;
+    flex: none;
+    max-width: 100%;
   }
 }
 
@@ -327,24 +342,4 @@
   gap: 10px;
   padding: 0 16px;
   color: var(--text);
-}
-
-
-
-/* This page only: the FAQ and the footer follow at the same distance as the CTA follows the stage. */
-.page.page {
-  padding-bottom: 0;
-}
-
-.page > :global(.lsec-cta) {
-  max-width: none;
-  padding: var(--space-feature-compact) 0 0;
-}
-
-.page > :global(.lsec-faq) {
-  padding-block: var(--space-feature-compact) 0;
-}
-
-.page + :global(.footer) {
-  margin-top: var(--space-feature-compact);
 }

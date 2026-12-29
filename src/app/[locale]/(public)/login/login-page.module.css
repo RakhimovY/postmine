@@ -3,7 +3,6 @@
   place-items: center;
   min-block-size: 100svh;
   padding: var(--rbp-frame-top) var(--space-panel-x) var(--space-feature-head);
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%);
 }
 
 .form {
@@ -12,16 +11,10 @@
   inline-size: min(100%, 26em);
 }
 
-.brand { justify-self: start; }
+.brand { justify-self: start; margin-block-end: var(--space-gap); }
 
-.form h1 {
-  margin: 0;
-  color: var(--accent);
-  font: var(--type-section);
-  font-size: var(--rbp-major-card-title-size);
-  line-height: var(--rbp-section-title-leading);
-  letter-spacing: var(--rbp-section-title-tracking);
-}
+/* One line at every width: 40px, a little less only on a 360px phone. */
+.form h1 { font-size: min(2.5rem, 10vw); white-space: nowrap; }
 
 .sub {
   margin: var(--space-field) 0 0;

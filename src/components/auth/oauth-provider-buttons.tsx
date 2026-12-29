@@ -31,7 +31,7 @@ export function OAuthProviderButtons({
         return (
           <Button
             key={provider}
-            variant="secondary"
+            variant="primary"
             size="L"
             className="gbtn"
             onClick={() => onSelect(provider)}

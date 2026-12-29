@@ -206,6 +206,8 @@ export async function captureResultPng(node: HTMLElement): Promise<CaptureOutcom
     filter: (candidate: Node) => !(candidate instanceof Element && candidate.hasAttribute(ROAST_SHARE_ATTR)),
     onCloneNode: (clone: Node) => {
       if (!(clone instanceof HTMLElement)) return;
+      // The picture carries its image inline: a <source> left in the clone would win over it and draw nothing.
+      for (const source of clone.querySelectorAll('picture > source')) source.remove();
       for (const element of clone.querySelectorAll<HTMLElement>('*')) {
         if (PINNED_POSITIONS[element.style.position]) {
           element.style.position = 'relative';

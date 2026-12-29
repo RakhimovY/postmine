@@ -176,6 +176,12 @@
   z-index: 3;
 }
 
+/* The artwork's metal edge glows lilac on the dark page: only its thin inner edge stays. */
+:global(html:has([data-app-theme="dark"])) .iphoneFrame { clip-path: inset(1.31% 2.27% round 16.5%/7.9%); filter: grayscale(1); }
+@media (prefers-color-scheme: dark) {
+  :global(html:has([data-app-theme="system"])) .iphoneFrame { clip-path: inset(1.31% 2.27% round 16.5%/7.9%); filter: grayscale(1); }
+}
+
 .phoneScreen {
   position: absolute;
   inset: 2.3% 4.4% 2.2%;
@@ -201,7 +207,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   padding: 7px 20px 0;
   height: 46px;
   color: var(--text);
@@ -699,8 +705,8 @@
   gap: 7px;
   min-height: 44px;
   border-radius: var(--r-pill);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -808,13 +814,11 @@
       width: min(236px, calc(100vw - 140px));
       min-height: 50px;
       padding: 0 9px;
-      font-size: 13.5px;
     }
   .floatingRoast {
       min-width: 108px;
       min-height: 50px;
       padding: 0 10px;
-      font-size: 13.5px;
     }
 }
 
@@ -822,11 +826,9 @@
   .floatingGrowth {
       gap: 4px;
       padding-inline: 6px;
-      font-size: 13px;
       min-height: 48px;
     }
   .floatingRoast {
-      font-size: 13px;
       min-height: 48px;
     }
 }
@@ -892,8 +894,12 @@
   display: block;
 }
 
-.guideExampleVerdict strong {
-  color: var(--accent);
+.guideExampleVerdict[data-verdict='PASS'] strong {
+  color: var(--success);
+}
+
+.guideExampleVerdict[data-verdict='SLOP'] strong {
+  color: var(--error);
 }
 
 @media (max-width: 639px) {

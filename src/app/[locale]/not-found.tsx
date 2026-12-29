@@ -17,7 +17,7 @@ export default function NotFound() {
           <p className="nf-code" aria-hidden="true">
             404
           </p>
-          <h1 className="nf-title">{t('title')}</h1>
+          <h1>{t('title')}</h1>
           <p className="nf-sub">{t('sub')}</p>
           <Link className="btn btn-primary" href="/">
             {t('home')}
