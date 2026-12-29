@@ -29,7 +29,7 @@ BANNED CONNECTORS / OPENERS:
 - Do not stack discourse connectors. Avoid ${promptList(BANNED_CONNECTOR_TERMS)}; prefer "but", "and", "so", or no connector. At most one connector per paragraph.
 - No hedging topic-setters that say nothing: ${promptList(HEDGING_OPENER_TERMS)}. Start with a concrete noun or action instead.
 - Do not open a reply with an agreement word (${promptList(AGREEMENT_OPENER_TERMS)}).
-- Do not start two sentences in a row with the same word. Do not reuse "Another ..." as a paragraph opener more than once.
+- Do not reuse "Another ..." as a paragraph opener more than once.
 
 BANNED STRUCTURES:
 - Staccato fragment chains ("Not X. Not Y. Just Z.").

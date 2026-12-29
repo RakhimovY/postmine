@@ -4237,6 +4237,11 @@
         }
       ]
     },
+    "finalCta": {
+      "title": "These are the people you talk with most. <accent>Don't lose touch.</accent>",
+      "sub": "Put them in one feed and reply to their new posts from one page.",
+      "cta": "Create free account"
+    },
     "remarks": {
       "idle": "Drop your handle - let's meet your people! 👋",
       "reading": "Looking for your favourite people…",
