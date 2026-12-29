@@ -177,9 +177,9 @@
 }
 
 /* The artwork's metal edge glows lilac on the dark page: only its thin inner edge stays. */
-:global(html:has([data-app-theme="dark"])) .iphoneFrame { clip-path: inset(1.31% 2.27% round 13%/6.2%); filter: grayscale(1); }
+:global(html:has([data-app-theme="dark"])) .iphoneFrame { clip-path: inset(1.31% 2.27% round 16.5%/7.9%); filter: grayscale(1); }
 @media (prefers-color-scheme: dark) {
-  :global(html:has([data-app-theme="system"])) .iphoneFrame { clip-path: inset(1.31% 2.27% round 13%/6.2%); filter: grayscale(1); }
+  :global(html:has([data-app-theme="system"])) .iphoneFrame { clip-path: inset(1.31% 2.27% round 16.5%/7.9%); filter: grayscale(1); }
 }
 
 .phoneScreen {
@@ -894,7 +894,7 @@
   display: block;
 }
 
-.guideExampleVerdict strong {
+.guideExampleVerdict[data-verdict='PASS'] strong {
   color: var(--success);
 }
 
