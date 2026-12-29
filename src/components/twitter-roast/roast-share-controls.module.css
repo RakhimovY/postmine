@@ -3,7 +3,7 @@
 
 .shareActions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
   gap: 8px;
   width: min(100%, 280px);
   margin: 20px auto 0;
@@ -11,6 +11,7 @@
 
 .shareActions .shareButton {
   align-self: stretch;
+  padding-inline: 8px;
 }
 
 /* Download image is the wide primary action: the shared primary Button, spanning both columns. */
