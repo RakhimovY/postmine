@@ -74,9 +74,12 @@
   .main :global(#pricing) [class*="__featureText"] button { margin-inline: calc(8px - var(--info-grow)) calc(-32px - var(--info-grow)); }
 
   /* Pricing: one line picks the plan and one whole card stands under it. The other three cards stay in the page. */
-  .main :global(.rbp-plan-switch.seg-toggle) { display: flex; margin-block-end: 8px; }
-  /* The Pro tab carries the Pro card's badge: it sits on the upper edge of the line, clear of the plan's name. */
-  .main :global(.rbp-plan-switch) [class*="__badge"] { top: -18px; }
+  .main :global(.rbp-plan-switch.seg-toggle) { display: flex; margin-block: calc(var(--space-block) + 4px) 8px; }
+  /* The Pro tab carries the Pro card's "Most popular": it sits on the upper edge of the line, clear of the plan's name
+     (the line stands 4px lower than the heading's own margin puts it, so the badge keeps its distance from the heading),
+     and the card under it does not say it again. */
+  .main :global(.rbp-plan-switch) [class*="__badge"] { top: -22px; }
+  .main :global(#pricing [data-plan-card="pro"]) [class*="__badge"]:not([data-current-badge], [data-starts-badge]) { display: none; }
   /* Under the plan line the billing period is the quieter of the two: a light thumb, so the eye meets the plans first. */
   .main :global(#pricing [data-plans-screen] .seg-toggle-option.is-active) { background: var(--land-panel); color: var(--land-ink); box-shadow: 0 0 0 1px var(--land-line); }
   .main :global(#pricing [data-plans-screen] .seg-toggle-option.is-active) span span { color: var(--accent); opacity: 1; }
