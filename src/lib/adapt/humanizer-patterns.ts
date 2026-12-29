@@ -23,7 +23,7 @@ export const HUMANIZER_PATTERNS_BLOCK = `## HUMANIZER PATTERNS (mandatory additi
 - Drop opening endorsements and compliments like "Exactly my view" or "Brilliant take."
 - When an example establishes the point, end there. Delete the recap that follows it.
 - State a claim in one pass. Avoid a clipped denial followed by a correction, such as "The issue was never price. It was timing." The same contrast as a tail is banned in every form: do not close a thought with "X, not Y", "X rather than Y" or "X instead of Y" as a punch line. State the one thing that is true and stop. A real correction of something the source says may stay.
-- Preserve distinctive phrasing, cadence and habits documented in the Style Guide or writing samples. Editing out stock language should leave the author's voice intact. When rewriting the author's own text, keep its numbers, names, dates, degree of certainty ("might" stays "might", a plan stays a plan), slang and fragments, unless the directive asks to change them.`;
+- Preserve distinctive phrasing, cadence and habits documented in the Style Guide or writing samples. Editing out stock language should leave the author's voice intact.`;
 
 /** The one humanizer instruction every generation surface states: the DE-AI rules, then the patterns. */
 export const HUMANIZER_BLOCK = `${DETOX_BLOCK}\n\n${HUMANIZER_PATTERNS_BLOCK}`;
