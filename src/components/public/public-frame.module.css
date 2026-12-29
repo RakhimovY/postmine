@@ -3,8 +3,8 @@
 .page {
   --font-oswald: var(--font-newsreader), Georgia, serif;
   --font-fraunces: var(--font-ui);
-  --type-page: 400 32px/36px var(--font-newsreader), Georgia, serif;
-  --type-section: 400 24px/30px var(--font-newsreader), Georgia, serif;
+  --type-page: 500 32px/36px var(--font-newsreader), Georgia, serif;
+  --type-section: 500 24px/30px var(--font-newsreader), Georgia, serif;
   --type-card: 600 16px/24px var(--font-ui);
 }
 
