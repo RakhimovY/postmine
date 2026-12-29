@@ -63,16 +63,17 @@ export type SpokenLine = { name: string; lang: string; dir: 'ltr' | 'rtl'; text:
 /**
  * What the speaker says, in the languages of `landing.tour.spoken`, one after another: the language's name, then the phrase
  * word by word. All of them lie in one cell, so the box keeps the size of the largest. Without motion it shows the first.
+ * `part` keeps only the names or only the phrases, for a card that shows the two in different places.
  * It is decoration: every parent hides it from readers.
  */
-export function Spoken() {
+export function Spoken({ part }: { part?: 'name' | 'text' }) {
   const t = useTranslations('landing.tour');
   return (
     <span className={s.spoken}>
       {(t.raw('spoken') as SpokenLine[]).map(({ name, lang, dir, text }, n) => (
         <span key={lang} style={{ '--n': n } as CSSProperties}>
-          <small>{t('speaking', { language: name })}</small>
-          <span lang={lang} dir={dir}>{text.split(' ').map((word, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{word} </span>)}</span>
+          {part !== 'text' && <small>{t('speaking', { language: name })}</small>}
+          {part !== 'name' && <span lang={lang} dir={dir}>{text.split(' ').map((word, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{word} </span>)}</span>}
         </span>
       ))}
     </span>

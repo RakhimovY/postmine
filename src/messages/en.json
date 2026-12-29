@@ -402,7 +402,24 @@
           "Wed 30",
           "Thu 31"
         ],
-        "up": "+10"
+        "up": "+10",
+        "rise": "+100%",
+        "metrics": {
+          "impressions": "Impressions",
+          "followers": "Followers",
+          "engagements": "Engagements"
+        },
+        "feed": {
+          "byline": "<b>Samir</b> · 12h",
+          "post": "What do you post in a week when nothing shipped?",
+          "reply": "The thing that broke and how you found it. People love those."
+        },
+        "top": "Top post",
+        "views": "580 views",
+        "week": "7 days",
+        "fresh": "New",
+        "idea": "Your best post ideas are hiding in replies you already wrote. Scroll your own week first.",
+        "saved": "Half-finished ideas are fine. Put them somewhere you will see them tomorrow."
       },
       "outputs": {
         "feeds": "Feeds",

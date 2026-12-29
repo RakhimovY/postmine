@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Check, Mic } from 'lucide-react';
 import { IconVerified } from '@/components/app/icons';
 import { BrandMark } from '@/components/brand/logo';
 import { BarChartIcon } from '@/components/ui/bar-chart-icon';
@@ -27,8 +28,8 @@ function Scene({ tint, className, children }: { tint?: Tint; className: string; 
   return <div className={`${s.scene} ${className}`} data-tint={tint} aria-hidden="true">{children}</div>;
 }
 
-function Face({ who, size }: { who: keyof typeof FACES; size: number }) {
-  return <img className={s.face} src={variantSrc(FACES[who], 'webp')} width={size} height={size} alt="" loading="lazy" decoding="async" />;
+function Face({ who, size, style }: { who: keyof typeof FACES; size: number; style?: CSSProperties }) {
+  return <img className={s.face} style={style} src={variantSrc(FACES[who], 'webp')} width={size} height={size} alt="" loading="lazy" decoding="async" />;
 }
 
 function PostsScene() {
@@ -121,14 +122,90 @@ function MeasuresScene() {
   return (
     <Scene className={s.measures}>
       <div data-tint="blue">
-        <ViewIcon size={16} /><b>2.7k</b><small>{tour('example')}</small>
+        <span><ViewIcon size={16} />{t('metrics.impressions')}</span>
+        <p><b>2.7k</b><small>{tour('example')}</small></p>
         <svg viewBox="0 0 120 36" preserveAspectRatio="none"><path d="M0 28 L20 21 L40 25 L60 12 L80 19 L100 9 L120 2 V36 H0 Z" /><path pathLength={1} d="M0 28 L20 21 L40 25 L60 12 L80 19 L100 9 L120 2" /></svg>
       </div>
-      <div data-tint="green"><UserGroupIcon size={16} /><b>110</b><small>{t('up')}</small></div>
-      <div data-tint="pink"><FavouriteIcon size={16} /><b>137</b></div>
+      <div data-tint="green">
+        <span><UserGroupIcon size={16} />{t('metrics.followers')}</span>
+        <p><b>110</b><i>{t('up')}</i></p>
+        <div>{(['lena', 'samir', 'marta', 'tom'] as const).map((who, i) => <Face key={who} who={who} size={20} style={at(i)} />)}</div>
+      </div>
+      <div data-tint="pink">
+        <span><FavouriteIcon size={16} />{t('metrics.engagements')}</span>
+        <p><b>137</b><i>{t('rise')}</i></p>
+        <div>{[20, 9, 7].map((size) => <FavouriteIcon key={size} size={size} />)}</div>
+      </div>
+    </Scene>
+  );
+}
+
+/* ---------- The leaves at the end of the scheme on a phone: one living moment of each area. The card around a scene gives its tint. ---------- */
+
+function FeedsScene() {
+  const t = useTranslations('landing.flow.scenes.feed');
+  return (
+    <Scene className={s.feeds}>
+      <div className={s.corner}>{(['marta', 'aiko', 'tom'] as const).map((who) => <Face key={who} who={who} size={20} />)}</div>
+      <p><small>{t.rich('byline', { b: (chunks) => <b>{chunks}</b> })}</small><Face who="samir" size={22} /><span>{t('post')}</span></p>
+      <div><span>{[0, 1, 2].map((i) => <i key={i} style={at(i)} />)}</span><p>{t('reply')}</p></div>
+    </Scene>
+  );
+}
+
+function ComposerScene() {
+  const t = useTranslations('landing.flow.scenes');
+  const dictation = useTranslations('dashboard.composer.dictation');
+  return (
+    <Scene className={s.composer}>
+      <span className={`${s.corner} ${s.mic}`}><Mic size={12} strokeWidth={2.2} /></span>
+      <div className={s.speaking}><Spoken part="name" /></div>
+      <div className={s.switch}>{dictation('autoTranslate')}<i /></div>
+      {/* What is heard, then the English post in its place. */}
+      <div className={s.heard}>
+        <p><Spoken part="text" /></p>
+        <p>{t('post').split(' ').map((word, i) => <span key={i} style={at(i)}>{word} </span>)}<i /></p>
+      </div>
+    </Scene>
+  );
+}
+
+const WEEK = [24, 44, 32, 66, 50, 78, 100];
+function AnalyticsScene() {
+  const t = useTranslations('landing.flow.scenes');
+  const tour = useTranslations('landing.tour');
+  return (
+    <Scene className={s.analytics}>
+      <div>
+        <p><span>{t('top')}</span><b>{t('views')}</b></p>
+        {WEEK.map((height, i) => <span key={i} style={{ ...at(i), height: `${height}%` }}>{i === WEEK.length - 1 && <Face who="yerke" size={20} />}</span>)}
+      </div>
+      <p><span>{t('week')}</span><span>{tour('example')}</span></p>
+    </Scene>
+  );
+}
+
+function StudioScene() {
+  const t = useTranslations('landing.flow.scenes');
+  return (
+    <Scene className={s.studio}>
+      <i /><i />
+      <p><em>{t('fresh')}</em>{t('idea')}</p>
+    </Scene>
+  );
+}
+
+function AgentsScene() {
+  const t = useTranslations('landing.flow');
+  return (
+    <Scene className={s.talk}>
+      <p>{t('agents.ask')}</p>
+      <p><span><BrandMark size={18} loading="lazy" />PostMine<Check size={14} strokeWidth={2.4} /></span>{t('agents.done')}</p>
+      <p><em>{t('scenes.actions.draft')}</em><Face who="yerke" size={22} /><span>{t('scenes.saved')}</span></p>
     </Scene>
   );
 }
 
 export const INPUT_SCENES = { posts: PostsScene, voice: VoiceScene, topics: TopicsScene, product: ProductScene };
 export const PART_SCENES = { finds: FindsScene, writes: WritesScene, plans: PlansScene, measures: MeasuresScene };
+export const OUTPUT_SCENES = { feeds: FeedsScene, composer: ComposerScene, studio: StudioScene, analytics: AnalyticsScene, agents: AgentsScene };

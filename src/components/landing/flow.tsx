@@ -4,7 +4,7 @@ import { useRef, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { BrandMark } from '@/components/brand/logo';
-import { INPUT_SCENES, PART_SCENES } from './flow-scenes';
+import { INPUT_SCENES, OUTPUT_SCENES, PART_SCENES } from './flow-scenes';
 import { Screen, type Beat } from './screens';
 import { useLive } from './use-live';
 import s from './flow.module.css';
@@ -20,7 +20,8 @@ const OUTPUTS: ReadonlyArray<{ key: 'feeds' | 'composer' | 'studio' | 'analytics
   { key: 'agents', x: 948, y: 600, w: 184, beat: null },
 ];
 
-type Wire = { d: string; delay?: number };
+/** The pulse runs along `d`; `twigs` are drawn with it in one stroke and stay still. */
+type Wire = { d: string; twigs?: string; delay: number };
 /** The pulse on an output's line and the ring of its card share this start. */
 const outputDelay = (i: number) => i * -0.35;
 const WIRES: Wire[] = [
@@ -28,21 +29,24 @@ const WIRES: Wire[] = [
   { d: 'M520 320 V360', delay: -0.2 },
   ...OUTPUTS.map(({ x, y }, i) => ({ d: `M520 522 C520 ${y - 18} ${x} 522 ${x} ${y}`, delay: outputDelay(i) })),
 ];
-/** The same scheme on a phone, one column drawn 358 wide: the inputs two by two, the mark, the four parts, then the outputs as leaves on one stem. */
+/** The same scheme on a phone, one column drawn 358 wide: the inputs two by two, the mark, the four parts, then one stem that runs down the gutter of each pair of leaves to the last card, with a twig to every leaf. */
 const SPINE: Wire[] = [
   { d: 'M179 227 V498', delay: 0 },
   { d: 'M87 454 C87 494 179 458 179 498', delay: -0.7 },
   { d: 'M271 454 C271 494 179 458 179 498', delay: -1.4 },
   { d: 'M179 582 V610', delay: -0.2 },
-  { d: 'M179 1248 V1372', delay: -1 },
-  ...[1293, 1331].flatMap((y) => [-1, 1].map((side) => ({ d: `M179 ${y - 20} C179 ${y - 6} ${179 + side * 2} ${y} ${179 + side * 10} ${y}` }))),
+  {
+    d: 'M179 1248 C179 1264 197 1260 197 1276 V1466 C197 1483 161 1471 161 1488 V1640 C161 1656 179 1650 179 1668',
+    twigs: 'M197 1276 C197 1290 199 1298 206 1298 M197 1308 C197 1322 195 1330 188 1330 M161 1488 C161 1502 163 1510 170 1510 M161 1520 C161 1534 159 1542 152 1542',
+    delay: 0,
+  },
 ];
 
 function Wires({ className, box, wires }: { className: string; box: string; wires: Wire[] }) {
   return (
     <svg className={className} viewBox={box} aria-hidden="true">
-      {wires.map(({ d }) => <path key={d} className={s.wire} d={d} />)}
-      {wires.map(({ d, delay }) => delay !== undefined && <path key={d} className={s.comet} d={d} pathLength={1} style={{ '--delay': `${delay}s` } as CSSProperties} />)}
+      {wires.map(({ d, twigs = '' }) => <path key={d} className={s.wire} d={d + twigs} />)}
+      {wires.map(({ d, delay }) => <path key={d} className={s.comet} d={d} pathLength={1} style={{ '--delay': `${delay}s` } as CSSProperties} />)}
     </svg>
   );
 }
@@ -56,7 +60,7 @@ export function Flow() {
       <h2 id="landing-flow-title" className={s.title}>{t.rich('title', { line: (chunks) => <span>{chunks}</span>, accent: (chunks) => <em>{chunks}</em> })}</h2>
       <div className={s.stage}>
         <Wires className={s.wires} box="0 0 1040 918" wires={WIRES} />
-        <Wires className={s.spine} box="0 0 358 1372" wires={SPINE} />
+        <Wires className={s.spine} box="0 0 358 1668" wires={SPINE} />
         <ul className={s.inputs}>
           {INPUTS.map(({ key, x }) => {
             const Scene = INPUT_SCENES[key];
@@ -81,6 +85,13 @@ export function Flow() {
               </div>
             </li>
           ))}
+        </ul>
+        {/* A phone shows the same five as leaves on the stem: one living moment each, no capture. */}
+        <ul className={s.leaves}>
+          {OUTPUTS.map(({ key }) => {
+            const Scene = OUTPUT_SCENES[key];
+            return <li key={key} data-key={key} className={key === 'agents' ? s.input : s.leaf}><span>{t(`outputs.${key}`)}</span><Scene /></li>;
+          })}
         </ul>
       </div>
     </section>

@@ -2,7 +2,7 @@
 .title { max-width: 24ch; margin-inline: auto; text-align: center; }
 .title span { display: block; }
 .stage { position: relative; width: 1040px; height: 918px; margin: clamp(36px, 4.5vw, 60px) auto 0; }
-.inputs, .bar, .outputs { margin: 0; padding: 0; list-style: none; }
+.inputs, .bar, .outputs, .leaves { margin: 0; padding: 0; list-style: none; }
 
 .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .spine { display: none; }
@@ -49,10 +49,28 @@
 .chat p:first-child { padding: 9px 11px; border-radius: 12px 12px 3px; background: var(--accent-solid); color: var(--on-accent-solid); }
 .chat > span { display: inline-flex; align-items: center; justify-self: start; gap: 6px; padding: 5px 9px; border: 1px solid var(--land-line); border-radius: 999px; font-weight: 500; }
 
+/* A phone shows the outputs as leaves on the stem, the last wire of the spine: two pairs in the tints of their chapters right below,
+   then Claude in the frame the scheme starts with. A dot is where the stem plugs in. `--at` is the second the pulse is level with
+   that dot: the dot rings then, and every loop of the scene inside starts then. */
+.leaves { display: none; }
+.leaf { --tinted: color-mix(in srgb, var(--tint) 14%, var(--surface)); --scene-type: 13px; position: relative; display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: 16px; background: var(--tinted); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 30%, transparent), 0 16px 28px -20px var(--land-shadow); }
+.leaf > span { flex: none; height: 20px; margin-bottom: 6px; font: 500 14px/20px var(--font-ui); }
+.leaf[data-key="feeds"] { --tint: var(--accent); --at: 1.03s; --dot: 48px -5px auto auto; grid-area: 1 / 1 / 2 / 4; }
+.leaf[data-key="composer"] { --tint: var(--c-instagram); --at: 0.8s; --dot: 16px auto auto -5px; grid-area: 1 / 5 / 2 / 6; }
+.leaf[data-key="analytics"] { --tint: var(--info); --at: 2.72s; --dot: 48px -5px auto auto; grid-area: 3 / 1 / 4 / 2; }
+.leaf[data-key="studio"] { --tint: var(--accent-3); --at: 2.49s; --dot: 16px auto auto -5px; grid-area: 3 / 3 / 4 / 6; }
+.leaves > :last-child { --tint: var(--land-light); --at: 3.67s; --dot: -5px auto auto calc(50% - 4px); position: relative; grid-area: 4 / 1 / 5 / 6; height: auto; margin-top: 26px; }
+.leaves > li::before, .leaves > li::after { position: absolute; inset: var(--dot); width: 8px; height: 8px; border-radius: 50%; content: ''; }
+.leaves > li::before { background: var(--tint); }
+.leaves > li::after { box-shadow: 0 0 0 1.5px var(--tint); opacity: 0; }
+/* The stem's pulse is shorter and slower than the others: one in four seconds, half of a leaf's loop. */
+.spine .comet:last-child { stroke-dasharray: 0.1 1.22; animation-duration: 4s; }
+
 @media (prefers-reduced-motion: no-preference) {
   .comet { opacity: 1; animation: comet 2.2s linear var(--delay) infinite; }
   .hub i { animation: spin 12s linear infinite; }
-  .section[data-live="false"] :is(.comet, .hub i, .input *, .bar *, .output *), .section[data-live="false"] .bar *::after { animation-play-state: paused; }
+  .leaves > li::after { animation: ping 4s ease-out calc(var(--at) - 4s) infinite; }
+  .section[data-live="false"] :is(.comet, .hub i, .input *, .bar *, .output *, .leaves *), .section[data-live="false"] :is(.bar, .leaves) *::after, .section[data-live="false"] .leaves *::before { animation-play-state: paused; }
 }
 /* On the board, where the lines are, a card's window lights up while the pulse on its line runs into it: the pulse's own clock. */
 @media (min-width: 1121px) and (prefers-reduced-motion: no-preference) {
@@ -61,6 +79,7 @@
 @keyframes comet { from { stroke-dashoffset: 0.22; } to { stroke-dashoffset: -1; } }
 @keyframes arrive { 0%, 78%, 100% { outline-color: transparent; } 90% { outline-color: var(--land-light); } }
 @keyframes spin { to { rotate: 360deg; } }
+@keyframes ping { 0% { opacity: 0.8; transform: none; } 28%, 100% { opacity: 0; transform: scale(2.6); } }
 
 /* The board needs 1040px; below that the same parts stack. */
 @media (max-width: 1120px) {
@@ -91,21 +110,13 @@
 /* A phone: the lines and their waves come back, drawn for one column. Every height above the last card is fixed, as on the board. */
 @media (max-width: 599px) {
   .stage { gap: 0; }
-  .spine { position: absolute; top: 0; left: 50%; display: block; width: 358px; height: 1372px; translate: -50% 0; overflow: visible; pointer-events: none; }
+  .spine { position: absolute; top: 0; left: 50%; display: block; width: 358px; height: 1668px; translate: -50% 0; overflow: visible; pointer-events: none; }
   .input { height: 222px; }
   .hub { margin-top: 44px; }
   .hub::before, .hub::after { content: none; }
   .bar { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
   .bar li { height: 152px; }
-  /* The outputs are leaves on the stem, in the colours of their chapters right below; only the one shown nowhere else keeps its screen. */
-  .outputs { gap: 8px 20px; margin-top: 30px; }
-  .output { justify-self: end; }
-  .output:nth-child(even) { justify-self: start; }
-  .output:not(:last-child) > div { display: none; }
-  .output:not(:last-child) > span { background: color-mix(in srgb, var(--tint) 14%, var(--surface)); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 34%, transparent); }
-  .output[data-key="feeds"] { --tint: var(--accent); }
-  .output[data-key="composer"] { --tint: var(--c-instagram); }
-  .output[data-key="studio"] { --tint: var(--accent-3); }
-  .output[data-key="analytics"] { --tint: var(--info); }
-  .output:last-child { justify-self: stretch; margin-top: 18px; }
+  /* The leaves take the place of the output cards. The stem runs down the middle of the 18px gutter beside each pair, so the rows are fixed too. */
+  .outputs { display: none; }
+  .leaves { display: grid; grid-template: 194px 18px 152px auto / minmax(0, 1fr) 18px 18px 18px minmax(0, 1fr); width: 100%; margin-top: 30px; }
 }

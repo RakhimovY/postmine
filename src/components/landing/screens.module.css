@@ -49,9 +49,11 @@
   .say { transition: opacity 300ms ease, translate 400ms var(--land-ease); }
   .say:not([data-on]) { translate: 0 10px; }
   /* Each language has 1.3s of the loop: within four seconds a visitor meets three of them. Its words come one by one,
-     in reading order, so Arabic starts from the right. */
-  .spoken > span { animation: spoken-turn 6.5s linear calc(var(--n) * 1.3s) infinite backwards; }
-  .spoken [lang] > span { animation: spoken-word 6.5s linear calc(var(--n) * 1.3s + var(--i) * 80ms + 100ms) infinite backwards; }
+     in reading order, so Arabic starts from the right. A card with its own loop gives each language one turn of it
+     (`--spoken-slot`) and says when the first begins (`--spoken-start`). */
+  .spoken { --slot: var(--spoken-slot, 1.3s); }
+  .spoken > span { --turn: calc(var(--spoken-start, 0s) + var(--n) * var(--slot)); animation: spoken-turn calc(5 * var(--slot)) linear var(--turn) infinite backwards; }
+  .spoken [lang] > span { animation: spoken-word calc(5 * var(--slot)) linear calc(var(--turn) + var(--i) * 80ms + 100ms) infinite backwards; }
   :global([data-live="false"]) .spoken span { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
