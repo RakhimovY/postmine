@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { MousePointer2 } from 'lucide-react';
 import { APP_SCREENS, screenVariant, variantPath, type AppScreen } from '@/lib/public-image-variants';
@@ -8,8 +8,8 @@ import s from './screens.module.css';
 
 /**
  * Real captures of the app, played as a scene. A beat names the capture, the part of it in view (in the capture's CSS pixels,
- * from card edge to card edge: the window is only as tall as that part) and where the cursor is. `say` shows what the speaker
- * says. The parent says the same in text, so the scene itself is decoration. A window that is told its height (the stacked cards
+ * from card edge to card edge: the window is only as tall as that part) and where the cursor is. `say` is the caption
+ * with the speaker's words: 'now' while they talk, 'said' once the recording is over. The parent says the same in text, so the scene itself is decoration. A window that is told its height (the stacked cards
  * on a phone) may be shorter than the part: there it starts at `top`, so what the beat is about stays in view. With `ends` it
  * ends in one of these gaps: the last one it can reach while it starts between `from` and `top`, so no line is cut at its lower edge.
  */
@@ -21,7 +21,7 @@ export type Beat = {
   ends?: readonly number[];
   cursor?: readonly [x: number, y: number];
   press?: boolean;
-  say?: boolean;
+  say?: 'now' | 'said';
 };
 
 /** `eager` is a media query: where it holds, the light capture of the first beat is fetched at once and first. Every other capture waits until it is near the screen. */
@@ -63,7 +63,7 @@ export function Screen({ beats, beat, className, eager }: { beats: readonly Beat
           </div>
         </div>
       </div>
-      {beats.some((item) => item.say) && <p className={s.say} data-on={now.say || undefined}><Spoken /></p>}
+      {beats.some((item) => item.say) && <p className={s.say}><Spoken said={now.say === 'said'} /></p>}
     </div>
   );
 }
@@ -73,16 +73,23 @@ export type SpokenLine = { name: string; lang: string; dir: 'ltr' | 'rtl'; text:
 /**
  * What the speaker says, in the languages of `landing.tour.spoken`, one after another: the language's name, then the phrase
  * word by word. All of them lie in one cell, so the box keeps the size of the largest. Without motion it shows the first.
+ * When the words are `said`, the language on screen stays, whole, under the label "You said".
  * `part` keeps only the names or only the phrases, for a card that shows the two in different places.
  * It is decoration: every parent hides it from readers.
  */
-export function Spoken({ part }: { part?: 'name' | 'text' }) {
+export function Spoken({ part, said = false }: { part?: 'name' | 'text'; said?: boolean }) {
   const t = useTranslations('landing.tour');
+  const box = useRef<HTMLSpanElement>(null);
+  const [last, setLast] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const shown = [...box.current!.children].map((line) => Number(getComputedStyle(line).opacity));
+    setLast(said ? shown.indexOf(Math.max(...shown)) : null);
+  }, [said]);
   return (
-    <span className={s.spoken}>
+    <span ref={box} className={s.spoken} data-said={last === null ? undefined : ''}>
       {(t.raw('spoken') as SpokenLine[]).map(({ name, lang, dir, text }, n) => (
-        <span key={lang} style={{ '--n': n } as CSSProperties}>
-          {part !== 'text' && <small>{t('speaking', { language: name })}</small>}
+        <span key={lang} data-last={n === last || undefined} style={{ '--n': n } as CSSProperties}>
+          {part !== 'text' && <small>{last === null ? t('speaking', { language: name }) : t('said')}</small>}
           {part !== 'name' && <span lang={lang} dir={dir}>{text.split(' ').map((word, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{word} </span>)}</span>}
         </span>
       ))}
@@ -136,19 +143,19 @@ export const DESK_SCENES: Record<SceneKey, Steps> = {
   ],
   voice: [
     [
-      { shot: 'composer-empty', at: [0, 0, 840, 272], cursor: [686, 247], press: true },
-      { shot: 'composer-recording-1', at: [0, 0, 840, 272], say: true },
-      { shot: 'composer-recording-2', at: [0, 0, 840, 272], say: true },
+      { shot: 'composer-empty', at: [0, 0, 840, 272], cursor: [686, 247], press: true, say: 'now' },
+      { shot: 'composer-recording-1', at: [0, 0, 840, 272], say: 'now' },
+      { shot: 'composer-recording-2', at: [0, 0, 840, 272], say: 'now' },
     ],
     [
-      { shot: 'composer-recording-3', at: [410, 100, 430, 180], cursor: [763, 183] },
-      { shot: 'composer-recording-3', at: [410, 100, 430, 180], cursor: [686, 247], press: true },
-      { shot: 'composer-result', at: [0, 0, 840, 272] },
+      { shot: 'composer-recording-3', at: [390, 112, 450, 160], cursor: [763, 183], say: 'now' },
+      { shot: 'composer-recording-3', at: [390, 112, 450, 160], cursor: [686, 247], press: true, say: 'now' },
+      { shot: 'composer-result', at: [0, 0, 840, 272], say: 'said' },
     ],
     [
-      { shot: 'composer-result', at: [0, 0, 840, 272], cursor: [712, 37] },
-      { shot: 'composer-result', at: [0, 0, 840, 272], cursor: [712, 37], press: true },
-      { shot: 'queue-list', at: [-40, 14, 920, 574] },
+      { shot: 'composer-result', at: [0, 0, 840, 272], cursor: [712, 37], say: 'said' },
+      { shot: 'composer-result', at: [0, 0, 840, 272], cursor: [712, 37], press: true, say: 'said' },
+      { shot: 'queue-list', at: [-40, 14, 920, 250], say: 'said' },
     ],
   ],
   analytics: [
@@ -228,19 +235,19 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
   ],
   voice: [
     [
-      { shot: 'composer-empty-phone', at: [-2, 0, 364, 262], top: 8, ends: [274], cursor: [232, 242], press: true },
-      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: true },
-      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: true },
+      { shot: 'composer-empty-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [232, 242], press: true, say: 'now' },
+      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: 'now' },
+      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: 'now' },
     ],
     [
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [312, 180], say: true },
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [232, 242], press: true, say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [274] },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [312, 180], say: 'now' },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], cursor: [232, 242], press: true, say: 'now' },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 54, ends: [262], say: 'said' },
     ],
     [
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [274], cursor: [231, 37] },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [274], cursor: [231, 37], press: true },
-      { shot: 'queue-list-phone', at: [-2, 0, 364, 268], top: 14, ends: [216, 268, 305] },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [212, 262], cursor: [231, 37], say: 'said' },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 262], top: 8, ends: [212, 262], cursor: [231, 37], press: true, say: 'said' },
+      { shot: 'queue-list-phone', at: [-2, 0, 364, 268], top: 14, ends: [216, 268, 305], say: 'said' },
     ],
   ],
   analytics: [
@@ -313,18 +320,18 @@ export const TOUR_SCENES = {
   },
   voice: {
     wide: [
-      { shot: 'composer-recording-1-wide', at: [0, 0, 430, 268], say: true },
-      { shot: 'composer-recording-2-wide', at: [0, 0, 430, 268], say: true },
-      { shot: 'composer-recording-3-wide', at: [0, 0, 430, 268], cursor: [308, 247], press: true, say: true },
-      { shot: 'composer-result-wide', at: [0, 0, 430, 268] },
-      { shot: 'composer-result-wide', at: [0, 0, 430, 268], cursor: [300, 37], press: true },
+      { shot: 'composer-recording-1-wide', at: [0, 0, 430, 268], say: 'now' },
+      { shot: 'composer-recording-2-wide', at: [0, 0, 430, 268], say: 'now' },
+      { shot: 'composer-recording-3-wide', at: [0, 0, 430, 268], cursor: [308, 247], press: true, say: 'now' },
+      { shot: 'composer-result-wide', at: [0, 0, 430, 268], say: 'said' },
+      { shot: 'composer-result-wide', at: [0, 0, 430, 268], cursor: [300, 37], press: true, say: 'said' },
     ],
     phone: [
-      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 272], say: true },
-      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 272], say: true },
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 272], cursor: [238, 247], press: true, say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 272] },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 272], cursor: [231, 37], press: true },
+      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 272], say: 'now' },
+      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 272], say: 'now' },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 272], cursor: [238, 247], press: true, say: 'now' },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 272], say: 'said' },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 272], cursor: [231, 37], press: true, say: 'said' },
     ],
   },
   studio: {

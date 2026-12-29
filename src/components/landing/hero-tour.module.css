@@ -57,7 +57,7 @@
 }
 @media (max-width: 639px) {
   .wide { display: none; }
-  .phone { display: flex; --screen-align: flex-start; --say-type: 17px/1.4; }
+  .phone { display: flex; --screen-align: flex-start; --say-type: min(17px, 4.3vw)/1.4; }
   /* A story player inside the one hero frame: five progress bars, the open scene named on its own line, then the screen. */
   .tour { height: auto; padding: 0 16px 44px; border-top: 0; }
   .mark { border-color: var(--land-line-strong); }
