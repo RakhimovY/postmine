@@ -33,8 +33,8 @@ const CACHE_CONTROL = 'public, max-age=86400, s-maxage=86400, immutable';
 // Literal project-root paths, so the build traces the files into the function bundle.
 const ASSETS = {
   mark: join(process.cwd(), 'public/brand/tunnel-light/mark-512.png'),
-  hug: join(process.cwd(), 'public/x-circle/bird-hug.png'),
-  wave: join(process.cwd(), 'public/x-circle/bird-wave.png'),
+  hug: join(process.cwd(), 'public/x-circle/paper-hug.png'),
+  wave: join(process.cwd(), 'public/x-circle/paper-wave.png'),
 };
 
 async function publicImage(path: string): Promise<string> {

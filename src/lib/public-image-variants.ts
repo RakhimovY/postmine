@@ -6,7 +6,7 @@ export type ImageFormat = 'avif' | 'webp';
 export type PublicImageVariant = {
   /** Source PNG, relative to public/. Kept as the regeneration input. */
   source: string;
-  /** Output path without width and extension, e.g. `/twitter-roast/canary`. */
+  /** Output path without width and extension, e.g. `/twitter-roast/paper-canary`. */
   base: string;
   /** Output widths in ascending order; the last one equals the source width or is the phone-capped maximum. */
   widths: readonly number[];
@@ -117,7 +117,7 @@ export function screenVariant(name: AppScreen, theme: 'light' | 'dark'): PublicI
 }
 
 /** The Roast mascot (Twitter Roast and X Circle share the canary). */
-export const CANARY_MASCOT = variant('twitter-roast/canary.png', '/twitter-roast/canary', MASCOT_WIDTHS, { width: 1254, height: 1254 });
+export const CANARY_MASCOT = variant('twitter-roast/paper-canary.png', '/twitter-roast/paper-canary', MASCOT_WIDTHS, { width: 1254, height: 1254 });
 
 /**
  * The small brand mark, rendered at or below 64 CSS px, so one 128 px WebP covers every 2x display

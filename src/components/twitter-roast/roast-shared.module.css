@@ -472,10 +472,6 @@
   width: 100%;
   height: 240px;
   object-fit: contain;
-  /* Donor treatment: normal blending (no lighten matte ghost) with a small
-     brightness/contrast lift so the art sits IN the black surface. */
-  mix-blend-mode: normal;
-  filter: brightness(1.08) contrast(1.2);
 }
 
  

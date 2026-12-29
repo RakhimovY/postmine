@@ -12,7 +12,7 @@ export type MascotImage = { src: string; alt: string; variant?: PublicImageVaria
 
 export function RoastMascot({
   remark,
-  image = { src: '/twitter-roast/canary.png', alt: 'An unimpressed orange canary miner points at the post feed', variant: CANARY_MASCOT },
+  image = { src: '/twitter-roast/paper-canary.png', alt: 'An unimpressed orange canary miner points at the post feed', variant: CANARY_MASCOT },
 }: {
   remark: string;
    
