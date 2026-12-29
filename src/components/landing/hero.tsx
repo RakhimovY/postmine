@@ -13,6 +13,7 @@ import { LandingCta } from './landing-cta';
 import { useLandingCtaState } from './landing-cta-state';
 import { HeroBirds } from './hero-birds';
 import { HeroTour } from './hero-tour';
+import { Corners } from './corners';
 import cta from './cta.module.css';
 import s from './hero.module.css';
 
@@ -52,11 +53,6 @@ function SelfHostActions() {
       <a className={s.selfHost} href="https://postmine.tech/" rel="noreferrer">{t('tryHosted')}</a>
     </>
   );
-}
-
-const CORNERS = ['tl', 'tr', 'bl', 'br'] as const;
-export function Corners({ className }: { className?: string }) {
-  return CORNERS.map((at) => <span key={at} className={`${s.corner} ${className ?? ''}`} data-at={at} aria-hidden="true" />);
 }
 
 export function Hero() {

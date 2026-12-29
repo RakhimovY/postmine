@@ -15,11 +15,6 @@
   padding: 64px clamp(32px, 4vw, 60px);
   container-type: inline-size;
 }
-.corner { position: absolute; width: 24px; height: 24px; border: 0 solid var(--land-line-strong); pointer-events: none; }
-.corner[data-at="tl"] { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
-.corner[data-at="tr"] { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
-.corner[data-at="bl"] { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
-.corner[data-at="br"] { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
 
 .title {
   position: relative;
@@ -104,7 +99,7 @@
   .hero { padding: calc(var(--public-header-offset) - 12px) 16px 16px; }
   /* One frame around the copy and the tour: the corners between them are gone. */
   .copy { padding: 52px 16px 8px; }
-  .copy > .corner:is([data-at="bl"], [data-at="br"]) { display: none; }
+  .copy > span:is([data-at="bl"], [data-at="br"]) { display: none; }
   /* The first screen is short: a low band for the birds and close gaps, so the first product picture shows under the buttons on a real phone's screen. */
   .caption { margin-top: 16px; }
   .actions { flex-direction: column; align-items: stretch; margin-top: 20px; }

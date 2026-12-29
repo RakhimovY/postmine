@@ -1,16 +1,10 @@
 .article {
-  background: var(--public-canvas);
   overflow-wrap: anywhere;
-}
-
-.article section h2 {
-  font-size: var(--rbp-feature-card-title-size);
 }
 
 .article h3 {
   margin-top: var(--space-block);
-  font: var(--type-section);
-  font-family: var(--font-subtitle);
+  font: var(--type-card);
 }
 
 .article section p,

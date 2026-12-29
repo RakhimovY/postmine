@@ -5,7 +5,7 @@ import { ChevronRight, House } from 'lucide-react';
 import { PublicContainer } from '@/components/ui/public-container';
 import { headingId } from '@/lib/blog/headings';
 import type { BlogArticle, BlogPost } from '@/lib/blog/posts';
-import { FinalCta } from '@/components/landing/final-cta';
+import { Closing } from '@/components/landing/closing';
 import { Cover, PostCard, formatDate, toBlogCard } from './post-card';
 import { FAQ } from './mdx-blocks';
 import { ScrambleLabel } from './motion/hypertext';
@@ -13,14 +13,13 @@ import { DekWords } from './motion/text-motion';
 import { TypedText } from './motion/typed-text';
 import { Toc } from './toc';
 import styles from './blog.module.css';
-import { displaySerif, handNote, headingFont } from './blog-fonts';
 
 /** One blog article: breadcrumb, header, cover, TOC, body with the rail (takeaways and author), end CTA, related posts. */
 export function ArticleView({ post, related }: { post: BlogArticle; related: BlogPost[] }) {
   const { meta, author, readingTime, headings, content } = post;
   const toc = headings.map((text) => ({ id: headingId(text), text }));
   return (
-    <PublicContainer as="main" className={`${styles.article} ${headingFont.variable} ${displaySerif.variable} ${handNote.variable}`}>
+    <PublicContainer as="main" className={styles.article}>
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
         <ol className={styles.breadcrumbList}>
           <li>
@@ -101,8 +100,8 @@ export function ArticleView({ post, related }: { post: BlogArticle; related: Blo
         </a>
       </section>
 
-      <div data-blog-block="end-cta" className={styles.endCta}>
-        <FinalCta />
+      <div data-blog-block="end-cta">
+        <Closing flush />
       </div>
 
       {related.length > 0 ? (

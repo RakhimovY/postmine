@@ -328,23 +328,3 @@
   padding: 0 16px;
   color: var(--text);
 }
-
-
-
-/* This page only: the FAQ and the footer follow at the same distance as the CTA follows the stage. */
-.page.page {
-  padding-bottom: 0;
-}
-
-.page > :global(.lsec-cta) {
-  max-width: none;
-  padding: var(--space-feature-compact) 0 0;
-}
-
-.page > :global(.lsec-faq) {
-  padding-block: var(--space-feature-compact) 0;
-}
-
-.page + :global(.footer) {
-  margin-top: var(--space-feature-compact);
-}

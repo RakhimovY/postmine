@@ -1,6 +1,6 @@
 import { Newsreader } from 'next/font/google';
 
-/** The landing's display serif. Kept out of app/fonts.ts so no other route preloads it. */
+/** The display serif of the public pages. Kept out of app/fonts.ts so the app does not preload it. */
 export const newsreader = Newsreader({
   subsets: ['latin'],
   weight: 'variable',

@@ -4,8 +4,8 @@
 
 .index,
 .article {
+  --border: var(--land-line);
   color: var(--text);
-  padding-inline: var(--space-panel-x);
 }
 
 .index > :last-child,
@@ -15,10 +15,6 @@
 
 .h1 {
   margin: 0;
-  font-size: var(--blog-h1-size);
-  line-height: var(--blog-h1-leading);
-  letter-spacing: normal;
-  text-wrap: balance;
 }
 
 .lead,
@@ -106,9 +102,9 @@
 }
 
 .topicChips .topicChip[aria-pressed='true'] {
-  border-color: var(--accent-solid);
-  background: var(--accent-solid);
-  color: var(--on-accent-solid);
+  border-color: var(--land-pill);
+  background: var(--land-pill);
+  color: var(--land-on-pill);
 }
 
 .results {
@@ -142,7 +138,7 @@
   height: var(--blog-pager-size);
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--r-input);
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--muted);
   font: var(--type-control-14);
@@ -158,9 +154,9 @@
 }
 
 .pager .pagerItem[aria-current='page'] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--land-pill);
+  background: var(--land-pill);
+  color: var(--land-on-pill);
 }
 
 .pagerGap {
@@ -230,6 +226,10 @@
   border-top-color: rgb(255, 255, 255);
 }
 
+.card .cardLink {
+  grid-template-rows: auto 1fr;
+}
+
 .cardFeatured .cardLink {
   grid-template-columns: 1fr;
 }
@@ -247,12 +247,13 @@
 }
 
 .cardTitle {
+  --heading-size: 1.5rem;
+  --heading-leading: 1.2;
   margin: 0;
-  font: var(--type-card);
 }
 
 .cardFeatured .cardTitle {
-  font: var(--type-section);
+  --heading-size: var(--blog-h2-size);
 }
 
 .cardExcerpt {
@@ -459,7 +460,7 @@
   border-radius: var(--r-focus);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--text-strong);
-  font-family: var(--font-blog-serif), Georgia, serif;
+  font-family: var(--font-newsreader), Georgia, serif;
   font-style: italic;
   font-size: 1.1em;
   font-weight: var(--blog-weight-regular);
@@ -490,8 +491,7 @@
   outline-offset: 2px;
 }
 
-.body .productCta a,
-.body .endCta a {
+.body .productCta a {
   text-decoration: none;
 }
 
@@ -506,17 +506,15 @@
 
 /* Section heading: numbered label above a large heading. */
 .h2 {
+  --heading-size: var(--blog-h2-size);
+  --heading-leading: 1.15;
   margin: var(--blog-section-gap) 0 var(--blog-para-gap);
-  font: 600 var(--blog-h2-size) / var(--blog-h2-leading) var(--font-ui);
-  letter-spacing: normal;
   scroll-margin-top: var(--public-header-offset);
 }
 
 .h3 {
   margin: var(--blog-block-gap) 0 var(--space-inline);
-  font: var(--type-card);
-  font-family: var(--font-blog-display), Georgia, serif;
-  font-weight: var(--blog-weight-bold);
+  font: var(--type-section);
   color: var(--text-strong);
   scroll-margin-top: var(--public-header-offset);
 }
@@ -1367,19 +1365,7 @@
   }
 }
 
-/* ---------- typography: display serif (H1, H2, pull-quote), Inter body, mono meta, hand-note asides ---------- */
-
-.h1 {
-  font: var(--blog-weight-bold) var(--blog-h1-size) / var(--blog-h1-leading) var(--font-blog-display), Georgia, serif;
-  letter-spacing: var(--blog-tracking-heading);
-  color: var(--text-strong);
-}
-
-.h2 {
-  font: var(--blog-weight-bold) var(--blog-h2-size) / var(--blog-h2-leading) var(--font-blog-display), Georgia, serif;
-  letter-spacing: var(--blog-tracking-heading);
-  color: var(--text-strong);
-}
+/* ---------- typography: the frame draws H1 and H2, Inter body, mono meta, italic asides ---------- */
 
 /* Each section starts with a clear break: a hairline above it, then the number and heading inline. */
 .body .h2 {
@@ -1417,7 +1403,6 @@
 
 /* Pull-quote: the serif in italic, larger than body. */
 .body blockquote {
-  font-family: var(--font-blog-display), Georgia, serif;
   font-style: italic;
   font-size: var(--blog-quote-size);
   line-height: var(--blog-quote-leading);
@@ -1428,7 +1413,7 @@
   color: var(--muted);
 }
 
-/* Founder margin note: the handwritten accent, sparingly, with a small arrow. */
+/* Founder margin note: the italic accent, sparingly, with a small arrow. */
 .note {
   display: flex;
   align-items: flex-start;
@@ -1446,15 +1431,7 @@
 .noteText {
   margin: 0;
   color: var(--accent);
-  font-family: var(--font-blog-hand), cursive;
-  font-size: calc(var(--blog-h2-size) * 0.8);
-  line-height: normal;
-}
-
-/* The end CTA is as wide as the article, one blog section below it; the related posts bring their own top space. */
-.endCta > section {
-  max-width: none;
-  padding: var(--blog-section-gap) 0 0;
+  font: italic 400 var(--blog-quote-size) / var(--blog-quote-leading) var(--font-newsreader), Georgia, serif;
 }
 
 .related {
@@ -1463,9 +1440,6 @@
 
 .related > h2 {
   margin-top: 0;
-}
-.endCta canvas {
-  display: block;
 }
 
 /* Phone: a half is too narrow to read beside its twin, so the two lists stack and the divider is not shown. */
@@ -1583,7 +1557,7 @@
 }
 
 .statValue {
-  font: 600 var(--blog-h2-size) / 1 var(--font-ui);
+  font: 400 var(--blog-h2-size) / 1 var(--font-newsreader), Georgia, serif;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }

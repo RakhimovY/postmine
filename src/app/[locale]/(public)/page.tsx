@@ -8,7 +8,7 @@
  * inheritance trap).
  */
 
-import type { Metadata, ResolvingMetadata, Viewport } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LandingPage } from '@/components/landing/landing-page';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -27,9 +27,6 @@ import { CATALOG } from '@/components/billing/catalog';
 type Props = {
   params: Promise<{ locale: string }>;
 };
-
-// A phone's browser bar takes the header's light green (the light --public-bg): the landing opens light. A fixed value, so no cookie is read.
-export const viewport: Viewport = { themeColor: '#D9E5DD' };
 
 export async function generateMetadata(
   { params }: Props,

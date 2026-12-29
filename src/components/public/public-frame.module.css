@@ -1,0 +1,110 @@
+/* The look of every public page, the landing included; PublicFrame puts `page` on its root.
+   One type: Newsreader for headings and prices, Inter for everything else. The app's display fonts (Oswald, Fraunces) are pointed at them here, so no shared block brings the app's type along. */
+.page {
+  --font-oswald: var(--font-newsreader), Georgia, serif;
+  --font-fraunces: var(--font-ui);
+  --type-page: 500 32px/36px var(--font-newsreader), Georgia, serif;
+  --type-section: 500 24px/30px var(--font-newsreader), Georgia, serif;
+  --type-card: 600 16px/24px var(--font-ui);
+}
+
+/* One heading type. A block with smaller headings (an article, a card, a legal section) sets --heading-size and --heading-leading. The landing's hero draws its own h1. */
+:where(.page) h1 {
+  color: var(--land-ink);
+  font: 400 clamp(2.5rem, 4.6vw, 4rem)/1.08 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:where(.page) h1 em { color: var(--accent); font-style: italic; }
+.page h2:not(:global([id^="plans-"])) {
+  color: var(--land-ink);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: var(--heading-size, clamp(2.4rem, 4.4vw, 3.9rem));
+  font-weight: 400;
+  line-height: var(--heading-leading, 1.1);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.page h2 :is(em, :global(.rbp-copy-accent)) { color: var(--accent); font-style: italic; }
+
+.page > main > :global(.lcmp),
+.page > main > :global(#pricing),
+.page > main > :global(.lsec-faq) { padding-block: clamp(72px, 7vw, 104px) 0; }
+.page :global(#pricing [data-plans-screen]) { padding-block-end: 0; }
+.page :global(#pricing [data-card-rows]) { padding-block-end: var(--popular-outset); }
+/* Cards, fields and the letters on dark tags take the page's paper; the green tint is the header's and the screen frame's. */
+.page main { --bg: var(--surface); }
+/* A page that opens with the pricing block keeps it clear of the header. */
+.page > main > h1 + :global(#pricing) { padding-block-start: calc(var(--public-header-offset) + 40px); }
+.page > main + :global(.footer) { margin-block-start: var(--space-feature-head); }
+
+/* The two switches of the page (competitor, billing period) are one control: a quiet track and the dark pill of the hero button. */
+.page :global(#pricing .seg-toggle) { padding: 4px; border: 0; background: var(--land-hover); }
+.page :global(#pricing .seg-toggle-option) { height: 40px; padding-inline: 16px; color: var(--land-ink-2); font: 500 14px/1 var(--font-ui); }
+.page :global(#pricing .seg-toggle-option.is-active) { background: var(--land-pill); color: var(--land-on-pill); }
+.page :global(#pricing .seg-toggle-option) span span { color: var(--accent); }
+.page :global(#pricing .seg-toggle-option.is-active) span span { color: inherit; opacity: 0.72; }
+/* Every primary action on the page is the dark pill of the hero, the plan buttons too. */
+.page :global(#pricing .btn-plan:not(.btn-plan-quiet)) { background: var(--land-pill); border-color: var(--land-pill); color: var(--land-on-pill); }
+.page :global(#pricing .btn-plan:not(.btn-plan-quiet)):hover { background: color-mix(in srgb, var(--land-pill) 88%, var(--land-on-pill)); border-color: transparent; color: var(--land-on-pill); }
+/* No in-between weight: the questions use the page's medium. A one-line question stands level with its dot and its plus. */
+.page :global(.lfq-qt) { font-weight: 500; }
+.page :global(.lfq-q) { align-items: center; }
+/* In the intro the link is the green one: "Write to us", underlined; the vertical padding only widens what a thumb can hit, an inline link takes no extra room. */
+.page :global(.lfq-sub .rbp-copy-accent) { color: inherit; }
+.page :global(.lfq-mail) { padding-block: 11px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+/* A plan's feature never leaves one word alone on a line, and its info mark stays with the last word: the mark takes no room of its own, the row keeps that room at its end. */
+.page :global(#pricing) [class*="__featureText"] { text-wrap: balance; }
+.page :global(#pricing) [class*="__featureText"]:has(button) { display: block; padding-inline-end: 32px; }
+.page :global(#pricing) [class*="__featureText"] button { margin-inline: 8px -32px; }
+/* The longest price (Ultra, billed yearly) may take a second line, so its badge stays inside the card. Like its neighbours' rows it first uses up to 12px of the card's padding. */
+.page :global(#pricing [data-plan-card="ultra"]) [class*="__priceRow"] { display: flex; flex-wrap: wrap; margin-inline-end: -12px; }
+/* A credits label stands centred under its dot: the stop is zero wide, so the label takes its own width and half of it is the shift. */
+.page :global(#pricing [data-slider]) > :last-child > span > span { width: max-content; }
+
+/* Two plans in a row share its lines: both cards start and end level and their buttons stand on one line. Pro grows no taller than its neighbour. */
+@media (min-width: 640px) {
+  @container (min-width: 30rem) and (width < 58.25rem) {
+    .page :global(#pricing [data-card-rows]) { grid-template-rows: auto; align-items: stretch; }
+    .page :global(#pricing [data-plan-card]) { --popular-outset: 0px; display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+  }
+}
+
+/* Below the full table the competitor names are read at 13px, on tablets too (the kept block sets 10px there). */
+@media (max-width: 1089px) {
+  .page :global(.lcmp-competitor-switch) button { font-size: 13px; }
+}
+/* Where the FAQ is one column, an open answer stands under its question: from the question's left edge to the column of the plus. */
+@media (max-width: 860px) {
+  .page :global(.lfq-item .lfq-a) { padding-inline: 21px 46px; }
+}
+
+@media (max-width: 639px) {
+  .page h2:not(:global([id^="plans-"])), .page :global(#pricing .pdeck-section-title) { font-size: var(--heading-size, 2.25rem); }
+  /* One left and right edge for every block. */
+  .page :global(.wrap:where(:not(.wrap--flush))), .page > :global(.doc-main) { padding-inline: 16px; }
+  .page :global(.lcmp-head),
+  .page :global(#pricing .pdeck-section-title) { margin-block-end: var(--space-block); }
+
+  .page :global(.lfq-grid) { gap: var(--space-block); }
+  .page :global(.lfq-q) { padding-block: var(--space-panel-x); }
+  .page :global(#pricing) :is([class*="__tagline"], [class*="__saving"], [class*="__discount"], [class*="__billing"]) { font-size: 13px; }
+  .page :global([data-plans-screen]) :global(.btn) { min-height: var(--touch-target); }
+  /* The mark's box is the 44px touch target here; its glyph keeps the same place after the word. */
+  .page :global(#pricing) [class*="__featureText"] button { margin-inline: calc(8px - var(--info-grow)) calc(-32px - var(--info-grow)); }
+
+  /* Pricing: one line picks the plan and one whole card stands under it. The other three cards stay in the page. */
+  .page :global(.rbp-plan-switch.seg-toggle) { display: flex; margin-block-end: 8px; }
+  /* Under the plan line the billing period is the quieter of the two: a light thumb, so the eye meets the plans first. */
+  .page :global(#pricing [data-plans-screen] .seg-toggle-option.is-active) { background: var(--land-panel); color: var(--land-ink); box-shadow: 0 0 0 1px var(--land-line); }
+  .page :global(#pricing [data-plans-screen] .seg-toggle-option.is-active) span span { color: var(--accent); opacity: 1; }
+  /* One card on screen needs no row kept level with its neighbours: the Free card drops its empty price line and its empty slider slot. */
+  .page :global(#pricing [data-price="free"] [aria-hidden]), .page :global(#pricing [data-plan-card] > div:empty) { display: none; }
+  .page :global(#pricing[data-phone-plan="free"] [data-plan-card]:not([data-plan-card="free"])),
+  .page :global(#pricing[data-phone-plan="starter"] [data-plan-card]:not([data-plan-card="starter"])),
+  .page :global(#pricing[data-phone-plan="pro"] [data-plan-card]:not([data-plan-card="pro"])),
+  .page :global(#pricing[data-phone-plan="ultra"] [data-plan-card]:not([data-plan-card="ultra"])) { display: none; }
+  /* The credits slider for a thumb: a larger knob, and a 40px band that takes the touch without stopping the page's scroll. */
+  .page :global(#pricing [data-slider]) { --slider-thumb: 24px; }
+  .page :global(#pricing input[type="range"]) { top: calc((var(--slider-thumb) - 40px) / 2); height: 40px; touch-action: pan-y; }
+}
