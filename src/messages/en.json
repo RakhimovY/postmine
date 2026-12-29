@@ -323,9 +323,15 @@
       "label": "Product tour",
       "pause": "Pause the tour",
       "play": "Play the tour",
-      "speaking": "Speaking Russian",
+      "speaking": "Speaking {language}",
       "example": "example",
-      "spoken": "Сегодня мы открыли код PostMine. Его можно бесплатно поставить себе."
+      "spoken": [
+        {"name": "Spanish", "lang": "es", "dir": "ltr", "text": "Hoy abrimos el código de PostMine"},
+        {"name": "Chinese", "lang": "zh-Hans", "dir": "ltr", "text": "PostMine 今天开源了"},
+        {"name": "Hindi", "lang": "hi", "dir": "ltr", "text": "आज हमने PostMine ओपन सोर्स कर दिया"},
+        {"name": "Arabic", "lang": "ar", "dir": "rtl", "text": "اليوم صار PostMine مفتوح المصدر"},
+        {"name": "Russian", "lang": "ru", "dir": "ltr", "text": "Сегодня мы открыли код PostMine"}
+      ]
     },
     "video": {
       "title": "From an idea to a <accent>growing account</accent>",

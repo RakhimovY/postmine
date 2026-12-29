@@ -23,7 +23,6 @@ export type Beat = {
 
 /** `eager` is a media query: where it holds, the light capture of the first beat is fetched at once and first. Every other capture waits until it is near the screen. */
 export function Screen({ beats, beat, className, eager }: { beats: readonly Beat[]; beat: number; className?: string; eager?: string }) {
-  const t = useTranslations('landing.tour');
   const now = beats[Math.min(beat, beats.length - 1)];
   const width = APP_SCREENS[now.shot][0];
   const [x, y, view, height] = now.at;
@@ -54,8 +53,29 @@ export function Screen({ beats, beat, className, eager }: { beats: readonly Beat
           </div>
         </div>
       </div>
-      {beats.some((item) => item.say) && <p className={s.say} data-on={now.say || undefined}><small>{t('speaking')}</small>{t('spoken')}</p>}
+      {beats.some((item) => item.say) && <p className={s.say} data-on={now.say || undefined}><Spoken /></p>}
     </div>
+  );
+}
+
+export type SpokenLine = { name: string; lang: string; dir: 'ltr' | 'rtl'; text: string };
+
+/**
+ * What the speaker says, in the languages of `landing.tour.spoken`, one after another: the language's name, then the phrase
+ * word by word. All of them lie in one cell, so the box keeps the size of the largest. Without motion it shows the first.
+ * It is decoration: every parent hides it from readers.
+ */
+export function Spoken() {
+  const t = useTranslations('landing.tour');
+  return (
+    <span className={s.spoken}>
+      {(t.raw('spoken') as SpokenLine[]).map(({ name, lang, dir, text }, n) => (
+        <span key={lang} style={{ '--n': n } as CSSProperties}>
+          <small>{t('speaking', { language: name })}</small>
+          <span lang={lang} dir={dir}>{text.split(' ').map((word, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{word} </span>)}</span>
+        </span>
+      ))}
+    </span>
   );
 }
 

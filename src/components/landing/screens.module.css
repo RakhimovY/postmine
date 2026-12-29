@@ -26,7 +26,18 @@
 /* What the speaker says while the app records: a caption under the window. */
 .say { position: absolute; right: 0; bottom: 0; left: 0; width: fit-content; max-width: 46ch; margin-inline: auto; padding: var(--say-pad, 10px 16px); border-radius: 16px; background: var(--land-night); color: var(--land-on-night); font: 400 var(--say-type, 15px/1.45) var(--font-ui); text-align: center; text-wrap: balance; opacity: 0; }
 .say[data-on] { opacity: 1; }
-.say small { display: block; color: var(--land-on-night-2); font-size: min(13px, 1em); }
+.say small { color: var(--land-on-night-2); font-size: min(13px, 1em); }
+
+/* The spoken phrase in five languages. They lie in one cell, so the box is as large as the largest and never jumps;
+   without motion only the first is shown. Chinese, Hindi and Arabic are drawn by the fonts of the phone or computer itself:
+   no web font. Hindi and Arabic get taller lines for their marks above and below; Chinese breaks only at its space. */
+.spoken { display: grid; }
+.spoken > span { grid-area: 1 / 1; opacity: 0; }
+.spoken > span:first-child { opacity: 1; }
+.spoken small, .spoken [lang] { display: block; }
+.spoken :lang(zh-Hans) { font-family: var(--font-inter-latin), system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; word-break: keep-all; }
+.spoken :lang(hi) { font-family: var(--font-inter-latin), system-ui, "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif; line-height: 1.75; }
+.spoken :lang(ar) { font-family: var(--font-inter-latin), system-ui, "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", sans-serif; line-height: 1.7; }
 
 @media (prefers-reduced-motion: no-preference) {
   .frame { transition: height 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
@@ -37,6 +48,11 @@
   .cursor i { animation: ring 600ms ease-out 800ms; }
   .say { transition: opacity 300ms ease, translate 400ms var(--land-ease); }
   .say:not([data-on]) { translate: 0 10px; }
+  /* Each language has 1.3s of the loop: within four seconds a visitor meets three of them. Its words come one by one,
+     in reading order, so Arabic starts from the right. */
+  .spoken > span { animation: spoken-turn 6.5s linear calc(var(--n) * 1.3s) infinite backwards; }
+  .spoken [lang] > span { animation: spoken-word 6.5s linear calc(var(--n) * 1.3s + var(--i) * 80ms + 100ms) infinite backwards; }
+  :global([data-live="false"]) .spoken span { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
 /* On a phone what is said stands above the window that hears it, as one group: the window gives up its empty lower part when the two do not fit. */
@@ -45,3 +61,5 @@
   .say { position: static; flex: none; order: -1; margin-bottom: 12px; }
 }
 @keyframes ring { from { opacity: 0.9; scale: 0.3; } to { opacity: 0; scale: 1.4; } }
+@keyframes spoken-turn { 0% { opacity: 0; } 2%, 18% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes spoken-word { 0% { opacity: 0.3; } 1.5%, 70% { opacity: 1; } 70.01%, 100% { opacity: 0.3; } }

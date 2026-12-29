@@ -26,14 +26,15 @@
 .counts span:nth-child(2) { color: var(--c-instagram); }
 .counts span:nth-child(3) { color: var(--info); }
 
-/* Your voice notes: the recording pill of the composer and the words as they are heard. */
-.voice { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+/* Your voice notes: the recording pill of the composer, the language being spoken and the words as they are heard. */
+.voice { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 .capsule { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface); box-shadow: 0 8px 18px -12px var(--land-shadow); }
 .capsule > span { display: flex; flex: 1; align-items: center; justify-content: space-between; height: 22px; min-width: 0; mask-image: linear-gradient(to right, transparent, #000 30%); }
 .capsule i { width: 2px; border-radius: 2px; background: var(--text); }
 .capsule b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .capsule em { width: var(--stop-square); height: var(--stop-square); border-radius: var(--stop-square-radius); background: var(--error); }
 .voice > p { text-align: center; text-wrap: balance; }
+.voice small { color: var(--muted); font-size: inherit; }
 
 /* Topics and people: faces from a feed, and the feed names. */
 .topics { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding-inline: 6px; }
@@ -91,7 +92,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .posts > i { animation: fan 5s ease-in-out infinite alternate; }
   .capsule i { animation: wave 700ms ease-in-out calc(var(--i) * -190ms) infinite alternate; }
-  .voice > p span { animation: heard 7s linear calc(var(--i) * 260ms) infinite backwards; }
   .topics > div > span { animation: pick 6s var(--land-ease) calc(var(--i) * 1.2s) infinite; }
   .product > div img { animation: read 9s ease-in-out infinite alternate; }
   .finds p + p { animation: reply 8s var(--land-ease) infinite; }
@@ -102,7 +102,6 @@
 }
 @keyframes fan { from { transform: none; } to { transform: scale(1.02) translateY(-2px); opacity: 1; } }
 @keyframes wave { from { transform: none; } to { transform: scaleY(0.35); } }
-@keyframes heard { 0%, 2% { opacity: 0.25; } 6%, 56% { opacity: 1; } 60%, 100% { opacity: 0.25; } }
 @keyframes pick { 0%, 20%, 100% { transform: none; z-index: 0; } 5%, 14% { transform: translateY(-4px) scale(1.08); z-index: 1; } }
 @keyframes read { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(-23%); } }
 @keyframes reply { 0%, 12% { opacity: 0; transform: translateY(8px) scale(0.96); } 22%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }

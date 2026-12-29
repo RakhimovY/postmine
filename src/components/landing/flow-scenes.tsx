@@ -13,6 +13,7 @@ import { UserGroupIcon } from '@/components/ui/user-group-icon';
 import { ViewIcon } from '@/components/ui/view-icon';
 import { FACES, PRODUCT_PAGE, variantSrc } from '@/lib/public-image-variants';
 import s from './flow-scenes.module.css';
+import { Spoken, type SpokenLine } from './screens';
 import screens from './screens.module.css';
 
 /**
@@ -47,11 +48,16 @@ function PostsScene() {
 const WAVE = [5, 9, 14, 8, 17, 11, 20, 13, 7, 16, 22, 12, 18, 9, 15, 21, 10, 6, 13, 8];
 function VoiceScene() {
   const t = useTranslations('landing.tour');
+  const [first] = t.raw('spoken') as SpokenLine[];
   return (
-    <Scene tint="pink" className={s.voice}>
-      <div className={s.capsule}><span>{WAVE.map((height, i) => <i key={i} style={{ ...at(i), height }} />)}</span><b>0:02</b><em /></div>
-      <p lang="ru">{t('spoken').split(' ').map((word, i) => <span key={i} style={at(i)}>{word} </span>)}</p>
-    </Scene>
+    <>
+      {/* The one place where a reader hears what is said: one language, once. */}
+      <span className="visually-hidden" lang={first.lang}>{first.text}</span>
+      <Scene tint="pink" className={s.voice}>
+        <div className={s.capsule}><span>{WAVE.map((height, i) => <i key={i} style={{ ...at(i), height }} />)}</span><b>0:02</b><em /></div>
+        <p><Spoken /></p>
+      </Scene>
+    </>
   );
 }
 
