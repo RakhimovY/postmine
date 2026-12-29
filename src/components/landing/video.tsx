@@ -9,6 +9,9 @@ import { ResponsiveShot } from './responsive-shot';
 import { Screen } from './screens';
 import s from './video.module.css';
 
+/** The film. Its address carries the first eight characters of the file's sha256: a new film has a new address, so no browser plays an old copy from its cache. */
+const FILM = '/landing/tour/postmine-tour.mp4?v=b7808286';
+
 /** Called as the click mounts the video: phones refuse sound that was not started by a tap. The film takes the focus, so Space pauses it. */
 const start = (video: HTMLVideoElement | null) => {
   void video?.play();
@@ -37,7 +40,7 @@ export function Video() {
             <span><Play size={30} /></span>
           </button>
         </div>
-        {playing && <video className={s.video} src="/landing/tour/postmine-tour.mp4" controls ref={start} />}
+        {playing && <video className={s.video} src={FILM} controls ref={start} />}
       </div>
     </section>
   );

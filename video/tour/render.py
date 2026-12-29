@@ -58,6 +58,8 @@ def paint(color, alpha=1, blur=0):
 def typeface(weight):
     if weight == 'italic':
         return sk.Typeface.MakeFromName('Georgia', sk.FontStyle.Italic())
+    if weight in ('zh-Hans', 'hi', 'ar'):
+        return sk.Typeface.MakeFromFile(str(VIDEO / f'v7-{weight}.ttf'))
     subset = 'cyrillic' if weight == 'ru' else 'latin'
     face = TTFont(ROOT / f'src/app/fonts/inter/inter-{subset}.woff2')
     instantiateVariableFont(face, {'wght': 560 if weight == 'ru' else weight}, inplace=True)
@@ -72,16 +74,29 @@ def lettering(value, size, weight, spacing):
     font = sk.Font(typeface(weight), size)
     font.setSubpixel(True)
     font.setHinting(sk.FontHinting.kNone)
+    widths, bounds = font.getWidthsBounds(font.textToGlyphs(value))
     positions = [0]
-    for width in font.getWidths(font.textToGlyphs(value)):
+    for width in widths:
         positions.append(positions[-1]+width+spacing*size)
-    return sk.TextBlob.MakeFromPosTextH(value, positions[:-1], 0, font), positions[-1]-spacing*size
+    blob = sk.TextBlob.MakeFromPosTextH(value, positions[:-1], 0, font)
+    left = min(x+b.left() for x, b in zip(positions, bounds) if not b.isEmpty())
+    right = max(x+b.right() for x, b in zip(positions, bounds) if not b.isEmpty())
+    return blob, positions[-1]-spacing*size, left, right
 
 
-def line(words, x, y, size, color=INK, weight=650, align=.5, alpha=1, spacing=-.058):
-    blob, width = lettering(words, size, weight, spacing)
-    c.drawTextBlob(blob, x-width*align, y, paint(color, alpha))
-    return width
+def line(words, x, y, size, color=INK, weight=650, alpha=1, spacing=-.058, *, centered=True):
+    blob, _, left, right = lettering(words, size, weight, spacing)
+    c.drawTextBlob(blob, x-(left+right)/2 if centered else x, y, paint(color, alpha))
+
+
+def headline(y, gap, first, second):
+    # Centre the visible ink of both styles together, even during separate fades.
+    runs = [(*lettering(text, size, weight, -.058), paint(color, alpha))
+            for text, size, color, weight, alpha in (first, second)]
+    x = (W-gap-sum(right-left for _, _, left, right, _ in runs))/2
+    for blob, _, left, right, brush in runs:
+        c.drawTextBlob(blob, x-left, y, brush)
+        x += right-left+gap
 
 
 @lru_cache(14)
@@ -146,7 +161,8 @@ def background(dark=False):
 
 def example(y=964):
     c.drawRRect(box(1688, y, 176, 62, 31), paint(PAPER, .94))
-    line('example', 1776, y+43, 32, GREEN, 560, spacing=-.03)
+    blob, width, _, _ = lettering('example', 32, 560, -.03)
+    c.drawTextBlob(blob, 1776-width/2, y+43, paint(GREEN))
 
 
 def pointer(t, stops, scale=1):
@@ -209,13 +225,13 @@ def orbit(t, close=0, end=False):
 
 def brand(x, y, size):
     mark = image(ROOT / 'public/brand/tunnel-light/mark-512.png')
-    width = lettering('PostMine', size, 680, -.055)[1]
+    blob, width, _, _ = lettering('PostMine', size, 680, -.055)
     start = x - (width + 1.37*size)/2
     c.save()
     window(start, y-.54*size, size*1.08, size*1.08, .24*size, 0)
     draw(mark, start, y-.54*size, 1.08*size, 1.08*size)
     c.restore()
-    line('PostMine', start+1.37*size, y+.365*size, size, weight=680, align=0, spacing=-.055)
+    c.drawTextBlob(blob, start+1.37*size, y+.365*size, paint(INK))
 
 
 def opening(t):
@@ -227,14 +243,13 @@ def opening(t):
     c.save()
     c.translate(0, -215*a)
     fade = 1-ease(t, .87, 1)
-    line('Grow', 966, 611, 210, GREEN, 'italic', align=1, alpha=fade)
-    line('on X.', 1014, 611, 184, align=0, alpha=fade)
+    headline(611, 59, ('Grow', 210, GREEN, 'italic', fade), ('on X', 184, INK, 650, fade))
     c.restore()
     if t > 1:
         q = land(t, 1.00, 1.36)
         line('Start with', 960, 562+100*(1-q), 156, alpha=q)
         q = land(t, 1.07, 1.44)
-        line('one person.', 960, 753+95*(1-q), 190, GREEN, 'italic', alpha=q)
+        line('one person', 960, 753+95*(1-q), 190, GREEN, 'italic', alpha=q)
     c.restore()
 
 
@@ -245,10 +260,10 @@ def feed(t):
     motion = 579*ease(t, 2.74, 3.18) + 454*ease(t, 3.13, 3.70)
     c.save()
     c.translate(-850*hero, 0)
-    for i, word in enumerate(['Find a post', 'worth a', 'reply.']):
+    for i, word in enumerate(['Find a post', 'worth a', 'reply']):
         a = land(t, 2.095+.045*i, 2.42+.045*i)
         line(word, 112, 438+i*135+80*(1-a), 124 if i != 2 else 157,
-             GREEN if i == 2 else INK, 'italic' if i == 2 else 650, 0, a)
+             GREEN if i == 2 else INK, 'italic' if i == 2 else 650, a, centered=False)
     c.restore()
     z = 1.22+.08*(t-2)+1.33*hero
     camera(420-62*hero, 342-21*hero, z, 1450-477*hero, 540+1320*(1-enter),
@@ -312,8 +327,8 @@ def reply(t):
     c.restore()
     if t > 6.68:
         q = land(t, 6.68, 7.07)
-        line('AI drafts in', 920, 235-65*(1-q), 113, align=1, alpha=q)
-        line('your voice.', 949, 235-65*(1-q), 134, GREEN, 'italic', align=0, alpha=q)
+        headline(235-65*(1-q), 35, ('AI drafts in', 113, INK, 650, q),
+                 ('your voice', 134, GREEN, 'italic', q))
 
 
 def sent(t):
@@ -333,8 +348,7 @@ def speak(t):
     a = land(t, 8.91, 9.47)
     b = ease(t, 9.71, 10.36)
     camera(960, 540, .9+.12*a, y=540-890*b)
-    line('Or just', 933, 535+74*(1-a), 194, PAPER, 630, 1, a)
-    line('talk.', 986, 535+74*(1-a), 236, MINT, 'italic', 0, a)
+    headline(535+74*(1-a), 66, ('Or just', 194, PAPER, 630, a), ('talk', 236, MINT, 'italic', a))
     c.restore()
     camera(645+36*b, 242, 3.87+b*1.47, 960+185*b, 732+560*(1-a)-158*b, .06-.09*b, -2+2*b)
     window(lerp(455, 0, b), lerp(218, 0, b), lerp(385, 840, b), lerp(48, 460, b), 18)
@@ -343,57 +357,93 @@ def speak(t):
     c.restore()
 
 
-def russian(value, x, y, size, color=PAPER, alpha=1, align=0):
-    width = line(value.rstrip('.'), x, y, size, color, 'ru', align, alpha, -.048)
-    if value.endswith('.'):
-        line('.', x+width*(1-align), y, size, color, 560, 0, alpha)
+def subtitle(color, alpha):
+    line('Его можно бесплатно поставить себе', 960, 947, 58, color, 'ru', alpha=alpha, spacing=-.048)
+
+
+# Keep each word intact for Arabic joining and Devanagari reordering.
+@lru_cache(None)
+def spoken(word, script, size):
+    font = sk.Font(typeface(script), size)
+    font.setSubpixel(True)
+    font.setHinting(sk.FontHinting.kNone)
+    blob = sk.TextBlob.MakeFromShapedText(word, font, script != 'ar')
+    width = sum(sum(font.getWidths(run.fGlyphIndices)) for run in blob)
+    return blob, width, font.getMetrics().fAscent
+
+
+def captions(t, fade):
+    if t < 12.5:
+        name, script, size = 'Spanish', 560, 100
+        rows = [('Hoy abrimos', 10.83, 10.98), ('el código de', 11.31, 11.41, 11.64), ('PostMine', 11.82)]
+    elif t < 14:
+        name, script, size = 'Chinese', 'zh-Hans', 110
+        rows = [('PostMine', 12.5), ('今天', 12.99), ('开源了', 13.28)]
+    elif t < 15.75:
+        name, script, size = 'Hindi', 'hi', 96
+        rows = [('आज हमने', 14, 14.22), ('PostMine', 14.45), ('ओपन सोर्स कर दिया', 14.87, 15.1, 15.34, 15.46)]
+    elif t < 17.5:
+        name, script, size = 'Arabic', 'ar', 106
+        rows = [('اليوم صار', 15.75, 16.02), ('PostMine', 16.2), ('مفتوح المصدر', 16.66, 16.96)]
+    elif t < 19.58:
+        name, script, size = 'Russian', 'ru', 100
+        rows = [('Сегодня мы', 17.5, 17.87), ('открыли код', 18.15, 18.54), ('PostMine', 18.79)]
+    else:
+        name, script, size = 'Russian', 'ru', 100
+        rows = [('Его можно', 19.58, 19.77), ('бесплатно', 20.01), ('поставить себе', 20.56, 21)]
+
+    rtl = script == 'ar'
+    line('Dictate in '+name, 127, 281, 54, MINT, 560, land(t, 10.81, 10.97)*fade, -.038, centered=False)
+    for y, (text, *times) in zip((478, 618, 758), rows):
+        x = 742 if rtl else 123
+        for word, at in zip(text.split(), times):
+            a = land(t, at-.03, at+.15)
+            if not a:
+                break
+            if word == 'PostMine':
+                left = x-lettering(word, 145, 'italic', -.058)[1] if rtl else 121
+                line(word, left, y+12+40*(1-a), 145, MINT, 'italic', a*fade, centered=False)
+            elif script in ('ru', 560):
+                line(word, x, y+28*(1-a), size, PAPER, script, a*fade, -.048, centered=False)
+                x += lettering(word+' ', size, script, -.048)[1]-.048*size
+            else:
+                blob, width, ascent = spoken(word, script, size)
+                baseline = y-21 if rtl else y
+                c.drawTextBlob(blob, x-width if rtl else x, baseline+ascent+28*(1-a), paint(PAPER, a*fade))
+                x += (-1 if rtl else 1)*(width+size*.26)
 
 
 def dictation(t):
-    # Lift the real recording pill out of the toolbar. The elapsed clock and
-    # waveform are successive captures, in the same 205 x 110 CSS pixel area.
+    # The recording window stays live across the five voice cuts.
     up = land(t, 10.48, 10.90)
-    solo = ease(t, 10.64, 11.09)
-    stop = ease(t, 15.38, 15.85)
+    solo = ease(t, 10.52, 10.91)
+    stop = ease(t, 21.38, 21.85)
     y = 574-68*up+24*solo
-    camera(681, 242-72*up+71*stop, 5.34-.92*up-.15*solo+.29*ease(t, 11.32, 15.23)-.83*stop,
+    camera(681, 242-72*up+71*stop, 5.34-.92*up-.15*solo+.29*ease(t, 11.32, 21.23)-.83*stop,
            1145+255*solo-416*stop, y, -.03+.06*up-.092*solo, -.7*solo)
     window(580*solo-125*stop, 116*solo+71*stop, 840-635*solo+180*stop, 460-350*solo-15*stop, 18-7*solo)
-    if t < 15.38:
+    if t < 21.38:
         ui('v4-mic' if t < 11.04 else 'v4-composer-recording')
-        if t >= 11.18:
-            dt = t-10.48
-            second = int(dt)
-            start, count = [(0, 1), (1, 7), (8, 7), (15, 6), (21, 3)][second]
-            i = start+int((dt-second)*count)
-            ui('v4-wave'+str(i), 580, 116)
-        if t < 11.48 or t >= 14.95:
+        # DictationButton captured at 4x with live RMS from the edited voices.
+        i = int((t-10.48)*FPS)
+        c.drawImageRect(image(VIDEO / 'v7-meter.png'), rect(0, i*88, 544, 88), rect(601, 132.5, 136, 22), linear)
+        if t < 11.48 or t >= 20.95:
             pointer(t, [(10.48, 681, 242, 1), (11.04, 751, 177, 1),
-                        (11.59, 799, 231, 0), (14.75, 803, 227, 0), (15.38, 754, 144, 1)], .6)
+                        (11.59, 799, 231, 0), (20.75, 803, 227, 0), (21.38, 754, 144, 1)], .6)
     else:
         ui('v4-composer-transcribing')
     c.restore()
-    s = ease(t, 15.21, 15.60)
-    line('Dictate in Russian', 127, 281, 54, MINT, 560, 0, ease(t, 10.97, 11.25)*(1-s), -.038)
-    if t < 13.22:
-        words = [('Сегодня мы', 11.00, 478), ('открыли код', 11.37, 618), ('PostMine.', 12.17, 770)]
-    else:
-        words = [('Его можно', 13.22, 478), ('бесплатно', 13.80, 618), ('поставить себе.', 14.48, 758)]
-    for word, at, baseline in words:
-        a = land(t, at, at+.29)
-        if word == 'PostMine.':
-            line(word, 121, baseline+50*(1-a), 145, MINT, 'italic', 0, a)
-        else:
-            russian(word, 123, baseline+55*(1-a), 100, alpha=a*(1-s))
+    s = ease(t, 21.21, 21.60)
+    captions(t, 1-s)
     if s:
-        russian('Его можно бесплатно поставить себе.', 960, 947, 58, alpha=s, align=.5)
+        subtitle(PAPER, s)
 
 
 def english(t):
     a = land(t, 16, 16.59)
     dive = ease(t, 17.09, 17.63)
-    line('Post in', 857, 244+52*(1-a), 130, align=1, alpha=1-dive)
-    line('English.', 901, 244+52*(1-a), 155, GREEN, 'italic', 0, 1-dive)
+    headline(244+52*(1-a), 47, ('Post in', 130, INK, 650, 1-dive),
+             ('English', 155, GREEN, 'italic', 1-dive))
     camera(302+387*dive, 148-119*dive, 3.19-.24*a+1.55*dive,
            960, 567, -.09+.07*a+.064*dive, 1.2-1.2*a)
     window(538*dive, 105*(1-dive), 840-538*dive, 110-50*dive, 17)
@@ -402,14 +452,14 @@ def english(t):
         pointer(t, [(17.12, 508, 194, 0), (18, 676, 29, 1)], .65)
     c.restore()
     if t < 16.95:
-        russian('Его можно бесплатно поставить себе.', 960, 947, 58, INK, 1-ease(t, 16.55, 16.95), .5)
+        subtitle(INK, 1-ease(t, 16.55, 16.95))
 
 
 def queue(t):
     a = land(t, 18.73, 19.46)
     title = land(t, 18, 18.49)
-    line('Plan', 860, 245+55*(1-title), 126, align=1, alpha=title)
-    line('ahead.', 896, 245+55*(1-title), 150, GREEN, 'italic', 0, title)
+    headline(245+55*(1-title), 47, ('Plan', 126, INK, 650, title),
+             ('ahead', 150, GREEN, 'italic', title))
     if t < 19.01:
         press = land(t, 18, 18.38)
         camera(665, 377, 4.23+.15*press, 960+2000*ease(t, 18.65, 18.99),
@@ -432,8 +482,8 @@ def extension(t):
     b = ease(t, 22.04, 22.58)
     title = a*(1-min(1, 4*action))
     baseline = 194+80*(1-a)-150*action
-    line('All inside X,', 1110, baseline, 112, PAPER, 650, 1, title)
-    line('too.', 1141, baseline, 136, MINT, 'italic', 0, title)
+    headline(baseline, 46, ('All inside X,', 112, PAPER, 650, title),
+             ('too', 136, MINT, 'italic', title))
     # Establish X, push along its toolbar to the extension, then follow
     # the cursor left into Samir's reply composer.
     focus = panel-action
@@ -458,12 +508,11 @@ def later(t):
     camera(960, 540, .91+.11*a, y=540-374*b)
     q = ease(t, 25.19, 25.36)
     if q < 1:
-        line('Four days', 1090, 595+74*(1-a)-192*q, 156-36*b, align=1, alpha=a*(1-q))
-        line('later.', 1144, 595+74*(1-a)-192*q, 188-45*b, GREEN, 'italic', 0, a*(1-q))
+        headline(595+74*(1-a)-192*q, 66, ('Four days', 156-36*b, INK, 650, a*(1-q)),
+                 ('later', 188-45*b, GREEN, 'italic', a*(1-q)))
     else:
         alpha = ease(t, 25.36, 25.53)*(1-ease(t, 27.13, 27.48))
-        line('See what', 926, 571, 111, align=1, alpha=alpha)
-        line('worked.', 962, 571, 133, GREEN, 'italic', 0, alpha)
+        headline(571, 39, ('See what', 111, INK, 650, alpha), ('worked', 133, GREEN, 'italic', alpha))
     c.restore()
 
 
@@ -510,8 +559,7 @@ def conversation(t):
     ui('mentions-list')
     c.restore()
     camera(960, 540, 1-.33*close, y=540-660*close)
-    line('And who', 943, 335, 133, align=1)
-    line('noticed.', 989, 335, 161, GREEN, 'italic', 0)
+    headline(335, 55, ('And who', 133, INK, 650, 1), ('noticed', 161, GREEN, 'italic', 1))
     c.restore()
 
 
@@ -520,13 +568,19 @@ def ending(t):
     orbit(t-32.61, end=True)
     camera(960, 540, .70+.30*a+.036*sin(pi*ramp(t, 33.45, 33.86)))
     brand(960, 460, 148)
-    line('Open source.', 939, 643, 77, weight=560, align=1, alpha=land(t, 33.04, 33.44))
-    line('Free to start.', 964, 643, 89, GREEN, 'italic', 0, land(t, 33.34, 33.59))
+    headline(643, 27, ('Open source,', 77, INK, 560, land(t, 33.04, 33.44)),
+             ('free to start', 89, GREEN, 'italic', land(t, 33.34, 33.59)))
     c.restore()
 
 
 def scene(t):
-    background(8.91 <= t < 16 or 20 <= t < 24.26)
+    if 10.48 <= t < 22:
+        background(True)
+        dictation(t)
+        return
+    if t >= 22:
+        t -= 6
+    background(8.91 <= t < 10.48 or 20 <= t < 24.26)
     if t < 2.33:
         opening(t)
     if 1.94 <= t < 4.48:
@@ -537,8 +591,6 @@ def scene(t):
         sent(t)
     elif 8.91 <= t < 10.48:
         speak(t)
-    elif 10.48 <= t < 16:
-        dictation(t)
     elif 16 <= t < 18:
         english(t)
     elif 18 <= t < 20:
@@ -570,7 +622,9 @@ SHUTTER = [(0, .6), (.85, 1.32), (1.9, 2.32), (2.77, 3.98), (4.53, 5.23),
 
 
 def expose(t):
-    if any(a < t < b for a, b in SHUTTER):
+    # The three extra bars sit between the moves into and out of dictation.
+    move = t if t < 11.36 else max(11.36, t-6)
+    if any(a < move < b for a, b in SHUTTER):
         scene(t - .15/FPS)
         for i in range(1, 5):
             accumulated = frame.makeImageSnapshot()
@@ -587,7 +641,7 @@ def main():
             frame.makeImageSnapshot().save(f't{instant}.jpg', sk.kJPEG, 93)
         return
     seconds = 10 if 'first10' in sys.argv else LENGTH
-    out = VIDEO / ('v5-first10.mp4' if seconds == 10 else 'v5-film.mp4')
+    out = VIDEO / ('v7-first10.mp4' if seconds == 10 else 'v7-film.mp4')
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         audio = Path(tmp) / 'master.wav'
         mix(VIDEO, audio)
@@ -610,7 +664,7 @@ def main():
         # Variable bitrate allocates more of the landing page budget to
         # the moving portraits and less to reading holds.
         video = ['ffmpeg', '-y', '-v', 'error', '-xerror', '-threads', '2', '-i', master,
-                 '-c:v', 'libx264', '-threads', '3', '-b:v', '2350k', '-passlogfile', str(Path(tmp)/'rate')]
+                 '-c:v', 'libx264', '-threads', '3', '-b:v', '2025k', '-passlogfile', str(Path(tmp)/'rate')]
         sp.run(video + ['-pass', '1', '-an', '-f', 'null', '-'], check=True)
         sp.run(video + ['-pass', '2', '-c:a', 'copy', '-movflags', '+faststart', out], check=True)
         print(out, out.stat().st_size)
