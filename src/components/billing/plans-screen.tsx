@@ -121,8 +121,9 @@ function PriceBlock({ plan, cadence, introEligible, offer }: {
 }
 
 /** The card's top badge, one component for the landing and the app (founder round 12i): accent for "Current plan" and
- *  "Most popular", warning for "Starts <date>". Its position comes from the card's CSS. */
-function CardBadge({ tone, testId, children }: { tone: 'accent' | 'warning'; testId?: 'current' | 'starts'; children: ReactNode }) {
+ *  "Most popular", warning for "Starts <date>". Its position comes from the card's CSS. The landing's plan line on a phone
+ *  marks its Pro tab with the same badge. */
+export function CardBadge({ tone, testId, children }: { tone: 'accent' | 'warning'; testId?: 'current' | 'starts'; children: ReactNode }) {
   return (
     <span
       className={`${styles.badge} ${tone === 'accent' ? styles.badgeAccent : styles.badgeWarning}`}

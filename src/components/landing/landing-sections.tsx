@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { renderCopyAccent } from './final-cta';
 import { useLandingCtaState } from './landing-cta-state';
-import { PlansScreen } from '@/components/billing/plans-screen';
+import { CardBadge, PlansScreen } from '@/components/billing/plans-screen';
 import { PublicContainer } from '@/components/ui/public-container';
 import { SegmentedToggle } from '@/components/ui/segmented-toggle';
 import { CONTACT_EMAIL } from '@/lib/config';
@@ -20,11 +20,12 @@ import { CONTACT_EMAIL } from '@/lib/config';
 type PlanFamily = 'free' | 'starter' | 'pro' | 'ultra';
 
 /* Public plan choice: the app's PlansScreen in guest mode (links, never a purchase POST).
-   A phone shows one whole card, picked in one line above it; the other three stay in the page, hidden by the styles. */
-export function Pricing() {
+   A phone shows one whole card, picked in one line above it; the other three stay in the page, hidden by the styles.
+   `start` is the card a phone opens on. The Pro tab carries the Pro card's "Most popular" badge. */
+export function Pricing({ start = 'free' }: { start?: PlanFamily }) {
   const t = useTranslations('landing.pricing');
   const names = useTranslations('dashboard.billingUi');
-  const [plan, setPlan] = useState<PlanFamily>('free');
+  const [plan, setPlan] = useState<PlanFamily>(start);
   const landingCta = useLandingCtaState();
   const signedIn = landingCta?.status === 'authenticated' || landingCta?.status === 'unavailable';
   return (
@@ -40,7 +41,7 @@ export function Pricing() {
         options={[
           { value: 'free', label: names('free.name') },
           { value: 'starter', label: names('plans.starter') },
-          { value: 'pro', label: names('plans.pro') },
+          { value: 'pro', label: <>{names('plans.pro')} <CardBadge tone="accent">{names('mostPopular')}</CardBadge></> },
           { value: 'ultra', label: t('ultra') },
         ]}
         value={plan}

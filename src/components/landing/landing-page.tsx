@@ -28,7 +28,7 @@ export function LandingPage() {
         <Flow />
         <Deck />
         <CompetitorCompare />
-        <InfoHintSide value="bottom"><Pricing /></InfoHintSide>
+        <InfoHintSide value="bottom"><Pricing start="pro" /></InfoHintSide>
         <Faq />
         <Closing />
       </main>
