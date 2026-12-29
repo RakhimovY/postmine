@@ -3644,37 +3644,17 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 }
 /* The line that picks one plan is the landing's, on a phone: everywhere else the four cards stand side by side. */
 .rbp-plan-switch.seg-toggle { display: none; }
-/* A phone: the competitor is picked in one line that stays under the header, and every feature is a line with its two answers under it. */
+/* A phone: the competitor is picked in one line that stays under the header. Under it stands the face-off of competitor-compare.module.css, not the table. */
 @media (max-width: 639px) {
   .lcmp { display: flex; flex-direction: column; }
   .lcmp-competitor-switch { position: sticky; top: 72px; z-index: 3; display: flex; gap: 2px; margin: 0 -16px 4px; padding: 12px 20px; border: 0; border-radius: 0; background: var(--public-canvas); }
   .lcmp-competitor-switch::before { position: absolute; inset: 8px 16px; z-index: -1; border-radius: var(--r-pill); background: var(--land-hover); content: ''; }
-  .lcmp-competitor-switch button { flex: 1 1 auto; min-height: 40px; padding: 0 6px; border: 0; border-radius: var(--r-pill); color: var(--land-ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
+  /* While stuck, keep the night card from showing under the header's round corners. */
+  .lcmp-competitor-switch::after { position: absolute; inset: -12px 0 100%; background: var(--public-canvas); content: ''; }
+  .lcmp-competitor-switch button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--r-pill); color: var(--land-ink-2); font-size: 13px; font-weight: 500; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
   .lcmp-competitor-switch button.is-selected { background: var(--land-pill); color: var(--land-on-pill); }
-  .lcmp-mobile-one .lcmp-scroll { border: 0; border-radius: 0; }
-  .lcmp-mobile-one .lcmp-table, .lcmp-mobile-one .lcmp-table :is(thead, tbody) { display: block; }
-  .lcmp-mobile-one .lcmp-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .lcmp-mobile-one .lcmp-table tbody tr { margin-top: 16px; }
-  /* The first three rows (price, free plan, replies in your voice) until the button under the table opens the rest. */
-  .lcmp-mobile-one { scroll-margin-top: 72px; }
-  .lcmp-mobile-one .lcmp-scroll[data-expanded="false"] tbody tr:nth-child(n+4) { display: none; }
-  /* Two answers side by side: ours in the green tint. The selector outweighs the borders and corners of the wide table. */
-  .lcmp-mobile-one .lcmp-table tr:nth-child(n) > :nth-child(n) { position: relative; display: flex; align-items: flex-start; gap: 8px; width: auto; height: auto; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--land-hover); color: var(--land-ink-2); font: 400 13px/18px var(--font-ui); text-align: left; }
-  .lcmp-mobile-one .lcmp-table tr:nth-child(n) > .lcmp-ours { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--land-ink); }
-  .lcmp-mobile-one .lcmp-table tr:nth-child(n) > .lcmp-feature-col { display: block; grid-column: 1 / -1; padding: 0; border-radius: 0; background: none; }
-  .lcmp-mobile-one .lcmp-table thead tr:nth-child(n) > :nth-child(n) { align-items: center; min-height: 44px; color: var(--land-ink); font-weight: 600; }
-  .lcmp-mobile-one .lcmp-table thead tr:nth-child(n) > .lcmp-feature-col, .lcmp-mobile-one td:has(.lcmp-note) .lcmp-mark + span { position: absolute; width: 1px; height: 1px; min-height: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-  .lcmp-mobile-one .lcmp-logo-tile, .lcmp-mobile-one .lcmp-logo { width: 24px; height: 24px; margin: 0; background: none; }
-  .lcmp-mobile-one .lcmp-product { margin: 0; color: inherit; font-size: 14px; }
-  .lcmp-mobile-one .lcmp-feature { display: inline; margin-inline-end: 8px; color: var(--land-ink); font-size: 15px; }
-  .lcmp-mobile-one .lcmp-hint { display: inline-block; margin: 0; color: var(--land-ink-3); font-size: 13px; }
-  .lcmp-mobile-one .lcmp-table td > span { margin: 0; color: inherit; font: inherit; overflow-wrap: break-word; }
-  .lcmp-mobile-one .lcmp-mark { margin-block: -1px; }
+  .lcmp-mobile-one .lcmp-scroll { display: none; }
 }
-@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
-  .lcmp-mobile-one .lcmp-table :is(td, thead th):last-child { animation: lcmp-swap 320ms var(--land-ease) backwards; }
-}
-@keyframes lcmp-swap { from { opacity: 0; translate: 10px 0; } }
 
  
 .pm-hint {

@@ -510,8 +510,10 @@
       "scrollLabel": "Feature comparison table, scroll sideways to see other tools",
       "featureColumn": "Feature",
       "chooseCompetitor": "Choose a competitor",
-      "more": "Compare all features",
-      "less": "Show fewer features",
+      "versus": "vs",
+      "both": "Both have",
+      "unknown": "Unknown for {name}",
+      "unknownLead": "PostMine has these. We do not know if {name} does.",
       "oss": {
         "title": "Open source. Free to self-host",
         "body": "Run PostMine with Docker on your own machine. Self-hosting has no PostMine subscription. You bring your own X app and a paid data source. Optional AI features use your own model keys, and your provider charges for usage.",
@@ -535,24 +537,26 @@
           "id": "price",
           "feature": "Price",
           "hint": "Monthly plans",
+          "note": "{big} {small}",
           "cells": [
-            { "note": "Cloud: free plan · paid from $29/mo" },
-            { "note": "$49/mo Pro" },
-            { "note": "$29/mo Discover" },
-            { "note": "Creator $99/yr ≈$8.25/mo" },
-            { "note": "$29/mo Base" }
+            { "big": "from $29/mo", "small": "Cloud, paid plans", "note": "Cloud: free plan · paid {big}" },
+            { "big": "$49/mo", "small": "Pro" },
+            { "big": "$29/mo", "small": "Discover" },
+            { "big": "≈$8.25/mo", "small": "Creator, $99/yr", "note": "Creator $99/yr {big}" },
+            { "big": "$29/mo", "small": "Base" }
           ]
         },
         {
           "id": "free",
           "feature": "Free plan",
           "hint": "Keep using it without paying",
+          "note": "{big}, {small}",
           "cells": [
-            { "mark": "yes", "note": "Free forever, no card required" },
-            { "mark": "partial", "note": "Trial, card required" },
-            { "mark": "partial", "note": "7-day trial, card unclear" },
-            { "mark": "yes", "note": "Free, 10 posts/mo; 14-day trial" },
-            { "mark": "no", "note": "7-day trial, card required" }
+            { "mark": "yes", "big": "Free <accent>forever</accent>", "small": "no card required" },
+            { "mark": "partial", "big": "Trial", "small": "card required" },
+            { "mark": "partial", "big": "7-day trial", "small": "card unclear" },
+            { "mark": "yes", "big": "Free", "small": "10 posts/mo; 14-day trial" },
+            { "mark": "no", "big": "7-day trial", "small": "card required" }
           ]
         },
         {

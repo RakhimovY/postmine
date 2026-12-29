@@ -1,16 +1,17 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { BrandMark } from '@/components/brand/logo';
 import { IconGithub } from '@/components/app/icons';
 import { SELF_HOST_URL } from '@/components/public/socials';
 import { Check, ChevronDown, CircleHelp, Minus, X } from 'lucide-react';
-import cta from './cta.module.css';
+import { useLive } from './use-live';
 import styles from './competitor-compare.module.css';
 type Mark = 'yes' | 'partial' | 'no' | 'unclear';
-type Cell = { mark?: Mark; note?: string };
-type Row = { id: string; feature: string; hint?: string; cells: Cell[] };
+/** The price and the free plan are cut into a `big` and a `small` part. `note` is then a pattern over the two (the row's, or the cell's own), so the table and the phone read one text. */
+type Cell = { mark?: Mark; note?: string; big?: string; small?: string };
+type Row = { id: string; feature: string; hint?: string; note?: string; cells: Cell[] };
 const allColumns = [0, 1, 2, 3, 4] as const;
 
 const MARK_ICONS = { yes: Check, partial: Minus, no: X, unclear: CircleHelp } as const;
@@ -35,13 +36,12 @@ function ComparisonTable({ featureColumn, products, rows, labels, columns }: {
   columns: readonly number[];
 }) {
   return (
-    // The roles are spelled out because a phone lays the rows out as a grid, which drops the table semantics in some browsers.
-    <table role="table" className="lcmp-table">
-      <thead role="rowgroup">
-        <tr role="row">
-          <th scope="col" role="columnheader" className="lcmp-feature-col">{featureColumn}</th>
+    <table className="lcmp-table">
+      <thead>
+        <tr>
+          <th scope="col" className="lcmp-feature-col">{featureColumn}</th>
           {columns.map((index) => (
-            <th scope="col" role="columnheader" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
+            <th scope="col" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
               {index === 0 && (
                 <span className="lcmp-logo-tile">
                   <BrandMark size={28} alt={products[index]} loading="lazy" className="lcmp-logo" />
@@ -52,19 +52,20 @@ function ComparisonTable({ featureColumn, products, rows, labels, columns }: {
           ))}
         </tr>
       </thead>
-      <tbody role="rowgroup">
+      <tbody>
         {rows.map((row) => (
-          <tr role="row" key={row.id}>
-            <th scope="row" role="rowheader" className="lcmp-feature-col">
+          <tr key={row.id}>
+            <th scope="row" className="lcmp-feature-col">
               <span className="lcmp-feature">{row.feature}</span>
               {row.hint && <span className="lcmp-hint">{row.hint}</span>}
             </th>
             {columns.map((index) => {
               const cell = row.cells[index];
+              const note = (cell.note ?? row.note)?.replace('{big}', cell.big?.replace(/<\/?accent>/g, '') ?? '').replace('{small}', cell.small ?? '');
               return (
-                <td role="cell" key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
+                <td key={products[index]} className={index === 0 ? 'lcmp-ours' : undefined}>
                   {cell.mark && <MarkStatus mark={cell.mark} label={labels[cell.mark]} ours={index === 0} />}
-                  {cell.note && <span className="lcmp-note">{cell.note}</span>}
+                  {note && <span className="lcmp-note">{note}</span>}
                 </td>
               );
             })}
@@ -74,13 +75,107 @@ function ComparisonTable({ featureColumn, products, rows, labels, columns }: {
     </table>
   );
 }
+/** What a tile says under its heading: the big and the small part when the cell is cut in two, a plain note otherwise. */
+function Fact({ cell, note }: { cell: Cell; note?: string }) {
+  if (!cell.big) return note ? <p className={styles.note}>{note}</p> : null;
+  // In a price the number is big and the words around it are small. Elsewhere `<accent>` marks the green word.
+  const [lead, amount, unit] = cell.big.split(/(≈?\$[\d.]+)/);
+  const [plain, accent] = cell.big.split(/<\/?accent>/);
+  return (
+    <>
+      <p className={styles.big}>
+        {amount ? <>{lead && <small>{lead}</small>}{amount}<small>{unit}</small></> : <>{plain}{accent && <em>{accent}</em>}</>}
+      </p>
+      <p className={styles.note}>{cell.small}</p>
+    </>
+  );
+}
+
+/** The comparison on a phone: PostMine's tile against the chosen tool's. The card holds the free plan, the price and what the other tool lacks or has in part. What both have, and what nobody could confirm, fold away under it. */
+function FaceOff({ products, rows, labels, pick }: { products: string[]; rows: Row[]; labels: Record<Mark, string>; pick: number }) {
+  const t = useTranslations('landing.compare');
+  const root = useRef<HTMLDivElement>(null);
+  const live = useLive(root);
+  const name = products[pick];
+  const lead = ['free', 'price'].map((id) => rows.find((row) => row.id === id)!);
+  const rest = (...marks: Mark[]) => rows.filter((row) => !lead.includes(row) && marks.includes(row.cells[pick].mark!));
+  const folds = [
+    { kind: 'both', icon: <Check size={13} strokeWidth={2.4} />, title: t('both'), who: pick, list: rest('yes') },
+    { kind: 'unknown', icon: <CircleHelp size={20} strokeWidth={1.8} />, title: t('unknown', { name }), lead: t('unknownLead', { name }), who: 0, list: rest('unclear') },
+  ];
+
+  return (
+    <div className={styles.face} ref={root} data-live={live}>
+      <div className={styles.card} role="table">
+        <div className={styles.heads} role="row">
+          <span role="columnheader"><BrandMark size={22} loading="lazy" />{products[0]}</span>
+          <i aria-hidden="true">{t('versus')}</i>
+          <span role="columnheader" key={name}>{name}</span>
+        </div>
+        <div className={styles.grid} role="rowgroup">
+          {[...lead, ...rest('partial', 'no')].map((row) => {
+            const [ours, theirs] = [row.cells[0], row.cells[pick]];
+            const Icon = theirs.mark && MARK_ICONS[theirs.mark];
+            return (
+              <div className={styles.row} role="row" key={row.id}>
+                <div className={styles.cell} role="cell">
+                  {ours.mark && (
+                    <>
+                      <span className={styles.tick} role="img" aria-label={labels[ours.mark]}><Check size={10} strokeWidth={3} /></span>
+                      <p className={styles.title}>{row.feature}</p>
+                    </>
+                  )}
+                  <Fact cell={ours} note={row.hint} />
+                </div>
+                <div className={styles.cell} role="cell" key={name}>
+                  {Icon && (
+                    <p className={styles.state} data-mark={theirs.mark}>
+                      {labels[theirs.mark!]}
+                      <span aria-hidden="true"><Icon size={11} strokeWidth={2.4} /></span>
+                    </p>
+                  )}
+                  <Fact cell={theirs} note={theirs.note} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className={styles.wires} aria-hidden="true">
+        <svg viewBox="0 0 100 24" preserveAspectRatio="none">
+          <path d="M24.4 0V2A2.8 7 0 0 0 27.2 9H47.2A2.8 7 0 0 1 50 16V24" />
+          <path d="M75.6 0V2A2.8 7 0 0 1 72.8 9H52.8A2.8 7 0 0 0 50 16V24" />
+        </svg>
+        <b /><b /><b />
+      </div>
+      {folds.map(({ kind, icon, title, lead, who, list }) => (
+        <details className={styles.fold} data-kind={kind} hidden={!list.length} key={kind}>
+          <summary>
+            <span aria-hidden="true">{icon}</span>
+            <span>{title}</span>
+            <small>{list.length}</small>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          {lead && <p className={styles.lead}>{lead}</p>}
+          <ul className={styles.list}>
+            {list.map((row) => (
+              <li key={row.id}>
+                <b>{row.feature}</b>
+                <p><span>{products[who]}</span>{row.cells[who].note ?? labels.yes}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export function CompetitorCompare() {
   const t = useTranslations('landing.compare');
   const products = t.raw('products') as string[];
   const rows = t.raw('rows') as Row[];
   const [selectedCompetitor, setSelectedCompetitor] = useState(1);
-  // A phone opens with the first three rows; one button shows the rest in place. Every row stays in the page.
-  const [expanded, setExpanded] = useState(false);
   const labels: Record<Mark, string> = {
     yes: t('marks.yes'),
     partial: t('marks.partial'),
@@ -128,23 +223,10 @@ export function CompetitorCompare() {
             </button>
           ))}
         </div>
-        <div className="lcmp-scroll" id="lcmp-rows" data-expanded={expanded}>
+        <div className="lcmp-scroll">
           <ComparisonTable featureColumn={t('featureColumn')} products={products} rows={rows} labels={labels} columns={[0, selectedCompetitor]} />
         </div>
-        <button
-          type="button"
-          className={`${cta.quiet} ${styles.more}`}
-          aria-controls="lcmp-rows"
-          aria-expanded={expanded}
-          onClick={(event) => {
-            // Closing takes the rows away from under the thumb: go back to the top of the table first.
-            if (expanded) event.currentTarget.parentElement?.scrollIntoView({ block: 'start', behavior: 'instant' });
-            setExpanded(!expanded);
-          }}
-        >
-          {t(expanded ? 'less' : 'more')}
-          <ChevronDown size={18} aria-hidden="true" />
-        </button>
+        <FaceOff products={products} rows={rows} labels={labels} pick={selectedCompetitor} />
       </div>
     </section>
   );
