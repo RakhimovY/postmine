@@ -70,7 +70,8 @@
   .comet { opacity: 1; animation: comet 2.2s linear var(--delay) infinite; }
   .hub i { animation: spin 12s linear infinite; }
   .leaves > li::after { animation: ping 4s ease-out calc(var(--at) - 4s) infinite; }
-  .section[data-live="false"] :is(.comet, .hub i, .input *, .bar *, .output *, .leaves *), .section[data-live="false"] :is(.bar, .leaves) *::after, .section[data-live="false"] .leaves *::before { animation-play-state: paused; }
+  /* The scenes' own rules are longer than these, hence the !important. */
+  .stage [data-live="false"], .stage [data-live="false"] *, .stage [data-live="false"]::after, .stage [data-live="false"] *::before, .stage [data-live="false"] *::after { animation-play-state: paused !important; }
 }
 /* On the board, where the lines are, a card's window lights up while the pulse on its line runs into it: the pulse's own clock. */
 @media (min-width: 1121px) and (prefers-reduced-motion: no-preference) {

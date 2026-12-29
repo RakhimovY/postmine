@@ -129,11 +129,13 @@ function MeasuresScene() {
       <div data-tint="green">
         <span><UserGroupIcon size={16} />{t('metrics.followers')}</span>
         <p><b>110</b><i>{t('up')}</i></p>
+        <small>{tour('example')}</small>
         <div>{(['lena', 'samir', 'marta', 'tom'] as const).map((who, i) => <Face key={who} who={who} size={20} style={at(i)} />)}</div>
       </div>
       <div data-tint="pink">
         <span><FavouriteIcon size={16} />{t('metrics.engagements')}</span>
         <p><b>137</b><i>{t('rise')}</i></p>
+        <small>{tour('example')}</small>
         <div>{[20, 9, 7].map((size) => <FavouriteIcon key={size} size={size} />)}</div>
       </div>
     </Scene>
@@ -155,13 +157,14 @@ function FeedsScene() {
 
 function ComposerScene() {
   const t = useTranslations('landing.flow.scenes');
+  const tour = useTranslations('landing.tour');
   const dictation = useTranslations('dashboard.composer.dictation');
   return (
     <Scene className={s.composer}>
       <span className={`${s.corner} ${s.mic}`}><Mic size={12} strokeWidth={2.2} /></span>
-      <div className={s.speaking}><Spoken part="name" /></div>
+      <div className={s.speaking}><Spoken part="name" /><small>{tour('said')}</small></div>
       <div className={s.switch}>{dictation('autoTranslate')}<i /></div>
-      {/* What is heard, then the English post in its place. */}
+      {/* What is heard. It stays a moment under "You said", then the English post takes its place. */}
       <div className={s.heard}>
         <p><Spoken part="text" /></p>
         <p>{t('post').split(' ').map((word, i) => <span key={i} style={at(i)}>{word} </span>)}<i /></p>

@@ -1,12 +1,11 @@
 'use client';
 
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import { BrandMark } from '@/components/brand/logo';
 import { INPUT_SCENES, OUTPUT_SCENES, PART_SCENES } from './flow-scenes';
 import { Screen, type Beat } from './screens';
-import { useLive } from './use-live';
 import s from './flow.module.css';
 
 /** The stage is drawn on a 1040 x 918 board; `x` is the centre of a card on it. */
@@ -51,14 +50,28 @@ function Wires({ className, box, wires }: { className: string; box: string; wire
   );
 }
 
+/** Puts every loop inside `node` at the page's own time, so parts that stopped and came back are in step with each other again. */
+function join(node: Element) {
+  for (const animation of node.getAnimations({ subtree: true })) animation.currentTime = document.timeline.currentTime;
+}
+
 export function Flow() {
   const t = useTranslations('landing.flow');
-  const root = useRef<HTMLElement>(null);
-  const live = useLive(root);
+  const stage = useRef<HTMLDivElement>(null);
+  // The scheme is taller than a phone, so each card, the mark and each pulse stops by its own place on the screen.
+  useEffect(() => {
+    join(stage.current!);
+    const observer = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+      target.setAttribute('data-live', String(isIntersecting));
+      if (isIntersecting) join(target);
+    }));
+    stage.current!.querySelectorAll(`li, .${s.hub}, .${s.comet}`).forEach((part) => observer.observe(part));
+    return () => observer.disconnect();
+  }, []);
   return (
-    <section className={s.section} ref={root} data-live={live} aria-labelledby="landing-flow-title">
+    <section className={s.section} aria-labelledby="landing-flow-title">
       <h2 id="landing-flow-title" className={s.title}>{t.rich('title', { line: (chunks) => <span>{chunks}</span>, accent: (chunks) => <em>{chunks}</em> })}</h2>
-      <div className={s.stage}>
+      <div className={s.stage} ref={stage}>
         <Wires className={s.wires} box="0 0 1040 918" wires={WIRES} />
         <Wires className={s.spine} box="0 0 358 1668" wires={SPINE} />
         <ul className={s.inputs}>

@@ -52,7 +52,7 @@
   .spoken { --slot: var(--spoken-slot, 1.3s); }
   .spoken:not([data-said]) > span { --turn: calc(var(--spoken-start, 0s) + var(--n) * var(--slot)); animation: spoken-turn calc(5 * var(--slot)) linear var(--turn) infinite backwards; }
   .spoken:not([data-said]) [lang] > span { animation: spoken-word calc(5 * var(--slot)) linear calc(var(--turn) + var(--i) * 80ms + 100ms) infinite backwards; }
-  :global([data-live="false"]) .spoken span { animation-play-state: paused; }
+  :global([data-live="false"]) .spoken span { animation-play-state: paused !important; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
 /* On a phone what is said stands above the window that hears it, as one group. Its height is fixed, so the window knows its room. */

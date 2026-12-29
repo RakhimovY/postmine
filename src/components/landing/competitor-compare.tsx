@@ -94,18 +94,19 @@ function Fact({ cell, note }: { cell: Cell; note?: string }) {
 /** The comparison on a phone: PostMine's tile against the chosen tool's. The card holds the free plan, the price and what the other tool lacks or has in part. What both have, and what nobody could confirm, fold away under it. */
 function FaceOff({ products, rows, labels, pick }: { products: string[]; rows: Row[]; labels: Record<Mark, string>; pick: number }) {
   const t = useTranslations('landing.compare');
-  const root = useRef<HTMLDivElement>(null);
-  const live = useLive(root);
+  // The loop lives in the lines alone: the card and an open fold are taller than a phone.
+  const wires = useRef<HTMLDivElement>(null);
+  const live = useLive(wires);
   const name = products[pick];
   const lead = ['free', 'price'].map((id) => rows.find((row) => row.id === id)!);
   const rest = (...marks: Mark[]) => rows.filter((row) => !lead.includes(row) && marks.includes(row.cells[pick].mark!));
   const folds = [
-    { kind: 'both', icon: <Check size={13} strokeWidth={2.4} />, title: t('both'), who: pick, list: rest('yes') },
-    { kind: 'unknown', icon: <CircleHelp size={20} strokeWidth={1.8} />, title: t('unknown', { name }), lead: t('unknownLead', { name }), who: 0, list: rest('unclear') },
+    { kind: 'both', icon: <Check size={13} strokeWidth={2.4} />, title: t('both'), who: [0, pick], list: rest('yes') },
+    { kind: 'unknown', icon: <CircleHelp size={20} strokeWidth={1.8} />, title: t('unknown', { name }), lead: t('unknownLead', { name }), who: [0], list: rest('unclear') },
   ];
 
   return (
-    <div className={styles.face} ref={root} data-live={live}>
+    <div className={styles.face} data-live={live}>
       <div className={styles.card} role="table">
         <div className={styles.heads} role="row">
           <span role="columnheader"><BrandMark size={22} loading="lazy" />{products[0]}</span>
@@ -126,6 +127,7 @@ function FaceOff({ products, rows, labels, pick }: { products: string[]; rows: R
                     </>
                   )}
                   <Fact cell={ours} note={row.hint} />
+                  {!ours.big && ours.note && <p className={styles.note}>{ours.note}</p>}
                 </div>
                 <div className={styles.cell} role="cell" key={name}>
                   {Icon && (
@@ -141,7 +143,7 @@ function FaceOff({ products, rows, labels, pick }: { products: string[]; rows: R
           })}
         </div>
       </div>
-      <div className={styles.wires} aria-hidden="true">
+      <div className={styles.wires} ref={wires} aria-hidden="true">
         <svg viewBox="0 0 100 24" preserveAspectRatio="none">
           <path d="M24.4 0V2A2.8 7 0 0 0 27.2 9H47.2A2.8 7 0 0 1 50 16V24" />
           <path d="M75.6 0V2A2.8 7 0 0 1 72.8 9H52.8A2.8 7 0 0 0 50 16V24" />
@@ -161,7 +163,8 @@ function FaceOff({ products, rows, labels, pick }: { products: string[]; rows: R
             {list.map((row) => (
               <li key={row.id}>
                 <b>{row.feature}</b>
-                <p><span>{products[who]}</span>{row.cells[who].note ?? labels.yes}</p>
+                {/* Beside the other tool PostMine speaks only where the row has a note of it. */}
+                {who.filter((index) => index || who.length === 1 || row.cells[0].note).map((index) => <p key={index}><span>{products[index]}</span>{row.cells[index].note ?? labels.yes}</p>)}
               </li>
             ))}
           </ul>
