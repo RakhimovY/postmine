@@ -9,11 +9,13 @@ import s from './screens.module.css';
 /**
  * Real captures of the app, played as a scene. A beat names the capture, the part of it in view (in the capture's CSS pixels,
  * from card edge to card edge: the window is only as tall as that part) and where the cursor is. `say` shows what the speaker
- * says. The parent says the same in text, so the scene itself is decoration.
+ * says. The parent says the same in text, so the scene itself is decoration. A window that is told its height (the stacked cards
+ * on a phone) may be shorter than the part: there it starts at `top`, so what the beat is about stays in view.
  */
 export type Beat = {
   shot: AppScreen;
   at: readonly [x: number, y: number, width: number, height: number];
+  top?: number;
   cursor?: readonly [x: number, y: number];
   press?: boolean;
   say?: boolean;
@@ -30,7 +32,7 @@ export function Screen({ beats, beat, className, eager }: { beats: readonly Beat
     <div className={[s.view, className].filter(Boolean).join(' ')} style={{ '--h': height / view } as CSSProperties} aria-hidden="true">
       <div className={s.frame} data-x={now.shot.startsWith('x-') || undefined}>
         <div className={s.crop}>
-          <div className={s.layer} style={{ '--k': width / view, '--x': -x / width, '--y': -y / width, '--cx': (lastCursor?.[0] ?? width) / width, '--cy': (lastCursor?.[1] ?? 460) / width } as CSSProperties}>
+          <div className={s.layer} style={{ '--k': width / view, '--x': -x / width, '--y': -y / width, '--dy': ((now.top ?? y) - y) / width, '--cx': (lastCursor?.[0] ?? width) / width, '--cy': (lastCursor?.[1] ?? 460) / width } as CSSProperties}>
             {[...new Set(beats.map((item) => item.shot))].map((name) => (
               <span key={name} className={s.shot} data-on={name === now.shot || undefined}>
                 {(['light', 'dark'] as const).map((theme) => {
@@ -155,26 +157,26 @@ export const DESK_SCENES: Record<SceneKey, Steps> = {
   ],
 };
 
-/** A 360px capture is seen 364 wide, so page headings (and the links of X's sheet) keep 12px from the window edge. */
+/** A 360px capture is seen 364 wide, so page headings (and the links of X's sheet) keep 12px from the window edge. `top` is where the shorter window of a stacked card starts. */
 export const PHONE_SCENES: Record<SceneKey, Steps> = {
   feeds: [
     [
-      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456] },
-      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], cursor: [292, 71], press: true },
-      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], cursor: [112, 190] },
-      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], cursor: [118, 258] },
+      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], top: 22 },
+      { shot: 'feeds-list-phone', at: [-2, 14, 364, 456], top: 22, cursor: [292, 71], press: true },
+      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], top: 22, cursor: [112, 190] },
+      { shot: 'feeds-menu-phone', at: [-2, 14, 364, 456], top: 22, cursor: [118, 258] },
     ],
     [
-      { shot: 'feeds-composer-open-phone', at: [-2, 213, 364, 456], cursor: [165, 539], press: true },
-      { shot: 'feeds-generate-open-phone', at: [80, 197, 290, 364], cursor: [325, 488], press: true },
-      { shot: 'feeds-thinking-phone', at: [-2, 213, 364, 456] },
-      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], cursor: [319, 537] },
-      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], cursor: [319, 537], press: true },
+      { shot: 'feeds-composer-open-phone', at: [-2, 213, 364, 456], top: 322, cursor: [165, 539], press: true },
+      { shot: 'feeds-generate-open-phone', at: [80, 197, 290, 364], top: 325, cursor: [325, 488], press: true },
+      { shot: 'feeds-thinking-phone', at: [-2, 213, 364, 456], top: 322 },
+      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], top: 322, cursor: [319, 537] },
+      { shot: 'feeds-reply-ready-phone', at: [-2, 213, 364, 456], top: 322, cursor: [319, 537], press: true },
     ],
     [
       { shot: 'my-replies-phone', at: [-2, -6, 364, 456] },
-      { shot: 'my-replies-phone', at: [-2, -6, 364, 456], cursor: [216, 294] },
-      { shot: 'my-replies-phone', at: [-2, -6, 364, 456], cursor: [333, 294] },
+      { shot: 'my-replies-phone', at: [-2, -6, 364, 456], top: 56, cursor: [216, 294] },
+      { shot: 'my-replies-phone', at: [-2, -6, 364, 456], top: 56, cursor: [333, 294] },
     ],
   ],
   studio: [
@@ -195,19 +197,19 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
   ],
   voice: [
     [
-      { shot: 'composer-empty-phone', at: [-2, 0, 364, 300], cursor: [232, 242], press: true, say: true },
-      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 300], say: true },
-      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 300], say: true },
+      { shot: 'composer-empty-phone', at: [-2, 0, 364, 300], top: 60, cursor: [232, 242], press: true, say: true },
+      { shot: 'composer-recording-1-phone', at: [-2, 0, 364, 300], top: 60, say: true },
+      { shot: 'composer-recording-2-phone', at: [-2, 0, 364, 300], top: 60, say: true },
     ],
     [
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 300], cursor: [312, 180], say: true },
-      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 300], cursor: [232, 242], press: true, say: true },
-      { shot: 'composer-result-phone', at: [-2, 0, 364, 300], say: true },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 300], top: 60, cursor: [312, 180], say: true },
+      { shot: 'composer-recording-3-phone', at: [-2, 0, 364, 300], top: 60, cursor: [232, 242], press: true, say: true },
+      { shot: 'composer-result-phone', at: [-2, 0, 364, 300], top: 60, say: true },
     ],
     [
       { shot: 'composer-result-phone', at: [-2, 0, 364, 300], cursor: [231, 37], say: true },
       { shot: 'composer-result-phone', at: [-2, 0, 364, 300], cursor: [231, 37], press: true, say: true },
-      { shot: 'queue-list-phone', at: [-2, 0, 364, 300], say: true },
+      { shot: 'queue-list-phone', at: [-2, 0, 364, 300], top: 12, say: true },
     ],
   ],
   analytics: [
@@ -218,8 +220,8 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
     ],
     [
       { shot: 'analytics-page-phone', at: [-2, 0, 364, 356] },
-      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], cursor: [322, 498] },
-      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], cursor: [322, 498], press: true },
+      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], top: 350, cursor: [322, 498] },
+      { shot: 'analytics-page-phone', at: [-2, 242, 364, 356], top: 350, cursor: [322, 498], press: true },
     ],
     [
       { shot: 'analytics-calendar-phone', at: [-2, 0, 364, 356] },
@@ -231,18 +233,18 @@ export const PHONE_SCENES: Record<SceneKey, Steps> = {
     [
       { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356] },
       { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], cursor: [194, 46] },
-      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], cursor: [236, 305] },
+      { shot: 'x-side-panel-phone', at: [-2, -12, 364, 356], top: 50, cursor: [236, 305] },
     ],
     [
-      { shot: 'x-post-phone', at: [-2, -3, 364, 356] },
-      { shot: 'x-post-phone', at: [-2, -3, 364, 356], cursor: [223, 327] },
-      { shot: 'x-post-phone', at: [-2, -3, 364, 356], cursor: [223, 327], press: true },
-      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356] },
+      { shot: 'x-post-phone', at: [-2, -3, 364, 356], top: 60 },
+      { shot: 'x-post-phone', at: [-2, -3, 364, 356], top: 60, cursor: [223, 327] },
+      { shot: 'x-post-phone', at: [-2, -3, 364, 356], top: 60, cursor: [223, 327], press: true },
+      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356], top: 60 },
     ],
     [
-      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356] },
-      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356], cursor: [336, 328] },
-      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356], cursor: [336, 328], press: true },
+      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356], top: 60 },
+      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356], top: 60, cursor: [336, 328] },
+      { shot: 'x-reply-ready-phone', at: [-2, -3, 364, 356], top: 60, cursor: [336, 328], press: true },
     ],
   ],
 };

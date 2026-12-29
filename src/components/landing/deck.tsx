@@ -33,8 +33,8 @@ const CARDS = [
   { key: 'x', art: 'arch', image: DECK_ART.rails, icons: [PanelIcon, AI_ICONS.generate, MousePointerClick] },
 ] as const;
 const BEAT_MS = 1500;
-/** The same condition as the stacked layout in deck.module.css. */
-const STACKED = '(min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)';
+/** The same condition as the stacked layout in deck.module.css: a computer, and a phone tall enough for a whole card under the header. */
+const STACKED = '(min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
 
 function CardAction({ extension }: { extension: boolean }) {
   const t = useTranslations('landing');
@@ -116,7 +116,7 @@ function DeckCard({ card, front }: { card: (typeof CARDS)[number]; front: boolea
 
 export function Deck() {
   const t = useTranslations('landing.deck');
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const [front, setFront] = useState<number | null>(null);
 
@@ -135,7 +135,9 @@ export function Deck() {
         for (const card of cards) card.removeAttribute('style');
         return;
       }
-      const top = parseFloat(getComputedStyle(stack).top);
+      const style = getComputedStyle(stack);
+      const top = parseFloat(style.top);
+      const step = parseFloat(style.getPropertyValue('--step'));
       const travel = deck.offsetHeight - stack.offsetHeight;
       const place = Math.max(0, Math.min(1, (top - deck.getBoundingClientRect().top) / travel)) * (cards.length - 0.55);
       const current = Math.min(cards.length - 1, Math.floor(place));
@@ -147,7 +149,7 @@ export function Deck() {
         card.style.opacity = depth <= -1 || depth > 2.6 ? '0' : '1';
         card.style.transform = depth < 0
           ? `translateY(${(depth * (card.offsetHeight + top + 40)).toFixed(1)}px)`
-          : `translateY(${(Math.min(depth, 2.4) * 19).toFixed(1)}px) scale(${(1 - Math.min(depth, 3) * 0.047).toFixed(4)})`;
+          : `translateY(${(Math.min(depth, 2.4) * step).toFixed(1)}px) scale(${(1 - Math.min(depth, 3) * 0.047).toFixed(4)})`;
       });
       setFront(leaving > 0.5 ? current + 1 : current);
     };
@@ -174,11 +176,14 @@ export function Deck() {
   };
 
   return (
-    <section id="features" className={s.deck} ref={root} style={{ '--count': CARDS.length } as CSSProperties}>
-      <div className={s.pin} ref={pin} onFocus={reveal}>
-        {CARDS.map((card, i) => <DeckCard key={card.key} card={card} front={front === null || front === i} />)}
+    <section id="features" className={s.deck} style={{ '--count': CARDS.length } as CSSProperties}>
+      {/* The track is the road the pinned stack travels; the button below it stays clear of the stack. */}
+      <div className={s.track} ref={root}>
+        <div className={s.pin} ref={pin} onFocus={reveal}>
+          {CARDS.map((card, i) => <DeckCard key={card.key} card={card} front={front === null || front === i} />)}
+        </div>
       </div>
-      {/* Stacked (below 1000px) the cards carry no button of their own: one "start" closes the five. */}
+      {/* Below 1000px the cards carry no button of their own: one "start" closes the five. */}
       <div className={`${s.start} ${cta.cta}`}><LandingCta cta={t('start')} plus /></div>
     </section>
   );

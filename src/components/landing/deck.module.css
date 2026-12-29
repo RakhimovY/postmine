@@ -1,5 +1,7 @@
 .deck {
   --card-h: 625px;
+  /* How far the edge of each card below shows under the one above it, and the room the edges take in all. */
+  --step: 19px;
   --peek: 44px;
   --pin-h: calc(var(--card-h) + var(--peek));
   --pin-top: max(102px, calc((100svh - var(--pin-h)) / 2 + 30px));
@@ -10,8 +12,9 @@
 .pin { display: grid; gap: 40px; max-width: 1120px; margin-inline: auto; }
 .card { display: grid; grid-template-columns: minmax(0, 29fr) minmax(0, 71fr); height: var(--card-h); border-radius: 24px; box-shadow: 0 0 0 1px var(--land-night-line), 0 30px 60px -36px var(--land-shadow); }
 
-@media (min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
-  .deck { height: calc(var(--pin-h) + (var(--count) - 0.55) * 112svh); }
+/* The stack: a computer, and a phone tall enough for a whole card under the header. deck.tsx names the same condition. */
+@media (min-width: 1000px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .track { height: calc(var(--pin-h) + (var(--count) - 0.55) * 112svh); }
   .pin { position: sticky; top: var(--pin-top); display: block; height: var(--pin-h); }
   .card { position: absolute; top: 0; right: 0; left: 0; transform-origin: 50% 100%; will-change: transform; }
 }
@@ -107,5 +110,17 @@
 }
 @media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
   .now span { animation: now 360ms var(--land-ease) backwards; }
+}
+/* The stack on a phone: one height for the five, a whole card between the header and the lower edge of the screen with the browser's bars open.
+   The text keeps its size and the window takes what is left. */
+@media (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .deck { --step: 10px; --peek: 24px; --card-h: min(calc(100svh - 116px), 640px); --pin-top: max(80px, calc((100svh - var(--pin-h)) / 2 + 30px)); }
+  .card { height: var(--card-h); padding: 20px 16px 12px; }
+  /* The bars keep their height for a thumb and give the air around them to the window: the step's name stands in their lower edge and lets a tap through. */
+  .steps { margin-block: 0 -8px; }
+  .now { pointer-events: none; }
+  /* The window ends inside the card, so the edge of a card lower in the stack is plain colour. */
+  .screen { flex: 1 1 0; min-height: 0; margin-top: 10px; }
+  .window { height: 100%; aspect-ratio: auto; --screen-fill: 1; --screen-radius: 16px; }
 }
 @keyframes now { from { opacity: 0; translate: 0 6px; } }
