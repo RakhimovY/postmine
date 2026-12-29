@@ -75,15 +75,6 @@ function sentences(text: string): Sentence[] {
 function rhythmFindings(text: string): Finding[] {
   const found: Finding[] = [];
   const list = sentences(text);
-  for (let index = 1; index < list.length; index += 1) {
-    const previous = list[index - 1]!;
-    const current = list[index]!;
-    const opener = current.words[0]!.toLowerCase();
-    if (opener.length > 1 && opener === previous.words[0]!.toLowerCase()) {
-      found.push(finding('repeatedOpener', '', previous.start, current.end));
-      break;
-    }
-  }
   // Low burstiness: four or more sentences, none short, all within three words of the mean.
   if (list.length >= 4) {
     const lengths = list.map((sentence) => sentence.words.length);

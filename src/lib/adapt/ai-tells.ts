@@ -148,7 +148,6 @@ export const AI_TELL_RULES = {
   staccato: { weight: 2, reason: () => 'Staccato "Not X. Not Y." fragments' },
   notOnly: { weight: 1, reason: () => '"Not only X but also Y" construction' },
   longDashes: { weight: 1, reason: () => 'Repeated long dashes' },
-  repeatedOpener: { weight: 1, reason: () => 'Back-to-back sentences open with the same word' },
   flatRhythm: { weight: 1, reason: () => 'Every sentence has the same length' },
 } as const;
 
