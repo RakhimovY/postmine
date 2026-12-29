@@ -23,9 +23,8 @@
 .cursor svg { display: block; fill: #08130d; stroke: #fff; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
 .cursor i { position: absolute; top: -14px; left: -14px; width: 34px; height: 34px; border: 2px solid var(--accent); border-radius: 50%; opacity: 0; }
 
-/* What the speaker says while the app records: a caption under the window. */
-.say { position: absolute; right: 0; bottom: 0; left: 0; width: fit-content; max-width: 46ch; margin-inline: auto; padding: var(--say-pad, 10px 16px); border-radius: 16px; background: var(--land-night); color: var(--land-on-night); font: 400 var(--say-type, 15px/1.45) var(--font-ui); text-align: center; text-wrap: balance; opacity: 0; }
-.say[data-on] { opacity: 1; }
+/* What the speaker says, and then has said: a caption under the window. */
+.say { position: absolute; right: 0; bottom: 0; left: 0; width: fit-content; max-width: 46ch; margin-inline: auto; padding: var(--say-pad, 10px 16px); border-radius: 16px; background: var(--land-night); color: var(--land-on-night); font: 400 var(--say-type, 15px/1.45) var(--font-ui); text-align: center; text-wrap: balance; }
 .say .spoken { align-items: center; }
 .say small { color: var(--land-on-night-2); font-size: min(13px, 1em); }
 
@@ -34,7 +33,7 @@
    no web font. Hindi and Arabic get taller lines for their marks above and below; Chinese breaks only at its space. */
 .spoken { display: grid; }
 .spoken > span { grid-area: 1 / 1; opacity: 0; }
-.spoken > span:first-child { opacity: 1; }
+.spoken:not([data-said]) > span:first-child, .spoken > [data-last] { opacity: 1; }
 .spoken small, .spoken [lang] { display: block; }
 .spoken :lang(zh-Hans) { font-family: var(--font-inter-latin), system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; word-break: keep-all; }
 .spoken :lang(hi) { font-family: var(--font-inter-latin), system-ui, "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif; line-height: 1.75; }
@@ -47,26 +46,20 @@
   .shot[data-on] { transition: opacity 280ms ease; }
   .cursor { transition: translate 800ms cubic-bezier(0.4, 0, 0.1, 1), scale 0.5s cubic-bezier(0.5, 0, 0.15, 1), opacity 300ms; }
   .cursor i { animation: ring 600ms ease-out 800ms; }
-  .say { transition: opacity 300ms ease, translate 400ms var(--land-ease); }
-  .say:not([data-on]) { translate: 0 10px; }
   /* Each language has 1.3s of the loop: within four seconds a visitor meets three of them. Its words come one by one,
      in reading order, so Arabic starts from the right. A card with its own loop gives each language one turn of it
      (`--spoken-slot`) and says when the first begins (`--spoken-start`). */
   .spoken { --slot: var(--spoken-slot, 1.3s); }
-  .spoken > span { --turn: calc(var(--spoken-start, 0s) + var(--n) * var(--slot)); animation: spoken-turn calc(5 * var(--slot)) linear var(--turn) infinite backwards; }
-  .spoken [lang] > span { animation: spoken-word calc(5 * var(--slot)) linear calc(var(--turn) + var(--i) * 80ms + 100ms) infinite backwards; }
+  .spoken:not([data-said]) > span { --turn: calc(var(--spoken-start, 0s) + var(--n) * var(--slot)); animation: spoken-turn calc(5 * var(--slot)) linear var(--turn) infinite backwards; }
+  .spoken:not([data-said]) [lang] > span { animation: spoken-word calc(5 * var(--slot)) linear calc(var(--turn) + var(--i) * 80ms + 100ms) infinite backwards; }
   :global([data-live="false"]) .spoken span { animation-play-state: paused; }
 }
-@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
-  .say { transition: opacity 300ms ease, visibility 0.5s, height 0.5s cubic-bezier(0.5, 0, 0.15, 1), margin-bottom 0.5s cubic-bezier(0.5, 0, 0.15, 1), padding-block 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
-}
 @media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
-/* On a phone what is said stands above the window that hears it, as one group. Its height is fixed, so the window knows its room; when the talking is over the caption folds away and the window takes its place. */
+/* On a phone what is said stands above the window that hears it, as one group. Its height is fixed, so the window knows its room. */
 @media (max-width: 639px) {
   .view { --say-height: 68px; --say-room: calc(var(--say-height) + 12px); }
   .frame { flex-shrink: 1; }
   .say { position: static; flex: none; order: -1; box-sizing: border-box; height: var(--say-height); margin-bottom: 12px; overflow: hidden; }
-  .say:not([data-on]) { height: 0; margin-bottom: 0; padding-block: 0; translate: none; visibility: hidden; }
 }
 @keyframes ring { from { opacity: 0.9; scale: 0.3; } to { opacity: 0; scale: 1.4; } }
 @keyframes spoken-turn { 0% { opacity: 0; } 2%, 18% { opacity: 1; } 20%, 100% { opacity: 0; } }

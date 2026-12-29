@@ -323,6 +323,7 @@
       "pause": "Pause the tour",
       "play": "Play the tour",
       "speaking": "Speaking {language}",
+      "said": "You said",
       "example": "example",
       "spoken": [
         {"name": "Spanish", "lang": "es", "dir": "ltr", "text": "Hoy abrimos el código de PostMine"},

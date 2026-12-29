@@ -136,7 +136,8 @@
   .window { height: 100%; aspect-ratio: auto; --screen-fill: 1; --screen-radius: 16px; }
   /* These two have less to show than a tall phone has room for: the window is as tall as what it shows (the Composer with its caption) and stands with its bars at the lower edge. */
   .card:is([data-key="voice"], [data-key="analytics"]) .steps { margin-top: auto; }
-  .card[data-key="voice"] .screen { max-height: calc((100vw - 44px) * 0.577 + 80px); }
+  /* Under the caption the Composer starts at its tabs, or with its row of buttons too where the phone is tall enough for the whole row. */
+  .card[data-key="voice"] .screen { max-height: calc((100vw - 44px) * 0.577 + 80px + clamp(0px, (100svh - 100vw - 288px) * 999, (100vw - 44px) * 0.183)); }
   .card[data-key="analytics"] .screen { max-height: calc((100vw - 44px) * 0.967); }
 }
 @keyframes now { from { opacity: 0; translate: 0 6px; } }
