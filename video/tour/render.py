@@ -72,16 +72,29 @@ def lettering(value, size, weight, spacing):
     font = sk.Font(typeface(weight), size)
     font.setSubpixel(True)
     font.setHinting(sk.FontHinting.kNone)
+    widths, bounds = font.getWidthsBounds(font.textToGlyphs(value))
     positions = [0]
-    for width in font.getWidths(font.textToGlyphs(value)):
+    for width in widths:
         positions.append(positions[-1]+width+spacing*size)
-    return sk.TextBlob.MakeFromPosTextH(value, positions[:-1], 0, font), positions[-1]-spacing*size
+    blob = sk.TextBlob.MakeFromPosTextH(value, positions[:-1], 0, font)
+    left = min(x+b.left() for x, b in zip(positions, bounds) if not b.isEmpty())
+    right = max(x+b.right() for x, b in zip(positions, bounds) if not b.isEmpty())
+    return blob, positions[-1]-spacing*size, left, right
 
 
-def line(words, x, y, size, color=INK, weight=650, align=.5, alpha=1, spacing=-.058):
-    blob, width = lettering(words, size, weight, spacing)
-    c.drawTextBlob(blob, x-width*align, y, paint(color, alpha))
-    return width
+def line(words, x, y, size, color=INK, weight=650, alpha=1, spacing=-.058):
+    blob, _, left, right = lettering(words, size, weight, spacing)
+    c.drawTextBlob(blob, x-(left+right)/2, y, paint(color, alpha))
+
+
+def headline(y, gap, first, second):
+    # Centre the visible ink of both styles together, even during separate fades.
+    runs = [(*lettering(text, size, weight, -.058), paint(color, alpha))
+            for text, size, color, weight, alpha in (first, second)]
+    x = (W-gap-sum(right-left for _, _, left, right, _ in runs))/2
+    for blob, _, left, right, brush in runs:
+        c.drawTextBlob(blob, x-left, y, brush)
+        x += right-left+gap
 
 
 @lru_cache(14)
@@ -146,7 +159,8 @@ def background(dark=False):
 
 def example(y=964):
     c.drawRRect(box(1688, y, 176, 62, 31), paint(PAPER, .94))
-    line('example', 1776, y+43, 32, GREEN, 560, spacing=-.03)
+    blob, width, _, _ = lettering('example', 32, 560, -.03)
+    c.drawTextBlob(blob, 1776-width/2, y+43, paint(GREEN))
 
 
 def pointer(t, stops, scale=1):
@@ -209,13 +223,13 @@ def orbit(t, close=0, end=False):
 
 def brand(x, y, size):
     mark = image(ROOT / 'public/brand/tunnel-light/mark-512.png')
-    width = lettering('PostMine', size, 680, -.055)[1]
+    blob, width, _, _ = lettering('PostMine', size, 680, -.055)
     start = x - (width + 1.37*size)/2
     c.save()
     window(start, y-.54*size, size*1.08, size*1.08, .24*size, 0)
     draw(mark, start, y-.54*size, 1.08*size, 1.08*size)
     c.restore()
-    line('PostMine', start+1.37*size, y+.365*size, size, weight=680, align=0, spacing=-.055)
+    c.drawTextBlob(blob, start+1.37*size, y+.365*size, paint(INK))
 
 
 def opening(t):
@@ -227,14 +241,13 @@ def opening(t):
     c.save()
     c.translate(0, -215*a)
     fade = 1-ease(t, .87, 1)
-    line('Grow', 966, 611, 210, GREEN, 'italic', align=1, alpha=fade)
-    line('on X.', 1014, 611, 184, align=0, alpha=fade)
+    headline(611, 59, ('Grow', 210, GREEN, 'italic', fade), ('on X', 184, INK, 650, fade))
     c.restore()
     if t > 1:
         q = land(t, 1.00, 1.36)
         line('Start with', 960, 562+100*(1-q), 156, alpha=q)
         q = land(t, 1.07, 1.44)
-        line('one person.', 960, 753+95*(1-q), 190, GREEN, 'italic', alpha=q)
+        line('one person', 960, 753+95*(1-q), 190, GREEN, 'italic', alpha=q)
     c.restore()
 
 
@@ -245,10 +258,10 @@ def feed(t):
     motion = 579*ease(t, 2.74, 3.18) + 454*ease(t, 3.13, 3.70)
     c.save()
     c.translate(-850*hero, 0)
-    for i, word in enumerate(['Find a post', 'worth a', 'reply.']):
+    for i, word in enumerate(['Find a post', 'worth a', 'reply']):
         a = land(t, 2.095+.045*i, 2.42+.045*i)
-        line(word, 112, 438+i*135+80*(1-a), 124 if i != 2 else 157,
-             GREEN if i == 2 else INK, 'italic' if i == 2 else 650, 0, a)
+        line(word, 450, 438+i*135+80*(1-a), 124 if i != 2 else 157,
+             GREEN if i == 2 else INK, 'italic' if i == 2 else 650, a)
     c.restore()
     z = 1.22+.08*(t-2)+1.33*hero
     camera(420-62*hero, 342-21*hero, z, 1450-477*hero, 540+1320*(1-enter),
@@ -312,8 +325,8 @@ def reply(t):
     c.restore()
     if t > 6.68:
         q = land(t, 6.68, 7.07)
-        line('AI drafts in', 920, 235-65*(1-q), 113, align=1, alpha=q)
-        line('your voice.', 949, 235-65*(1-q), 134, GREEN, 'italic', align=0, alpha=q)
+        headline(235-65*(1-q), 35, ('AI drafts in', 113, INK, 650, q),
+                 ('your voice', 134, GREEN, 'italic', q))
 
 
 def sent(t):
@@ -333,8 +346,7 @@ def speak(t):
     a = land(t, 8.91, 9.47)
     b = ease(t, 9.71, 10.36)
     camera(960, 540, .9+.12*a, y=540-890*b)
-    line('Or just', 933, 535+74*(1-a), 194, PAPER, 630, 1, a)
-    line('talk.', 986, 535+74*(1-a), 236, MINT, 'italic', 0, a)
+    headline(535+74*(1-a), 66, ('Or just', 194, PAPER, 630, a), ('talk', 236, MINT, 'italic', a))
     c.restore()
     camera(645+36*b, 242, 3.87+b*1.47, 960+185*b, 732+560*(1-a)-158*b, .06-.09*b, -2+2*b)
     window(lerp(455, 0, b), lerp(218, 0, b), lerp(385, 840, b), lerp(48, 460, b), 18)
@@ -343,10 +355,8 @@ def speak(t):
     c.restore()
 
 
-def russian(value, x, y, size, color=PAPER, alpha=1, align=0):
-    width = line(value.rstrip('.'), x, y, size, color, 'ru', align, alpha, -.048)
-    if value.endswith('.'):
-        line('.', x+width*(1-align), y, size, color, 560, 0, alpha)
+def subtitle(color, alpha):
+    line('Его можно бесплатно поставить себе', 960, 947, 58, color, 'ru', alpha=alpha, spacing=-.048)
 
 
 def dictation(t):
@@ -374,26 +384,26 @@ def dictation(t):
         ui('v4-composer-transcribing')
     c.restore()
     s = ease(t, 15.21, 15.60)
-    line('Dictate in Russian', 127, 281, 54, MINT, 560, 0, ease(t, 10.97, 11.25)*(1-s), -.038)
+    line('Dictate in Russian', 480, 281, 54, MINT, 560, ease(t, 10.97, 11.25)*(1-s), -.038)
     if t < 13.22:
-        words = [('Сегодня мы', 11.00, 478), ('открыли код', 11.37, 618), ('PostMine.', 12.17, 770)]
+        words = [('Сегодня мы', 11.00, 478), ('открыли код', 11.37, 618), ('PostMine', 12.17, 770)]
     else:
-        words = [('Его можно', 13.22, 478), ('бесплатно', 13.80, 618), ('поставить себе.', 14.48, 758)]
+        words = [('Его можно', 13.22, 478), ('бесплатно', 13.80, 618), ('поставить себе', 14.48, 758)]
     for word, at, baseline in words:
         a = land(t, at, at+.29)
-        if word == 'PostMine.':
-            line(word, 121, baseline+50*(1-a), 145, MINT, 'italic', 0, a)
+        if word == 'PostMine':
+            line(word, 480, baseline+50*(1-a), 145, MINT, 'italic', a)
         else:
-            russian(word, 123, baseline+55*(1-a), 100, alpha=a*(1-s))
+            line(word, 480, baseline+55*(1-a), 100, PAPER, 'ru', a*(1-s), -.048)
     if s:
-        russian('Его можно бесплатно поставить себе.', 960, 947, 58, alpha=s, align=.5)
+        subtitle(PAPER, s)
 
 
 def english(t):
     a = land(t, 16, 16.59)
     dive = ease(t, 17.09, 17.63)
-    line('Post in', 857, 244+52*(1-a), 130, align=1, alpha=1-dive)
-    line('English.', 901, 244+52*(1-a), 155, GREEN, 'italic', 0, 1-dive)
+    headline(244+52*(1-a), 47, ('Post in', 130, INK, 650, 1-dive),
+             ('English', 155, GREEN, 'italic', 1-dive))
     camera(302+387*dive, 148-119*dive, 3.19-.24*a+1.55*dive,
            960, 567, -.09+.07*a+.064*dive, 1.2-1.2*a)
     window(538*dive, 105*(1-dive), 840-538*dive, 110-50*dive, 17)
@@ -402,14 +412,14 @@ def english(t):
         pointer(t, [(17.12, 508, 194, 0), (18, 676, 29, 1)], .65)
     c.restore()
     if t < 16.95:
-        russian('Его можно бесплатно поставить себе.', 960, 947, 58, INK, 1-ease(t, 16.55, 16.95), .5)
+        subtitle(INK, 1-ease(t, 16.55, 16.95))
 
 
 def queue(t):
     a = land(t, 18.73, 19.46)
     title = land(t, 18, 18.49)
-    line('Plan', 860, 245+55*(1-title), 126, align=1, alpha=title)
-    line('ahead.', 896, 245+55*(1-title), 150, GREEN, 'italic', 0, title)
+    headline(245+55*(1-title), 47, ('Plan', 126, INK, 650, title),
+             ('ahead', 150, GREEN, 'italic', title))
     if t < 19.01:
         press = land(t, 18, 18.38)
         camera(665, 377, 4.23+.15*press, 960+2000*ease(t, 18.65, 18.99),
@@ -432,8 +442,8 @@ def extension(t):
     b = ease(t, 22.04, 22.58)
     title = a*(1-min(1, 4*action))
     baseline = 194+80*(1-a)-150*action
-    line('All inside X,', 1110, baseline, 112, PAPER, 650, 1, title)
-    line('too.', 1141, baseline, 136, MINT, 'italic', 0, title)
+    headline(baseline, 46, ('All inside X,', 112, PAPER, 650, title),
+             ('too', 136, MINT, 'italic', title))
     # Establish X, push along its toolbar to the extension, then follow
     # the cursor left into Samir's reply composer.
     focus = panel-action
@@ -458,12 +468,11 @@ def later(t):
     camera(960, 540, .91+.11*a, y=540-374*b)
     q = ease(t, 25.19, 25.36)
     if q < 1:
-        line('Four days', 1090, 595+74*(1-a)-192*q, 156-36*b, align=1, alpha=a*(1-q))
-        line('later.', 1144, 595+74*(1-a)-192*q, 188-45*b, GREEN, 'italic', 0, a*(1-q))
+        headline(595+74*(1-a)-192*q, 66, ('Four days', 156-36*b, INK, 650, a*(1-q)),
+                 ('later', 188-45*b, GREEN, 'italic', a*(1-q)))
     else:
         alpha = ease(t, 25.36, 25.53)*(1-ease(t, 27.13, 27.48))
-        line('See what', 926, 571, 111, align=1, alpha=alpha)
-        line('worked.', 962, 571, 133, GREEN, 'italic', 0, alpha)
+        headline(571, 39, ('See what', 111, INK, 650, alpha), ('worked', 133, GREEN, 'italic', alpha))
     c.restore()
 
 
@@ -510,8 +519,7 @@ def conversation(t):
     ui('mentions-list')
     c.restore()
     camera(960, 540, 1-.33*close, y=540-660*close)
-    line('And who', 943, 335, 133, align=1)
-    line('noticed.', 989, 335, 161, GREEN, 'italic', 0)
+    headline(335, 55, ('And who', 133, INK, 650, 1), ('noticed', 161, GREEN, 'italic', 1))
     c.restore()
 
 
@@ -520,8 +528,8 @@ def ending(t):
     orbit(t-32.61, end=True)
     camera(960, 540, .70+.30*a+.036*sin(pi*ramp(t, 33.45, 33.86)))
     brand(960, 460, 148)
-    line('Open source.', 939, 643, 77, weight=560, align=1, alpha=land(t, 33.04, 33.44))
-    line('Free to start.', 964, 643, 89, GREEN, 'italic', 0, land(t, 33.34, 33.59))
+    headline(643, 27, ('Open source,', 77, INK, 560, land(t, 33.04, 33.44)),
+             ('free to start', 89, GREEN, 'italic', land(t, 33.34, 33.59)))
     c.restore()
 
 
@@ -587,7 +595,7 @@ def main():
             frame.makeImageSnapshot().save(f't{instant}.jpg', sk.kJPEG, 93)
         return
     seconds = 10 if 'first10' in sys.argv else LENGTH
-    out = VIDEO / ('v5-first10.mp4' if seconds == 10 else 'v5-film.mp4')
+    out = VIDEO / ('v6-first10.mp4' if seconds == 10 else 'v6-film.mp4')
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         audio = Path(tmp) / 'master.wav'
         mix(VIDEO, audio)
