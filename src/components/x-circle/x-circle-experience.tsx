@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
-import { FinalCta } from '@/components/landing/final-cta';
+import { FinalCta, renderCopyAccent } from '@/components/landing/final-cta';
 import { RoastHero } from '@/components/twitter-roast/roast-shared';
 import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
@@ -566,6 +566,8 @@ export function XCircleExperience({
       <FinalCta
         href={X_CIRCLE_LOGIN_PATH}
         onClick={() => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action: ctaAction })}
+        // The visitor's own finished circle only.
+        copy={ctaAction === 'finished' ? { title: t.rich('finalCta.title', { accent: renderCopyAccent }), sub: t('finalCta.sub'), cta: t('finalCta.cta') } : undefined}
       />
 
       {faq}
