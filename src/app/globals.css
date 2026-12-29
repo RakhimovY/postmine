@@ -253,7 +253,6 @@
   /* SuperX-style centred Modal title (titleAlign="center"): 24px bold on a 32px line. */
   --type-modal-title: 700 24px/32px var(--font-title);
   /* Landing feature blocks, plan-card CTA and their spacing (UXR-12): the approved sizes; phone values are in the phone block. */
-  --type-feature-copy: 400 clamp(18px, 1.7857vw, 24px)/1.33 var(--font-ui);
   --measure-wide: min(1344px, 100vw - 48px);
   --space-feature-head: 80px;
   --space-feature-compact: 72px;
@@ -383,7 +382,6 @@
     --type-outline: 600 13px/16px var(--font-ui);
     --type-field-phone: 16px;
     --type-emoji-glyph: 18px;
-    --type-feature-copy: 400 18px/1.33 var(--font-ui);
     --space-feature-head: 48px;
     --space-feature-compact: 40px;
     --space-section-pad: 78px;
@@ -3116,9 +3114,7 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
   --land-on-pill: light-dark(#FFFFFF, #08130D);
   --land-pill-mark: light-dark(rgba(255, 255, 255, 0.16), rgba(8, 19, 13, 0.12));
   --land-night: light-dark(#08130D, #121C16);
-  --land-night-2: light-dark(#14241B, #1D2B23);
   --land-night-line: rgba(255, 255, 255, 0.1);
-  --land-night-tile: rgba(255, 255, 255, 0.06);
   --land-on-night: #FFFFFF;
   --land-on-night-2: rgba(255, 255, 255, 0.6);
   --land-on-night-3: rgba(255, 255, 255, 0.8);
