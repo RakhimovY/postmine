@@ -1624,11 +1624,9 @@
 }
 
 .timelineTitle {
-  overflow: hidden;
   font: var(--type-card);
   font-weight: var(--blog-weight-bold);
   color: var(--text);
-  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

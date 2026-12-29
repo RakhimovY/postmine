@@ -2655,7 +2655,7 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
    localized CTA text floats in the empty sky above the painted scene. */
 .lrun-poster { background: transparent; border: 0; cursor: pointer; width: 100%; justify-content: flex-start; padding-top: 30px; gap: 6px; }
 .lrun-poster-cta { font-family: var(--font-mono); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--text); }
-.lrun-poster-hint { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted-2); }
+.lrun-poster-hint { font-family: var(--font-mono); font-size: 12px; color: var(--muted-2); }
 .lrun-over { background: color-mix(in srgb, var(--bg) 86%, transparent); }
 .lrun-rank-kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); }
 .lrun-rank { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); margin: -4px 0; }
@@ -3043,8 +3043,6 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 }
 .land-page {
   --rbp-section-title-size: clamp(34px, 4.0625vw, 52px);
-  --rbp-major-card-title-size: clamp(30px, 3.28125vw, 42px);
-  --rbp-feature-card-title-size: clamp(22px, 2.1875vw, 28px);
   --rbp-section-lead-size: clamp(15px, 1.25vw, 16px);
   --rbp-card-body-size: 15px;
   --rbp-compact-body-size: 14px;
@@ -3408,8 +3406,6 @@ html.pm-anim .pdeck-card[data-reveal].in-view { transform: none; }
 @media (max-width: 639px) {
   .land-page {
     --rbp-section-title-size: 34px;
-    --rbp-major-card-title-size: 30px;
-    --rbp-feature-card-title-size: 22px;
     --rbp-section-lead-size: 15px;
     --rbp-title-copy-gap: 14px;
     --rbp-section-content-gap: 32px;

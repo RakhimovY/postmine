@@ -45,6 +45,7 @@ For the other pattern variants (`inline`, `tool`, `chip`, `cta`, `fab`, `outline
 - Shape and spacing: `--r-card`, `--r-control`, `--r-input`, `--r-pill`, `--space-card`, `--space-gap` and `--touch-target`.
 - Motion: `--t-fast` for hover and focus changes.
 - Public pages (`.land-page`) map their colors to the `--public-*` roles in the same file.
+- Every public page stands in [PublicFrame](src/components/public/public-frame.tsx). [Its stylesheet](src/components/public/public-frame.module.css) holds the headings, buttons and spacing they share. A page with smaller headings sets `--heading-size`.
 
 ## Themes
 

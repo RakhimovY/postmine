@@ -557,8 +557,8 @@ export function XCircleExperience({
           <RoastMascot
             remark={remark}
             image={ownBird === 'hug'
-              ? { src: '/x-circle/paper-hug.png', alt: 'A cheerful orange canary opening its wings for a hug' }
-              : { src: '/x-circle/paper-wave.png', alt: 'A cheerful orange canary waving hello' }}
+              ? { src: '/x-circle/paper-hug.webp', alt: 'A cheerful orange canary opening its wings for a hug' }
+              : { src: '/x-circle/paper-wave.webp', alt: 'A cheerful orange canary waving hello' }}
           />
         </div>
       </section>
