@@ -1,0 +1,66 @@
+/* A window on a capture: the layer is the camera (scaled and moved), the captures lie in it at their own proportions.
+   The window is as tall as the part in view. With --screen-fill: 1 it is as tall as it is told: it starts at the beat's `top`,
+   or ends in one of the beat's `ends`, and shows as much of the capture as fits. */
+.view { position: relative; display: flex; flex-direction: column; justify-content: var(--screen-align, center); container-type: size; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.frame { position: relative; flex: none; height: max(var(--screen-fill, 0) * 100cqh, min(100cqh, var(--h) * 100cqw)); border-radius: var(--screen-radius, 16px); background: light-dark(#f5f5f4, #000); box-shadow: 0 0 0 1px var(--land-line), var(--screen-shadow, 0 18px 40px -26px var(--land-shadow)); }
+.frame[data-x] { background: #000; }
+.crop { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.layer { position: absolute; top: 0; left: 0; width: 100%; transform: scale(var(--k)) translate(calc(var(--x) * 100cqw), calc((var(--screen-fill, 0) - 1) * var(--y) - var(--screen-fill, 0) * (var(--start)))); transform-origin: 0 0; }
+.shot { position: absolute; inset: 0 0 auto; opacity: 0; }
+.shot[data-on] { z-index: 1; opacity: 1; }
+.shot img { display: block; width: 100%; height: auto; }
+/* One picture per theme: only the one of the theme in use is shown. The page picture of the scheme uses it too. */
+.themed[data-theme="dark"] { display: none; }
+:global(html:has([data-app-theme="dark"])) .themed[data-theme="light"] { display: none; }
+:global(html:has([data-app-theme="dark"])) .themed[data-theme="dark"] { display: block; }
+@media (prefers-color-scheme: dark) {
+  :global(html:has([data-app-theme="system"])) .themed[data-theme="light"] { display: none; }
+  :global(html:has([data-app-theme="system"])) .themed[data-theme="dark"] { display: block; }
+}
+
+.cursor { position: absolute; top: 0; left: 0; z-index: 2; width: 24px; height: 24px; opacity: 0; translate: calc(var(--cx) * 100cqw) calc(var(--cy) * 100cqw); scale: calc(1 / var(--k)); transform-origin: 0 0; }
+.cursor[data-on] { opacity: 1; }
+.cursor svg { display: block; fill: #08130d; stroke: #fff; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
+.cursor i { position: absolute; top: -14px; left: -14px; width: 34px; height: 34px; border: 2px solid var(--accent); border-radius: 50%; opacity: 0; }
+
+/* What the speaker says, and then has said: a caption under the window. */
+.say { position: absolute; right: 0; bottom: 0; left: 0; width: fit-content; max-width: 46ch; margin-inline: auto; padding: var(--say-pad, 10px 16px); border-radius: 16px; background: var(--land-night); color: var(--land-on-night); font: 400 var(--say-type, 15px/1.45) var(--font-ui); text-align: center; text-wrap: balance; }
+.say .spoken { align-items: center; }
+.say small { color: var(--land-on-night-2); font-size: min(13px, 1em); }
+
+/* The spoken phrase in five languages. They lie in one cell, so the box is as large as the largest and never jumps;
+   without motion only the first is shown. Chinese, Hindi and Arabic are drawn by the fonts of the phone or computer itself:
+   no web font. Hindi and Arabic get taller lines for their marks above and below; Chinese breaks only at its space. */
+.spoken { display: grid; }
+.spoken > span { grid-area: 1 / 1; opacity: 0; }
+.spoken:not([data-said]) > span:first-child, .spoken > [data-last] { opacity: 1; }
+.spoken small, .spoken [lang] { display: block; }
+.spoken :lang(zh-Hans) { font-family: var(--font-inter-latin), system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; word-break: keep-all; }
+.spoken :lang(hi) { font-family: var(--font-inter-latin), system-ui, "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif; line-height: 1.75; }
+.spoken :lang(ar) { font-family: var(--font-inter-latin), system-ui, "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", sans-serif; line-height: 1.7; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame { transition: height 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
+  .layer { transition: transform 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
+  .shot { transition: opacity 0s 280ms; }
+  .shot[data-on] { transition: opacity 280ms ease; }
+  .cursor { transition: translate 800ms cubic-bezier(0.4, 0, 0.1, 1), scale 0.5s cubic-bezier(0.5, 0, 0.15, 1), opacity 300ms; }
+  .cursor i { animation: ring 600ms ease-out 800ms; }
+  /* Each language has 1.3s of the loop: within four seconds a visitor meets three of them. Its words come one by one,
+     in reading order, so Arabic starts from the right. A card with its own loop gives each language one turn of it
+     (`--spoken-slot`) and says when the first begins (`--spoken-start`). */
+  .spoken { --slot: var(--spoken-slot, 1.3s); }
+  .spoken:not([data-said]) > span { --turn: calc(var(--spoken-start, 0s) + var(--n) * var(--slot)); animation: spoken-turn calc(5 * var(--slot)) linear var(--turn) infinite backwards; }
+  .spoken:not([data-said]) [lang] > span { animation: spoken-word calc(5 * var(--slot)) linear calc(var(--turn) + var(--i) * 80ms + 100ms) infinite backwards; }
+  :global([data-live="false"]) .spoken span { animation-play-state: paused !important; }
+}
+@media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
+/* On a phone what is said stands above the window that hears it, as one group. Its height is fixed, so the window knows its room. */
+@media (max-width: 639px) {
+  .view { --say-height: 68px; --say-room: calc(var(--say-height) + 12px); }
+  .frame { flex-shrink: 1; }
+  .say { position: static; flex: none; order: -1; box-sizing: border-box; height: var(--say-height); margin-bottom: 12px; overflow: hidden; }
+}
+@keyframes ring { from { opacity: 0.9; scale: 0.3; } to { opacity: 0; scale: 1.4; } }
+@keyframes spoken-turn { 0% { opacity: 0; } 2%, 18% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes spoken-word { 0% { opacity: 0.3; } 1.5%, 70% { opacity: 1; } 70.01%, 100% { opacity: 0.3; } }

@@ -50,7 +50,98 @@
   background: color-mix(in srgb, var(--public-inverse-bg) 90%, var(--public-inverse-text));
 }
 .ossLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The comparison on a phone is a face-off: one night card with two equal tiles. "vs", the green ticks, the joint and its dot stand on the page's centre line. */
+.face { --us: color-mix(in srgb, var(--accent) 14%, var(--surface)); --them: color-mix(in srgb, var(--land-ink) 7%, var(--surface)); --serif: var(--font-newsreader), Georgia, serif; --seam: 20px; display: none; color: var(--land-ink); font: 400 14px/19px var(--font-ui); text-align: left; }
+.face p { margin: 0; }
+.face svg { flex: none; }
+.card { padding: 0 6px 6px; border-radius: 22px; background: var(--land-night); box-shadow: 0 18px 40px -22px var(--land-shadow); }
+/* The names stay under the picker while a long comparison is scrolled. ::before hides the card behind the round corners, ::after is the night bar with a soft green light behind our name. */
+.heads { position: sticky; top: 140px; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--seam); height: 40px; margin: 0 -6px; padding: 0 6px; color: var(--land-on-night); font: 500 15px/1 var(--font-ui); }
+.heads::before { position: absolute; inset: 0 0 50%; z-index: -1; background: var(--public-canvas); content: ''; }
+.heads::after { position: absolute; inset: 0; z-index: -1; border-radius: 22px 22px 0 0; background: radial-gradient(60% 100% at 25% 0, color-mix(in srgb, var(--land-light) 34%, transparent), transparent), var(--land-night); content: ''; }
+.heads > span { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; white-space: nowrap; }
+.heads img { width: 22px; height: 22px; border-radius: 6px; }
+.heads i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; color: var(--land-art); font: italic 400 15px/1 var(--serif); }
+
+.grid { position: relative; }
+.grid::before { position: absolute; inset: 0 auto 0 calc(50% - 0.5px); width: 1px; background: var(--land-on-night-2); opacity: 0.28; content: ''; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--seam); }
+.cell { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 9px 10px 9px 12px; background: var(--them); box-shadow: inset 0 1px 0 var(--land-line); }
+.cell:first-child { padding-inline: 8px; background: var(--us); }
+.row:first-child .cell { border-radius: 16px 16px 0 0; box-shadow: none; }
+.row:last-child .cell { border-radius: 0 0 16px 16px; }
+/* Our tick sits in the dark seam between the tiles, at the middle of its row, so every text in a tile starts on one left edge. */
+.tick { position: absolute; top: calc(50% - 8px); right: calc(var(--seam) / -2 - 8px); z-index: 1; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-solid); color: var(--on-accent-solid); }
+.title { font: 500 14px/19px var(--font-ui); text-wrap: balance; }
+.state { display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 600 13px/19px var(--font-ui); }
+.state > span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; }
+.state[data-mark="partial"] { color: var(--warning); }
+.state[data-mark="no"] { color: var(--error); }
+/* The widest big line, "Free forever", stays on one line at 360. */
+.big { font: 500 min(27px, 6.95vw)/29px var(--serif); letter-spacing: -0.01em; white-space: nowrap; }
+.big em { color: var(--accent); font-style: italic; }
+.big small { margin-inline-start: 2px; color: var(--land-ink-3); font: 400 14px/1 var(--font-ui); letter-spacing: 0; }
+/* "from" ends with its own space, so the gap to the number is that space and one pixel. */
+.big small:first-child { margin-inline: 0 1px; }
+:is(.title, .state) + .big { margin-top: 9px; }
+.note { color: var(--land-ink-2); font: 400 13px/17px var(--font-ui); text-wrap: balance; }
+.big + .note { margin-top: 2px; }
+
+/* Two lines leave the tiles and join: what joins them is what both have. A short green light runs along them into the dot. */
+.wires { position: relative; height: 24px; }
+.wires svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--land-line-strong); stroke-width: 1.1; }
+.wires path { vector-effect: non-scaling-stroke; }
+.wires b { position: absolute; top: 8px; width: 20%; height: 2px; overflow: hidden; }
+.wires b:nth-of-type(1) { left: 27.2%; }
+.wires b:nth-of-type(2) { right: 27.2%; }
+.wires b::before { position: absolute; inset: 0 auto 0 0; width: 36%; border-radius: 2px; background: linear-gradient(to right, transparent, var(--land-light)); opacity: 0; content: ''; }
+.wires b:nth-of-type(2)::before { inset: 0 0 0 auto; background: linear-gradient(to left, transparent, var(--land-light)); }
+.wires b:nth-of-type(3) { top: 16px; left: 50%; width: 2px; height: 8px; margin-left: -1px; border-radius: 2px; background: var(--land-light); opacity: 0; }
+.wires b:nth-of-type(3)::before { content: none; }
+
+.fold { position: relative; border: 1px solid var(--land-line); border-radius: 16px; background: var(--land-panel); }
+.fold + .fold { margin-top: 10px; }
+.fold[data-kind="unknown"] { border: 1px dashed var(--land-line-strong); background: none; }
+.fold summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 13px; list-style: none; cursor: pointer; font: 500 15px/20px var(--font-ui); -webkit-tap-highlight-color: transparent; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 16px; }
+.fold summary > span:first-child { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-solid); color: var(--on-accent-solid); }
+.fold[data-kind="unknown"] summary > span:first-child { background: none; color: var(--land-ink-3); }
+.fold summary small { display: grid; flex: none; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-pill); background: var(--land-hover); color: var(--land-ink-2); font: 500 13px/1 var(--font-ui); }
+.fold summary > svg { margin-inline-start: auto; color: var(--land-ink-3); transition: transform var(--t-fast); }
+.fold[open] summary > svg { transform: rotate(180deg); }
+/* The dot where the two lines meet, on the upper edge of "Both have". */
+.fold[data-kind="both"]::before, .fold[data-kind="both"]::after { position: absolute; top: -5px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; content: ''; }
+.fold[data-kind="both"]::before { background: var(--land-panel); box-shadow: 0 0 0 1.1px var(--land-line-strong); }
+.fold[data-kind="both"]::after { background: var(--land-light); opacity: 0; }
+.lead { padding: 0 13px 11px; color: var(--land-ink-2); font: 400 13px/18px var(--font-ui); }
+.list { margin: 0; padding: 0 13px 4px; list-style: none; }
+.list li { padding: 9px 0 10px; border-top: 1px solid var(--land-line); }
+.list b { display: block; font: 500 14px/19px var(--font-ui); }
+.list p { margin-top: 2px; color: var(--land-ink-2); font: 400 13px/18px var(--font-ui); }
+.list p span { margin-inline-end: 6px; color: var(--land-ink); font-weight: 500; }
+
+/* One loop: the light runs inwards along both lines, the stem lights, the dot grows and settles. A newly picked tool fades up. */
+@media (prefers-reduced-motion: no-preference) {
+  .wires b:nth-of-type(1)::before { animation: run-left 5.2s linear infinite; }
+  .wires b:nth-of-type(2)::before { animation: run-right 5.2s linear infinite; }
+  .wires b:nth-of-type(3) { animation: stem 5.2s linear infinite; }
+  .fold[data-kind="both"]::after { animation: node 5.2s linear infinite; }
+  .face[data-live="false"] .wires b, .face[data-live="false"] .wires b::before, .face[data-live="false"] .fold::after { animation-play-state: paused; }
+  .cell:last-child > *, .heads > span:last-child { animation: swap 0.36s var(--land-ease) both; }
+}
+@keyframes run-left { 0%, 6% { opacity: 0; transform: translateX(-100%); } 9%, 27% { opacity: 1; } 30%, 100% { opacity: 0; transform: translateX(280%); } }
+@keyframes run-right { 0%, 6% { opacity: 0; transform: translateX(100%); } 9%, 27% { opacity: 1; } 30%, 100% { opacity: 0; transform: translateX(-280%); } }
+@keyframes stem { 0%, 29% { opacity: 0; } 33% { opacity: 1; } 39%, 100% { opacity: 0; } }
+@keyframes node { 0%, 34% { opacity: 0; transform: scale(0.6); } 41% { opacity: 1; transform: scale(1.6); } 58% { opacity: 1; transform: scale(1); } 78%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes swap { from { opacity: 0; transform: translateY(6px); } }
+
+/* A phone: the face-off shows, and the open-source block closes the comparison as a night card. */
 @media (max-width: 639px) {
-  .oss { padding: 18px; }
-  .ossLink { width: 100%; }
+  .face { display: block; }
+  .oss { order: 1; gap: 12px; margin: 24px 0 0; padding: 20px; border: 0; border-radius: 24px; background: var(--land-night); }
+  .ossMark, .ossTitle { color: var(--land-on-night); }
+  .ossBody { color: var(--land-on-night-3); }
+  .ossLink, .ossLink:hover { width: 100%; background: var(--land-on-night); color: var(--land-night); }
 }

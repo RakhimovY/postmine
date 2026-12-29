@@ -1,0 +1,143 @@
+.deck {
+  --card-h: 625px;
+  /* How far the edge of each card below shows under the one above it, and the room the edges take in all. */
+  --step: 19px;
+  --peek: 44px;
+  --pin-h: calc(var(--card-h) + var(--peek));
+  --pin-top: max(102px, calc((100svh - var(--pin-h)) / 2 + 30px));
+  scroll-margin-top: 90px;
+  padding-inline: clamp(24px, 4vw, 56px);
+}
+/* A card is as wide as the header pill, so no corner of it shows beside the pill while it leaves. */
+.pin { display: grid; gap: 40px; max-width: 1120px; margin-inline: auto; }
+.card { display: grid; grid-template-columns: minmax(0, 29fr) minmax(0, 71fr); height: var(--card-h); border-radius: 24px; box-shadow: 0 0 0 1px var(--land-night-line), 0 30px 60px -36px var(--land-shadow); }
+
+/* The stack: a computer or a tablet, and a phone tall enough for a whole card under the header. deck.tsx names the same condition. */
+@media (min-width: 600px) and (min-height: 740px) and (prefers-reduced-motion: no-preference), (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .track { height: calc(var(--pin-h) + (var(--count) - 0.55) * 112svh); }
+  .pin { position: sticky; top: var(--pin-top); display: block; height: var(--pin-h); }
+  .card { position: absolute; top: 0; right: 0; left: 0; transform-origin: 50% 100%; will-change: transform; }
+}
+
+.side { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 46px 40px 0; border-radius: 24px 0 0 24px; background: var(--land-night); color: var(--land-on-night); overflow: hidden; }
+.name { margin: 0; font: 400 clamp(30px, 2.8vw, 40px)/1.02 var(--font-newsreader), Georgia, serif; letter-spacing: -0.015em; text-transform: uppercase; }
+.action { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; height: 40px; margin-top: 28px; padding: 0 14px 0 20px; border-radius: var(--r-pill); background: #fff; color: #08130d; font: 500 15px/1 var(--font-ui); text-decoration: none; transition: opacity var(--t-fast); }
+.action:hover { color: #08130d; opacity: 0.9; }
+.seeIt { margin: 30px 0 4px; color: var(--land-on-night-3); font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; }
+.steps { display: flex; flex-direction: column; }
+.step { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 9px 2px 9px 0; border: 0; background: none; color: var(--land-on-night-2); font: 500 16px/1.25 var(--font-ui); text-align: start; cursor: pointer; transition: color 200ms; }
+.step span { flex: 1; }
+.step svg { flex: none; }
+.step:hover { color: var(--land-on-night-3); }
+.step[aria-pressed="true"] { color: var(--land-on-night); }
+.step i { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; border-radius: 2px; background: linear-gradient(var(--land-on-night) 0 0) no-repeat 0 0 / 0 100% var(--land-night-line); }
+.step[aria-pressed="true"] i { background-size: calc(var(--progress, 0) * 100%) 100%; }
+.step[aria-pressed="true"] i[data-still] { background-size: 100% 100%; }
+.action:focus-visible, .step:focus-visible { outline: 2px solid var(--land-light); outline-offset: 3px; }
+
+.main { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: 38px 42px 34px; border-radius: 0 24px 24px 0; background: var(--land-night); color: var(--land-on-night); overflow: hidden; }
+.backdrop, .main::before { position: absolute; inset: 0; z-index: -1; }
+.main::before { background: var(--land-veil); content: ''; }
+.backdrop { z-index: -2; }
+.backdrop img { filter: brightness(1.9) saturate(0.85); display: block; width: 100%; height: 100%; object-fit: cover; }
+.heading { font: 400 clamp(26px, 2.4vw, 34px)/1.04 var(--font-newsreader), Georgia, serif; letter-spacing: -0.015em; text-transform: uppercase; }
+.text { max-width: 74ch; min-height: 3em; margin: 10px 0 0; color: var(--land-on-night-3); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.screen { flex: 1; min-height: 0; margin: 22px 34px 0; }
+.window { height: 100%; --screen-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.65); }
+
+.phone, .now, .next, .start { display: none; }
+
+@media (max-width: 999px) {
+  .deck { padding-inline: 16px; }
+  .pin { gap: 16px; }
+  /* Each card is a chapter in the colour of its product area. */
+  .card { display: flex; flex-direction: column; height: auto; padding: 28px; border-radius: 24px; background: color-mix(in srgb, var(--tint) 14%, var(--surface)); box-shadow: none; overflow: hidden; }
+  .card[data-key="feeds"] { --tint: var(--accent); }
+  .card[data-key="studio"] { --tint: var(--accent-3); }
+  .card[data-key="voice"] { --tint: var(--c-instagram); }
+  .card[data-key="analytics"] { --tint: var(--info); }
+  .card[data-key="x"] { --tint: var(--land-on-night); background: var(--land-night); }
+  .side, .main { display: contents; }
+  .main::before { content: none; }
+  .name { order: 0; color: var(--land-ink-2); font: 500 13px/1.4 var(--font-ui); letter-spacing: 0.18em; }
+  .heading { order: 1; margin-top: 8px; color: var(--land-ink); font-size: 27px; }
+  .text { order: 2; min-height: 0; color: var(--land-ink-2); }
+  .card[data-key="x"] :is(.name, .text) { color: var(--land-on-night-3); }
+  .card[data-key="x"] :is(.heading, .now) { color: var(--land-on-night); }
+  .steps { order: 3; flex-flow: row wrap; align-items: center; gap: 6px; margin-top: 16px; }
+  .step { flex: none; justify-content: center; width: auto; min-width: var(--touch-target); min-height: var(--touch-target); padding: 0 13px; border: 1px solid var(--land-line); border-radius: var(--r-pill); color: var(--land-ink-3); font-size: 14px; }
+  .step:hover { color: var(--land-ink); }
+  .step[aria-pressed="true"] { border-color: var(--land-pill); background: var(--land-pill); color: var(--land-on-pill); }
+  .step i, .step svg:last-of-type, .seeIt, .side canvas { display: none; }
+  .step:not([aria-pressed="true"]) span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .screen { position: relative; order: 4; isolation: isolate; flex: none; margin: 16px 0 0; padding: 32px 10px; border-radius: 18px; background: var(--land-night); overflow: hidden; }
+  /* No button under each card: one "start" closes the five. */
+  .action { display: none; }
+  .start { display: flex; justify-content: center; margin-top: 24px; }
+  .window { height: auto; aspect-ratio: 360 / 530; }
+  .desk { display: none; }
+  .phone { display: flex; }
+}
+/* Tablet: the desktop capture near its real size, so a card with its text fits one screen. */
+@media (min-width: 600px) and (max-width: 999px) {
+  .card:not([data-key="x"]) .step { border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
+  .card[data-key="x"] .step { border-color: var(--land-night-line); color: var(--land-on-night-3); }
+  .card[data-key="x"] .step[aria-pressed="true"] { background: var(--land-on-night); color: var(--land-night); }
+  .screen { padding: 20px; }
+  .window { max-width: 660px; margin-inline: auto; aspect-ratio: 900 / 562; }
+  .desk { display: flex; }
+  .phone, .now, .next { display: none; }
+}
+/* The stack on a tablet: one height for the five. The window keeps its shape and shrinks to the room that is left, so nothing of it is cut. */
+@media (min-width: 600px) and (max-width: 999px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+  .deck { --step: 14px; --peek: 34px; --card-h: min(calc(100svh - 150px), 700px); --pin-top: max(98px, calc((100svh - var(--pin-h)) / 2 + 30px)); }
+  .card { height: var(--card-h); }
+  .screen { flex: 1 1 0; display: grid; place-items: center; min-height: 0; container-type: size; }
+  .window { width: min(100%, 100cqh * 900 / 562); }
+}
+/* A phone: three bars play its steps, the open one is named on its own line, and the screen runs out of the card's lower edge. */
+@media (max-width: 599px) {
+  .card { --slot: 456; padding: 24px 16px 0; }
+  .card[data-key="voice"] { --slot: 345; }
+  .card:is([data-key="analytics"], [data-key="x"]) { --slot: 356; }
+  .card[data-key="x"] { padding-bottom: 8px; }
+  .name { letter-spacing: 0.08em; }
+  .heading { margin-top: 6px; font-size: 30px; letter-spacing: 0; text-wrap: balance; }
+  .steps { order: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .step { min-width: 0; padding: 0; border: 0; border-radius: 0; }
+  .step, .step[aria-pressed="true"] { background: none; }
+  .step svg { display: none; }
+  .step span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .step i { top: calc(50% - 1.5px); bottom: auto; display: block; height: 3px; border-radius: 3px; background: linear-gradient(var(--tint) 0 0) no-repeat 0 0 / 0 100% color-mix(in srgb, var(--tint) 26%, transparent); }
+  .step:has(~ .step[aria-pressed="true"]) i { background-size: 100% 100%; }
+  .now { order: 5; display: flex; align-items: center; gap: 8px; margin: 0; color: var(--land-ink); font: 500 15px/1.6 var(--font-ui); }
+  .now svg { flex: none; color: var(--tint); }
+  /* The picture is 10px wider than the text on each side: the app's own text stays at 13px and more on the narrowest phone. */
+  .screen { order: 6; margin: 12px -10px 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
+  .backdrop { display: none; }
+  .window { aspect-ratio: 364 / var(--slot); --screen-align: flex-start; --screen-radius: 18px 18px 0 0; --screen-shadow: 0 18px 40px -22px var(--land-shadow); }
+  /* X's reply box is a whole sheet, so its window is whole too. */
+  .card[data-key="x"] .window { --screen-radius: 16px; }
+  .next { position: absolute; inset: 0; z-index: 1; display: block; border: 0; background: none; }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  .now span { animation: now 360ms var(--land-ease) backwards; }
+}
+/* The stack on a phone: one height for the five, a whole card between the header and the lower edge of the screen with the browser's bars open.
+   The text keeps its size and the window takes what is left. */
+@media (max-width: 599px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .deck { --step: 10px; --peek: 24px; --card-h: min(calc(100svh - 116px), 640px); --pin-top: max(80px, calc((100svh - var(--pin-h)) / 2 + 30px)); }
+  .card { height: var(--card-h); padding: 20px 16px 12px; }
+  /* The bars keep their height for a thumb and give the air around them to the window: the step's name stands in their lower edge and lets a tap through. */
+  .steps { margin-block: 0 -8px; }
+  .now { pointer-events: none; }
+  /* The window ends inside the card, so the edge of a card lower in the stack is plain colour. */
+  .screen { flex: 1 1 0; min-height: 0; margin-top: 10px; }
+  .window { height: 100%; aspect-ratio: auto; --screen-fill: 1; --screen-radius: 16px; }
+  /* These two have less to show than a tall phone has room for: the window is as tall as what it shows (the Composer with its caption) and stands with its bars at the lower edge. */
+  .card:is([data-key="voice"], [data-key="analytics"]) .steps { margin-top: auto; }
+  /* Under the caption the Composer starts at its tabs, or with its row of buttons too where the phone is tall enough for the whole row. */
+  .card[data-key="voice"] .screen { max-height: calc((100vw - 44px) * 0.577 + 80px + clamp(0px, (100svh - 100vw - 288px) * 999, (100vw - 44px) * 0.183)); }
+  .card[data-key="analytics"] .screen { max-height: calc((100vw - 44px) * 0.967); }
+}
+@keyframes now { from { opacity: 0; translate: 0 6px; } }
