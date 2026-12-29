@@ -58,7 +58,7 @@
   :global([data-live="false"]) .spoken span { animation-play-state: paused; }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
-  .say { transition: opacity 300ms ease, height 0.5s cubic-bezier(0.5, 0, 0.15, 1), margin-bottom 0.5s cubic-bezier(0.5, 0, 0.15, 1), padding-block 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
+  .say { transition: opacity 300ms ease, visibility 0.5s, height 0.5s cubic-bezier(0.5, 0, 0.15, 1), margin-bottom 0.5s cubic-bezier(0.5, 0, 0.15, 1), padding-block 0.5s cubic-bezier(0.5, 0, 0.15, 1); }
 }
 @media (prefers-reduced-motion: reduce) { .cursor { display: none; } }
 /* On a phone what is said stands above the window that hears it, as one group. Its height is fixed, so the window knows its room; when the talking is over the caption folds away and the window takes its place. */
@@ -66,7 +66,7 @@
   .view { --say-height: 68px; --say-room: calc(var(--say-height) + 12px); }
   .frame { flex-shrink: 1; }
   .say { position: static; flex: none; order: -1; box-sizing: border-box; height: var(--say-height); margin-bottom: 12px; overflow: hidden; }
-  .say:not([data-on]) { height: 0; margin-bottom: 0; padding-block: 0; translate: none; }
+  .say:not([data-on]) { height: 0; margin-bottom: 0; padding-block: 0; translate: none; visibility: hidden; }
 }
 @keyframes ring { from { opacity: 0.9; scale: 0.3; } to { opacity: 0; scale: 1.4; } }
 @keyframes spoken-turn { 0% { opacity: 0; } 2%, 18% { opacity: 1; } 20%, 100% { opacity: 0; } }
