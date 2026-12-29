@@ -102,6 +102,15 @@
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
+/* The logo's corners keep the header mark's proportion (7 of 26). On the dark page the mark's own black is masked out. */
+.heroTitle img { border-radius: 27%; }
+:global(html:has([data-app-theme="dark"])) .heroTitle img { mask: url('/brand/tunnel-light/mark-128.webp') center / 100% 100% luminance; }
+@media (prefers-color-scheme: dark) {
+  :global(html:has([data-app-theme="system"])) .heroTitle img { mask: url('/brand/tunnel-light/mark-128.webp') center / 100% 100% luminance; }
+}
+
+.roastForm .roastCta :global(.hero-url-go.hero-url-go) { font-weight: 500; }
+
 /* ---------- verdict stage ---------- */
 
 
@@ -595,6 +604,7 @@
     }
   .roastForm .roastCta :global(.hero-url-go.hero-url-go) {
       padding-inline: 8px;
+      font-size: 14px;
     }
 }
 

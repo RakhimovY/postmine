@@ -66,10 +66,10 @@ export function WorkspaceErrorCard({ error, onRetry, variant = 'workspace' }: Pr
       }}
     >
       <main
-        className="card"
+        className={isGeneric ? undefined : 'card'}
         style={{
           width: '100%',
-          maxWidth: 420,
+          maxWidth: isGeneric ? 640 : 420,
           padding: '40px 36px 30px',
           display: 'flex',
           flexDirection: 'column',
@@ -111,7 +111,7 @@ export function WorkspaceErrorCard({ error, onRetry, variant = 'workspace' }: Pr
         </span>
 
         <h1
-          style={{
+          style={isGeneric ? { margin: 0 } : {
             fontSize: 20,
             letterSpacing: '-0.01em',
             lineHeight: 1.25,
@@ -161,7 +161,7 @@ export function WorkspaceErrorCard({ error, onRetry, variant = 'workspace' }: Pr
             marginTop: 28,
             paddingTop: 20,
             width: '100%',
-            borderTop: '1px solid var(--border)',
+            borderTop: isGeneric ? undefined : '1px solid var(--border)',
             fontSize: 12,
             color: 'var(--muted-2)',
             lineHeight: 1.5,

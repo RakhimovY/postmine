@@ -82,6 +82,7 @@
 
 .searchCard .searchInput {
   height: var(--blog-search-height);
+  text-overflow: ellipsis;
   border-radius: var(--r-input);
 }
 
@@ -270,8 +271,11 @@
   font: var(--type-tab);
 }
 
+
 .cardFooter {
   display: flex;
+  flex-wrap: wrap;
+  white-space: nowrap;
   align-items: center;
   gap: var(--space-inline);
   margin-top: var(--space-inline);
@@ -417,6 +421,10 @@
   padding: var(--blog-card-pad);
 }
 
+.mobileToc[open] summary {
+  margin-bottom: 12px;
+}
+
 .mobileToc summary {
   cursor: pointer;
   font: var(--type-control-14);
@@ -466,10 +474,9 @@
   font-weight: var(--blog-weight-regular);
 }
 
-/* Inline links, two colours by type. Internal (href starting / or #): accent 3, orange. External source links: --info
-   (blue; --split-blue fails AA as text in dark). Both: 1px underline at 30%, full underline on hover, colour unchanged. */
+/* Inline links, internal and external: the accent green, a 1px underline at 30%, full on hover. A copied X post keeps X's blue. */
 .body a:not(:global(.btn)) {
-  color: var(--info);
+  color: var(--accent);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-decoration-thickness: 1px;
@@ -477,9 +484,8 @@
   transition: text-decoration-color 150ms ease;
 }
 
-.body a[href^='/']:not(:global(.btn)),
-.body a[href^='#']:not(:global(.btn)) {
-  color: var(--accent-3);
+.body .xpost a {
+  color: var(--info);
 }
 
 .body a:not(:global(.btn)):hover {
@@ -489,6 +495,10 @@
 .body a:not(:global(.btn)):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+.body .productCtaText {
+  margin: 0;
 }
 
 .body .productCta a {
@@ -1280,6 +1290,15 @@
   .cardFeatured .cardLink {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
+
+  .cardFeatured .coverFrame {
+    overflow: hidden;
+  }
+
+  .cardFeatured .cover,
+  .cardFeatured .coverTemplate {
+    height: 100%;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -1698,33 +1717,19 @@
   transition: none;
 }
 
-/* Highlighter: `**text**` is a marker band, `<Mark type="underline">` a hand-drawn underline. Each reveals left to
+/* Highlighter: `**text**` is the flat band of .body strong, `<Mark type="underline">` a hand-drawn underline. It reveals left to
    right once at mid-viewport. The text is readable before, during and after. */
 .mark {
   position: relative;
   isolation: isolate;
 }
 
-.markMarker::before,
 .markUnderline::after {
   content: '';
   position: absolute;
   pointer-events: none;
   mask-repeat: no-repeat;
   mask-size: 100% 100%;
-}
-
-.markMarker::before {
-  z-index: -1;
-  left: -0.2em;
-  right: -0.2em;
-  top: 0.12em;
-  bottom: 0.02em;
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
-  mask-image: url('/blog/marks/marker.svg');
-}
-
-.markUnderline::after {
   left: 0;
   right: 0;
   bottom: -0.1em;
@@ -1733,12 +1738,10 @@
   mask-image: url('/blog/marks/underline.svg');
 }
 
-.markMarker[data-motion='armed']::before,
 .markUnderline[data-motion='armed']::after {
   mask-size: 0% 100%;
 }
 
-.markMarker[data-motion='in']::before,
 .markUnderline[data-motion='in']::after {
   animation: mark-draw 900ms var(--ease-out) both;
 }
@@ -1825,6 +1828,11 @@
 
 .typed > p {
   margin: 0;
+}
+
+/* A ligature would break between two letter spans ("find" read "fnd"). */
+.typeLine {
+  font-variant-ligatures: none;
 }
 
 /* Typing (TypeLine): armed hides the characters; typing reveals them one after another (the step per line is set in
@@ -1997,7 +2005,6 @@
   .note[data-motion] .noteArrow,
   .typeLine[data-motion] .typeChar,
   .typeCaret,
-  .markMarker[data-motion]::before,
   .markUnderline[data-motion]::after {
     animation: none;
   }
@@ -2019,7 +2026,6 @@
     display: none;
   }
 
-  .markMarker[data-motion]::before,
   .markUnderline[data-motion]::after {
     mask-size: 100% 100%;
   }

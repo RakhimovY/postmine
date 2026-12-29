@@ -185,6 +185,22 @@
   }
 }
 
+/* Tablet: the bubble is as wide as its words and stands over the bird. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .stage > .birdCell > * {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-field);
+    padding: var(--space-gap);
+  }
+
+  .stage > .birdCell > * > [role='status'] {
+    position: static;
+    flex: none;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 760px) {
 
   /* Phone width: the shared two-column row with Download PNG across it. */

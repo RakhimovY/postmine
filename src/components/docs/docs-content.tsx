@@ -145,7 +145,7 @@ export function DocsContent() {
         </p>
       </section>
 
-      <p style={{ marginTop: 36, fontSize: 14, color: 'var(--muted)' }}>
+      <p style={{ marginTop: 36 }}>
         {questions.replace('support@postmine.tech', '')}
         <a href="mailto:support@postmine.tech">support@postmine.tech</a>
       </p>
