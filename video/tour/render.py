@@ -58,6 +58,8 @@ def paint(color, alpha=1, blur=0):
 def typeface(weight):
     if weight == 'italic':
         return sk.Typeface.MakeFromName('Georgia', sk.FontStyle.Italic())
+    if weight in ('zh-Hans', 'hi', 'ar'):
+        return sk.Typeface.MakeFromFile(str(VIDEO / f'v7-{weight}.ttf'))
     subset = 'cyrillic' if weight == 'ru' else 'latin'
     face = TTFont(ROOT / f'src/app/fonts/inter/inter-{subset}.woff2')
     instantiateVariableFont(face, {'wght': 560 if weight == 'ru' else weight}, inplace=True)
@@ -359,42 +361,80 @@ def subtitle(color, alpha):
     line('Его можно бесплатно поставить себе', 960, 947, 58, color, 'ru', alpha=alpha, spacing=-.048)
 
 
+# Keep each word intact for Arabic joining and Devanagari reordering.
+@lru_cache(None)
+def spoken(word, script, size):
+    font = sk.Font(typeface(script), size)
+    font.setSubpixel(True)
+    font.setHinting(sk.FontHinting.kNone)
+    blob = sk.TextBlob.MakeFromShapedText(word, font, script != 'ar')
+    width = sum(sum(font.getWidths(run.fGlyphIndices)) for run in blob)
+    return blob, width, font.getMetrics().fAscent
+
+
+def captions(t, fade):
+    if t < 12.5:
+        name, script, size = 'Spanish', 560, 100
+        rows = [('Hoy abrimos', 10.83, 10.98), ('el código de', 11.31, 11.41, 11.64), ('PostMine', 11.82)]
+    elif t < 14:
+        name, script, size = 'Chinese', 'zh-Hans', 110
+        rows = [('PostMine', 12.5), ('今天', 12.99), ('开源了', 13.28)]
+    elif t < 15.75:
+        name, script, size = 'Hindi', 'hi', 96
+        rows = [('आज हमने', 14, 14.22), ('PostMine', 14.45), ('ओपन सोर्स कर दिया', 14.87, 15.1, 15.34, 15.46)]
+    elif t < 17.5:
+        name, script, size = 'Arabic', 'ar', 106
+        rows = [('اليوم صار', 15.75, 16.02), ('PostMine', 16.2), ('مفتوح المصدر', 16.66, 16.96)]
+    elif t < 19.58:
+        name, script, size = 'Russian', 'ru', 100
+        rows = [('Сегодня мы', 17.5, 17.87), ('открыли код', 18.15, 18.54), ('PostMine', 18.79)]
+    else:
+        name, script, size = 'Russian', 'ru', 100
+        rows = [('Его можно', 19.58, 19.77), ('бесплатно', 20.01), ('поставить себе', 20.56, 21)]
+
+    rtl = script == 'ar'
+    line('Dictate in '+name, 127, 281, 54, MINT, 560, land(t, 10.81, 10.97)*fade, -.038, centered=False)
+    for y, (text, *times) in zip((478, 618, 758), rows):
+        x = 742 if rtl else 123
+        for word, at in zip(text.split(), times):
+            a = land(t, at-.03, at+.15)
+            if not a:
+                break
+            if word == 'PostMine':
+                left = x-lettering(word, 145, 'italic', -.058)[1] if rtl else 121
+                line(word, left, y+12+40*(1-a), 145, MINT, 'italic', a*fade, centered=False)
+            elif script in ('ru', 560):
+                line(word, x, y+28*(1-a), size, PAPER, script, a*fade, -.048, centered=False)
+                x += lettering(word+' ', size, script, -.048)[1]-.048*size
+            else:
+                blob, width, ascent = spoken(word, script, size)
+                baseline = y-21 if rtl else y
+                c.drawTextBlob(blob, x-width if rtl else x, baseline+ascent+28*(1-a), paint(PAPER, a*fade))
+                x += (-1 if rtl else 1)*(width+size*.26)
+
+
 def dictation(t):
-    # Lift the real recording pill out of the toolbar. The elapsed clock and
-    # waveform are successive captures, in the same 205 x 110 CSS pixel area.
+    # The recording window stays live across the five voice cuts.
     up = land(t, 10.48, 10.90)
-    solo = ease(t, 10.64, 11.09)
-    stop = ease(t, 15.38, 15.85)
+    solo = ease(t, 10.52, 10.91)
+    stop = ease(t, 21.38, 21.85)
     y = 574-68*up+24*solo
-    camera(681, 242-72*up+71*stop, 5.34-.92*up-.15*solo+.29*ease(t, 11.32, 15.23)-.83*stop,
+    camera(681, 242-72*up+71*stop, 5.34-.92*up-.15*solo+.29*ease(t, 11.32, 21.23)-.83*stop,
            1145+255*solo-416*stop, y, -.03+.06*up-.092*solo, -.7*solo)
     window(580*solo-125*stop, 116*solo+71*stop, 840-635*solo+180*stop, 460-350*solo-15*stop, 18-7*solo)
-    if t < 15.38:
+    if t < 21.38:
         ui('v4-mic' if t < 11.04 else 'v4-composer-recording')
-        if t >= 11.18:
-            dt = t-10.48
-            second = int(dt)
-            start, count = [(0, 1), (1, 7), (8, 7), (15, 6), (21, 3)][second]
-            i = start+int((dt-second)*count)
-            ui('v4-wave'+str(i), 580, 116)
-        if t < 11.48 or t >= 14.95:
+        # DictationButton captured at 4x with live RMS from the edited voices.
+        i = int((t-10.48)*FPS)
+        c.drawImageRect(image(VIDEO / 'v7-meter.png'), rect(0, i*88, 544, 88), rect(601, 132.5, 136, 22), linear)
+        if t < 11.48 or t >= 20.95:
             pointer(t, [(10.48, 681, 242, 1), (11.04, 751, 177, 1),
-                        (11.59, 799, 231, 0), (14.75, 803, 227, 0), (15.38, 754, 144, 1)], .6)
+                        (11.59, 799, 231, 0), (20.75, 803, 227, 0), (21.38, 754, 144, 1)], .6)
     else:
         ui('v4-composer-transcribing')
     c.restore()
-    s = ease(t, 15.21, 15.60)
-    line('Dictate in Russian', 127, 281, 54, MINT, 560, ease(t, 10.97, 11.25)*(1-s), -.038, centered=False)
-    if t < 13.22:
-        words = [('Сегодня мы', 11.00, 478), ('открыли код', 11.37, 618), ('PostMine', 12.17, 770)]
-    else:
-        words = [('Его можно', 13.22, 478), ('бесплатно', 13.80, 618), ('поставить себе', 14.48, 758)]
-    for word, at, baseline in words:
-        a = land(t, at, at+.29)
-        if word == 'PostMine':
-            line(word, 121, baseline+50*(1-a), 145, MINT, 'italic', a, centered=False)
-        else:
-            line(word, 123, baseline+55*(1-a), 100, PAPER, 'ru', a*(1-s), -.048, centered=False)
+    s = ease(t, 21.21, 21.60)
+    captions(t, 1-s)
     if s:
         subtitle(PAPER, s)
 
@@ -534,7 +574,13 @@ def ending(t):
 
 
 def scene(t):
-    background(8.91 <= t < 16 or 20 <= t < 24.26)
+    if 10.48 <= t < 22:
+        background(True)
+        dictation(t)
+        return
+    if t >= 22:
+        t -= 6
+    background(8.91 <= t < 10.48 or 20 <= t < 24.26)
     if t < 2.33:
         opening(t)
     if 1.94 <= t < 4.48:
@@ -545,8 +591,6 @@ def scene(t):
         sent(t)
     elif 8.91 <= t < 10.48:
         speak(t)
-    elif 10.48 <= t < 16:
-        dictation(t)
     elif 16 <= t < 18:
         english(t)
     elif 18 <= t < 20:
@@ -578,7 +622,9 @@ SHUTTER = [(0, .6), (.85, 1.32), (1.9, 2.32), (2.77, 3.98), (4.53, 5.23),
 
 
 def expose(t):
-    if any(a < t < b for a, b in SHUTTER):
+    # The three extra bars sit between the moves into and out of dictation.
+    move = t if t < 11.36 else max(11.36, t-6)
+    if any(a < move < b for a, b in SHUTTER):
         scene(t - .15/FPS)
         for i in range(1, 5):
             accumulated = frame.makeImageSnapshot()
@@ -595,7 +641,7 @@ def main():
             frame.makeImageSnapshot().save(f't{instant}.jpg', sk.kJPEG, 93)
         return
     seconds = 10 if 'first10' in sys.argv else LENGTH
-    out = VIDEO / ('v6-first10.mp4' if seconds == 10 else 'v6-film.mp4')
+    out = VIDEO / ('v7-first10.mp4' if seconds == 10 else 'v7-film.mp4')
     with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         audio = Path(tmp) / 'master.wav'
         mix(VIDEO, audio)
@@ -618,7 +664,7 @@ def main():
         # Variable bitrate allocates more of the landing page budget to
         # the moving portraits and less to reading holds.
         video = ['ffmpeg', '-y', '-v', 'error', '-xerror', '-threads', '2', '-i', master,
-                 '-c:v', 'libx264', '-threads', '3', '-b:v', '2350k', '-passlogfile', str(Path(tmp)/'rate')]
+                 '-c:v', 'libx264', '-threads', '3', '-b:v', '2025k', '-passlogfile', str(Path(tmp)/'rate')]
         sp.run(video + ['-pass', '1', '-an', '-f', 'null', '-'], check=True)
         sp.run(video + ['-pass', '2', '-c:a', 'copy', '-movflags', '+faststart', out], check=True)
         print(out, out.stat().st_size)
