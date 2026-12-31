@@ -60,7 +60,7 @@ export function RoastFloatingActions({
       {showRoast && (
         <Button
           type="button"
-          className={`hero-url-go--shimmer ${styles.floatingRoast}`}
+          className={styles.floatingRoast}
           onClick={backToForm}
           disabled={busy}
           loading={busy}
@@ -70,7 +70,7 @@ export function RoastFloatingActions({
         </Button>
       )}
       {showGrowth && (
-        <a className={`hero-url-go--shimmer ${styles.floatingGrowth}`} href={`/${locale}/login`}>
+        <a className={styles.floatingGrowth} href={`/${locale}/login`}>
           <span>{t('growth')}</span>
         </a>
       )}

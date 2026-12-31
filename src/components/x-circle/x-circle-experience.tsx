@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
-import { Closing, renderCopyAccent } from '@/components/landing/closing';
+import { Closing } from '@/components/landing/closing';
+import { LandingCta } from '@/components/landing/landing-cta';
+import ctaStyles from '@/components/landing/cta.module.css';
 import { RoastHero } from '@/components/twitter-roast/roast-shared';
 import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
@@ -454,6 +456,7 @@ export function XCircleExperience({
   const preparingLink = actionable !== null && !postReady && !failed;
   const imageAlt = owner ? t('square.imageAlt', { handle: owner.handle }) : '';
   const offered = postLink === 'ready';
+  const trackCta = () => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action: ctaAction });
 
   return (
     <main className={`${roastSharedStyles.roastMain} ${roastSharedStyles.page}`}>
@@ -551,6 +554,12 @@ export function XCircleExperience({
                 <i />
               </div>
             )}
+            {ctaAction === 'finished' && (
+              <div className={`${styles.signIn} ${ctaStyles.cta}`}>
+                <p>{t('finalCta.sub')}</p>
+                <LandingCta cta={t('finalCta.cta')} href={X_CIRCLE_LOGIN_PATH} onClick={trackCta} plus />
+              </div>
+            )}
           </div>
         </aside>
         <div className={styles.birdCell}>
@@ -563,13 +572,8 @@ export function XCircleExperience({
         </div>
       </section>
 
-      <Closing
-        flush
-        href={X_CIRCLE_LOGIN_PATH}
-        onClick={() => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action: ctaAction })}
-        // The visitor's own finished circle only.
-        copy={ctaAction === 'finished' ? { title: t.rich('finalCta.title', { accent: renderCopyAccent }), sub: t('finalCta.sub'), cta: t('finalCta.cta') } : undefined}
-      />
+      {/* The visitor's own finished circle has its sign-in button under the share row instead. */}
+      {ctaAction !== 'finished' && <Closing flush href={X_CIRCLE_LOGIN_PATH} onClick={trackCta} />}
 
       {faq}
     </main>

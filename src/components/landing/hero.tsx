@@ -50,7 +50,7 @@ function SelfHostActions() {
           )}
         </LocalXSetup>
       )}
-      <a className={s.selfHost} href="https://postmine.tech/" rel="noreferrer">{t('tryHosted')}</a>
+      <a className={cta.quiet} href="https://postmine.tech/" rel="noreferrer">{t('tryHosted')}</a>
     </>
   );
 }

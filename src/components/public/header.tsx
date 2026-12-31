@@ -278,6 +278,6 @@ function PublicThemeToggle() {
 const SYSTEM_DARK_QUERY = '(prefers-color-scheme: dark)';
 function subscribeSystemDark(onChange: () => void) {
   const query = window.matchMedia(SYSTEM_DARK_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
+  query.addEventListener?.('change', onChange);
+  return () => query.removeEventListener?.('change', onChange);
 }

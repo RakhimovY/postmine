@@ -17,7 +17,7 @@ import { brandedTitle, faqPageSchema, jsonLdGraph, webApplicationSchema } from '
 const savedCircle = cache(savedCircleFromParam);
 
 /** Static, crawlable preview of the plain tool (outside the robots-disallowed /api/). */
-const X_CIRCLE_OG_IMAGE = '/x-circle/og-x-circle.jpg';
+const X_CIRCLE_OG_IMAGE = '/x-circle/og-x-circle-paper.jpg';
 
 type Props = {
   params: Promise<{ locale: string }>;

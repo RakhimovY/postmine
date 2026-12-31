@@ -13,7 +13,11 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 
 
-const PUBLIC_ALIASES: readonly string[] = ['login', 'docs', 'legal', 'privacy', 'terms', 'changelog', 'x-circle', 'twitter-roast'];
+const PUBLIC_ALIASES: readonly string[] = ['login', 'docs', 'legal', 'privacy', 'terms', 'changelog', 'twitter-roast'];
+
+/** X Circle's locale-less address as people type it; matched in any letter case. */
+const X_CIRCLE_ALIASES: readonly string[] = ['x-circle', 'xcircle'];
+const TYPED_X_CIRCLE_UTM = 'utm_source=x&utm_medium=social&utm_campaign=x_circle_share&utm_content=picture';
 
 /** Locale-less app roots keep next-intl's temporary prefix redirect, so the auth redirect to login stays 307. */
 const APP_ROOTS: readonly string[] = ['dashboard', 'onboarding', 'admin', 'oauth'];
@@ -22,6 +26,17 @@ const APP_ROOTS: readonly string[] = ['dashboard', 'onboarding', 'admin', 'oauth
 function permanentToDefaultLocale(request: NextRequest, suffix: string): NextResponse {
   const destination = request.nextUrl.clone();
   destination.pathname = `/${routing.defaultLocale}${suffix}`;
+  return NextResponse.redirect(destination, 308);
+}
+
+/** No `Referer` and no `utm_` parameter means somebody typed the address they read on a shared picture: count them. */
+function xCircleRedirect(request: NextRequest): NextResponse {
+  const destination = request.nextUrl.clone();
+  destination.pathname = `/${routing.defaultLocale}/x-circle`;
+  const tagged = Array.from(destination.searchParams.keys()).some((key) => key.startsWith('utm_'));
+  if (!tagged && !request.headers.get('referer')) {
+    destination.search = destination.search ? `${destination.search}&${TYPED_X_CIRCLE_UTM}` : TYPED_X_CIRCLE_UTM;
+  }
   return NextResponse.redirect(destination, 308);
 }
 
@@ -34,6 +49,7 @@ function routeLocale(request: NextRequest): NextResponse {
   if ((routing.locales as readonly string[]).includes(first) || APP_ROOTS.includes(first)) {
     return handleI18nRouting(request);
   }
+  if (segments.length === 1 && X_CIRCLE_ALIASES.includes(first.toLowerCase())) return xCircleRedirect(request);
   if (segments.length === 1 && PUBLIC_ALIASES.includes(first)) return permanentToDefaultLocale(request, `/${first}`);
 
    

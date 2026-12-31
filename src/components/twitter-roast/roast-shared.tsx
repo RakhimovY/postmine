@@ -77,7 +77,7 @@ export function RoastHero({
             <Button
               ref={buttonRef}
               type="submit"
-              className="hero-url-go hero-url-go--shimmer"
+              className="hero-url-go"
               disabled={busy && disabledWhileBusy}
               loading={busy}
             >

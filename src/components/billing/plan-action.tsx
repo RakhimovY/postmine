@@ -47,9 +47,6 @@ export function PriceCaption({ display, target, firstMonth }: { display: Billing
   return <>{lines.map((text) => <p key={text} className={styles.billing}>{text}</p>)}</>;
 }
 
-/** The hero shimmer (globals.css `.hero-url-go--shimmer`, founder rounds 10b and 11): the popular plan's enabled action. */
-export const POPULAR_CTA_SHIMMER = 'hero-url-go--shimmer';
-
  
 export type PlanCtaLive = { busy: boolean; onSubmit: (target: PlanTarget, kind: 'checkout' | 'change') => void };
 

@@ -141,6 +141,24 @@
   text-align: center;
 }
 
+/* The one sign-in block of the visitor's own finished circle, under the share row. */
+.signIn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.signIn > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
 /* Idle and loading shape of the share row: pills of the real button geometry. */
 .actionsSkeleton > i {
   display: block;
