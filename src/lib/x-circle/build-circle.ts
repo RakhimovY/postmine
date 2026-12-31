@@ -204,12 +204,15 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
     owner = fxOwner(user);
     options.onProfile?.(owner);
   };
+  // Our server is asked first; the profile read starts in the same tick.
+  const serverRead = readServer(handle, options.signal);
   const profile = readFxProfile(handle, signal);
   profile.then(ownerFound, () => {});
   try {
-    const data = await readServer(handle, options.signal);
+    const data = await serverRead;
     if (data.owner.protected) throw new CircleError('private');
-    return assemble(serverOwner(data.owner), data.timeline, data.mentionsOk ? data.mentions : [], 'fallback', data.mentionsOk ? 'partial' : 'none', data.users);
+    // The owner already on the card stays; a profile still pending is not waited for.
+    return assemble(owner ?? serverOwner(data.owner), data.timeline, data.mentionsOk ? data.mentions : [], 'fallback', data.mentionsOk ? 'partial' : 'none', data.users);
   } catch (serverError) {
     if (!(serverError instanceof CircleError) || (serverError.code !== 'unavailable' && serverError.code !== 'rate_limited')) throw serverError;
     try {
