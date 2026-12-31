@@ -41,7 +41,11 @@ export function extractFx(owner: string, timeline: FxTweet[], mentions: FxTweet[
     }
     if (!same(tweet.author.screen_name, owner)) continue;
     const reply = tweet.replying_to?.screen_name;
-    if (reply) result.add(tweet.id, { handle: reply, name: reply, avatar: '' }, 'out', 'reply', at);
+    if (reply) {
+      // `replying_to` has no id; the reply's mention of that handle does.
+      const id = tweet.raw_text?.facets?.find((facet) => facet.type === 'mention' && same(facet.original || facet.screen_name || '', reply))?.id;
+      result.add(tweet.id, { handle: reply, name: reply, avatar: '', ...(id ? { id } : {}) }, 'out', 'reply', at);
+    }
     if (tweet.quote?.author) result.add(tweet.id, fxPerson(tweet.quote.author), 'out', 'quote', at);
     for (const person of fxMentions(tweet)) {
       if (!reply || !same(reply, person.handle)) result.add(tweet.id, person, 'out', 'mention', at);
