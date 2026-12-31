@@ -126,7 +126,8 @@ type MentionsOutcome =
 /**
  * Profile, own stream and FxTwitter search start together. The owner is known from the profile
  * or from the author of their own post, whichever comes first; after that a slow or failed
- * profile no longer matters, except that a `private` answer still ends the run. A request that
+ * profile no longer matters, except that a `private` answer still ends the run. A `not_found`
+ * with no owner is checked once with the `all` fallback and stands if that gets no answer. A request that
  * hangs is given up after 5 s and not repeated: on the own stream's first page the paid `all`
  * fallback starts without waiting for a pending profile, on a later page the pages already read
  * stand. When the search fails (a 404 is final), the paid `mentions` fallback starts as soon as the owner is known and
@@ -235,8 +236,12 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
       timeline = (await postsRead).entries;
     } catch (error) {
       internal.abort();
-      if (error instanceof CircleError && (error.code === 'aborted' || error.code === 'private' || (error.code === 'not_found' && !owner))) throw error;
-      const data = await getFallback(handle, 'all', options);
+      if (error instanceof CircleError && (error.code === 'aborted' || error.code === 'private')) throw error;
+      const data = await getFallback(handle, 'all', options).catch((fallbackError: unknown) => {
+        // A second question with no answer leaves FxTwitter's "no such account" standing.
+        const unanswered = fallbackError instanceof CircleError && (fallbackError.code === 'unavailable' || fallbackError.code === 'rate_limited');
+        throw unanswered && !owner && error instanceof CircleError && error.code === 'not_found' ? error : fallbackError;
+      });
       const profile = data.owner!;
       if (profile.protected) throw new CircleError('private');
       return assemble(fallbackOwner(profile), data.timeline, data.mentionsOk ? data.mentions : [], 'fallback', data.mentionsOk ? 'partial' : 'none', data.users);
