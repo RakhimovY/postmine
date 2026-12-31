@@ -14,36 +14,29 @@ const apiTweet = z.object({
   quoted_tweet: z.object({ author: apiPerson }).nullable(),
   retweeted_tweet: z.object({ author: apiPerson }).nullable(),
 });
-const fallbackBody = z.object({
-  part: z.enum(['all', 'mentions']),
-   
+const serverBody = z.object({
   owner: z.object({
     userName: z.string(), name: z.string().nullable(), profilePicture: z.string().nullable(), protected: z.boolean(),
     coverPicture: z.string().nullish(), description: z.string().nullish(), location: z.string().nullish(), createdAt: z.string().nullish(),
     followers: z.number().nullish(), following: z.number().nullish(), isBlueVerified: z.boolean().nullish(),
-  }).nullable(),
+  }),
   timeline: z.array(apiTweet), mentions: z.array(apiTweet), mentionsOk: z.boolean(), users: z.array(apiPerson),
 });
-type FallbackBody = z.infer<typeof fallbackBody>;
-type Part = 'all' | 'mentions';
+type ServerBody = z.infer<typeof serverBody>;
 
 export interface BuildOptions {
   signal?: AbortSignal;
-  /** The owner, once: from the FxTwitter profile or from their own post, whichever is read first. */
+  /** The owner, at most once: from the FxTwitter profile, or in the reserve from their own post if that is read first. */
   onProfile?: (owner: Person) => void;
   
 
   onSnapshot?: (circle: CircleResult, progress: { postsComplete: boolean }) => void;
-  fetchFallback?: (handle: string, part: Part, signal?: AbortSignal) => Promise<Response>;
 }
 
-async function getFallback(handle: string, part: Part, options: BuildOptions): Promise<FallbackBody> {
-  if (options.signal?.aborted) throw new CircleError('aborted');
+/** Our server reads the whole circle: posts, mentions and photos. */
+async function readServer(handle: string, signal?: AbortSignal): Promise<ServerBody> {
   try {
-    const response = await (options.fetchFallback ?? ((h, p, signal) => fetch('/api/x-circles', {
-      method: 'POST', credentials: 'same-origin', body: JSON.stringify({ handle: h, part: p }), signal,
-    })))(handle, part, options.signal);
-    if (options.signal?.aborted) throw new CircleError('aborted');
+    const response = await fetch('/api/x-circles', { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ handle }), signal });
     if (!response.ok) {
       const errorBody: unknown = await response.json().catch(() => null);
       const code = errorBody && typeof errorBody === 'object' && 'error' in errorBody ? errorBody.error : null;
@@ -53,23 +46,15 @@ async function getFallback(handle: string, part: Part, options: BuildOptions): P
       if (response.status === 429) throw new CircleError('rate_limited');
       throw new CircleError('unavailable');
     }
-    const body = fallbackBody.safeParse(await response.json());
-    if (!body.success || body.data.part !== part || (part === 'all' && !body.data.owner) || (part === 'mentions' && (body.data.owner || body.data.timeline.length || body.data.users.length))) throw new CircleError('unavailable');
+    const body = serverBody.safeParse(await response.json());
+    if (!body.success) throw new CircleError('unavailable');
+    if (signal?.aborted) throw new CircleError('aborted');
     return body.data;
   } catch (error) {
-    if (options.signal?.aborted) throw new CircleError('aborted');
+    if (signal?.aborted) throw new CircleError('aborted');
     if (error instanceof CircleError) throw error;
     throw new CircleError('unavailable');
   }
-}
-
-/** Our server's batch photo lookup; a refusal or failure rejects and the people keep their letters. */
-async function readAvatars(ids: string[], signal: AbortSignal) {
-  const response = await fetch('/api/x-circles', {
-    method: 'POST', credentials: 'same-origin', body: JSON.stringify({ part: 'avatars', ids }), signal,
-  });
-  if (!response.ok) throw new CircleError('unavailable');
-  return z.object({ users: z.array(apiPerson) }).parse(await response.json()).users;
 }
 
 function fxOwner(user: FxPerson): Person {
@@ -87,8 +72,8 @@ function fxOwner(user: FxPerson): Person {
   };
 }
 
-/** The fallback reader's owner; a field the provider did not send stays absent. */
-function fallbackOwner(profile: NonNullable<FallbackBody['owner']>): Person {
+/** Our server's owner; a field the provider did not send stays absent. */
+function serverOwner(profile: ServerBody['owner']): Person {
   const banner = safeAvatarUrl(profile.coverPicture);
   return {
     handle: profile.userName, name: profile.name || profile.userName, avatar: safeAvatarUrl(profile.profilePicture),
@@ -102,14 +87,11 @@ function fallbackOwner(profile: NonNullable<FallbackBody['owner']>): Person {
   };
 }
 
-function assemble(owner: Person, timeline: FxTweet[] | ApiTweet[], mentions: FxTweet[] | ApiTweet[], provider: 'fxtwitter' | 'fallback', mentionsRead: CircleResult['mentionsRead'], users: FallbackBody['users'] = [], extra: Interaction[] = []): CircleResult {
+function assemble(owner: Person, timeline: FxTweet[] | ApiTweet[], mentions: FxTweet[] | ApiTweet[], provider: CircleResult['source'], mentionsRead: CircleResult['mentionsRead'], users: ServerBody['users'] = []): CircleResult {
   if (!timeline.length) throw new CircleError('empty');
-  const interactions = [
-    ...(provider === 'fxtwitter'
-      ? extractFx(owner.handle, timeline as FxTweet[], mentions as FxTweet[])
-      : extractApi(owner.handle, timeline as ApiTweet[], mentions as ApiTweet[])),
-    ...extra,
-  ];
+  const interactions = provider === 'fxtwitter'
+    ? extractFx(owner.handle, timeline as FxTweet[], mentions as FxTweet[])
+    : extractApi(owner.handle, timeline as ApiTweet[], mentions as ApiTweet[]);
   const members = scoreCircle(interactions);
   if (!members.length) throw new CircleError('no_one');
   const usersById = new Map(users.map((user) => [user.id, user]));
@@ -127,23 +109,87 @@ function assemble(owner: Person, timeline: FxTweet[] | ApiTweet[], mentions: FxT
   return { owner, members, postsRead: timeline.length, oldest: validTimes.length ? Math.min(...validTimes) : null, mentionsRead, source: provider };
 }
 
-type MentionsOutcome =
-  | { kind: 'fx'; entries: FxTweet[]; partial: boolean }
-  | { kind: 'fallback'; data: FallbackBody }
-  | { kind: 'failed'; rateLimited: boolean };
+/**
+ * The reserve, for when our server cannot read: the visitor's browser reads FxTwitter. The own
+ * stream and the search start together. The owner is known from the profile or from the author
+ * of their own post, whichever comes first; a `private` profile ends the run. A request that
+ * hangs is given up after 5 s and not repeated; on a later page the pages already read stand,
+ * and a failed search leaves the circle to the own posts. A scored live circle is reported after
+ * every page, and avatar backfill by profile reads starts from each live ranking.
+ */
+async function readReserve(handle: string, profile: Promise<FxPerson>, owner: () => Person | null, ownerFound: (user: FxPerson) => void, signal: AbortSignal, onSnapshot: BuildOptions['onSnapshot']): Promise<CircleResult> {
+  const avatars = createAvatarFiller(signal);
+  // What is known so far, re-scored into a live circle whenever it grows.
+  let liveTimeline: readonly FxTweet[] = [];
+  let liveMentions: readonly FxTweet[] = [];
+  let postsComplete = false;
+  const snapshot = () => {
+    const person = owner();
+    if (!onSnapshot || !person || !liveTimeline.length || signal.aborted) return;
+    let live: CircleResult;
+    try {
+      live = assemble(person, [...liveTimeline], [...liveMentions], 'fxtwitter', 'partial');
+    } catch {
+      return; // Nobody to show yet.
+    }
+    avatars.request(live.members);
+    avatars.apply(live.members);
+    onSnapshot(live, { postsComplete });
+  };
+
+  const isPrivate = (error: unknown) => error instanceof CircleError && error.code === 'private';
+  const privateProfile = new Promise<never>((_resolve, reject) => {
+    profile.then(snapshot, (error: unknown) => { if (isPrivate(error)) reject(error); });
+  });
+  const postsRead = readFxStream('posts', handle, {
+    signal,
+    onPage: (_count, entries) => {
+      liveTimeline = entries.slice();
+      const ownPost = entries.find((tweet) => !tweet.reposted_by);
+      if (ownPost) ownerFound(ownPost.author);
+      snapshot();
+    },
+  }).then((stream) => {
+    postsComplete = true;
+    liveTimeline = stream.entries;
+    snapshot();
+    return stream.entries;
+  }, async (error: unknown) => {
+    // A private account's posts can fail before its profile says so; a hanging read is not waited on.
+    if (!(error instanceof CircleError && error.timedOut)) await profile.catch((failure: unknown) => { if (isPrivate(failure)) throw failure; });
+    throw error;
+  });
+  // A search that failed is null; an abort ends the run through the own stream.
+  const mentionsRead = readFxStream('mentions', handle, {
+    signal,
+    onPage: (_count, entries) => {
+      liveMentions = entries.slice();
+      snapshot();
+    },
+  }).catch(() => null);
+
+  const read = async (): Promise<CircleResult> => {
+    const timeline = await postsRead;
+    if (!owner()) ownerFound(await profile);
+    const mentions = await mentionsRead;
+    if (signal.aborted) throw new CircleError('aborted');
+    const circle = assemble(owner()!, timeline, mentions?.entries ?? [], 'fxtwitter', !mentions ? 'none' : mentions.partial ? 'partial' : 'full');
+    // One deadline from the moment posts and mentions are in: the avatar lookups the final
+    // ranking still needs (most already ran live) and the final picture's image loads share it;
+    // the rest keep their initials and nothing more is read for this circle.
+    circle.imagesBy = Date.now() + FINAL_AVATAR_WAIT_MS;
+    await avatars.fill(circle.members, circle.imagesBy);
+    avatars.stop();
+    return circle;
+  };
+  return Promise.race([privateProfile, read()]);
+}
 
 /**
- * Profile, own stream and FxTwitter search start together. The owner is known from the profile
- * or from the author of their own post, whichever comes first; after that a slow or failed
- * profile no longer matters, except that a `private` answer still ends the run. A `not_found`
- * with no owner is checked once with the `all` fallback and stands if that gets no answer. A request that
- * hangs is given up after 5 s and not repeated: on the own stream's first page the paid `all`
- * fallback starts without waiting for a pending profile, on a later page the pages already read
- * stand. When the search fails (a 404 is final), the paid `mentions` fallback starts as soon as the owner is known and
- * the own stream has delivered its first page - while the rest of the own stream is still being
- * read - so the paid `all` fallback and `mentions` are never both spent on one circle. Along the
- * way the owner is reported once known and a scored live circle after every own page and when
- * mentions arrive; avatar backfill starts from each live ranking.
+ * Our server is asked at once, and its circle or its definite refusal stands. Next to it one
+ * FxTwitter profile read fills the card; it never delays or fails the server read. Only when our
+ * server is unavailable, limits the visitor or gives no usable answer is the circle read from
+ * FxTwitter; if that gives none either, our server's error stands unless FxTwitter says why.
  */
 export async function buildCircle(input: string, options: BuildOptions = {}): Promise<CircleResult> {
   const handle = input.trim().replace(/^@/, '');
@@ -152,146 +198,30 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
   // Stops the parallel reads once the circle no longer needs them (or the visitor aborted).
   const internal = new AbortController();
   const signal = options.signal ? AbortSignal.any([options.signal, internal.signal]) : internal.signal;
-  const avatars = createAvatarFiller(signal);
-  const firstPage = Promise.withResolvers<void>();
-  // What is known so far, re-scored into a live circle whenever it grows.
-  let liveOwner: Person | null = null;
-  let liveTimeline: readonly FxTweet[] = [];
-  let liveMentions: readonly FxTweet[] = [];
-  let liveApiMentions: readonly ApiTweet[] = [];
-  let postsComplete = false;
-  const snapshot = () => {
-    if (!options.onSnapshot || !liveOwner || !liveTimeline.length || signal.aborted) return;
-    let live: CircleResult;
-    try {
-      live = assemble(liveOwner, [...liveTimeline], [...liveMentions], 'fxtwitter', 'partial', [], extractApi(liveOwner.handle, [], [...liveApiMentions]));
-    } catch {
-      return; // Nobody to show yet.
-    }
-    avatars.request(live.members);
-    avatars.apply(live.members);
-    options.onSnapshot(live, { postsComplete });
-  };
-
-  const ownerRead = Promise.withResolvers<FxPerson>();
-  const privateProfile = Promise.withResolvers<never>();
+  let owner: Person | null = null;
   const ownerFound = (user: FxPerson) => {
-    if (liveOwner) return;
-    liveOwner = fxOwner(user);
-    options.onProfile?.(liveOwner);
-    ownerRead.resolve(user);
+    if (owner || signal.aborted) return;
+    owner = fxOwner(user);
+    options.onProfile?.(owner);
   };
-  let profileFailed = false;
-  const postsRead = readFxStream('posts', handle, {
-    signal,
-    onPage: (_count, entries) => {
-      liveTimeline = entries.slice();
-      const ownPost = entries.find((tweet) => !tweet.reposted_by);
-      if (ownPost) ownerFound(ownPost.author);
-      snapshot();
-      firstPage.resolve();
-    },
-  });
-  postsRead.then((stream) => {
-    postsComplete = true;
-    liveTimeline = stream.entries;
-    snapshot();
-  }, (error: unknown) => {
-    // A hanging first page goes to the paid read at once, without waiting for a profile still pending.
-    if (error instanceof CircleError && error.timedOut && !profileFailed) ownerRead.reject(error);
-  });
-  readFxProfile(handle, signal).then((user) => {
-    if (liveOwner) return;
-    ownerFound(user);
-    snapshot();
-  }, async (error: unknown) => {
-    profileFailed = true;
-    if (error instanceof CircleError && error.code === 'private') privateProfile.reject(error);
-    // Any other failure counts only when the own stream ends without an own post.
-    else await postsRead.catch(() => {});
-    ownerRead.reject(error);
-  });
-  const ownStreamStarted = Promise.race([firstPage.promise, postsRead]);
-  const mentionsRead: Promise<MentionsOutcome> = readFxStream('mentions', handle, {
-    signal,
-    onPage: (_count, entries) => {
-      liveMentions = entries.slice();
-      snapshot();
-    },
-  })
-    .then((stream): MentionsOutcome => ({ kind: 'fx', ...stream }), async (error: unknown): Promise<MentionsOutcome> => {
-      if (error instanceof CircleError && error.code === 'aborted') throw error;
-      await Promise.all([ownerRead.promise, ownStreamStarted]);
-      try {
-        const data = await getFallback(handle, 'mentions', { ...options, signal });
-        if (data.mentionsOk) {
-          liveApiMentions = data.mentions;
-          snapshot();
-        }
-        return { kind: 'fallback', data };
-      } catch (fallbackError) {
-        if (fallbackError instanceof CircleError && fallbackError.code === 'aborted') throw fallbackError;
-        return { kind: 'failed', rateLimited: fallbackError instanceof CircleError && fallbackError.code === 'rate_limited' };
-      }
-    });
-  // Settled below or abandoned on an early return; never an unhandled rejection.
-  for (const pending of [ownerRead.promise, postsRead, ownStreamStarted, mentionsRead]) pending.catch(() => {});
-
-  const read = async (): Promise<CircleResult> => {
-    let owner: FxPerson | null = null;
-    let timeline: FxTweet[];
-    try {
-      owner = await ownerRead.promise;
-      timeline = (await postsRead).entries;
-    } catch (error) {
-      internal.abort();
-      if (error instanceof CircleError && (error.code === 'aborted' || error.code === 'private')) throw error;
-      const data = await getFallback(handle, 'all', options).catch((fallbackError: unknown) => {
-        // A second question with no answer leaves FxTwitter's "no such account" standing.
-        const unanswered = fallbackError instanceof CircleError && (fallbackError.code === 'unavailable' || fallbackError.code === 'rate_limited');
-        throw unanswered && !owner && error instanceof CircleError && error.code === 'not_found' ? error : fallbackError;
-      });
-      const profile = data.owner!;
-      if (profile.protected) throw new CircleError('private');
-      return assemble(fallbackOwner(profile), data.timeline, data.mentionsOk ? data.mentions : [], 'fallback', data.mentionsOk ? 'partial' : 'none', data.users);
-    }
-    let mentions: FxTweet[] = [];
-    let mentionsState: CircleResult['mentionsRead'] = 'full';
-    let source: CircleResult['source'] = 'fxtwitter';
-    let apiMentions: ApiTweet[] = [];
-    let rateLimited = false;
-    const outcome = await mentionsRead;
-    if (outcome.kind === 'fx') {
-      mentions = outcome.entries;
-      if (outcome.partial) mentionsState = 'partial';
-    } else if (outcome.kind === 'fallback' && outcome.data.mentionsOk) {
-      apiMentions = outcome.data.mentions;
-      mentionsState = 'partial';
-      source = 'fallback';
-    } else {
-      rateLimited = outcome.kind === 'failed' && outcome.rateLimited;
-      mentionsState = 'none';
-    }
-    const person = fxOwner(owner!);
-    let circle: CircleResult;
-    try {
-      circle = assemble(person, timeline, mentions, 'fxtwitter', mentionsState, [], apiMentions.length ? extractApi(person.handle, [], apiMentions) : []);
-    } catch (error) {
-      if (rateLimited && error instanceof CircleError && (error.code === 'empty' || error.code === 'no_one')) throw new CircleError('rate_limited');
-      throw error;
-    }
-    circle.source = source;
-    // One deadline from the moment posts and mentions are in: the avatar lookups the final
-    // ranking still needs (most already ran live) and the final picture's image loads share it;
-    // the rest keep their initials and nothing more is read for this circle.
-    circle.imagesBy = Date.now() + FINAL_AVATAR_WAIT_MS;
-    await avatars.fill(circle.members, circle.imagesBy, (ids) => readAvatars(ids, signal));
-    avatars.stop();
-    return circle;
-  };
+  // Our server is asked first; the profile read starts in the same tick.
+  const serverRead = readServer(handle, options.signal);
+  const profile = readFxProfile(handle, signal);
+  profile.then(ownerFound, () => {});
   try {
-    return await Promise.race([privateProfile.promise, read()]);
+    const data = await serverRead;
+    if (data.owner.protected) throw new CircleError('private');
+    // The owner already on the card stays; a profile still pending is not waited for.
+    return assemble(owner ?? serverOwner(data.owner), data.timeline, data.mentionsOk ? data.mentions : [], 'fallback', data.mentionsOk ? 'partial' : 'none', data.users);
+  } catch (serverError) {
+    if (!(serverError instanceof CircleError) || (serverError.code !== 'unavailable' && serverError.code !== 'rate_limited')) throw serverError;
+    try {
+      return await readReserve(handle, profile, () => owner, ownerFound, signal, options.onSnapshot);
+    } catch (error) {
+      const shown: CircleErrorCode[] = ['private', 'empty', 'no_one', 'aborted'];
+      throw error instanceof CircleError && shown.includes(error.code) ? error : serverError;
+    }
   } finally {
-    internal.abort(); // Ends a profile read still pending.
+    internal.abort(); // Ends a profile read or a stream still pending.
   }
 }

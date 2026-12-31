@@ -15,7 +15,6 @@ import { scoreCircle } from '@/lib/x-circle/score';
 import {
   trimTweets,
   trimUsers,
-  type XCirclePart,
   type XCircleResponse,
   type XCircleTweet,
   type XCircleUser,
@@ -31,7 +30,7 @@ export const X_CIRCLE_MENTIONS_MAX_PAGES = 5;
  * result with ~10 s to spare for the response.
  */
 export const X_CIRCLE_DEADLINE_MS = 50_000;
-/** In `all`, the mention walk leaves this much of the budget for the one batch lookup. */
+/** The mention walk leaves this much of the budget for the one batch lookup. */
 export const X_CIRCLE_BATCH_RESERVE_MS = 8_000;
 /** Below this much time left a provider call is not started. */
 const MIN_CALL_MS = 1_000;
@@ -128,24 +127,12 @@ async function readUsers(read: XCircleRead, ids: readonly string[], untilMs: num
   return lookup.ok ? trimUsers(lookup.users) : null;
 }
 
-/** The photos the browser asks for when FxTwitter gave none. */
-export function readXCircleAvatars(ids: readonly string[], nowMs: number, gateway: XCircleRead['gateway'] = xGateway): Promise<XCircleUser[] | null> {
-  return readUsers({ gateway, scopeId: randomUUID() }, ids, nowMs + X_CIRCLE_DEADLINE_MS);
-}
-
 export async function readXCircle(input: {
   handle: string;
-  part: XCirclePart;
   nowMs: number;
 }, gateway: XCircleRead['gateway'] = xGateway): Promise<XCircleReadResult> {
   const read: XCircleRead = { gateway, scopeId: randomUUID() };
   const deadlineMs = input.nowMs + X_CIRCLE_DEADLINE_MS;
-  if (input.part === 'mentions') {
-    const mentions = await readMentions(read, input.handle, input.nowMs, deadlineMs);
-    if (mentions === null) return { ok: false, error: 'unavailable' };
-    return { ok: true, body: { part: 'mentions', owner: null, timeline: [], mentions, mentionsOk: true, users: [] } };
-  }
-
   const profileBudget = callBudget(deadlineMs);
   if (profileBudget === null) return { ok: false, error: 'unavailable' };
   // Uncached: the profile is read fresh on every X Circle request (no profile cache read or write).

@@ -3,8 +3,6 @@
 
 import { z } from 'zod';
 
-export type XCirclePart = 'mentions' | 'all';
-
 const nonEmpty = z.string().min(1);
 const optionalText = nonEmpty.nullable().catch(null);
 const numberPair = z.tuple([z.number(), z.number()]).nullable().catch(null);
@@ -71,8 +69,9 @@ export interface XCircleOwner {
 }
 
 export interface XCircleResponse {
-  part: XCirclePart;
-  owner: XCircleOwner | null;
+  /** Only pages opened before the server-first release read it. */
+  part: 'all';
+  owner: XCircleOwner;
   timeline: XCircleTweet[];
   mentions: XCircleTweet[];
   mentionsOk: boolean;

@@ -4,7 +4,7 @@ import type { ApiPerson, ApiTweet, FxPerson, FxTweet, Interaction, Person } from
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 function fxPerson(user: FxPerson): Person {
-  return { handle: user.screen_name, name: user.name || user.screen_name, avatar: safeAvatarUrl(user.avatar_url), ...(user.id ? { id: user.id } : {}) };
+  return { handle: user.screen_name, name: user.name || user.screen_name, avatar: safeAvatarUrl(user.avatar_url) };
 }
 
 function apiPerson(user: ApiPerson): Person {
@@ -28,7 +28,7 @@ function collect(owner: string) {
 
 function fxMentions(tweet: FxTweet) {
   return visibleFxMentions(tweet)
-    .map((facet) => ({ handle: facet.original || facet.screen_name || '', name: facet.name || facet.original || facet.screen_name || '', avatar: '', ...(facet.id ? { id: facet.id } : {}) }));
+    .map((facet) => ({ handle: facet.original || facet.screen_name || '', name: facet.name || facet.original || facet.screen_name || '', avatar: '' }));
 }
 
 export function extractFx(owner: string, timeline: FxTweet[], mentions: FxTweet[]): Interaction[] {
@@ -42,9 +42,7 @@ export function extractFx(owner: string, timeline: FxTweet[], mentions: FxTweet[
     if (!same(tweet.author.screen_name, owner)) continue;
     const reply = tweet.replying_to?.screen_name;
     if (reply) {
-      // `replying_to` has no id; the reply's mention of that handle does.
-      const id = tweet.raw_text?.facets?.find((facet) => facet.type === 'mention' && same(facet.original || facet.screen_name || '', reply))?.id;
-      result.add(tweet.id, { handle: reply, name: reply, avatar: '', ...(id ? { id } : {}) }, 'out', 'reply', at);
+      result.add(tweet.id, { handle: reply, name: reply, avatar: '' }, 'out', 'reply', at);
     }
     if (tweet.quote?.author) result.add(tweet.id, fxPerson(tweet.quote.author), 'out', 'quote', at);
     for (const person of fxMentions(tweet)) {

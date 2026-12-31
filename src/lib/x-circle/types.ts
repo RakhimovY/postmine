@@ -12,7 +12,7 @@ export interface Person {
   name: string;
   avatar: string;
   id?: string;
-  /** Owner-only profile details, present when FxTwitter served the profile; the fallback leaves them undefined. */
+  /** Owner-only profile details; a field the provider did not send stays undefined. */
   bio?: string;
   banner?: string;
   followers?: number;
@@ -75,7 +75,7 @@ export interface FxTweet {
   quote?: { author: FxPerson } | null;
   raw_text?: {
     display_text_range?: number[];
-    facets?: { type: string; indices?: number[]; original?: string; screen_name?: string; name?: string; id?: string }[];
+    facets?: { type: string; indices?: number[]; original?: string; screen_name?: string; name?: string }[];
   };
 }
 
