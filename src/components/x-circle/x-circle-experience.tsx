@@ -515,7 +515,7 @@ export function XCircleExperience({
                 <div className={`${styles.actions} pm-appear`} role="group" aria-label={t('actions.label')}>
                   {/* The shared Button owns the busy treatment (centred spinner, same geometry) through `loading`. */}
                   <Button type="button" variant="panel" onClick={() => void share('post')} disabled={sharing !== null || !postReady} loading={sharing === 'post' || preparingLink}>
-                    <IconX size={17} />
+                    <IconX size={17} style={{ marginBlock: 1.5 }} />
                     <span>{t('actions.post')}</span>
                   </Button>
                   <Button type="button" variant="panel" onClick={() => void share('download')} disabled={sharing !== null} loading={sharing === 'download'}>

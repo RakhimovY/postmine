@@ -861,7 +861,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 /* Panel action (the X Circle share panel): icon over label on the picture's dark ground, the same in both themes.
    The focus ring is inside, the panel clips its edges. */
 .btn-panel { flex-direction: column; gap: 7px; min-height: 66px; height: 66px; padding: 0 4px; border: 0; border-radius: 0; background-color: transparent; color: var(--xc-ink); font-size: 13px; }
-.btn-panel:hover:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--xc-ink) 9%, transparent); }
+@media (hover: hover) {
+  .btn-panel:hover:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in srgb, var(--xc-ink) 9%, transparent); }
+}
 .btn-panel:focus-visible { outline: 2px solid var(--xc-ink); outline-offset: -4px; border-radius: var(--r-control); }
 .btn-panel:active { transform: none; }
 .btn-panel:is(.is-loading, [aria-busy="true"]) { opacity: 1; }

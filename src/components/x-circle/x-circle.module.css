@@ -184,21 +184,28 @@
   width: 100%;
 }
 
+/* Two equal side columns keep the words in the middle and 8px clear of the faces. */
 .signIn.signIn :global(.hero-url-form.is-cta .hero-url-pill .hero-url-go) {
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 8px;
   width: 100%;
-  padding-inline: 56px;
+  padding-inline: 8px;
 }
 
 .signIn.signIn :global(.is-cta .hero-url-plus) {
-  position: absolute;
-  right: 8px;
+  position: static;
+  justify-self: end;
 }
 
+/* One line: a face that does not fit wraps below it and is clipped. The padding keeps the outer ring. */
 .faces {
-  position: absolute;
-  left: 9px;
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  height: 36px;
+  padding: 1px;
+  overflow: hidden;
 }
 
 .faces > img {
