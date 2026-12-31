@@ -122,7 +122,7 @@ export async function readFxStream(kind: 'posts' | 'mentions', handle: string, o
 
 const AVATAR_CONCURRENCY = 8;
 
-type AvatarLookup = { avatar: string; name?: string; id?: string } | null;
+type AvatarLookup = { avatar: string; name?: string } | null;
 
 /** One profile read with a single retry after 600 ms; null for a missing account or a second failure. */
 async function lookupAvatar(handle: string, signal?: AbortSignal): Promise<AvatarLookup> {
@@ -130,7 +130,7 @@ async function lookupAvatar(handle: string, signal?: AbortSignal): Promise<Avata
     if (signal?.aborted) throw new CircleError('aborted');
     try {
       const user = await readFxProfile(handle, signal);
-      return { avatar: safeAvatarUrl(user.avatar_url), ...(user.name ? { name: user.name } : {}), ...(user.id ? { id: user.id } : {}) };
+      return { avatar: safeAvatarUrl(user.avatar_url), ...(user.name ? { name: user.name } : {}) };
     } catch (error) {
       if (error instanceof CircleError && error.code === 'aborted') throw error;
       if (error instanceof CircleError && error.code === 'not_found') return null;
@@ -146,13 +146,6 @@ async function lookupAvatar(handle: string, signal?: AbortSignal): Promise<Avata
   return null;
 }
 
-/** A person found by id in one batch lookup. */
-export interface AvatarUser {
-  id: string;
-  name: string | null;
-  profilePicture: string | null;
-}
-
 /** How long the final picture waits for avatar lookups still running once the reads are done. */
 export const FINAL_AVATAR_WAIT_MS = 3000;
 
@@ -161,9 +154,8 @@ export const FINAL_AVATAR_WAIT_MS = 3000;
  * time. One filler serves a whole circle build: every live ranking `request`s its top 50
  * misses, each handle is read once, and a handle that left the top 50 is dropped from the
  * queue (its lookup aborted if already running), so people who only passed through a live
- * ranking are not read. `fill` also asks `byIds` once for the final ranking's misses that have
- * an id, next to the profile reads, and whichever answers first fills the person. It waits
- * until nobody is missing or one deadline (FINAL_AVATAR_WAIT_MS after the reads are done),
+ * ranking are not read. `fill` waits for the final ranking's misses until nobody is missing or
+ * one deadline (FINAL_AVATAR_WAIT_MS after the reads are done),
  * which the final picture's image loads share; the rest keep their initials, and `stop` ends
  * every lookup still running.
  */
@@ -210,18 +202,16 @@ export function createAvatarFiller(signal?: AbortSignal) {
       if (!found) continue;
       member.avatar = found.avatar;
       if (found.name) member.name = found.name;
-      if (found.id) member.id = found.id;
     }
   };
   return {
     request,
     apply,
     /** Waits for the final ranking's misses until `deadline` (epoch ms; default FINAL_AVATAR_WAIT_MS from now). */
-    async fill(members: Member[], deadline = Date.now() + FINAL_AVATAR_WAIT_MS, byIds?: (ids: string[]) => Promise<AvatarUser[]>) {
+    async fill(members: Member[], deadline = Date.now() + FINAL_AVATAR_WAIT_MS) {
       request(members);
       apply(members);
       const waits = missing(members).flatMap((member) => pending.get(member.handle.toLowerCase())?.promise ?? []);
-      const ids = missing(members).flatMap((member) => (member.id ? [member.id] : []));
       // Set once the members are handed on: a late answer must not change a drawn circle.
       let closed = false;
       const { promise: filled, resolve } = Promise.withResolvers<void>();
@@ -230,21 +220,6 @@ export function createAvatarFiller(signal?: AbortSignal) {
         apply(members);
         if (!missing(members).length) resolve();
       };
-      if (ids.length && byIds) {
-        waits.push(byIds(ids).then((users) => {
-          if (closed) return;
-          apply(members);
-          const found = new Map(users.map((user) => [user.id, user]));
-          for (const member of missing(members)) {
-            const user = member.id ? found.get(member.id) : undefined;
-            if (!user) continue;
-            // X's default picture is not on pbs.twimg.com, so it stays a letter.
-            member.avatar = safeAvatarUrl(user.profilePicture);
-            member.name = user.name || member.name;
-          }
-          applyArrived();
-        }, () => {}));
-      }
       if (waits.length) {
         const timer = setTimeout(resolve, Math.max(0, deadline - Date.now()));
         await Promise.race([filled, Promise.all(waits.map((wait) => wait.then(applyArrived)))]);
