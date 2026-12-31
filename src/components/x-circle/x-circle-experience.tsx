@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
+import { IconCopy, IconDownload, IconX } from '@/components/app/icons';
 import { Closing } from '@/components/landing/closing';
 import { LandingCta } from '@/components/landing/landing-cta';
 import ctaStyles from '@/components/landing/cta.module.css';
@@ -515,7 +515,7 @@ export function XCircleExperience({
                 <div className={`${styles.actions} pm-appear`} role="group" aria-label={t('actions.label')}>
                   {/* The shared Button owns the busy treatment (centred spinner, same geometry) through `loading`. */}
                   <Button type="button" variant="panel" onClick={() => void share('post')} disabled={sharing !== null || !postReady} loading={sharing === 'post' || preparingLink}>
-                    <IconXLogo size={17} />
+                    <IconX size={17} />
                     <span>{t('actions.post')}</span>
                   </Button>
                   <Button type="button" variant="panel" onClick={() => void share('download')} disabled={sharing !== null} loading={sharing === 'download'}>
@@ -536,7 +536,7 @@ export function XCircleExperience({
                           rel="noopener noreferrer"
                           onClick={offered ? () => trackShared('post') : undefined}
                         >
-                          <IconXLogo size={14} />
+                          <IconX size={14} />
                           <span>{t('actions.openX')}</span>
                         </a>
                       </Button>

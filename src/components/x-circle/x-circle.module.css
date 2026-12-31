@@ -167,7 +167,7 @@
   --pill-r: var(--r-pill);
   --pill-ring: 0 0 0 2px var(--xc-bg-1), 0 0 0 4px var(--xc-ink);
   min-height: var(--touch-target);
-  padding-inline: 16px;
+  padding: 0 16px;
   text-decoration: none;
 }
 
