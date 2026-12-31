@@ -736,20 +736,6 @@
   color: var(--text);
 }
 
-/* The Growth shimmer runs in the accent, not the primary's white glint. Same chain as the
- * globals ring rule plus this class, so it wins by specificity (the link never goes busy). */
-
-.floatingGrowth:global(.hero-url-go--shimmer):not(.is-loading):not([aria-busy='true']):not(:has(.link-pending-spin.is-on))::before {
-  background: conic-gradient(
-    from var(--hero-shimmer-angle),
-    transparent 0deg 20deg,
-    var(--accent) 32deg,
-    transparent 44deg 200deg,
-    var(--accent) 212deg,
-    transparent 224deg 360deg
-  );
-}
-
 .floatingRoast:focus-visible,
 .floatingGrowth:focus-visible {
   outline: 2px solid var(--accent);

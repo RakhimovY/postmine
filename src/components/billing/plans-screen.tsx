@@ -18,7 +18,7 @@ import {
 } from './catalog';
 import { PORTAL_HREF, deriveBillingDisplay, monthlySlotConfigured, type BillingDisplay, type BillingSnapshot, type PromoOffer } from './billing-state';
 import { formatCaptionDay, formatDay, formatUsd } from './billing-format';
-import { LiveKeep, LivePlanCta, POPULAR_CTA_SHIMMER, PriceCaption } from './plan-action';
+import { LiveKeep, LivePlanCta, PriceCaption } from './plan-action';
 import { PromoChip, PromoCodeLink, usePromoCode } from './promo-code-field';
 import { PlanFeatureList, PlanHeading, PlanTagline, ScheduledNote } from './plan-card-parts';
 import { TopUpTiles } from './topup-packs';
@@ -37,11 +37,11 @@ function discountPercent(reference: number, price: number): number {
 }
 
 /** Public landing CTA: links only, never a purchase POST. Signed-in visitors open the in-app Plans page. */
-function MarketingCta({ plan, interval, signedIn, className }: { plan: CatalogPlanId; interval: Interval; signedIn: boolean; className?: string }) {
+function MarketingCta({ plan, interval, signedIn }: { plan: CatalogPlanId; interval: Interval; signedIn: boolean }) {
   const t = useTranslations('dashboard.billingUi');
   const href = signedIn ? '/dashboard?view=plans' : loginThenCheckoutHref(plan, interval);
   return (
-    <Button asChild variant="plan" className={className}>
+    <Button asChild variant="plan">
       <Link href={href} prefetch={false}>
         {signedIn ? t('cta.openPlans') : t('cta.buy', { plan: t(`plans.${plan}`) })}
         <span aria-hidden="true"> →</span>
@@ -211,8 +211,6 @@ function PlanCard({ plan, cadence, display, marketing, signedIn, highlighted, of
   const currentRank = display.current !== null && display.current in PLAN_RANK ? PLAN_RANK[display.current as CatalogPlanId] : 0;
   const upgradeOverPending = !marketing && !owner && pending !== null && currentRank > 0 && PLAN_RANK[plan] > currentRank && !display.canceling && !display.pastDue;
   const periodDate = display.periodEnd ? formatDay(format, display.periodEnd) : null;
-  // The "Most popular" card (Pro, not the current plan): its enabled action carries the hero shimmer (founder rounds 10b and 11).
-  const popularCta = entry.family === 'pro' && !isCurrent;
   const portalAction = (label: string, variant: 'plan' | 'planQuiet') => portalAvailable
     ? <Button asChild variant={variant}><a href={PORTAL_HREF}>{label}</a></Button>
     : <Button type="button" variant={variant} disabled>{label}</Button>;
@@ -222,7 +220,7 @@ function PlanCard({ plan, cadence, display, marketing, signedIn, highlighted, of
   };
   let action: ReactNode;
   if (marketing) {
-    action = <MarketingCta plan={plan} interval={cadence} signedIn={signedIn} className={popularCta ? POPULAR_CTA_SHIMMER : undefined} />;
+    action = <MarketingCta plan={plan} interval={cadence} signedIn={signedIn} />;
   } else if (owner && display.canceling) {
     action = portalAction(t('cta.resumePlan', { plan: planName }), 'plan');
   } else if (owner && display.pastDue) {

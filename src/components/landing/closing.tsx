@@ -15,19 +15,19 @@ export const renderCopyAccent = (chunks: ReactNode) => <span className="rbp-copy
 
 /**
  * The one closing block of the public site: the hero's frame once more, and the paper bird with its lantern at the arches of the mine.
- * `href` and `onClick` replace the signed-out button's plain login link; `copy` replaces the title, the line under it and the button text.
+ * `href` and `onClick` replace the signed-out button's plain login link.
  * `flush` is for a page whose own column already has the side padding.
  */
-export function Closing({ href, onClick, copy, flush }: { href?: string; onClick?: () => void; copy?: { title: ReactNode; sub: string; cta: string }; flush?: boolean }) {
+export function Closing({ href, onClick, flush }: { href?: string; onClick?: () => void; flush?: boolean }) {
   const t = useTranslations('landing.finalCta');
   return (
     <PublicContainer as="section" width={flush ? 'flush' : 'standard'} className={s.section} aria-labelledby="landing-closing-title">
       <div className={s.frame}>
         <Corners />
         <div className={s.copy}>
-          <h2 id="landing-closing-title">{copy?.title ?? t.rich('title', { accent: renderCopyAccent })}</h2>
-          <p className={s.sub}>{copy?.sub ?? t('sub')}</p>
-          <div className={`${s.action} ${cta.cta}`}><LandingCta cta={copy?.cta ?? t('cta')} href={href} onClick={onClick} plus /></div>
+          <h2 id="landing-closing-title">{t.rich('title', { accent: renderCopyAccent })}</h2>
+          <p className={s.sub}>{t('sub')}</p>
+          <div className={`${s.action} ${cta.cta}`}><LandingCta cta={t('cta')} href={href} onClick={onClick} plus /></div>
         </div>
         <div className={s.art} aria-hidden="true">
           <i /><i /><i /><i />

@@ -177,7 +177,7 @@ export async function renderCirclePng(owner: Person, members: Member[], options:
     { text: `@${owner.handle}`, font: `800 24px ${font}`, color: palette.ink },
     { text: `X circle, ${date}`, font: `600 17px ${font}`, color: palette.inkMuted },
   ], 'left', palette.pill);
-  drawFooterBox(ctx, 1170, 1170, [{ text: FOOTER_LINK, font: `700 19px ${font}`, color: palette.ink }], 'right', palette.pill);
+  drawFooterBox(ctx, 1170, 1170, [{ text: `Make yours: ${FOOTER_LINK}`, font: `700 19px ${font}`, color: palette.ink }], 'right', palette.pill);
   // Bottom-right, standing on the link box (whose top edge is at y = 1120).
   if (bird) {
     const scale = BIRD_SIZE / Math.max(bird.naturalWidth, bird.naturalHeight);
