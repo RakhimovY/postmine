@@ -4,12 +4,13 @@
 import 'server-only';
 
 import { randomUUID } from 'node:crypto';
-import { TWITTERAPI_ENDPOINTS } from '@/lib/services/twitterapi-replies';
 import { xGateway, type XGateway } from '@/lib/x-gateway';
 import type { XScope } from '@/lib/x-gateway/ledger';
 import type { XResult } from '@/lib/x-gateway/reads';
 import type { TwitterApiPage } from '@/lib/x-gateway/types';
 import { X_WIRE_TIMEOUT_MS } from '@/lib/x-gateway/types';
+import { extractApi } from '@/lib/x-circle/extract';
+import { scoreCircle } from '@/lib/x-circle/score';
 
 import {
   trimTweets,
@@ -17,6 +18,7 @@ import {
   type XCirclePart,
   type XCircleResponse,
   type XCircleTweet,
+  type XCircleUser,
 } from './trim';
 
 export const X_CIRCLE_WINDOW_MS = 120 * 24 * 60 * 60 * 1000;
@@ -118,26 +120,17 @@ function readMentions(read: XCircleRead, userName: string, nowMs: number, untilM
   );
 }
 
-/**
- * Distinct reply targets of the owner's own replies that no author in the payload already
- * carries an avatar for, capped at one batch call.
- */
-function replyTargetsWithoutAvatar(ownerId: string, timeline: XCircleTweet[], mentions: XCircleTweet[]): string[] {
-  const withAvatar = new Set<string>();
-  for (const tweet of [...timeline, ...mentions]) {
-    for (const author of [tweet.author, tweet.quoted_tweet?.author, tweet.retweeted_tweet?.author]) {
-      if (author?.profilePicture) withAvatar.add(author.id);
-    }
-  }
-  const targets = new Set<string>();
-  for (const tweet of timeline) {
-    const target = tweet.inReplyToUserId;
-    if (!tweet.isReply || tweet.author.id !== ownerId || target === null) continue;
-    if (target === ownerId || withAvatar.has(target)) continue;
-    targets.add(target);
-    if (targets.size === TWITTERAPI_ENDPOINTS.usersByIds.batchLimit) break;
-  }
-  return [...targets];
+/** One batch lookup of people's profiles (at most `usersByIds.batchLimit` ids); null when it could not be made or failed. */
+async function readUsers(read: XCircleRead, ids: readonly string[], untilMs: number): Promise<XCircleUser[] | null> {
+  const budget = callBudget(untilMs);
+  if (budget === null) return null;
+  const lookup = await read.gateway.usersByIds({ ids, timeoutMs: budget.timeoutMs, scope: scopeFor(read, budget) });
+  return lookup.ok ? trimUsers(lookup.users) : null;
+}
+
+/** The photos the browser asks for when FxTwitter gave none. */
+export function readXCircleAvatars(ids: readonly string[], nowMs: number, gateway: XCircleRead['gateway'] = xGateway): Promise<XCircleUser[] | null> {
+  return readUsers({ gateway, scopeId: randomUUID() }, ids, nowMs + X_CIRCLE_DEADLINE_MS);
 }
 
 export async function readXCircle(input: {
@@ -176,15 +169,11 @@ export async function readXCircle(input: {
   ]);
   if (timeline === null) return { ok: false, error: 'unavailable' };
 
-  const targets = replyTargetsWithoutAvatar(profile.id, timeline, mentions ?? []);
-  let users: XCircleResponse['users'] = [];
-  if (targets.length > 0) {
-    const batchBudget = callBudget(deadlineMs);
-    if (batchBudget === null) return { ok: false, error: 'unavailable' };
-    const lookup = await gateway.usersByIds({ ids: targets, timeoutMs: batchBudget.timeoutMs, scope: scopeFor(read, batchBudget) });
-    if (!lookup.ok) return { ok: false, error: 'unavailable' };
-    users = trimUsers(lookup.users);
-  }
+  // The ranking the browser will draw, so the one batch lookup asks for exactly its people with no photo.
+  const ids = scoreCircle(extractApi(profile.username, timeline, mentions ?? []), input.nowMs / 1000)
+    .flatMap((member) => (!member.avatar && member.id ? [member.id] : []));
+  // A failed lookup costs only photos: the people keep their letters.
+  const users = ids.length ? await readUsers(read, ids, deadlineMs) ?? [] : [];
 
   return {
     ok: true,

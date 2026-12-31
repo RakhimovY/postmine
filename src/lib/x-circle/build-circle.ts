@@ -63,6 +63,15 @@ async function getFallback(handle: string, part: Part, options: BuildOptions): P
   }
 }
 
+/** Our server's batch photo lookup; a refusal or failure rejects and the people keep their letters. */
+async function readAvatars(ids: string[], signal: AbortSignal) {
+  const response = await fetch('/api/x-circles', {
+    method: 'POST', credentials: 'same-origin', body: JSON.stringify({ part: 'avatars', ids }), signal,
+  });
+  if (!response.ok) throw new CircleError('unavailable');
+  return z.object({ users: z.array(apiPerson) }).parse(await response.json()).users;
+}
+
 function fxOwner(user: FxPerson): Person {
   const banner = safeAvatarUrl(user.banner_url);
   const bio = [user.description, user.raw_description?.text].find((text) => typeof text === 'string' && text !== '');
@@ -276,7 +285,7 @@ export async function buildCircle(input: string, options: BuildOptions = {}): Pr
     // ranking still needs (most already ran live) and the final picture's image loads share it;
     // the rest keep their initials and nothing more is read for this circle.
     circle.imagesBy = Date.now() + FINAL_AVATAR_WAIT_MS;
-    await avatars.fill(circle.members, circle.imagesBy);
+    await avatars.fill(circle.members, circle.imagesBy, (ids) => readAvatars(ids, signal));
     avatars.stop();
     return circle;
   };
