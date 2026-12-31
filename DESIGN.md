@@ -24,6 +24,7 @@ The code is the source of truth. If this file differs from the file it names, th
 | `tone` | A chip with an icon for a generation tone. `tone="pitch"` gives the second accent. |
 | `option`, `optionCompact` | A bordered choice card. `aria-pressed` draws the accent outline. |
 | `inverse` | The neutral filled pill. |
+| `panel` | An action of the dark share panel under the X Circle picture: the icon over the label. |
 | `split` | A segment of a split button. Build it with `ButtonSplit`. |
 
 Sizes: `S`, `M` (default), `XS`, `L`, and `icon24` for a 24px square icon-only control. `iconOnly="phone"` shows the icon only below the phone breakpoint.

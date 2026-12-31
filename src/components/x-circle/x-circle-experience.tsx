@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { IconCopy, IconDownload, IconXLogo } from '@/components/app/icons';
+import { IconCopy, IconDownload, IconX } from '@/components/app/icons';
 import { Closing } from '@/components/landing/closing';
 import { LandingCta } from '@/components/landing/landing-cta';
 import ctaStyles from '@/components/landing/cta.module.css';
@@ -10,7 +10,6 @@ import { RoastHero } from '@/components/twitter-roast/roast-shared';
 import { RoastMascot } from '@/components/twitter-roast/roast-mascot';
 import { XProfileCard, type XCardProfile } from '@/components/twitter-roast/x-profile-card';
 import roastSharedStyles from '@/components/twitter-roast/roast-shared.module.css';
-import shareStyles from '@/components/twitter-roast/roast-share-controls.module.css';
 import { track } from '@/lib/analytics';
 import { BASE } from '@/lib/seo-alternates';
 import { buildCircle } from '@/lib/x-circle/build-circle';
@@ -114,7 +113,7 @@ export function XCircleExperience({
   const [initialSaved] = useState(() => (saved ? savedDrawn(saved) : null));
   const [run, setRun] = useState<Run>(() => (saved && initialSaved ? { phase: 'done', drawn: initialSaved, picture: null, savedId: saved.id, link: saved.id } : { phase: 'idle' }));
   const [sharing, setSharing] = useState<'copy' | 'download' | 'post' | null>(null);
-  // The visible "Open X to post" link under the share row: the intent URL of a Post on X whose tab
+  // The visible "Open X to post" link in the share panel: the intent URL of a Post on X whose tab
   // the browser blocked, or 'ready' after Download / Copy (that URL is built at render).
   const [postLink, setPostLink] = useState<{ blocked: string } | 'ready' | null>(null);
   const currentRef = useRef<AbortController | null>(null);
@@ -370,7 +369,7 @@ export function XCircleExperience({
 
   /**
    * The intent cannot carry an image, so Post on X is image-first: without image clipboard
-   * support it points at Download PNG and opens nothing. Otherwise the clipboard write starts
+   * support it points at Save and opens nothing. Otherwise the clipboard write starts
    * and a blank tab is reserved inside the click gesture (a tab opened after an await can be
    * popup-blocked); the tab goes to the prefilled post only after the PNG is on the clipboard,
    * and is closed when the copy fails. The post links to this circle's saved `?c=` page; when
@@ -456,6 +455,7 @@ export function XCircleExperience({
   const preparingLink = actionable !== null && !postReady && !failed;
   const imageAlt = owner ? t('square.imageAlt', { handle: owner.handle }) : '';
   const offered = postLink === 'ready';
+  const faces = drawn?.members.filter((member) => member.avatar).slice(0, 3) ?? [];
   const trackCta = () => track('cta_clicked', { feature: 'x_circle', surface: 'x_circle', action: ctaAction });
 
   return (
@@ -483,81 +483,95 @@ export function XCircleExperience({
         )}
         <aside className={`${roastSharedStyles.feedColumn} ${styles.squareColumn}`}>
           <div className={styles.sticky}>
-            <div ref={squareRef} className={styles.square} data-loading={(running && !drawn) || undefined}>
-              {drawn ? (
-                <>
-                  <LiveCircle owner={drawn.owner} members={drawn.members} label={imageAlt} />
-                  {done?.picture && (
-                    // eslint-disable-next-line @next/next/no-img-element -- in-memory canvas export (blob URL)
-                    <img key={done.picture.url} src={done.picture.url} alt={imageAlt} />
-                  )}
-                </>
-              ) : (
-                <div className={styles.rings} aria-hidden="true">
-                  {RING_DOTS.map((dot, index) => (
-                    <i key={index} style={{ left: `${dot.x}%`, top: `${dot.y}%`, width: `${dot.d}%`, height: `${dot.d}%` }} />
-                  ))}
-                </div>
-              )}
-              {failed && (
-                <p className={`${styles.progress} ${styles.stopped}`} role="alert">
-                  <span>{failed.message}</span>
-                  <Button type="button" variant="secondary" onClick={() => void start(failed.handle, failed.handle)}>
-                    {t('square.retry')}
-                  </Button>
-                </p>
-              )}
-            </div>
-            {/* One compact share row right under the circle; from the start of a run until it can
-                act it is a skeleton of the same height (pulsing while reading). */}
-            {actionable ? (
-              <div className={`${shareStyles.shareActions} ${styles.actions} pm-appear`} role="group" aria-label={t('actions.label')}>
-                {/* The shared Button owns the busy treatment (centred spinner, same geometry) through `loading`. */}
-                <Button type="button" variant="secondary" size="L" className={shareStyles.shareButton} onClick={() => void share('copy')} disabled={sharing !== null} loading={sharing === 'copy'}>
-                  <IconCopy size={14} />
-                  <span>{t('actions.copy')}</span>
-                </Button>
-                <Button type="button" variant="secondary" size="L" className={shareStyles.shareButton} onClick={() => void share('post')} disabled={sharing !== null || !postReady} loading={sharing === 'post' || preparingLink}>
-                  <IconXLogo size={13} />
-                  <span>{t('actions.post')}</span>
-                </Button>
-                <Button type="button" variant="primary" size="L" className={shareStyles.shareButtonPrimary} onClick={() => void share('download')} disabled={sharing !== null} loading={sharing === 'download'}>
-                  <IconDownload size={14} />
-                  <span>{t('actions.download')}</span>
-                </Button>
-                {postLink && (
-                  <p className={styles.postLink} role="status">
-                    <span>{t(offered ? 'actions.postReady' : 'actions.copiedOpenX')}</span>
-                    <Button asChild variant="primary" size="L" className={shareStyles.shareButtonPrimary}>
-                      <a
-                        href={postLink === 'ready' ? postIntentUrl(`My X circle. Who's in yours?\n${shareLink(done?.link, 'download')}`) : postLink.blocked}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={offered ? () => trackShared('post') : undefined}
-                      >
-                        <IconXLogo size={13} />
-                        <span>{t('actions.openX')}</span>
-                      </a>
+            <div className={styles.card} data-drawn={drawn ? '' : undefined}>
+              <div ref={squareRef} className={styles.square} data-loading={(running && !drawn) || undefined}>
+                {drawn ? (
+                  <>
+                    <LiveCircle owner={drawn.owner} members={drawn.members} label={imageAlt} />
+                    {done?.picture && (
+                      // eslint-disable-next-line @next/next/no-img-element -- in-memory canvas export (blob URL)
+                      <img key={done.picture.url} src={done.picture.url} alt={imageAlt} />
+                    )}
+                  </>
+                ) : (
+                  <div className={styles.rings} aria-hidden="true">
+                    {RING_DOTS.map((dot, index) => (
+                      <i key={index} style={{ left: `${dot.x}%`, top: `${dot.y}%`, width: `${dot.d}%`, height: `${dot.d}%` }} />
+                    ))}
+                  </div>
+                )}
+                {failed && (
+                  <p className={`${styles.progress} ${styles.stopped}`} role="alert">
+                    <span>{failed.message}</span>
+                    <Button type="button" variant="secondary" onClick={() => void start(failed.handle, failed.handle)}>
+                      {t('square.retry')}
                     </Button>
                   </p>
                 )}
               </div>
-            ) : !idle && (
-              <div
-                className={`${shareStyles.shareActions} ${styles.actions} ${styles.actionsSkeleton}`}
-                data-testid="x-circle-actions-skeleton"
-                data-state={running ? 'loading' : 'idle'}
-                aria-hidden="true"
-              >
-                <i />
-                <i />
-                <i />
-              </div>
-            )}
+              {/* The share panel is the foot of the picture; from the start of a run until it can act it
+                  is a skeleton of the same height (pulsing while reading). */}
+              {actionable ? (
+                <div className={`${styles.actions} pm-appear`} role="group" aria-label={t('actions.label')}>
+                  {/* The shared Button owns the busy treatment (centred spinner, same geometry) through `loading`. */}
+                  <Button type="button" variant="panel" onClick={() => void share('post')} disabled={sharing !== null || !postReady} loading={sharing === 'post' || preparingLink}>
+                    <IconX size={17} style={{ marginBlock: 1.5 }} />
+                    <span>{t('actions.post')}</span>
+                  </Button>
+                  <Button type="button" variant="panel" onClick={() => void share('download')} disabled={sharing !== null} loading={sharing === 'download'}>
+                    <IconDownload size={20} />
+                    <span>{t('actions.download')}</span>
+                  </Button>
+                  <Button type="button" variant="panel" onClick={() => void share('copy')} disabled={sharing !== null} loading={sharing === 'copy'}>
+                    <IconCopy size={20} />
+                    <span>{t('actions.copy')}</span>
+                  </Button>
+                  {postLink && (
+                    <p className={styles.postLink} role="status">
+                      <span>{t(offered ? 'actions.postReady' : 'actions.copiedOpenX')}</span>
+                      <Button asChild variant="pill" className={styles.openX}>
+                        <a
+                          href={postLink === 'ready' ? postIntentUrl(`My X circle. Who's in yours?\n${shareLink(done?.link, 'download')}`) : postLink.blocked}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={offered ? () => trackShared('post') : undefined}
+                        >
+                          <IconX size={14} />
+                          <span>{t('actions.openX')}</span>
+                        </a>
+                      </Button>
+                    </p>
+                  )}
+                </div>
+              ) : !idle && (
+                <div
+                  className={styles.actionsSkeleton}
+                  data-testid="x-circle-actions-skeleton"
+                  data-state={running ? 'loading' : 'idle'}
+                  aria-hidden="true"
+                >
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              )}
+            </div>
             {ctaAction === 'finished' && (
               <div className={`${styles.signIn} ${ctaStyles.cta}`}>
-                <p>{t('finalCta.sub')}</p>
-                <LandingCta cta={t('finalCta.cta')} href={X_CIRCLE_LOGIN_PATH} onClick={trackCta} plus />
+                <LandingCta
+                  cta={t('finalCta.cta')}
+                  href={X_CIRCLE_LOGIN_PATH}
+                  onClick={trackCta}
+                  plus
+                  lead={(
+                    <span className={styles.faces} aria-hidden="true">
+                      {faces.map((member) => (
+                        // eslint-disable-next-line @next/next/no-img-element -- provider avatar, the one the circle already loaded
+                        <img key={member.handle} src={member.avatar ?? ''} alt="" crossOrigin="anonymous" />
+                      ))}
+                    </span>
+                  )}
+                />
               </div>
             )}
           </div>
@@ -572,7 +586,7 @@ export function XCircleExperience({
         </div>
       </section>
 
-      {/* The visitor's own finished circle has its sign-in button under the share row instead. */}
+      {/* The visitor's own finished circle has its sign-in button under the share panel instead. */}
       {ctaAction !== 'finished' && <Closing flush href={X_CIRCLE_LOGIN_PATH} onClick={trackCta} />}
 
       {faq}

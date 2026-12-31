@@ -48,6 +48,8 @@ const buttonVariants = cva("btn", {
       inverse: "btn-inverse",
       vote: "btn-vote",
       logo: "btn-logo",
+      /** An action of the dark share panel under the X Circle picture: the icon over the label. */
+      panel: "btn-panel",
       /** The Generate-reply tone chip look (a grid chip with its icon); `tone="pitch"` is the blue second accent. */
       tone: "btn-tone",
       /** A bordered choice card (Post Studio create modal): `aria-pressed` draws the accent outline; the children lay out the card. */
