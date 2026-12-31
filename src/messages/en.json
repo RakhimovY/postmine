@@ -1007,6 +1007,7 @@
         "h": "The Chrome extension panel: PostMine next to X",
         "selfHostItem": "Local setup adds six original examples to an empty post library. You can vote on them without AI or imported posts. The browser still asks you to choose an X read source. Post Studio can also use these examples. In Account, open General and choose Manage under Integrations. Check your X app and connected account separately, choose or review the paid read source for the displayed X account, and see which Chat and dictation keys are set. These checks never contact a provider. General now shows your X handle and time zone without suggesting you can publish or schedule posts. If your products fail to load, Account shows an error with a Try again button. For local dictation on the web and in Chrome, run pnpm selfhost:configure soniox and then pnpm selfhost:up. Dictation works without a Chat key or PostMine credits. Soniox may charge for transcription. You get the original transcript even if Improve or Auto-translate is on. Connect X now shows the setup guide when your local X app is missing. Copy both callback URLs and the terminal command, then check your settings before signing in. Chrome now shows the unpacked extension as PostMine (Local). The local build rejects secret keys, service role keys and malformed tokens before packaging. On your local homepage, choose Try without API keys to open hosted PostMine in the same tab. Local PostMine handles X token refreshes and reconnects one at a time per account. Use pnpm selfhost:configure x to manage the optional X app credentials for web and Auth. The MCP examples for Claude Code, Cursor and Claude Desktop now point to your local server. The guide explains why ChatGPT on the web cannot connect directly. The standard local web process now enforces rate limits in memory without Redis. Restarting it clears the counters and leaves your AI credit balance unchanged. With your own model provider configured, local Chat works on the web and in Chrome even at zero balance. Chat turns use no PostMine credits. Your provider may charge for usage, and tools such as post remix keep their usual credit costs. For local text Chat, run pnpm selfhost:configure openai or pnpm selfhost:configure google, then pnpm selfhost:up. Each key works only with its own Chat models. If your connected local X account has no saved read source, choose one before opening the dashboard or onboarding. For author analysis only, set a daily USD limit with pnpm selfhost:configure official and run pnpm selfhost:up. Confirm X API to use your connected account. X can charge your app for each profile and post returned. For automatic imports, choose the separate paid provider. Set its key and a daily limit on estimated provider credits in the terminal, then check the settings and confirm in PostMine. All accounts share the limit. Your provider may bill more. After confirmation, opening Home or starting onboarding can resume X imports and Mentions without an AI key. Removing the key or daily limit pauses reads and keeps your choice. Restoring both can resume paid reads without another confirmation. Local X publishing is off by default. Review older scheduled posts before enabling real posts and replies with pnpm selfhost:configure publish and pnpm selfhost:up. While publishing is off, PostMine explains why the action stopped. You can still write and edit drafts. Repeated attempts no longer create extra drafts in Post Studio or upload photos attached to replies. Account and the MCP guide now explain how changing weekly Queue slots can move eligible posts scheduled for the future, including posts restored from a backup. The Queue page autosaves manual edits. Chat and MCP show the moves before you confirm. Scheduled sends need the local publisher running. Chat and MCP keep the seconds in suggested local times.",
         "items": [
+          "X Circle: Post on X, Save and Copy now sit in one panel on the picture, with one sign-up button under your own circle.",
           "X Circle checks twice before it says an account does not exist.",
           "X Circle now works on iOS 16 and older Chrome, and postmine.tech/xcircle opens it.",
           "PostMine now recognizes both names X uses for media access, so you can stay signed in when you have granted all required permissions.",
@@ -4240,7 +4241,6 @@
       ]
     },
     "finalCta": {
-      "sub": "Put them in one feed and reply to their new posts from one page.",
       "cta": "Create free account"
     },
     "remarks": {
@@ -4266,18 +4266,18 @@
     },
     "actions": {
       "label": "Share your circle",
-      "copy": "Copy image",
-      "download": "Download PNG",
+      "copy": "Copy",
+      "download": "Save",
       "post": "Post on X",
       "copied": "Image copied",
       "copiedForPost": "Image copied - paste it into your post with Cmd+V / Ctrl+V",
       "copyUnsupported": "Image copying is not available here",
-      "copyUnsupportedBody": "This browser cannot copy images. Use Download PNG for the picture.",
+      "copyUnsupportedBody": "This browser cannot copy images. Use Save for the picture.",
       "copyFailed": "Could not copy the image",
-      "copyFailedBody": "Try again, or use Download PNG.",
+      "copyFailedBody": "Try again, or use Save.",
       "saved": "Image saved",
-      "postUnsupportedBody": "This browser cannot copy images, so the post would go out without your circle. Use Download PNG and attach it to your post.",
-      "postFailedBody": "The post was not opened without your circle. Try again, or use Download PNG and attach it.",
+      "postUnsupportedBody": "This browser cannot copy images, so the post would go out without your circle. Use Save and attach it to your post.",
+      "postFailedBody": "The post was not opened without your circle. Try again, or use Save and attach it.",
       "copiedOpenX": "Image copied - click Open X and paste it with Cmd+V / Ctrl+V",
       "openX": "Open X to post",
       "postReady": "Your post is ready. Open X and add the image.",

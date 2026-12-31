@@ -73,14 +73,22 @@
   gap: 12px;
 }
 
-.square {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
+/* The picture and the share panel are one block: one outline and one radius. */
+.card {
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--bg);
   overflow: hidden;
+}
+
+.card[data-drawn] {
+  border-color: var(--xc-bg-1);
+}
+
+.square {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
 }
 
 .square > img {
@@ -118,53 +126,115 @@
   text-align: center;
 }
 
-/* One row of three under the square (doubled class: above the shared two-column row). */
-.actions.actions {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-  margin: 0;
-}
-
-.actions.actions > :nth-child(3) {
-  grid-column: auto;
-}
-
-/* Popup-blocked Post on X: the hint and the visitor-clicked "Open X to post" link, full width. */
-.postLink {
+/* The share panel and its skeleton: three equal columns of one height. */
+.actions,
+.actionsSkeleton {
   display: grid;
-  grid-column: 1 / -1;
-  gap: 8px;
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* The one sign-in block of the visitor's own finished circle, under the share row. */
+.actions {
+  background: var(--xc-bg-1);
+  color: var(--xc-ink);
+}
+
+/* Thin dividers between the three actions. */
+.actions > button:not(:first-child) {
+  background-image: linear-gradient(color-mix(in srgb, var(--xc-ink) 14%, transparent), color-mix(in srgb, var(--xc-ink) 14%, transparent));
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 1px 50%;
+}
+
+/* The second row after Save or Copy, or when the browser blocked the new tab. */
+.postLink {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 12px 12px 12px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--xc-ink) 12%, transparent);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.openX {
+  --pill-bg: var(--xc-ink);
+  --pill-hover: color-mix(in srgb, var(--xc-ink) 86%, var(--xc-bg-2));
+  --pill-fg: var(--xc-bg-1);
+  --pill-r: var(--r-pill);
+  --pill-ring: 0 0 0 2px var(--xc-bg-1), 0 0 0 4px var(--xc-ink);
+  min-height: var(--touch-target);
+  padding-inline: 16px;
+  text-decoration: none;
+}
+
+/* The sign-in button of the visitor's own finished circle, as wide as the picture. */
 .signIn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-  text-align: center;
 }
 
-.signIn > p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-  text-wrap: balance;
+/* Signed-out form only (`is-cta`): faces at the left end, the words in the middle, the plus at the right end. */
+.signIn.signIn :global(.hero-url-form.is-cta),
+.signIn.signIn :global(.hero-url-form.is-cta .hero-url-pill) {
+  width: 100%;
 }
 
-/* Idle and loading shape of the share row: pills of the real button geometry. */
+.signIn.signIn :global(.hero-url-form.is-cta .hero-url-pill .hero-url-go) {
+  justify-content: center;
+  width: 100%;
+  padding-inline: 56px;
+}
+
+.signIn.signIn :global(.is-cta .hero-url-plus) {
+  position: absolute;
+  right: 8px;
+}
+
+.faces {
+  position: absolute;
+  left: 9px;
+  display: flex;
+}
+
+.faces > img {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--land-pill);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--land-on-pill) 14%, transparent);
+  object-fit: cover;
+}
+
+.faces > img + img {
+  margin-left: -14px;
+}
+
+/* The panel's shape before it can act: light over the rings, dark once the circle is drawn. */
+.actionsSkeleton {
+  height: 66px;
+}
+
 .actionsSkeleton > i {
   display: block;
-  min-height: 40px;
-  border-radius: 999px;
+  place-self: center;
+  width: 56%;
+  height: 36px;
+  border-radius: var(--r-pill);
   background: var(--surface-3);
+}
+
+.card[data-drawn] .actionsSkeleton {
+  background: var(--xc-bg-1);
+}
+
+.card[data-drawn] .actionsSkeleton > i {
+  background: color-mix(in srgb, var(--xc-ink) 12%, transparent);
 }
 
 .actionsSkeleton[data-state='loading'] > i {
@@ -172,7 +242,7 @@
 }
 
 /* Below 1024px the circle column is too short to leave the bird card room beside the profile:
- * one column, the circle + share row first, then the profile and the bird. */
+ * one column, the circle + share panel first, then the profile and the bird. */
 @media (max-width: 1023px) {
   .stage.stage {
     grid-template-columns: 1fr;
@@ -216,22 +286,6 @@
     position: static;
     flex: none;
     max-width: 100%;
-  }
-}
-
-@media (max-width: 760px) {
-
-  /* Phone width: the shared two-column row with Download PNG across it. */
-  .actions.actions {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .actions.actions > :nth-child(3) {
-    grid-column: 1 / -1;
-  }
-
-  .actionsSkeleton > i {
-    min-height: 44px;
   }
 }
 

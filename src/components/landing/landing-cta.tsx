@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -20,6 +20,7 @@ export function LandingCta({
   cta,
   align = 'start',
   plus = false,
+  lead,
   href,
   onClick,
 }: {
@@ -27,6 +28,8 @@ export function LandingCta({
   align?: 'start' | 'center';
   /** The landing hero draws a round plus mark in place of the arrow. */
   plus?: boolean;
+  /** Drawn before the words of the signed-out button. */
+  lead?: ReactNode;
   /** A sign-in link other than the plain login page, locale included. */
   href?: string;
   onClick?: () => void;
@@ -46,6 +49,7 @@ export function LandingCta({
   const className = 'btn btn-primary hero-url-go';
   const label = (
     <>
+      {lead}
       {cta ?? t('cta')}
       <CtaMark plus={plus} />
     </>
