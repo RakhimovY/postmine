@@ -29,6 +29,8 @@ import styles from './x-circle.module.css';
 
 const FAILURE_TOAST_ID = 'x-circle-failure';
 const SHARE_TOAST_ID = 'x-circle-share';
+/** The visitor's own finished circle, kept for a return to the same address in this tab. */
+const KEPT_KEY = 'x-circle';
 /** Late avatars arriving together cause one redraw of the final picture. */
 const LATE_REPAINT_MS = 300;
 
@@ -97,6 +99,19 @@ function savedDrawn(saved: SavedCircle): Drawn {
 const plainName = (value: string) => value.replace(/[<>\p{Cc}]/gu, '').slice(0, 50);
 
 
+
+type Kept = { search: string; drawn: Drawn; link?: string | null };
+
+/** The circle kept for this address; a broken or unavailable storage reads as none. */
+function readKept(): Kept | null {
+  try {
+    const kept = JSON.parse(window.sessionStorage.getItem(KEPT_KEY) ?? 'null') as Kept | null;
+    const usable = kept?.search === window.location.search && typeof kept.drawn?.owner?.handle === 'string' && Array.isArray(kept.drawn.members);
+    return usable ? kept : null;
+  } catch {
+    return null;
+  }
+}
 
 export function XCircleExperience({
   idleProfile,
@@ -213,16 +228,43 @@ export function XCircleExperience({
     return picture;
   };
 
-  // A shared link: the live view of the saved circle is on screen from the server render and
-  // its actions work at once; the crisp canvas copy replaces it when drawn (no provider call).
+  // A circle that is there on load: the visitor's own one kept for this address, else a shared
+  // link's (on screen from the server render). Its actions work at once; the crisp canvas copy
+  // replaces the live view when drawn (no provider call).
   useEffect(() => {
-    if (!initialSaved) return;
-    void paint(initialSaved, runIdRef.current).then((picture) => {
-      if (picture) setRun((current) => (current.phase === 'done' && current.drawn === initialSaved ? { ...current, picture } : current));
+    const kept = readKept();
+    const shown = kept?.drawn ?? initialSaved;
+    if (!shown) return;
+    if (kept) {
+      setRun({ phase: 'done', drawn: kept.drawn, picture: null, savedId: null, link: kept.link ?? undefined });
+      // Left before its link arrived: save it now.
+      if (!kept.link) void saveLink(kept.drawn);
+    }
+    void paint(shown, runIdRef.current).then((picture) => {
+      if (picture) setRun((current) => (current.phase === 'done' && current.drawn === shown ? { ...current, picture } : current));
     }).catch(() => {});
-    // Mount-only: the saved circle is fixed for this page view.
+    // Mount-only: both sources are fixed for this page view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Keeps the own finished circle (no saved id), and its link once that arrives.
+  useEffect(() => {
+    if (run.phase !== 'done' || run.savedId !== null) return;
+    try {
+      window.sessionStorage.setItem(KEPT_KEY, JSON.stringify({ search: window.location.search, drawn: run.drawn, link: run.link }));
+    } catch {
+      // No storage: a return shows the empty page.
+    }
+  }, [run]);
+
+  // The busy panel disables the pressed button, which drops keyboard focus: give it back.
+  const pressedRef = useRef<Element | null>(null);
+  useEffect(() => {
+    if (sharing !== null) return;
+    const pressed = pressedRef.current;
+    pressedRef.current = null;
+    if (pressed instanceof HTMLElement && document.activeElement === document.body) pressed.focus();
+  }, [sharing]);
 
   /** Saves the final circle of this build for its `?c=` link (once; a failed save is retried on the next Post). */
   const saveLink = (drawn: Drawn): Promise<string | null> => {
@@ -419,6 +461,7 @@ export function XCircleExperience({
     if (!actionable || sharing) return;
     const shown = actionable;
     const runId = runIdRef.current;
+    pressedRef.current = document.activeElement;
     setSharing(action);
     try {
       const blob = exportPng(shown);

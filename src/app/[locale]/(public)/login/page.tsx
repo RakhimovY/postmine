@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { isSelfHostOriginPair } from '@/lib/csp';
 import { ogLocale, seoAlternates } from '@/lib/seo-alternates';
 import { brandedTitle } from '@/lib/seo-schema';
+import { X_CIRCLE_NEXT } from '@/lib/x-circle/sign-in';
 import { BreadcrumbJsonLd } from '@/components/seo/breadcrumb-json-ld';
 import { Logo } from '@/components/brand/logo';
 import { PublicFrame } from '@/components/public/public-frame';
@@ -14,10 +15,11 @@ import styles from './login-page.module.css';
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ next?: string | string[] }>;
 };
 
 export async function generateMetadata(
-  { params }: Props,
+  { params }: Pick<Props, 'params'>,
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { locale } = await params;
@@ -46,11 +48,15 @@ export async function generateMetadata(
   };
 }
 
-export default async function LoginPage({ params }: Props) {
+export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const { next } = await searchParams;
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: 'login' });
+
+  const selfHost = isSelfHostOriginPair();
+  const fromXCircle = !selfHost && next === X_CIRCLE_NEXT;
 
   return (
     <PublicFrame label="Login" home={`/${locale}`}>
@@ -63,8 +69,8 @@ export default async function LoginPage({ params }: Props) {
             <Logo markSize={34} />
           </span>
           <div>
-            <h1>{t('welcome')}</h1>
-            <p className={styles.sub}>{t(isSelfHostOriginPair() ? 'localX.signInDescription' : 'sub')}</p>
+            <h1>{t(fromXCircle ? 'xCircle.title' : 'welcome')}</h1>
+            <p className={styles.sub}>{t(selfHost ? 'localX.signInDescription' : fromXCircle ? 'xCircle.sub' : 'sub')}</p>
           </div>
 
           <Suspense>
