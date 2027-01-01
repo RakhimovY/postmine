@@ -13,8 +13,8 @@
 
 .brand { justify-self: start; margin-block-end: var(--space-gap); }
 
-/* One line at every width: 40px, a little less only on a 360px phone. */
-.form h1 { font-size: min(2.5rem, 10vw); white-space: nowrap; }
+/* 40px, a little less only on a 360px phone; a long heading wraps into even lines. */
+.form h1 { font-size: min(2.5rem, 10vw); text-wrap: balance; }
 
 .sub {
   margin: var(--space-field) 0 0;
