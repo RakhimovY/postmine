@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { z } from 'zod';
 import { IconCopy, IconDownload, IconX } from '@/components/app/icons';
 import { Closing } from '@/components/landing/closing';
 import { LandingCta } from '@/components/landing/landing-cta';
@@ -86,7 +87,7 @@ function ownerProfile(owner: Person): XCardProfile {
 }
 
 /** A saved circle as the drawing code reads it: ranked people, no scores (none were saved). */
-function savedDrawn(saved: SavedCircle): Drawn {
+function savedDrawn(saved: { owner: Person; members: Person[] }): Drawn {
   return {
     owner: saved.owner,
     members: saved.members.map(({ handle, name, avatar }) => ({
@@ -100,14 +101,26 @@ const plainName = (value: string) => value.replace(/[<>\p{Cc}]/gu, '').slice(0, 
 
 
 
-type Kept = { search: string; drawn: Drawn; link?: string | null };
+/** A stored circle as a restored page renders it; an entry of any other shape (an older release's, say) is none. */
+const keptPerson = z.object({ handle: z.string(), name: z.string(), avatar: z.string() });
+const keptCircle = z.object({
+  search: z.string(),
+  drawn: z.object({
+    owner: keptPerson.extend({
+      bio: z.string().optional(), banner: z.string().optional(), location: z.string().optional(), joined: z.string().optional(),
+      followers: z.number().optional(), following: z.number().optional(), verified: z.boolean().optional(),
+    }),
+    members: z.array(keptPerson).min(1),
+  }),
+  link: z.string().nullish(),
+});
 
 /** The circle kept for this address; a broken or unavailable storage reads as none. */
-function readKept(): Kept | null {
+function readKept(): { drawn: Drawn; link?: string | null } | null {
   try {
-    const kept = JSON.parse(window.sessionStorage.getItem(KEPT_KEY) ?? 'null') as Kept | null;
-    const usable = kept?.search === window.location.search && typeof kept.drawn?.owner?.handle === 'string' && Array.isArray(kept.drawn.members);
-    return usable ? kept : null;
+    const kept = keptCircle.safeParse(JSON.parse(window.sessionStorage.getItem(KEPT_KEY) ?? 'null'));
+    if (!kept.success || kept.data.search !== window.location.search) return null;
+    return { drawn: savedDrawn(kept.data.drawn), link: kept.data.link };
   } catch {
     return null;
   }
@@ -263,7 +276,7 @@ export function XCircleExperience({
     if (sharing !== null) return;
     const pressed = pressedRef.current;
     pressedRef.current = null;
-    if (pressed instanceof HTMLElement && document.activeElement === document.body) pressed.focus();
+    if (pressed instanceof HTMLElement && document.activeElement === document.body) pressed.focus({ preventScroll: true });
   }, [sharing]);
 
   /** Saves the final circle of this build for its `?c=` link (once; a failed save is retried on the next Post). */
