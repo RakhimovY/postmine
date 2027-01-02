@@ -30,7 +30,7 @@ export function Preloader() {
         {t('copilot')}
         <br />
         <br />
-        PostMine &middot; 2026
+        PostMine &middot; 2027
       </div>
       <div className="pm-note pm-note-br">
         <div className="pm-note-h mono">{t('waitHead')}</div>
