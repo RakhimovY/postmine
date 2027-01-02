@@ -107,6 +107,6 @@ The stack is Next.js 16 with the App Router and React 19, TypeScript, Supabase a
 
 ## License
 
-Copyright © 2026 Yerkebulan Rakhimov.
+Copyright © 2027 Yerkebulan Rakhimov.
 
 The original PostMine code in this distribution is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only). Third-party materials retain their own terms. See [Third-party notices](THIRD_PARTY_NOTICES).
